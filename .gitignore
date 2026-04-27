@@ -1,0 +1,26 @@
+# 排除敏感文件
+*.env
+.env
+*.key
+*.pem
+credentials.json
+token*
+secret*
+*.log
+
+# 排除插件和临时文件
+plugins/
+binary/
+.cache/
+temp/
+tmp/
+
+# WorkBuddy 特定
+argv.json
+workspace-state.json
+BOOTSTRAP.md
+
+# 操作系统
+.DS_Store
+Thumbs.db
+desktop.ini
