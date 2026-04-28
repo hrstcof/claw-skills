@@ -111,6 +111,21 @@
       ]
     },
     {
+      "name": "腾讯云知（乐享）",
+      "description": "云知平台（乐享）一站式操作。覆盖搜索/浏览/创建/编辑/上传/下载/会议导入/iWiki迁移全部能力。自动识别 URL 版本（v1 团队文档 vs v2 知识库），智能路由到对应操作模块。支持 MCP 协议（2.0）和 REST API（1.0）双通道。典型触发：「搜索乐享知识库」「上传文件到乐享」「创建文档」「编辑页面」「配置乐享」以及任何包含 lexiangla.com 链接的操作请求。",
+      "description_zh": "腾讯云知平台一站式操作（检索、新建、上传、编辑、下载）",
+      "description_en": "Tencent Yunzhi all-in-one assistant — search, create, upload, edit, and download",
+      "source": "tencent-yunzhi",
+      "tags_zh": [
+        "办公协同",
+        "知识与学习"
+      ],
+      "tags_en": [
+        "Collaboration",
+        "Knowledge & Learning"
+      ]
+    },
+    {
       "name": "腾讯ima",
       "version": "1.1.7",
       "description": "统一的 IMA OpenAPI 技能，支持笔记管理和知识库操作。当用户提到知识库、资料库、笔记、备忘录、记事，或者想要添加网页到知识库、搜索知识库内容、搜索/浏览/创建/编辑笔记时，使用此 skill。即使用户没有明确说「知识库」或「笔记」，只要意图涉及网页收藏、知识搜索、个人文档存取（如「帮我记一下」、「搜一下知识库里有没有XX」），也应触发此 skill。",
@@ -248,10 +263,10 @@
       "description_en": "Meituan lifestyle assistant: one-tap coupons for food, hotel, travel & more",
       "source": "meituan-coupon-workbuddy",
       "tags_zh": [
-        "效率工具"
+        "五一出行"
       ],
       "tags_en": [
-        "Productivity Tools"
+        "May Day Travel"
       ]
     },
     {
@@ -621,135 +636,16 @@
       ]
     },
     {
-      "name": "腾讯云知（乐享）",
-      "description": "云知平台（乐享）一站式操作。覆盖搜索/浏览/创建/编辑/上传/下载/会议导入/iWiki迁移全部能力。自动识别 URL 版本（v1 团队文档 vs v2 知识库），智能路由到对应操作模块。支持 MCP 协议（2.0）和 REST API（1.0）双通道。典型触发：「搜索乐享知识库」「上传文件到乐享」「创建文档」「编辑页面」「配置乐享」以及任何包含 lexiangla.com 链接的操作请求。",
-      "description_zh": "腾讯云知平台一站式操作（检索、新建、上传、编辑、下载）",
-      "description_en": "Tencent Yunzhi all-in-one assistant — search, create, upload, edit, and download",
-      "source": "tencent-yunzhi",
-      "tags_zh": [
-        "办公协同",
-        "知识与学习"
-      ],
-      "tags_en": [
-        "Collaboration",
-        "Knowledge & Learning"
-      ]
-    },
-    {
-      "name": "aviationstack-flight-tracker",
-      "description": "Track flights in real-time with detailed status, gate info, delays, and live position. Use when user asks to track a flight, check flight status, or look up flight information by flight number (e.g., \"track AA100\", \"what's the status of UA2402\"). Requires AVIATIONSTACK_API_KEY.",
-      "description_zh": "实时航班追踪：登机口、延误、飞行位置，类 Flighty 体验（需 API Key）",
-      "description_en": "Real-time flight tracking with gate info, delays and live position via Aviationstack",
-      "source": "aviationstack-flight-tracker",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
-      ]
-    },
-    {
-      "name": "aviation-weather",
-      "description": "Fetch aviation weather data (METAR, TAF, PIREPs) from aviationweather.gov. Use for flight planning, weather briefings, checking airport conditions, or any pilot-related weather queries. Triggers on \"METAR\", \"TAF\", \"flight weather\", \"airport weather\", \"aviation weather\", \"PIREP\", or specific ICAO codes. No API key required.",
-      "description_zh": "获取 METAR/TAF 航空气象数据，飞行前天气简报，无需 API Key",
-      "description_en": "Fetch METAR, TAF and PIREP aviation weather from aviationweather.gov, no API key needed",
-      "source": "aviation-weather",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
-      ]
-    },
-    {
-      "name": "airbnb",
-      "description": "Search Airbnb listings with prices, ratings, and direct links. No API key required. Use when user asks to search Airbnb, find vacation rentals, look for short-term accommodation, or compare Airbnb prices and ratings.",
-      "description_zh": "搜索 Airbnb 房源，含价格、评分和预订链接，无需 API Key",
-      "description_en": "Search Airbnb listings with prices, ratings and direct booking links",
-      "source": "airbnb",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
-      ]
-    },
-    {
-      "name": "globepilot-ai-agent-2",
-      "description": "AI-powered global travel assistant providing visa info, currency conversion, airport status, events, cultural tips, emergency contacts, and travel recommendations. Use when user asks about traveling abroad, visa requirements, local events, airport status, currency exchange, or cultural tips for a destination.",
-      "description_zh": "出境游全能助手：签证查询、货币换算、机场状态、当地活动、文化贴士，无需 API Key",
-      "description_en": "AI travel assistant for visa info, currency conversion, airport status and cultural tips",
-      "source": "globepilot-ai-agent-2",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
-      ]
-    },
-    {
-      "name": "travel-planning",
-      "description": "Plan trips with itineraries, multi-city routing, budget optimization, family logistics, packing lists, and visa timelines. Use when user asks to plan a trip, create a travel itinerary, optimize multi-city routes, manage travel budget, or prepare packing lists.",
-      "description_zh": "行程规划：多城市路线、预算优化、打包清单、签证时间表",
-      "description_en": "Plan trips with itineraries, multi-city routing, budget optimization and packing lists",
-      "source": "travel-planning",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
-      ]
-    },
-    {
       "name": "12306",
       "description": "Query China Railway 12306 for train schedules, remaining tickets, and station info. Use when user asks about train/高铁/火车 tickets, schedules, or availability within China.",
       "description_zh": "查询 12306 国内列车时刻、余票与站点信息",
       "description_en": "Query China Railway 12306 train schedules and ticket availability",
       "source": "12306",
       "tags_zh": [
-        "效率工具"
+        "五一出行"
       ],
       "tags_en": [
-        "Productivity Tools"
-      ]
-    },
-    {
-      "name": "12306-train-assistant",
-      "description": "12306 查询与订票辅助技能，支持余票查询、经停站查询、中转换乘、候补查询与提交/取消、登录状态检查、密码登录与二维码登录、下单与支付链接获取；当用户提到火车票、高铁票、经停站、中转、候补或 12306 查票时触发。",
-      "description_zh": "12306 全功能辅助：余票/中转/候补/下单/支付，需登录账号",
-      "description_en": "Full 12306 assistant: ticket query, transfer, waitlist, booking and payment",
-      "source": "12306-train-assistant",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
-      ]
-    },
-    {
-      "name": "flight-tracker",
-      "description": "Flight tracking and scheduling. Track live flights in real-time by region, callsign, or airport using OpenSky Network. Search flight schedules between airports. Use for queries like \"What flights are over Switzerland?\" or \"Track flight SWR123\".",
-      "description_zh": "实时航班追踪，支持按地区、呼号、机场查询航班动态与时刻",
-      "description_en": "Real-time flight tracking and schedule search via OpenSky Network",
-      "source": "flight-tracker",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
-      ]
-    },
-    {
-      "name": "flights-search",
-      "description": "Search flights via Google Flights. Find nonstop/connecting flights, filter by time and cabin class, get booking links. Supports city names (NYC, London, Tokyo) with automatic multi-airport search. No API key required.",
-      "description_zh": "通过 Google Flights 搜索航班，支持城市名、舱位筛选和预订链接",
-      "description_en": "Search Google Flights for real-time prices, schedules and booking links",
-      "source": "flights-search",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
+        "May Day Travel"
       ]
     },
     {
@@ -759,10 +655,23 @@
       "description_en": "Search and book flights, hotels and attractions via Fliggy MCP with natural language",
       "source": "flyai",
       "tags_zh": [
-        "效率工具"
+        "五一出行"
       ],
       "tags_en": [
-        "Productivity Tools"
+        "May Day Travel"
+      ]
+    },
+    {
+      "name": "12306 订票助手",
+      "description": "12306 查询与订票辅助技能，支持余票查询、经停站查询、中转换乘、候补查询与提交/取消、登录状态检查、密码登录与二维码登录、下单与支付链接获取；当用户提到火车票、高铁票、经停站、中转、候补或 12306 查票时触发。",
+      "description_zh": "12306 全功能辅助：余票/中转/候补/下单/支付，需登录账号",
+      "description_en": "Full 12306 assistant: ticket query, transfer, waitlist, booking and payment",
+      "source": "12306-train-assistant",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
       ]
     },
     {
@@ -772,10 +681,121 @@
       "description_en": "Search flights, hotels and train tickets via Qunar, Ctrip and Fliggy",
       "source": "travel-cn",
       "tags_zh": [
-        "效率工具"
+        "五一出行"
       ],
       "tags_en": [
-        "Productivity Tools"
+        "May Day Travel"
+      ]
+    },
+    {
+      "name": "滴滴打车",
+      "version": "1.1.2",
+      "description": "中国城市出行服务。当用户表达任何交通出行需求时必须使用此技能——包括打车/叫车/网约车、查价格、路线规划（公交/驾车/步行/骑行）、周边搜索、查询订单/司机位置/取消订单。关键词：\"打车\"、\"叫车\"、\"去[地点]\"、\"回家\"、\"上班\"、\"下班\"、\"查价格\"、\"多少钱\"、\"路线\"、\"怎么走\"、\"步行到\"、\"附近\"、\"周边\"、\"司机\"、\"订单\"、\"查询订单\"。注意：即使用户未明确说\"打车\"，只要涉及从A地到B地、通勤、或交通方式选择，都应触发。不触发场景：开发打车应用、使用其他导航app、订外卖、查公交时刻表、股票/财报查询。",
+      "description_zh": "滴滴打车：叫车、路线规划、订单查询",
+      "description_en": "DiDi ride-hailing: book rides, plan routes, track orders",
+      "source": "didi-ride-skill",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
+      ],
+      "legacy_tags_zh": [
+        "办公效率"
+      ],
+      "legacy_tags_en": [
+        "Productivity"
+      ]
+    },
+    {
+      "name": "flights-search",
+      "description": "Search flights via Google Flights. Find nonstop/connecting flights, filter by time and cabin class, get booking links. Supports city names (NYC, London, Tokyo) with automatic multi-airport search. No API key required.",
+      "description_zh": "通过 Google Flights 搜索航班，支持城市名、舱位筛选和预订链接",
+      "description_en": "Search Google Flights for real-time prices, schedules and booking links",
+      "source": "flights-search",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
+      ]
+    },
+    {
+      "name": "airbnb",
+      "description": "Search Airbnb listings with prices, ratings, and direct links. No API key required. Use when user asks to search Airbnb, find vacation rentals, look for short-term accommodation, or compare Airbnb prices and ratings.",
+      "description_zh": "搜索 Airbnb 房源，含价格、评分和预订链接，无需 API Key",
+      "description_en": "Search Airbnb listings with prices, ratings and direct booking links",
+      "source": "airbnb",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
+      ]
+    },
+    {
+      "name": "flight-tracker",
+      "description": "Flight tracking and scheduling. Track live flights in real-time by region, callsign, or airport using OpenSky Network. Search flight schedules between airports. Use for queries like \"What flights are over Switzerland?\" or \"Track flight SWR123\".",
+      "description_zh": "实时航班追踪，支持按地区、呼号、机场查询航班动态与时刻",
+      "description_en": "Real-time flight tracking and schedule search via OpenSky Network",
+      "source": "flight-tracker",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
+      ]
+    },
+    {
+      "name": "aviationstack-flight-tracker",
+      "description": "Track flights in real-time with detailed status, gate info, delays, and live position. Use when user asks to track a flight, check flight status, or look up flight information by flight number (e.g., \"track AA100\", \"what's the status of UA2402\"). Requires AVIATIONSTACK_API_KEY.",
+      "description_zh": "实时航班追踪：登机口、延误、飞行位置，类 Flighty 体验（需 API Key）",
+      "description_en": "Real-time flight tracking with gate info, delays and live position via Aviationstack",
+      "source": "aviationstack-flight-tracker",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
+      ]
+    },
+    {
+      "name": "aviation-weather",
+      "description": "Fetch aviation weather data (METAR, TAF, PIREPs) from aviationweather.gov. Use for flight planning, weather briefings, checking airport conditions, or any pilot-related weather queries. Triggers on \"METAR\", \"TAF\", \"flight weather\", \"airport weather\", \"aviation weather\", \"PIREP\", or specific ICAO codes. No API key required.",
+      "description_zh": "获取 METAR/TAF 航空气象数据，飞行前天气简报，无需 API Key",
+      "description_en": "Fetch METAR, TAF and PIREP aviation weather from aviationweather.gov, no API key needed",
+      "source": "aviation-weather",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
+      ]
+    },
+    {
+      "name": "travel-planning",
+      "description": "Plan trips with itineraries, multi-city routing, budget optimization, family logistics, packing lists, and visa timelines. Use when user asks to plan a trip, create a travel itinerary, optimize multi-city routes, manage travel budget, or prepare packing lists.",
+      "description_zh": "行程规划：多城市路线、预算优化、打包清单、签证时间表",
+      "description_en": "Plan trips with itineraries, multi-city routing, budget optimization and packing lists",
+      "source": "travel-planning",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
+      ]
+    },
+    {
+      "name": "globepilot-ai-agent-2",
+      "description": "AI-powered global travel assistant providing visa info, currency conversion, airport status, events, cultural tips, emergency contacts, and travel recommendations. Use when user asks about traveling abroad, visa requirements, local events, airport status, currency exchange, or cultural tips for a destination.",
+      "description_zh": "出境游全能助手：签证查询、货币换算、机场状态、当地活动、文化贴士，无需 API Key",
+      "description_en": "AI travel assistant for visa info, currency conversion, airport status and cultural tips",
+      "source": "globepilot-ai-agent-2",
+      "tags_zh": [
+        "五一出行"
+      ],
+      "tags_en": [
+        "May Day Travel"
       ]
     },
     {
@@ -1499,7 +1519,13 @@
       "description": "当用户需要查询或管理微盛企微管家（企业微信） SCRM 中的客户信息、客户标签、客户群、营销素材、活码、群发、跟进记录、聊天记录、联系人、商机、汇报、抽奖、客户日程等相关业务能力时触发。即使用户未明确提到 SCRM、企微管家、开放接口或 API，也应在这些企业微信客户运营与管理场景下触发。",
       "description_zh": "微盛AI·企微管家提供的技能，帮助用户查询和管理企业微信 SCRM 中的客户、客户群、标签、活码、群发、跟进、聊天记录内容等业务数据，可询问AI当前支持的能力清单。",
       "description_en": "Built for WeCom customer operations, helping teams review customer and group activity, prepare campaign assets, and move follow-up, messaging, and opportunity workflows forward.",
-      "source": "wecom-weisheng-scrm"
+      "source": "wecom-weisheng-scrm",
+      "tags_zh": [
+        "效率工具"
+      ],
+      "tags_en": [
+        "Productivity Tools"
+      ]
     },
     {
       "name": "腾讯云CloudBase",
@@ -1531,26 +1557,6 @@
       ],
       "legacy_tags_en": [
         "Development"
-      ]
-    },
-    {
-      "name": "滴滴打车",
-      "version": "1.1.2",
-      "description": "中国城市出行服务。当用户表达任何交通出行需求时必须使用此技能——包括打车/叫车/网约车、查价格、路线规划（公交/驾车/步行/骑行）、周边搜索、查询订单/司机位置/取消订单。关键词：\"打车\"、\"叫车\"、\"去[地点]\"、\"回家\"、\"上班\"、\"下班\"、\"查价格\"、\"多少钱\"、\"路线\"、\"怎么走\"、\"步行到\"、\"附近\"、\"周边\"、\"司机\"、\"订单\"、\"查询订单\"。注意：即使用户未明确说\"打车\"，只要涉及从A地到B地、通勤、或交通方式选择，都应触发。不触发场景：开发打车应用、使用其他导航app、订外卖、查公交时刻表、股票/财报查询。",
-      "description_zh": "滴滴打车：叫车、路线规划、订单查询",
-      "description_en": "DiDi ride-hailing: book rides, plan routes, track orders",
-      "source": "didi-ride-skill",
-      "tags_zh": [
-        "办公协同"
-      ],
-      "tags_en": [
-        "Collaboration"
-      ],
-      "legacy_tags_zh": [
-        "办公效率"
-      ],
-      "legacy_tags_en": [
-        "Productivity"
       ]
     },
     {
@@ -2377,7 +2383,13 @@
       "description": "Automatically logs into email accounts (Gmail, Outlook, QQ Mail, etc.) and generates daily email summaries. Use when the user wants to get a summary of their emails, check important messages, or create daily email digests.",
       "description_zh": "自动登录邮箱生成每日邮件摘要(Gmail/Outlook/QQ邮箱等)",
       "description_en": "Auto-login email accounts and generate daily email summaries",
-      "source": "email-daily-summary"
+      "source": "email-daily-summary",
+      "tags_zh": [
+        "办公协同"
+      ],
+      "tags_en": [
+        "Collaboration"
+      ]
     },
     {
       "name": "邮件管理",
