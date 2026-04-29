@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "connector:qq-mail": {
+      "timeout": 600000,
+      "url": "https://api.mail.qq.com/mcp",
+      "disabled": true
+    },
+    "connector:lexiang": {
+      "timeout": 600000,
+      "url": "https://mcp.lexiang-app.com/mcp",
+      "disabled": true
+    },
+    "connector:tencent-docs": {
+      "timeout": 600000,
+      "url": "https://docs.qq.com/openapi/mcp",
+      "headers": {
+        "Authorization": ""
+      },
+      "env": {},
+      "disabled": true
+    },
+    "connector:tapd": {
+      "url": "https://websocket.tapd.cn/mcp/mcp",
+      "disabled": true
+    },
+    "connector:tencent-weiyun": {
+      "url": "https://www.weiyun.com/api/v3/mcpserver",
+      "type": "streamableHttp",
+      "timeout": 60000,
+      "disabled": true
+    }
+  }
+}

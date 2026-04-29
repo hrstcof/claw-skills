@@ -1,0 +1,9 @@
+{
+  "subject": "编写微信读书 Python 工具脚本",
+  "description": "基于 wereader 项目源码分析，编写一个 Python 脚本工具，包含：1. 从 cookie 获取书架信息 2. 搜索书架图书 3. 获取笔记和划线（导出 Markdown） 4. 书籍总结整理功能",
+  "activeForm": "编写微信读书 Python 工具脚本",
+  "status": "in_progress",
+  "id": "1",
+  "createdAt": 1777435088223,
+  "updatedAt": 1777435090570
+}

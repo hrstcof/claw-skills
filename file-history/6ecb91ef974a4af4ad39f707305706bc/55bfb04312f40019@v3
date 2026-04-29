@@ -1,0 +1,41 @@
+# 2026-04-28 工作日志
+
+## 完成的任务
+
+### WPS 云文档结构整理
+- 使用 kdocs-cli 工具整理了用户的 WPS 云文档
+- 发现 **341 个文件全部堆叠在根目录**，无文件夹结构
+- 文件类型分布：PDF 123个、Word 150个、Excel 38个、PPT 29个
+- 总大小约 **761 MB**
+- 生成了结构报告：`WPS云文档结构报告.md`
+
+## 踩坑经验
+
+### kdocs CLI 工具
+- `kdocs-cli` 是独立的 CLI 工具，不需要 `mcporter`
+- list-files 需要指定 `drive_id`（从 search-files 获取）和 `parent_id`
+- JSON 参数需要用单引号包裹，外层用双引号
+- PowerShell 处理 JSON 时注意数据嵌套层级：`data.data.data.items`
+- 时间戳转换用 `[DateTimeOffset]::FromUnixTimeSeconds($ts).LocalDateTime`
+
+## 待跟进
+
+- 用户可能需要帮助整理 WPS 云文档，创建分类文件夹结构
+
+## 完成进度
+
+### WPS 云文档分类整理
+- 已创建 8 个分类文件夹
+- 已移动约 40+ 个文件到对应分类
+- 根目录剩余约 280+ 个文件待整理
+
+### 文件夹 ID（后续移动文件用）
+- 高企申报: nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA
+- 签证材料: b84VFr2891MiZ7hARtZyxxaHUuYDiSdeM
+- 财务报告: NpgvhJ8bJxMVH2bCMyNT1xLkPAkfio5BL
+- 培训资料: ahWRk771orM4K1YxB674rxy6gTj9C6FDt
+- 个人证件: tA2hXCMKQ9MrJWqdqvZurx9YDhwZ5bXm7
+- 学习资料: EgJHpzsZD1MWt5nLfSGgrxuc16pAFobYh
+- 模板库: Pps7t6UcHxMXz2CCuEf11xy1jugKHD8ZM
+- 其他: v4u7hTEETxMGn3iL32RE1xxB6xCJVgsmh
+- Drive ID: 89283174

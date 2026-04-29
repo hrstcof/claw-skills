@@ -1,0 +1,1421 @@
+{
+  "code": 0,
+  "data": {
+    "code": 0,
+    "data": {
+      "items": [
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775720925,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "c9a21ea79a42d2a03c717650a14be87af87f6ec2",
+            "type": "sha1"
+          },
+          "id": "frPgKeFGc1Mt6FYHJUR8rxjDqSkDwDwmW",
+          "link_id": "cn9TYaGCR0Uc",
+          "link_url": "https://www.kdocs.cn/l/cn9TYaGCR0Uc",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363328,
+          "name": "申报高企材料清单(1).xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 39979,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775713370,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "9efcaa81f1e691d20f2b51e5530d50a63d4ed481",
+            "type": "sha1"
+          },
+          "id": "2gVt5exj69MkRBySrbF5rxY3yCGvLHmXG",
+          "link_id": "covVEcrt2ts5",
+          "link_url": "https://www.kdocs.cn/l/covVEcrt2ts5",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363328,
+          "name": "公司申报江苏省民营科技企业备案可行性报告(1).docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 16465,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776155833,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "d3bdbf5b05a398b7f8f5396534af6c01e0dc0dae",
+            "type": "sha1"
+          },
+          "id": "eSKLy5gETxM4XcogfXRfrx8GQBJrREEjD",
+          "link_id": "chJZYk3AHFvH",
+          "link_url": "https://www.kdocs.cn/l/chJZYk3AHFvH",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363290,
+          "name": "副本集团防病毒软件安装记录2 的副本1.xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 29158,
+          "type": "file",
+          "version": 2
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1777260088,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "8230d9aa651b817a4a19393df9bb4f442386ab10",
+            "type": "sha1"
+          },
+          "id": "PeeRD7KBY1MzB11BhoCN1xrz4VwkbaWTj",
+          "link_id": "cj0mZIMMYzuY",
+          "link_url": "https://www.kdocs.cn/l/cj0mZIMMYzuY",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363120,
+          "name": "陈洲文(1).pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 196006,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1777260095,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "82a1b3017154527116e7f43367612033b647c04a",
+            "type": "sha1"
+          },
+          "id": "nZL7Dbz72xMHBC71j3StxxJrZcdMA6DXe",
+          "link_id": "ciXu98c4K57V",
+          "link_url": "https://www.kdocs.cn/l/ciXu98c4K57V",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363120,
+          "name": "陈洲文申请表(1).pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 245011,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776991400,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "7727f3be47630aa7c83e5146c28d86ba084dd90c",
+            "type": "sha1"
+          },
+          "id": "NFAvU8RZB1MTncz82KEdrxcZwppwV51u7",
+          "link_id": "cqRnQsNxQ2vH",
+          "link_url": "https://www.kdocs.cn/l/cqRnQsNxQ2vH",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363119,
+          "name": "2026年国家自然科学基金指南建议征集(2).docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 25159,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776656459,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "7727f3be47630aa7c83e5146c28d86ba084dd90c",
+            "type": "sha1"
+          },
+          "id": "hZDY14AVMrMzJaFpcx971xZLY9AJAsmPz",
+          "link_id": "cqRWFL1Fiixz",
+          "link_url": "https://www.kdocs.cn/l/cqRWFL1Fiixz",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363119,
+          "name": "2026年国家自然科学基金指南建议征集(3).docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 25159,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776243196,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "7727f3be47630aa7c83e5146c28d86ba084dd90c",
+            "type": "sha1"
+          },
+          "id": "fvtf8gvuk9MHXxCmvR8Zrx7D9d1dzD9QG",
+          "link_id": "cu7VHksZ31GV",
+          "link_url": "https://www.kdocs.cn/l/cu7VHksZ31GV",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363119,
+          "name": "2026年国家自然科学基金指南建议征集(1).docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 25159,
+          "type": "file",
+          "version": 2
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776236319,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "699ce988cce9991776ca114a8f01f52afbc96067",
+            "type": "sha1"
+          },
+          "id": "RZLDdeKys1M2zYo9KMzT1xj5Jk24C4PAg",
+          "link_id": "cvS6AWgmUBXV",
+          "link_url": "https://www.kdocs.cn/l/cvS6AWgmUBXV",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363119,
+          "name": "附件2：2027年度国家自然科学基金区域联合基金（江苏）项目指南建议汇总表(1).pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 124427,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776223424,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "146e01a8beaf1f77c24511c98d63c98b4fef7b1b",
+            "type": "sha1"
+          },
+          "id": "298i9tzDi1ME5tA5ey34rxqrh8x3V6FY7",
+          "link_id": "cqJSvrEudo8t",
+          "link_url": "https://www.kdocs.cn/l/cqJSvrEudo8t",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363119,
+          "name": "附件2：2027年度国家自然科学基金区域联合基金（江苏）项目指南建议汇总表.xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 12720,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776217166,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "146e01a8beaf1f77c24511c98d63c98b4fef7b1b",
+            "type": "sha1"
+          },
+          "id": "hYCtcBj8N1M88FiGwxRyrxwuEusE56fxN",
+          "link_id": "cnpINfW0TAro",
+          "link_url": "https://www.kdocs.cn/l/cnpINfW0TAro",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363119,
+          "name": "附件2：2027年度国家自然科学基金区域联合基.xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 12720,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775793000,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "d3b7370c441d4854574894af5b2414f95a52accb",
+            "type": "sha1"
+          },
+          "id": "hJnvMakorxMDfQR2Jpw7xxKbpVP28awFc",
+          "link_id": "csVyM21p6kv6",
+          "link_url": "https://www.kdocs.cn/l/csVyM21p6kv6",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363119,
+          "name": "20260331关于举办2026年度南京市企业首席质量官提升培训班暨市长质量奖专题培训班的通知.doc",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 894548,
+          "type": "file",
+          "version": 2
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776236338,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "6e3e1ca0fba72642747b3bc23cd1b6402f22eb83",
+            "type": "sha1"
+          },
+          "id": "D22be7GHfrMxW4LcLP61BxtJLweKEcgqU",
+          "link_id": "cjXPLzASvJw1",
+          "link_url": "https://www.kdocs.cn/l/cjXPLzASvJw1",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363088,
+          "name": "2026年国家自然科学基金指南建议征集.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 24452,
+          "type": "file",
+          "version": 2
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776222238,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "6f83f5b43dc61e24bae584f1c2c4b365712c16e8",
+            "type": "sha1"
+          },
+          "id": "h7GgVy2ZB1MDHXGgi7rz1xCrPzH6abC4A",
+          "link_id": "cgZ5hHYhQJYD",
+          "link_url": "https://www.kdocs.cn/l/cgZ5hHYhQJYD",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363088,
+          "name": "2026年国家自然科学基金指南建议征集（完整总结）(1).docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 17127,
+          "type": "file",
+          "version": 2
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776221467,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "0652c997e9f0eea6ddb51148327c6462070719c2",
+            "type": "sha1"
+          },
+          "id": "RScP4SXcHxMHiNUyMU2c1xhzxMwVyeuSB",
+          "link_id": "cgfT8GCCJDEQ",
+          "link_url": "https://www.kdocs.cn/l/cgfT8GCCJDEQ",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363088,
+          "name": "市科技局关于组织征集2027年度国家自然科学基金区域创新发展联合基金（江苏）项目指南建议的通知（扫描件）20260413.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 173539,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776220523,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "6d5115aebaedb9ebc30064a21b44d0c970471519",
+            "type": "sha1"
+          },
+          "id": "AGzfpcxRKxMDdU6nDJzorxPHHsMHjACUx",
+          "link_id": "ckxZJbMUI6Pe",
+          "link_url": "https://www.kdocs.cn/l/ckxZJbMUI6Pe",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363088,
+          "name": "市科技局关于组织征集2027年度国家自然科学基金区域创新发展联合基金（江苏）项目指南建议的通知（扫描件）20260413(1).pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 3372080,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776217151,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "6d5115aebaedb9ebc30064a21b44d0c970471519",
+            "type": "sha1"
+          },
+          "id": "4d1TYR13GxMHNy8qcMtdrxippDWkHyqDg",
+          "link_id": "ckx82s1vGpT0",
+          "link_url": "https://www.kdocs.cn/l/ckx82s1vGpT0",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363088,
+          "name": "市科技局关于组织征集2027年度国家自然科学.pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 3372080,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776154216,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "bef56889a1c2d8b4a90a89c9f5b52064dd645bdc",
+            "type": "sha1"
+          },
+          "id": "MjRcmqTys1MYVJVogek31xFHiNgfWqukp",
+          "link_id": "clG7MRTMUfIZ",
+          "link_url": "https://www.kdocs.cn/l/clG7MRTMUfIZ",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363088,
+          "name": "高新技术企业申报启动会会议总结.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 14899,
+          "type": "file",
+          "version": 2
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776154182,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "5b365c95201322d831a5aa36d2fc0eb84614669d",
+            "type": "sha1"
+          },
+          "id": "AUUzL5WGc1MY1cUeWu3CrxizmM2AT9Z6v",
+          "link_id": "coWOld4NRynu",
+          "link_url": "https://www.kdocs.cn/l/coWOld4NRynu",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363088,
+          "name": "高新技术企业申报启动会会议总结(1).docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 6042,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776322143,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "f5df2335aba223f92523fc0692df9ce0cb12a3cb",
+            "type": "sha1"
+          },
+          "id": "eWuqEa5mF1MrHQBgBTQ1Bx27M7FaZeDuF",
+          "link_id": "cblpmzmUXKIL",
+          "link_url": "https://www.kdocs.cn/l/cblpmzmUXKIL",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363087,
+          "name": "关于开展2025年度省行业领域十大科技进展提名工作的通知(1).pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 938118,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776317538,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "6715b742810ec7dda0752c78647f1d80e62715a6",
+            "type": "sha1"
+          },
+          "id": "vdrLcbXzw9M8scuYdYzErxfMU4XYgvSUB",
+          "link_id": "cf4x1qke1MEG",
+          "link_url": "https://www.kdocs.cn/l/cf4x1qke1MEG",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363087,
+          "name": "提名书(1).docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 25960,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776222368,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "c22e290eacdae2a42e8977e8f379f792ecb86a62",
+            "type": "sha1"
+          },
+          "id": "DxeEaEBRKxMiV7WuEwcErxvMU6NBw2fsY",
+          "link_id": "ciZivq4QIVpE",
+          "link_url": "https://www.kdocs.cn/l/ciZivq4QIVpE",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777363087,
+          "name": "2026年国家自然科学基金指南建议征集（完整总结）.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 25541,
+          "type": "file",
+          "version": 3
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776221591,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "db40564bba70fad62a96cf0f68659f0b4cf67372",
+            "type": "sha1"
+          },
+          "id": "DFiuWqMwE1MaGcdhLz9crx1xFShgnfQae",
+          "link_id": "cgCoKawBbkCc",
+          "link_url": "https://www.kdocs.cn/l/cgCoKawBbkCc",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777347087,
+          "name": "苏科基函〔2026〕22号-项目指南建议通知.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 107754,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775697446,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "d3b27dcc1450091ca409dde6bba0c3a93b6c0573",
+            "type": "sha1"
+          },
+          "id": "dcnhrGds5rMpugW71sMcrxWumhwhjBH4Z",
+          "link_id": "ceEqlaM2nsV2",
+          "link_url": "https://www.kdocs.cn/l/ceEqlaM2nsV2",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777347087,
+          "name": "关于组织开展2026年度江苏省民营科技企业备案工作的通知(1).pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 1332479,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775610931,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "42b3189a2076cd5069d030231fd424bc77dc06f7",
+            "type": "sha1"
+          },
+          "id": "d1ETBcq891MBquV667YK1xvLdXgHc2Y2o",
+          "link_id": "crlakXLOOaxf",
+          "link_url": "https://www.kdocs.cn/l/crlakXLOOaxf",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777347087,
+          "name": "关于龙电华鑫集团服务器迁移的通知-集团人力资源部[2026]第002号.pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 127929,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1777252979,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "ec5a76d6f443ce2a4112520a8c92cf11394cdb35",
+            "type": "sha1"
+          },
+          "id": "hcCRecvGc1MZMzFGuRtL1xrVqtzBc1iBf",
+          "link_id": "ct4OIOxgR9tY",
+          "link_url": "https://www.kdocs.cn/l/ct4OIOxgR9tY",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777347067,
+          "name": "S07_S0704项目信息表.pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 268067,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1777251629,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "57e8b66dbef823c8ca74cc10166f2fb402087ba2",
+            "type": "sha1"
+          },
+          "id": "F4zKgrNFfxMfXcAe71tvrxb988BWRZawV",
+          "link_id": "ciRbTikWA9hK",
+          "link_url": "https://www.kdocs.cn/l/ciRbTikWA9hK",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777347067,
+          "name": "2026-19号文件-年度省前沿技术研发计划项目指南(1).pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 462552,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776220659,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "05c98eb23e12ab1b4f810c8f6c4b0f6e3fb0b7c8",
+            "type": "sha1"
+          },
+          "id": "2CfQBkHZB1MwQqb8AsHRxxTRvQVvKZFDt",
+          "link_id": "ciIGNBprQvEK",
+          "link_url": "https://www.kdocs.cn/l/ciIGNBprQvEK",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777347067,
+          "name": "市科技局关于组织征集2027年度国家自然科学基金区域创新发展联合基金（江苏）项目指南建议的通知（扫描件）20260413.pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 4487469,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776220670,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "b71473b89f87b8050256886840a07f6261d761d9",
+            "type": "sha1"
+          },
+          "id": "PsAagQwmo1M4JbFALwWp1xtTuA9PZ9x8Z",
+          "link_id": "cvmASScOSXtk",
+          "link_url": "https://www.kdocs.cn/l/cvmASScOSXtk",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777347067,
+          "name": "附件2：2027年度国家自然科学基金区域联合基金（江苏）项目指南建议汇总表.pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 124036,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1777252063,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "0125e513139b05f2d7c783dc90d6b8b17f56029d",
+            "type": "sha1"
+          },
+          "id": "eQBCMcR1q1M1haPMUxeD1x6unZdD8Ui3C",
+          "link_id": "cfZNbKjbhrPH",
+          "link_url": "https://www.kdocs.cn/l/cfZNbKjbhrPH",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777347066,
+          "name": "20260419通知2026年度省基础研究计划项目指南及.pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 641666,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1777279829,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "814abf0b076a6668d70772db4966bdf8efbd4c0f",
+            "type": "sha1"
+          },
+          "id": "8Gw8MHURpxMPg4YrwHY4rxoWtHAKyVfuW",
+          "link_id": "cbFoXrSfDFwt",
+          "link_url": "https://www.kdocs.cn/l/cbFoXrSfDFwt",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777346971,
+          "name": "南京龙电华鑫-测试清单--26年一季度.pdf",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 133924,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776323451,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "2111b7bb299bbd97194ee460b64d5fce05c1b1e0",
+            "type": "sha1"
+          },
+          "id": "vMTuDcnrK1MF5eEVKTMhrxfBvj1LX9jku",
+          "link_id": "cg446fg3cgV0",
+          "link_url": "https://www.kdocs.cn/l/cg446fg3cgV0",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777346971,
+          "name": "南京龙电华鑫×高校_科研院所联合申报：2025年度省行业领域十大科技进展 申报意义.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 14676,
+          "type": "file",
+          "version": 2
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776066368,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "dd082261ba0cfa392e20144af39cef6fa35d14a6",
+            "type": "sha1"
+          },
+          "id": "ncRqfg4BY1MUfwWypDFK1xP4w1178FGoM",
+          "link_id": "ctCExXnyYxzL",
+          "link_url": "https://www.kdocs.cn/l/ctCExXnyYxzL",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777346971,
+          "name": "高企申报进度计划表(龙电).xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 13368,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775704282,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "cda51cb86f9747d2fcc9bb6f85edbb648e7166df",
+            "type": "sha1"
+          },
+          "id": "pSDNXJAZD1MRWXuLQT9W1xUbxqeDpVm9o",
+          "link_id": "ckM08MqrVd6W",
+          "link_url": "https://www.kdocs.cn/l/ckM08MqrVd6W",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777346971,
+          "name": "高企申报进度计划表.xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 13579,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776671130,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "f451fdb7f71623c76d6a3e727076830809f534fb",
+            "type": "sha1"
+          },
+          "id": "2Wj29qQ4Q9MFbwcmBUpCrxm5Tqww9wtEh",
+          "link_id": "ceOtpdec4xwc",
+          "link_url": "https://www.kdocs.cn/l/ceOtpdec4xwc",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777346959,
+          "name": "7、HR027-01员工登记表 -南京研究院(2)(2).xls",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 37376,
+          "type": "file",
+          "version": 12
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775704014,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "3d93cf25707eed08274843e4644c9f3af8cc3788",
+            "type": "sha1"
+          },
+          "id": "hVBD48DsjrMF8tHWJ4gdrxtRu5cGNUwmW",
+          "link_id": "cc8I1sMes9rI",
+          "link_url": "https://www.kdocs.cn/l/cc8I1sMes9rI",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777346959,
+          "name": "南京龙电华鑫新能源材料产业技术研究院有限公司-江苏省民营科技企业备案可行性报告.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 16581,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775704062,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "3d93cf25707eed08274843e4644c9f3af8cc3788",
+            "type": "sha1"
+          },
+          "id": "ad1tGcWh11MLg6zr8YX11xj52a4UhktYF",
+          "link_id": "cfP7JEfqPSEe",
+          "link_url": "https://www.kdocs.cn/l/cfP7JEfqPSEe",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777346959,
+          "name": "南京龙电华鑫新能源材料产业技术研究院有限公司.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 16581,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1776217448,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "3e23bc529f7b4fdd6ebd884161d841caa9a8a27c",
+            "type": "sha1"
+          },
+          "id": "eXsq911ubxM9Fqft599G1xxGrywkmmmo9",
+          "link_id": "csg92VD98H3t",
+          "link_url": "https://www.kdocs.cn/l/csg92VD98H3t",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777345935,
+          "name": "高企材料准备清单.xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 29774,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775717238,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "c9a21ea79a42d2a03c717650a14be87af87f6ec2",
+            "type": "sha1"
+          },
+          "id": "FHjraMCRKxMyniqaytxvxxmvQRCxyphZ9",
+          "link_id": "coUWI44EIz0Y",
+          "link_url": "https://www.kdocs.cn/l/coUWI44EIz0Y",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777345935,
+          "name": "2026 年高企材料清单（含提供部门）.xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 39979,
+          "type": "file",
+          "version": 2
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775717172,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "9789811d6c5e106d6dd34fbc09bc324088c829ba",
+            "type": "sha1"
+          },
+          "id": "rMpDhNXZD1MethJQcWZurxqkxu4kSzz2b",
+          "link_id": "ct9KtmKSVS3N",
+          "link_url": "https://www.kdocs.cn/l/ct9KtmKSVS3N",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777345935,
+          "name": "2026 年高企材料清单（含提供部门） (1).xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 6518,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775717143,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "9789811d6c5e106d6dd34fbc09bc324088c829ba",
+            "type": "sha1"
+          },
+          "id": "q8F5yrExFrMDcceQvQvurxSL2U8Y9WNwC",
+          "link_id": "cczrgmOVrkY3",
+          "link_url": "https://www.kdocs.cn/l/cczrgmOVrkY3",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777345935,
+          "name": "2026 年高企材料清单（含提供部门）(1).xlsx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 6518,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775716799,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "2d9dcaf9745ccd17f74edc25fd918510b2b29b03",
+            "type": "sha1"
+          },
+          "id": "sQKMjbFW8xMwSm1dCy2RxxEmTxTvfWru7",
+          "link_id": "cekhtBxS7CGM",
+          "link_url": "https://www.kdocs.cn/l/cekhtBxS7CGM",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777345935,
+          "name": "2026年高企材料清单（共2页，勿漏看）(1).docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 223292,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775610648,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "d523274c8d688fc4d271c328d60a91fae3aa51e4",
+            "type": "sha1"
+          },
+          "id": "RZiTUCFGc1MWvN5Xhua7xxjGYvuzCQQno",
+          "link_id": "cmvBV20AR9Yk",
+          "link_url": "https://www.kdocs.cn/l/cmvBV20AR9Yk",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777345935,
+          "name": "南京龙电华鑫高企申报评估规划.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 16773,
+          "type": "file",
+          "version": 1
+        },
+        {
+          "created_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "ctime": 1775717242,
+          "drive_id": "89283174",
+          "hash": {
+            "sum": "2d9dcaf9745ccd17f74edc25fd918510b2b29b03",
+            "type": "sha1"
+          },
+          "id": "RTRxicnUP1Muk5EVM3Enxx7miSSkL59LX",
+          "link_id": "cbTyA7NbakJq",
+          "link_url": "https://www.kdocs.cn/l/cbTyA7NbakJq",
+          "modified_by": {
+            "avatar": "https://avatar.qwps.cn/avatar/SGFvIFJhbg==",
+            "company_id": "0",
+            "id": "120393223",
+            "name": "Hao Ran",
+            "type": "user"
+          },
+          "mtime": 1777345869,
+          "name": "2026年高企材料清单（共2页，勿漏看）.docx",
+          "parent_id": "nu6sZ7GHfrMhNBzjec9W1xQrZEosMtdvA",
+          "shared": false,
+          "size": 223292,
+          "type": "file",
+          "version": 1
+        }
+      ],
+      "next_page_token": ""
+    },
+    "msg": "ok"
+  },
+  "message": "成功"
+}

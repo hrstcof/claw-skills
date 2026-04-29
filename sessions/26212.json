@@ -1,0 +1,16 @@
+{
+  "pid": 26212,
+  "lastHeartbeat": 1777366824009,
+  "sessionId": "b9f9f685-539f-421a-83f5-8041b6e92a34",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\Claw",
+  "startedAt": 1777366823999,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:61605",
+  "endpoint": "http://127.0.0.1:61605",
+  "mode": "local",
+  "version": "2.93.0",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1777366826917
+}

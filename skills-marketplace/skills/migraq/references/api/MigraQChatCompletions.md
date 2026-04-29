@@ -100,18 +100,6 @@ data: {"type":"message.completed","reply":"## 迁移方案\n...","usage":{"promp
 python3 {baseDir}/scripts/migrateq_sse_api.py --clear-session
 ```
 
-## 默认调用规则
-
-当用户问题**没有明确匹配到其他触发词**时，**默认使用 MigraQChatCompletions**。包括但不限于：
-
-- 跨云迁移方案咨询
-- 云资源扫描和清单生成
-- 目标云选型和规格对标
-- TCO 成本分析
-- 迁移风险评估
-- 迁移工具和步骤指引
-- 用户问题含义模糊无法确定具体操作时
-
 ## 展示规则
 
 - `content` 为 Markdown 格式，可直接展示给用户

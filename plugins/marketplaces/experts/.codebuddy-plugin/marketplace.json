@@ -1,0 +1,16 @@
+{
+  "name": "experts",
+  "description": "Expert marketplace (auto-generated)",
+  "plugins": [
+    {
+      "name": "tripstar-agent",
+      "source": "./plugins/tripstar-agent",
+      "description": "AI travel concierge powered by 9 integrated skills: day-by-day itinerary planning, international/domestic flight search, 12306 train booking, Airbnb/Fliggy hotels, live flight tracking, aviation weather, visa & currency helper, trip memory, and on-the-go Meituan coupons"
+    },
+    {
+      "name": "kdocs-knowledge-collector",
+      "source": "./plugins/kdocs-knowledge-collector",
+      "description": "知识收藏专家：网页剪藏、碎片笔记整理、文档总结与内容生成。"
+    }
+  ]
+}

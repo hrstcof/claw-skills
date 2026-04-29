@@ -1,0 +1,12 @@
+{
+  "lastMigrationTime": 1777348025572,
+  "migratedConversations": {
+    "60302e7446c4470da4c521665e82cf44": {
+      "sourceId": "60302e7446c4470da4c521665e82cf44",
+      "targetId": "60302e7446c4470da4c521665e82cf44",
+      "migratedAt": 1777348025571,
+      "sourceHash": "89c1826493e54107916d04596e493c8198c42cef4aba4b35280e364fa26a5e7c",
+      "sourceWorkspace": "C:\\Users\\hrstc\\AppData\\Local\\WorkBuddyExtension\\Data\\b802db34-2963-4954-b721-f65b1b85f62b\\VSCode\\b802db34-2963-4954-b721-f65b1b85f62b\\history\\c203ebde44541138e4e31556e728aeec"
+    }
+  }
+}

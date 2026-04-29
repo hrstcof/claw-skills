@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "lastUpdated": 1777452745331,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/20260429164459/tmp/weread-login-929d165f-5c2d-41f7-8e91-2da5a597c917.png",
+      "name": "weread-login-929d165f-5c2d-41f7-8e91-2da5a597c917.png",
+      "title": "weread-login-929d165f-5c2d-41f7-8e91-2da5a597c917.png",
+      "mimeType": "image/png",
+      "contentType": "image",
+      "size": 2800,
+      "createdAt": 1777452547299,
+      "updatedAt": 1777452547323,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/20260429164459/tmp/weread-login-ad720891-26b1-4aaf-beb9-b163ac179363.png",
+      "name": "weread-login-ad720891-26b1-4aaf-beb9-b163ac179363.png",
+      "title": "weread-login-ad720891-26b1-4aaf-beb9-b163ac179363.png",
+      "mimeType": "image/png",
+      "contentType": "image",
+      "size": 2823,
+      "createdAt": 1777452745009,
+      "updatedAt": 1777452745050,
+      "width": 320,
+      "height": 320
+    }
+  ]
+}

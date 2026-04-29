@@ -1,0 +1,14 @@
+# 2026-04-29 工作日志
+
+## 微信读书连接项目
+- 目标：连接微信读书账号，实现书架获取、搜索、笔记导出、书籍总结
+- MCP Server (mcp-server-weread) 方案多次尝试均加载失败（npx 方式）
+- CookieCloud 服务器 cookies.xm.mk 连通性正常，API 格式为 POST /get/:uuid + {password}
+- 从 CookieCloud 成功获取到 Cookie，但 wr_skey 已过期 (errcode -2012)
+- Python 脚本 weread_tool.py 已开发完成，功能包括 shelf/search/notes/summary 四个命令
+- Cookie 过期原因：wr_skey Cookie 过期时间未到但已被服务端吊销（可能多设备登录）
+- 推荐方案：安装 CookieCloud 浏览器插件 + 启用保活功能，保持 Cookie 长期有效
+- 改造 weread_tool.py：新增 CookieCloud 自动获取 Cookie 功能，新增 check 命令
+- Cookie 获取优先级：CookieCloud > 本地 weread_cookie.txt
+- CookieCloud API 格式：POST https://cookies.xm.mk/get/{CC_ID} body: {"password": CC_PASSWORD}
+- 等待用户配置 CookieCloud 插件并手动同步后验证

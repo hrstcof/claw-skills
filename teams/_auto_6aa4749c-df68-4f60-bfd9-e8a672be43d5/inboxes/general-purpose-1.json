@@ -1,0 +1,9 @@
+[
+  {
+    "from": "team-lead",
+    "text": "{\"type\":\"shutdown_request\",\"request_id\":\"shutdown-1777366036987\",\"reason\":\"xlsx skill 确认就绪，无需额外操作。任务完成，可以关闭。\",\"from\":\"team-lead\",\"timestamp\":\"2026-04-28T08:47:16.987Z\"}",
+    "summary": "Shutdown request for general-purpose-1",
+    "timestamp": "2026-04-28T08:47:16.987Z",
+    "read": true
+  }
+]

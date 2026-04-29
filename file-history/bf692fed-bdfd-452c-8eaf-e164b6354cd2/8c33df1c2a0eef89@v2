@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "mcp-server-weread": {
+      "command": "npx",
+      "args": ["-y", "mcp-server-weread"],
+      "env": {
+        "CC_URL": "https://cc.chenge.ink",
+        "CC_ID": "tsHC7woGd22WNXjpPf85aV",
+        "CC_PASSWORD": "dFJs4CBKuHYXNsouu1NEWx"
+      }
+    }
+  }
+}

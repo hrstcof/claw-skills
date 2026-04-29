@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "lastUpdated": 1777441498586,
+  "artifacts": [
+    {
+      "type": "tasks",
+      "uri": "agent:///bf692fed-bdfd-452c-8eaf-e164b6354cd2/tasks/bf692fed-bdfd-452c-8eaf-e164b6354cd2",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "编写微信读书 Python 工具脚本",
+          "status": "in_progress"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

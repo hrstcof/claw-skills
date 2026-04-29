@@ -1,0 +1,9 @@
+[
+  {
+    "from": "team-lead",
+    "text": "{\"type\":\"shutdown_request\",\"request_id\":\"shutdown-1777366105851\",\"reason\":\"Browser Automation skill 安装完成，任务完成，可以关闭。\",\"from\":\"team-lead\",\"timestamp\":\"2026-04-28T08:48:25.851Z\"}",
+    "summary": "Shutdown request for general-purpose-3",
+    "timestamp": "2026-04-28T08:48:25.851Z",
+    "read": true
+  }
+]

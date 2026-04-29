@@ -1,0 +1,9 @@
+[
+  {
+    "from": "team-lead",
+    "text": "{\"type\":\"shutdown_request\",\"request_id\":\"shutdown-1777366016789\",\"reason\":\"PDF skill 确认就绪，无需额外操作。任务完成，可以关闭。\",\"from\":\"team-lead\",\"timestamp\":\"2026-04-28T08:46:56.789Z\"}",
+    "summary": "Shutdown request for general-purpose-2",
+    "timestamp": "2026-04-28T08:46:56.789Z",
+    "read": true
+  }
+]

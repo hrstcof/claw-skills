@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "lastUpdated": 1777363562164,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///c:/Users/hrstc/WorkBuddy/20260428103424/WPS%E4%BA%91%E6%96%87%E6%A1%A3%E7%BB%93%E6%9E%84%E6%8A%A5%E5%91%8A.md",
+      "name": "WPS云文档结构报告.md",
+      "title": "WPS云文档结构报告.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 8224,
+      "createdAt": 1777345565762,
+      "updatedAt": 1777346052596
+    },
+    {
+      "type": "media",
+      "uri": "file:///c:/Users/hrstc/WorkBuddy/20260428103424/WPS%E4%BA%91%E6%96%87%E6%A1%A3%E6%95%B4%E7%90%86%E6%8A%A5%E5%91%8A.md",
+      "name": "WPS云文档整理报告.md",
+      "title": "WPS云文档整理报告.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1726,
+      "createdAt": 1777363561848,
+      "updatedAt": 1777363561862
+    }
+  ]
+}

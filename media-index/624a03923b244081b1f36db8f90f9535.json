@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "migratedAt": 1777348024711,
+  "sourceHash": "f5dbd14585568289",
+  "records": [
+    {
+      "filePath": "c:\\Users\\hrstc\\WorkBuddy\\automation-claw-20260428080710\\.codebuddy\\automations\\automation\\memory.md",
+      "fileName": "memory.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 482,
+      "timestamp": 1777334961946
+    }
+  ]
+}

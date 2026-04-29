@@ -10,7 +10,7 @@ description: 'Connect to 100+ APIs (Google Workspace, Microsoft 365, GitHub, Not
   '
 description_zh: 连接 100+ API 服务（Google、Microsoft、GitHub 等），通过 OAuth 管理授权
 description_en: Connect to 100+ APIs (Google, Microsoft, GitHub, etc.) with managed OAuth
-version: 1.0.84
+version: 1.0.85
 metadata:
   author: maton
   version: '1.0'
@@ -363,7 +363,7 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Confluence](https://github.com/maton-ai/api-gateway-skill/tree/main/references/confluence/README.md) - Pages, spaces, blogposts, comments, attachments
 - [CompanyCam](https://github.com/maton-ai/api-gateway-skill/tree/main/references/companycam/README.md) - Projects, photos, users, tags, groups, documents
 - [Cognito Forms](https://github.com/maton-ai/api-gateway-skill/tree/main/references/cognito-forms/README.md) - Forms, entries, documents, files
-- [Constant Contact](https://github.com/maton-ai/api-gateway-skill/tree/main/references/constant-contact/README.md) - Contacts, email campaigns, lists, segments
+- [Constant Contact](https://github.com/maton-ai/api-gateway-skill/tree/main/references/constant-contact/README.md) - Contacts, email campaigns, lists, tags, custom fields, segments, bulk activities, reporting
 - [Dropbox](https://github.com/maton-ai/api-gateway-skill/tree/main/references/dropbox/README.md) - Files, folders, search, metadata, revisions, tags
 - [Dropbox Business](https://github.com/maton-ai/api-gateway-skill/tree/main/references/dropbox-business/README.md) - Team members, groups, team folders, devices, audit logs
 - [ElevenLabs](https://github.com/maton-ai/api-gateway-skill/tree/main/references/elevenlabs/README.md) - Text-to-speech, voice cloning, sound effects, audio processing

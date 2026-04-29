@@ -1,0 +1,13 @@
+{
+  "enabled": [],
+  "headerOverrides": {
+    "tencent-docs": {
+      "Authorization": ""
+    }
+  },
+  "envOverrides": {},
+  "everConnected": [
+    "tencent-docs"
+  ],
+  "mcpSecurityMigrated": true
+}

@@ -1,0 +1,75 @@
+{
+  "name": "_auto_6aa4749c-df68-4f60-bfd9-e8a672be43d5",
+  "description": "Auto-created team for background tasks",
+  "createdAt": 1777365950627,
+  "leadAgentId": "team-lead@_auto_6aa4749c-df68-4f60-bfd9-e8a672be43d5",
+  "leadSessionId": "6aa4749c-df68-4f60-bfd9-e8a672be43d5",
+  "members": [
+    {
+      "agentId": "team-lead@_auto_6aa4749c-df68-4f60-bfd9-e8a672be43d5",
+      "name": "team-lead",
+      "agentType": "team-lead",
+      "joinedAt": 1777365950627,
+      "tmuxPaneId": "",
+      "cwd": "c:\\Users\\hrstc\\WorkBuddy\\20260428163342",
+      "subscriptions": []
+    },
+    {
+      "agentId": "general-purpose-1@_auto_6aa4749c-df68-4f60-bfd9-e8a672be43d5",
+      "name": "general-purpose-1",
+      "agentType": "general-purpose",
+      "prompt": "Install the \"xlsx\" skill for WorkBuddy.\n\nThe xlsx skill should enable Excel spreadsheet operations including reading, editing, creating spreadsheets, data analysis, charting, and format conversion.\n\nCheck if there's a way to install this skill. If it's a bundled skill, verify it's accessible. If it requires creating a SKILL.md file, create it at ~/.workbuddy/skills/xlsx/SKILL.md with appropriate configuration for Excel operations.\n\nReport back what you did and whether the skill is now available.",
+      "color": "blue",
+      "joinedAt": 1777365950666,
+      "tmuxPaneId": "in-process",
+      "cwd": "C:\\Users\\hrstc\\WorkBuddy\\20260428163342",
+      "subscriptions": [
+        "*"
+      ],
+      "backendType": "in-process"
+    },
+    {
+      "agentId": "general-purpose-2@_auto_6aa4749c-df68-4f60-bfd9-e8a672be43d5",
+      "name": "general-purpose-2",
+      "agentType": "general-purpose",
+      "prompt": "Install the \"pdf\" skill for WorkBuddy. \n\nThe pdf skill should enable PDF reading, editing, merging, splitting, OCR, and form filling capabilities.\n\nCheck if there's a way to install this skill. If it's a bundled skill, verify it's accessible. If it requires creating a SKILL.md file, create it at ~/.workbuddy/skills/pdf/SKILL.md with appropriate configuration for PDF operations.\n\nReport back what you did and whether the skill is now available.",
+      "color": "green",
+      "joinedAt": 1777365950675,
+      "tmuxPaneId": "in-process",
+      "cwd": "C:\\Users\\hrstc\\WorkBuddy\\20260428163342",
+      "subscriptions": [
+        "*"
+      ],
+      "backendType": "in-process"
+    },
+    {
+      "agentId": "general-purpose-3@_auto_6aa4749c-df68-4f60-bfd9-e8a672be43d5",
+      "name": "general-purpose-3",
+      "agentType": "general-purpose",
+      "prompt": "Install the \"Browser Automation\" skill for WorkBuddy.\n\nThis skill should enable web browser automation including page navigation, form filling, button clicking, screenshots, and data extraction from websites.\n\nCheck if there's a way to install this skill. Look for any existing Browser Automation related skills first. If it requires creating a SKILL.md file, create it at ~/.workbuddy/skills/browser-automation/SKILL.md with appropriate configuration.\n\nNote: This skill uses the playwright-cli plugin (agent-browser@inline). Make sure any necessary MCP configuration or dependencies are properly set up.\n\nReport back what you did and whether the skill is now available.",
+      "color": "yellow",
+      "joinedAt": 1777365950695,
+      "tmuxPaneId": "in-process",
+      "cwd": "C:\\Users\\hrstc\\WorkBuddy\\20260428163342",
+      "subscriptions": [
+        "*"
+      ],
+      "backendType": "in-process"
+    },
+    {
+      "agentId": "general-purpose-4@_auto_6aa4749c-df68-4f60-bfd9-e8a672be43d5",
+      "name": "general-purpose-4",
+      "agentType": "general-purpose",
+      "prompt": "Install the \"docx\" skill for WorkBuddy.\n\nThe docx skill should enable Word document creation, reading, and editing with formatting capabilities like tables of contents, headings, and page numbers.\n\nCheck if there's a way to install this skill. If it's a bundled skill, verify it's accessible. If it requires creating a SKILL.md file, create it at ~/.workbuddy/skills/docx/SKILL.md with appropriate configuration for Word document operations.\n\nReport back what you did and whether the skill is now available.",
+      "color": "magenta",
+      "joinedAt": 1777365950708,
+      "tmuxPaneId": "in-process",
+      "cwd": "C:\\Users\\hrstc\\WorkBuddy\\20260428163342",
+      "subscriptions": [
+        "*"
+      ],
+      "backendType": "in-process"
+    }
+  ],
+  "isAutoTeam": true
+}
