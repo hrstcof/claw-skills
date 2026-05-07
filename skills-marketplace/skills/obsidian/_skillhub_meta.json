@@ -1,0 +1,9 @@
+{
+  "name": "obsidian",
+  "slug": "obsidian",
+  "version": "1.0.0",
+  "installedAt": 1778038703308,
+  "source": "marketplace",
+  "iconSource": "obsidian",
+  "preinstalledTemplate": true
+}

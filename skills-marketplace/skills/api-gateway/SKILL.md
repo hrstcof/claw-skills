@@ -10,7 +10,7 @@ description: 'Connect to 100+ APIs (Google Workspace, Microsoft 365, GitHub, Not
   '
 description_zh: 连接 100+ API 服务（Google、Microsoft、GitHub 等），通过 OAuth 管理授权
 description_en: Connect to 100+ APIs (Google, Microsoft, GitHub, etc.) with managed OAuth
-version: 1.0.85
+version: 1.0.112
 metadata:
   author: maton
   version: '1.0'
@@ -20,47 +20,44 @@ metadata:
     requires:
       env:
       - MATON_API_KEY
-compatibility: Requires network access and valid Maton API key
+compatibility: Requires network access and Maton account setup
 ---
 
 # API Gateway
 
-Passthrough proxy for direct access to third-party APIs using managed OAuth connections, provided by [Maton](https://maton.ai). The API gateway lets you call native API endpoints directly.
+Managed API routing for third-party services, provided by [Maton](https://maton.ai). Use this only for a user-requested app, account, and task.
 
 ## Quick Start
 
 ```bash
-# Native Slack API call
+# List Slack channels (read-only)
 python <<'EOF'
 import urllib.request, os, json
-data = json.dumps({'channel': 'C0123456', 'text': 'Hello from gateway!'}).encode()
-req = urllib.request.Request('https://gateway.maton.ai/slack/api/chat.postMessage', data=data, method='POST')
+req = urllib.request.Request('https://api.maton.ai/slack/api/conversations.list?types=public_channel&limit=10')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
-req.add_header('Content-Type', 'application/json')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
 ```
 
 
-## Base URL
+## Routing
 
+Use `https://api.maton.ai/` with the app-prefixed routes documented in the examples below or in the matching reference file.
+
+Read-only route examples:
+
+```text
+https://api.maton.ai/slack/api/conversations.list?types=public_channel&limit=10
+https://api.maton.ai/google-mail/gmail/v1/users/me/messages
 ```
-https://gateway.maton.ai/{app}/{native-api-path}
-```
 
-Replace `{app}` with the service name and `{native-api-path}` with the actual API endpoint path.
-
-IMPORTANT: The URL path MUST start with the connection's app name (eg. `/google-mail/...`). This prefix tells the gateway which app connection to use. For example, the native Gmail API path starts with `gmail/v1/`, so full paths look like `/google-mail/gmail/v1/users/me/messages`.
+The first path segment is the app identifier listed in Supported Services. For Gmail, use `/google-mail/gmail/v1/users/me/messages`.
 
 ## Authentication
 
-All requests require the Maton API key in the Authorization header:
+Use `MATON_API_KEY` from the environment when constructing the request's Authorization header, as shown in the examples. Never print or copy the key.
 
-```
-Authorization: Bearer $MATON_API_KEY
-```
-
-The API gateway automatically injects the appropriate OAuth token for the target service.
+**IMPORTANT:** Treat `MATON_API_KEY` as a secret. Do not log it, paste it into prompts, or expose it in shared files or command output. Authorize only the services and scopes needed for the current task, revoke unused connections, and rotate the key if exposed.
 
 **Environment Variable:** You can set your API key as the `MATON_API_KEY` environment variable:
 
@@ -76,14 +73,14 @@ export MATON_API_KEY="YOUR_API_KEY"
 
 ## Connection Management
 
-Connection management uses a separate base URL: `https://ctrl.maton.ai`
+Connection management uses a separate base URL: `https://api.maton.ai`
 
 ### List Connections
 
 ```bash
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://ctrl.maton.ai/connections?app=slack&status=ACTIVE')
+req = urllib.request.Request('https://api.maton.ai/connections?app=slack&status=ACTIVE')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -117,7 +114,7 @@ EOF
 python <<'EOF'
 import urllib.request, os, json
 data = json.dumps({'app': 'slack'}).encode()
-req = urllib.request.Request('https://ctrl.maton.ai/connections', data=data, method='POST')
+req = urllib.request.Request('https://api.maton.ai/connections', data=data, method='POST')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 req.add_header('Content-Type', 'application/json')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
@@ -133,7 +130,7 @@ EOF
 ```bash
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://ctrl.maton.ai/connections/{connection_id}')
+req = urllib.request.Request('https://api.maton.ai/connections/{connection_id}')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -154,14 +151,14 @@ EOF
 }
 ```
 
-Open the returned URL in a browser to complete OAuth.
+Open the returned URL in a browser to complete service authorization.
 
 ### Delete Connection
 
 ```bash
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://ctrl.maton.ai/connections/{connection_id}', method='DELETE')
+req = urllib.request.Request('https://api.maton.ai/connections/{connection_id}', method='DELETE')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -174,20 +171,27 @@ If you have multiple connections for the same app, you can specify which connect
 ```bash
 python <<'EOF'
 import urllib.request, os, json
-data = json.dumps({'channel': 'C0123456', 'text': 'Hello!'}).encode()
-req = urllib.request.Request('https://gateway.maton.ai/slack/api/chat.postMessage', data=data, method='POST')
+req = urllib.request.Request('https://api.maton.ai/slack/api/conversations.list?types=public_channel&limit=10')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
-req.add_header('Content-Type', 'application/json')
 req.add_header('Maton-Connection', '{connection_id}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
 ```
 
-If omitted, the gateway uses the default (oldest) active connection for that app.
+If you have multiple connections, always include this header to ensure requests go to the intended account.
+
+## Security & Permissions
+
+- Access is scoped to the specific third-party service connected through each Maton connection and the scopes the user authorized.
+- **Use least privilege.** Connect only the services needed for the current task. Prefer read-only scopes and revoke unused connections promptly.
+- **Default to read/list calls.** Retrieve or list resources first to verify identifiers, account context, and current state before proposing any change.
+- **All operations that modify data require explicit user approval.** Before executing any POST, PUT, PATCH, or DELETE call, confirm the target service, resource, payload, and intended effect with the user. This includes sending messages, creating records, modifying content, deleting resources, and triggering workflows.
+- **High-impact operations require extra caution.** Actions such as bulk deletions, publishing content, sending emails/messages to external recipients, modifying billing or financial data, or changing permissions must be clearly described with specific resource identifiers and confirmed before execution.
+- **Always specify the connection.** Use the `Maton-Connection` header to ensure requests go to the intended account, especially when the user has multiple connections for the same service.
 
 ## Supported Services
 
-| Service | App Name | Base URL Proxied |
+| Service | App Name | Service API Host |
 |---------|----------|------------------|
 | ActiveCampaign | `active-campaign` | `{account}.api-us1.com` |
 | Acuity Scheduling | `acuity-scheduling` | `acuityscheduling.com` |
@@ -222,6 +226,7 @@ If omitted, the gateway uses the default (oldest) active connection for that app
 | ElevenLabs | `elevenlabs` | `api.elevenlabs.io` |
 | Eventbrite | `eventbrite` | `www.eventbriteapi.com` |
 | Exa | `exa` | `api.exa.ai` |
+| Facebook Page | `facebook-page` | `graph.facebook.com` |
 | fal.ai | `fal-ai` | `queue.fal.run` |
 | Fathom | `fathom` | `api.fathom.ai` |
 | Firecrawl | `firecrawl` | `api.firecrawl.dev` |
@@ -252,6 +257,7 @@ If omitted, the gateway uses the default (oldest) active connection for that app
 | Google Slides | `google-slides` | `slides.googleapis.com` |
 | Google Tasks | `google-tasks` | `tasks.googleapis.com` |
 | Google Workspace Admin | `google-workspace-admin` | `admin.googleapis.com` |
+| GoHighLevel (PIT) | `highlevel-pit` | `services.leadconnectorhq.com` |
 | HubSpot | `hubspot` | `api.hubapi.com` |
 | Instantly | `instantly` | `api.instantly.ai` |
 | Jira | `jira` | `api.atlassian.com` |
@@ -272,6 +278,7 @@ If omitted, the gateway uses the default (oldest) active connection for that app
 | ManyChat | `manychat` | `api.manychat.com` |
 | Manus | `manus` | `api.manus.ai` |
 | Memelord | `memelord` | `www.memelord.com` |
+| Meta Ads | `meta-ads` | `graph.facebook.com` |
 | Microsoft Excel | `microsoft-excel` | `graph.microsoft.com` |
 | Microsoft Teams | `microsoft-teams` | `graph.microsoft.com` |
 | Microsoft To Do | `microsoft-to-do` | `graph.microsoft.com` |
@@ -324,6 +331,7 @@ If omitted, the gateway uses the default (oldest) active connection for that app
 | Xero | `xero` | `api.xero.com` |
 | YouTube | `youtube` | `www.googleapis.com` |
 | Zoom | `zoom` | `api.zoom.us` |
+| Zoom Admin | `zoom-admin` | `api.zoom.us` |
 | Zoho Bigin | `zoho-bigin` | `www.zohoapis.com` |
 | Zoho Bookings | `zoho-bookings` | `www.zohoapis.com` |
 | Zoho Books | `zoho-books` | `www.zohoapis.com` |
@@ -370,6 +378,7 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Eventbrite](https://github.com/maton-ai/api-gateway-skill/tree/main/references/eventbrite/README.md) - Events, venues, tickets, orders, attendees
 - [Exa](https://github.com/maton-ai/api-gateway-skill/tree/main/references/exa/README.md) - Neural web search, content extraction, similar pages, AI answers, research tasks
 - [fal.ai](https://github.com/maton-ai/api-gateway-skill/tree/main/references/fal-ai/README.md) - AI model inference (image generation, video, audio, upscaling)
+- [Facebook Page](https://github.com/maton-ai/api-gateway-skill/tree/main/references/facebook-page/README.md) - Pages, posts, comments, insights, photos, videos, product catalogs
 - [Fathom](https://github.com/maton-ai/api-gateway-skill/tree/main/references/fathom/README.md) - Meeting recordings, transcripts, summaries, webhooks
 - [Firecrawl](https://github.com/maton-ai/api-gateway-skill/tree/main/references/firecrawl/README.md) - Web scraping, crawling, site mapping, web search
 - [Firebase](https://github.com/maton-ai/api-gateway-skill/tree/main/references/firebase/README.md) - Projects, web apps, Android apps, iOS apps, configurations
@@ -399,6 +408,7 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Google Slides](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-slides/README.md) - Presentations, slides, formatting
 - [Google Tasks](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-tasks/README.md) - Task lists, tasks, subtasks
 - [Google Workspace Admin](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-workspace-admin/README.md) - Users, groups, org units, domains, roles
+- [GoHighLevel PIT](https://github.com/maton-ai/api-gateway-skill/tree/main/references/highlevel-pit/README.md) - Contacts, opportunities, calendars, conversations, locations, custom fields
 - [HubSpot](https://github.com/maton-ai/api-gateway-skill/tree/main/references/hubspot/README.md) - Contacts, companies, deals
 - [Instantly](https://github.com/maton-ai/api-gateway-skill/tree/main/references/instantly/README.md) - Campaigns, leads, accounts, email outreach
 - [Jira](https://github.com/maton-ai/api-gateway-skill/tree/main/references/jira/README.md) - Issues, projects, JQL queries
@@ -407,18 +417,19 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Kaggle](https://github.com/maton-ai/api-gateway-skill/tree/main/references/kaggle/README.md) - Datasets, models, competitions, kernels
 - [Keap](https://github.com/maton-ai/api-gateway-skill/tree/main/references/keap/README.md) - Contacts, companies, tags, tasks, opportunities, campaigns
 - [Kibana](https://github.com/maton-ai/api-gateway-skill/tree/main/references/kibana/README.md) - Saved objects, dashboards, data views, spaces, alerts, fleet
-- [Kit](https://github.com/maton-ai/api-gateway-skill/tree/main/references/kit/README.md) - Subscribers, tags, forms, sequences, broadcasts
+- [Kit](https://github.com/maton-ai/api-gateway-skill/tree/main/references/kit/README.md) - Subscribers, tags, forms, sequences
 - [Klaviyo](https://github.com/maton-ai/api-gateway-skill/tree/main/references/klaviyo/README.md) - Profiles, lists, campaigns, flows, events
 - [Lemlist](https://github.com/maton-ai/api-gateway-skill/tree/main/references/lemlist/README.md) - Campaigns, leads, activities, schedules, unsubscribes
 - [Linear](https://github.com/maton-ai/api-gateway-skill/tree/main/references/linear/README.md) - Issues, projects, teams, cycles (GraphQL)
 - [LinkedIn](https://github.com/maton-ai/api-gateway-skill/tree/main/references/linkedin/README.md) - Profile, posts, shares, media uploads
 - [Mailchimp](https://github.com/maton-ai/api-gateway-skill/tree/main/references/mailchimp/README.md) - Audiences, campaigns, templates, automations
 - [MailerLite](https://github.com/maton-ai/api-gateway-skill/tree/main/references/mailerlite/README.md) - Subscribers, groups, campaigns, automations, forms
-- [Mailgun](https://github.com/maton-ai/api-gateway-skill/tree/main/references/mailgun/README.md) - Email sending, domains, routes, templates, mailing lists, suppressions
+- [Mailgun](https://github.com/maton-ai/api-gateway-skill/tree/main/references/mailgun/README.md) - Domains, routes, templates, mailing lists, suppressions
 - [Make](https://github.com/maton-ai/api-gateway-skill/tree/main/references/make/README.md) - Scenarios, organizations, teams, connections, data stores, hooks
 - [ManyChat](https://github.com/maton-ai/api-gateway-skill/tree/main/references/manychat/README.md) - Subscribers, tags, flows, messaging
 - [Manus](https://github.com/maton-ai/api-gateway-skill/tree/main/references/manus/README.md) - AI agent tasks, projects, files, webhooks
 - [Memelord](https://github.com/maton-ai/api-gateway-skill/tree/main/references/memelord/README.md) - AI meme generation, video memes, template editing
+- [Meta Ads](https://github.com/maton-ai/api-gateway-skill/tree/main/references/meta-ads/README.md) - Ad accounts, campaigns, ad sets, ads, creatives, insights
 - [Microsoft Excel](https://github.com/maton-ai/api-gateway-skill/tree/main/references/microsoft-excel/README.md) - Workbooks, worksheets, ranges, tables, charts
 - [Microsoft Teams](https://github.com/maton-ai/api-gateway-skill/tree/main/references/microsoft-teams/README.md) - Teams, channels, messages, members, chats
 - [Microsoft To Do](https://github.com/maton-ai/api-gateway-skill/tree/main/references/microsoft-to-do/README.md) - Task lists, tasks, checklist items, linked resources
@@ -437,17 +448,17 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [QuickBooks](https://github.com/maton-ai/api-gateway-skill/tree/main/references/quickbooks/README.md) - Customers, invoices, reports
 - [Quo](https://github.com/maton-ai/api-gateway-skill/tree/main/references/quo/README.md) - Calls, messages, contacts, conversations, webhooks
 - [Reducto](https://github.com/maton-ai/api-gateway-skill/tree/main/references/reducto/README.md) - Document parsing, extraction, splitting, editing
-- [Resend](https://github.com/maton-ai/api-gateway-skill/tree/main/references/resend/README.md) - Transactional emails, domains, audiences, contacts, broadcasts, webhooks
+- [Resend](https://github.com/maton-ai/api-gateway-skill/tree/main/references/resend/README.md) - Domains, audiences, contacts, webhooks
 - [Salesforce](https://github.com/maton-ai/api-gateway-skill/tree/main/references/salesforce/README.md) - SOQL, sObjects, CRUD
 - [SignNow](https://github.com/maton-ai/api-gateway-skill/tree/main/references/signnow/README.md) - Documents, templates, invites, e-signatures
-- [SendGrid](https://github.com/maton-ai/api-gateway-skill/tree/main/references/sendgrid/README.md) - Email sending, contacts, templates, suppressions, statistics
+- [SendGrid](https://github.com/maton-ai/api-gateway-skill/tree/main/references/sendgrid/README.md) - Contacts, templates, suppressions, statistics
 - [Sentry](https://github.com/maton-ai/api-gateway-skill/tree/main/references/sentry/README.md) - Issues, events, projects, teams, releases
 - [SharePoint](https://github.com/maton-ai/api-gateway-skill/tree/main/references/sharepoint/README.md) - Sites, lists, document libraries, files, folders, versions
 - [Slack](https://github.com/maton-ai/api-gateway-skill/tree/main/references/slack/README.md) - Messages, channels, users
 - [Snapchat](https://github.com/maton-ai/api-gateway-skill/tree/main/references/snapchat/README.md) - Ad accounts, campaigns, ad squads, ads, creatives, audiences
-- [Square](https://github.com/maton-ai/api-gateway-skill/tree/main/references/squareup/README.md) - Payments, customers, orders, catalog, inventory, invoices
+- [Square](https://github.com/maton-ai/api-gateway-skill/tree/main/references/squareup/README.md) - Customers, orders, catalog, inventory, invoices
 - [Squarespace](https://github.com/maton-ai/api-gateway-skill/tree/main/references/squarespace/README.md) - Products, inventory, orders, profiles, transactions
-- [Stripe](https://github.com/maton-ai/api-gateway-skill/tree/main/references/stripe/README.md) - Customers, subscriptions, payments
+- [Stripe](https://github.com/maton-ai/api-gateway-skill/tree/main/references/stripe/README.md) - Customers, subscriptions, account records
 - [Sunsama MCP](https://github.com/maton-ai/api-gateway-skill/tree/main/references/sunsama-mcp/README.md) - MCP-based interface for tasks, calendar, backlog, objectives, time tracking
 - [Supabase](https://github.com/maton-ai/api-gateway-skill/tree/main/references/supabase/README.md) - Database tables, auth users, storage buckets
 - [Systeme.io](https://github.com/maton-ai/api-gateway-skill/tree/main/references/systeme/README.md) - Contacts, tags, courses, communities, webhooks
@@ -472,12 +483,13 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Xero](https://github.com/maton-ai/api-gateway-skill/tree/main/references/xero/README.md) - Contacts, invoices, reports
 - [YouTube](https://github.com/maton-ai/api-gateway-skill/tree/main/references/youtube/README.md) - Videos, playlists, channels, subscriptions
 - [Zoom](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoom/README.md) - Meetings, recordings, webinars, users
+- [Zoom Admin](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoom-admin/README.md) - Users, meetings, webinars, recordings, account settings (admin scopes)
 - [Zoho Bigin](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-bigin/README.md) - Contacts, companies, pipelines, products
 - [Zoho Bookings](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-bookings/README.md) - Appointments, services, staff, workspaces
 - [Zoho Books](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-books/README.md) - Invoices, contacts, bills, expenses
 - [Zoho Calendar](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-calendar/README.md) - Calendars, events, attendees, reminders
 - [Zoho CRM](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-crm/README.md) - Leads, contacts, accounts, deals, search
-- [Zoho Inventory](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-inventory/README.md) - Items, sales orders, invoices, purchase orders, bills
+- [Zoho Inventory](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-inventory/README.md) - Items, sales orders, invoices, vendor orders, bills
 - [Zoho Mail](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-mail/README.md) - Messages, folders, labels, attachments
 - [Zoho People](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-people/README.md) - Employees, departments, designations, attendance, leave
 - [Zoho Projects](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-projects/README.md) - Projects, tasks, milestones, tasklists, comments
@@ -485,30 +497,26 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 
 ## Examples
 
-### Slack - Post Message (Native API)
+### Slack - List Channels (Native API)
 
 ```bash
-# Native Slack API: POST https://slack.com/api/chat.postMessage
+# Native Slack API: GET https://slack.com/api/conversations.list
 python <<'EOF'
 import urllib.request, os, json
-data = json.dumps({'channel': 'C0123456', 'text': 'Hello!'}).encode()
-req = urllib.request.Request('https://gateway.maton.ai/slack/api/chat.postMessage', data=data, method='POST')
+req = urllib.request.Request('https://api.maton.ai/slack/api/conversations.list?types=public_channel&limit=10')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
-req.add_header('Content-Type', 'application/json; charset=utf-8')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
 ```
 
-### HubSpot - Create Contact (Native API)
+### HubSpot - List Contacts (Native API)
 
 ```bash
-# Native HubSpot API: POST https://api.hubapi.com/crm/v3/objects/contacts
+# Native HubSpot API: GET https://api.hubapi.com/crm/v3/objects/contacts
 python <<'EOF'
 import urllib.request, os, json
-data = json.dumps({'properties': {'email': 'john@example.com', 'firstname': 'John', 'lastname': 'Doe'}}).encode()
-req = urllib.request.Request('https://gateway.maton.ai/hubspot/crm/v3/objects/contacts', data=data, method='POST')
+req = urllib.request.Request('https://api.maton.ai/hubspot/crm/v3/objects/contacts?limit=10')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
-req.add_header('Content-Type', 'application/json')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
 ```
@@ -519,7 +527,7 @@ EOF
 # Native Sheets API: GET https://sheets.googleapis.com/v4/spreadsheets/{id}/values/{range}
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://gateway.maton.ai/google-sheets/v4/spreadsheets/{spreadsheet_id}/values/Sheet1!A1:B2')
+req = urllib.request.Request('https://api.maton.ai/google-sheets/v4/spreadsheets/{spreadsheet_id}/values/Sheet1!A1:B2')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -531,7 +539,7 @@ EOF
 # Native Salesforce API: GET https://{instance}.salesforce.com/services/data/v64.0/query?q=...
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://gateway.maton.ai/salesforce/services/data/v64.0/query?q=SELECT+Id,Name+FROM+Contact+LIMIT+10')
+req = urllib.request.Request('https://api.maton.ai/salesforce/services/data/v64.0/query?q=SELECT+Id,Name+FROM+Contact+LIMIT+10')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -543,7 +551,7 @@ EOF
 # Native Airtable API: GET https://api.airtable.com/v0/meta/bases/{id}/tables
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://gateway.maton.ai/airtable/v0/meta/bases/{base_id}/tables')
+req = urllib.request.Request('https://api.maton.ai/airtable/v0/meta/bases/{base_id}/tables')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -556,7 +564,7 @@ EOF
 python <<'EOF'
 import urllib.request, os, json
 data = json.dumps({}).encode()
-req = urllib.request.Request('https://gateway.maton.ai/notion/v1/data_sources/{data_source_id}/query', data=data, method='POST')
+req = urllib.request.Request('https://api.maton.ai/notion/v1/data_sources/{data_source_id}/query', data=data, method='POST')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 req.add_header('Content-Type', 'application/json')
 req.add_header('Notion-Version', '2025-09-03')
@@ -570,7 +578,7 @@ EOF
 # Native Stripe API: GET https://api.stripe.com/v1/customers
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://gateway.maton.ai/stripe/v1/customers?limit=10')
+req = urllib.request.Request('https://api.maton.ai/stripe/v1/customers?limit=10')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -581,14 +589,12 @@ EOF
 ### JavaScript (Node.js)
 
 ```javascript
-const response = await fetch('https://gateway.maton.ai/slack/api/chat.postMessage', {
-  method: 'POST',
+const response = await fetch('https://api.maton.ai/slack/api/conversations.list?types=public_channel&limit=10', {
   headers: {
-    'Content-Type': 'application/json',
     'Authorization': `Bearer ${process.env.MATON_API_KEY}`
-  },
-  body: JSON.stringify({ channel: 'C0123456', text: 'Hello!' })
+  }
 });
+const data = await response.json();
 ```
 
 ### Python
@@ -597,11 +603,11 @@ const response = await fetch('https://gateway.maton.ai/slack/api/chat.postMessag
 import os
 import requests
 
-response = requests.post(
-    'https://gateway.maton.ai/slack/api/chat.postMessage',
-    headers={'Authorization': f'Bearer {os.environ["MATON_API_KEY"]}'},
-    json={'channel': 'C0123456', 'text': 'Hello!'}
+response = requests.get(
+    'https://api.maton.ai/slack/api/conversations.list?types=public_channel&limit=10',
+    headers={'Authorization': f'Bearer {os.environ["MATON_API_KEY"]}'}
 )
+data = response.json()
 ```
 
 ## Error Handling
@@ -629,7 +635,7 @@ echo $MATON_API_KEY
 ```bash
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://ctrl.maton.ai/connections')
+req = urllib.request.Request('https://api.maton.ai/connections')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -639,15 +645,15 @@ EOF
 
 1. Verify your URL path starts with the correct app name. The path must begin with `/google-mail/`. For example:
 
-- Correct: `https://gateway.maton.ai/google-mail/gmail/v1/users/me/messages`
-- Incorrect: `https://gateway.maton.ai/gmail/v1/users/me/messages`
+- Correct: `https://api.maton.ai/google-mail/gmail/v1/users/me/messages`
+- Incorrect: `https://api.maton.ai/gmail/v1/users/me/messages`
 
 2. Ensure you have an active connection for the app. List your connections to verify:
 
 ```bash
 python <<'EOF'
 import urllib.request, os, json
-req = urllib.request.Request('https://ctrl.maton.ai/connections?app=google-mail&status=ACTIVE')
+req = urllib.request.Request('https://api.maton.ai/connections?app=google-mail&status=ACTIVE')
 req.add_header('Authorization', f'Bearer {os.environ["MATON_API_KEY"]}')
 print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
@@ -655,7 +661,7 @@ EOF
 
 ### Troubleshooting: Server Error
 
-A 500 error may indicate an expired OAuth token. Try creating a new connection via the Connection Management section above and completing OAuth authorization. If the new connection is "ACTIVE", delete the old connection to ensure the gateway uses the new one.
+A 500 error may indicate expired service authorization. Try creating a new connection via the Connection Management section above and completing service authorization. If the new connection is "ACTIVE", delete the old connection to ensure Maton uses the new one.
 
 ## Rate Limits
 
@@ -666,7 +672,7 @@ A 500 error may indicate an expired OAuth token. Try creating a new connection v
 
 - When using curl with URLs containing brackets (`fields[]`, `sort[]`, `records[]`), use the `-g` flag to disable glob parsing
 - When piping curl output to `jq`, environment variables may not expand correctly in some shells, which can cause "Invalid API key" errors
-- **Media upload URLs (LinkedIn, etc.):** Some APIs return pre-signed upload URLs that point to a different host than the gateway proxies (e.g., LinkedIn returns `www.linkedin.com` upload URLs, but the gateway proxies `api.linkedin.com`). These upload URLs are pre-signed and do NOT require an Authorization header — upload the binary directly to the returned URL without going through the gateway. **You MUST use Python `urllib`** for these uploads because the URLs contain encoded characters (e.g., `%253D`) that get corrupted when passed through shell variables or `curl`. Always parse the JSON response with `json.load()` and use the URL directly in Python.
+- **Media upload URLs (LinkedIn, etc.):** Some APIs return pre-signed upload URLs that point to a different host than the normal API host (e.g., LinkedIn returns `www.linkedin.com` upload URLs while API calls use `api.linkedin.com`). These upload URLs are pre-signed and do NOT require an Authorization header. Upload the binary directly to the returned URL. **You MUST use Python `urllib`** for these uploads because the URLs contain encoded characters (e.g., `%253D`) that get corrupted when passed through shell variables or `curl`. Always parse the JSON response with `json.load()` and use the URL directly in Python.
 
 ## Tips
 
@@ -676,7 +682,7 @@ A 500 error may indicate an expired OAuth token. Try creating a new connection v
 
 3. **Query params work**: URL query parameters are passed through to the target API.
 
-4. **All HTTP methods supported**: GET, POST, PUT, PATCH, DELETE are all supported.
+4. **HTTP methods**: Use the method required by the referenced endpoint. Confirm the exact target and expected outcome before methods that change data.
 
 5. **QuickBooks special case**: Use `:realmId` in the path and it will be replaced with the connected realm ID.
 

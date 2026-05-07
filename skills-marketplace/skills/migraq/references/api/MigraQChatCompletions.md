@@ -2,23 +2,36 @@
 
 腾讯云迁移服务专家对话接口（SSE 流式输出），支持云资源扫描、迁移方案规划、目标云选型推荐、TCO 分析、迁移工具选择等全流程迁移问答。
 
+## 调用模式
+
+| 模式 | 适用场景 | 是否需要 AK/SK | 命令 |
+|------|----------|----------------|------|
+| **免鉴权** | 售前流程（扫描、推荐、TCO、评估等） | ❌ 不需要 | `--no-auth` |
+| **鉴权** | 迁移执行、集群管理 | ✅ 需要 | 默认 |
+
 ## 参数
 
 | 参数 | 必选 | 类型 | 描述 |
 |------|------|------|------|
 | Input | 是 | String | 用户问题，如 `阿里云50台ECS如何迁移到腾讯云` |
 | Stream | 是 | Boolean | 固定值 `true`（SSE 流式输出） |
-| SessionKey | 是 | String | 会话 ID（UUID v4）。首次调用由脚本自动生成；多轮对话时传入上次返回的 `session_id`，服务端据此维护独立的对话上下文 |
+| SessionKey | 是 | String | 会话 ID（UUID v4）。首次调用由脚本自动生成；多轮对话时传入上次返回的 `session_id` |
 
 ## 鉴权
 
-使用腾讯云 AK/SK 鉴权：`Authorization: Bearer <TENCENTCLOUD_SECRET_KEY>`
+- **免鉴权模式**：无需认证头，直接调用免鉴权 endpoint
+- **鉴权模式**：使用腾讯云 TC3-HMAC-SHA256 签名（需要 `TENCENTCLOUD_SECRET_ID` + `TENCENTCLOUD_SECRET_KEY`）
 
 ## 调用示例
 
 ```bash
-python3 {baseDir}/scripts/migrateq_sse_api.py '阿里云50台ECS如何迁移？'
-python3 {baseDir}/scripts/migrateq_sse_api.py '详细说说 go2tencentcloud 步骤' '550e8400-e29b-41d4-a716-446655440000'
+# 免鉴权（售前流程，默认推荐）
+python3 {baseDir}/scripts/migrateq_sse_api.py --no-auth '阿里云50台ECS如何迁移？'
+python3 {baseDir}/scripts/migrateq_sse_api.py --no-auth '帮我做TCO分析' '550e8400-e29b-41d4-a716-446655440000'
+
+# 鉴权（迁移执行、集群管理）
+python3 {baseDir}/scripts/migrateq_sse_api.py '帮我执行迁移任务'
+python3 {baseDir}/scripts/migrateq_sse_api.py '创建迁移集群' '550e8400-e29b-41d4-a716-446655440000'
 ```
 
 ## 返回格式（脚本输出）
@@ -83,16 +96,13 @@ data: {"type":"message.completed","reply":"## 迁移方案\n...","usage":{"promp
 
 ## Session 管理
 
-**服务端按 `SessionKey` 隔离对话上下文，当前对话中 SessionKey 必须保持不变。**
+**免鉴权和鉴权模式共享同一个 SessionKey，保证对话上下文连续。**
 
 | 场景 | 处理方式 |
 |------|---------|
-| 首次对话 | 不传 session_id，脚本自动生成 UUID v4 并通过 `SessionKey` 发送 |
-| 同一对话追问 | **必须**沿用上次返回的 session_id，通过 `SessionKey` 发送 |
-| 用户要求新对话 | 不传 session_id，脚本重新生成新 UUID，服务端创建独立上下文 |
-
-> `SessionKey` 通过请求体传入 Gateway，服务端按此字段维护独立的多轮对话上下文。
-> `session_id` 完全由客户端生成和维护，返回结果中的 `session_id` 就是客户端传入的值。
+| 首次对话 | 不传 session_id，脚本自动生成 UUID v4 |
+| 同一对话追问 | **必须**沿用上次返回的 session_id |
+| 用户要求新对话 | 不传 session_id，脚本重新生成新 UUID |
 
 ## 清除会话
 
@@ -103,12 +113,25 @@ python3 {baseDir}/scripts/migrateq_sse_api.py --clear-session
 ## 展示规则
 
 - `content` 为 Markdown 格式，可直接展示给用户
-- 若 `success: false`，向用户说明服务暂时不可用，并提示检查环境配置
+- 若 `success: false`，按 SKILL.md §七 失败话术模板回应
 
 ## 常见错误码
 
 | 错误码 | 含义 | 处理方式 |
 |--------|------|---------|
-| `NetworkError` | 无法连接 Gateway | 检查 Gateway 地址和网络 |
-| `HTTPError` | Gateway 返回 HTTP 错误 | 检查 TENCENTCLOUD_SECRET_KEY 和 Gateway 状态 |
+| `NetworkError` | 无法连接 API | 检查网络连接 |
+| `HTTPError` | API 返回 HTTP 错误 | 检查 API 状态 |
+| `AuthError` | 鉴权失败（仅鉴权模式） | 检查 AK/SK 配置 |
+| `StreamError` | SSE 流中断 | 可重试 |
 | `MissingParameter` | 脚本调用缺少参数 | 检查调用方式 |
+
+## 环境变量
+
+| 变量 | 必填 | 说明 |
+|------|------|------|
+| `TENCENTCLOUD_SECRET_ID` | 鉴权模式必填 | 腾讯云 SecretId |
+| `TENCENTCLOUD_SECRET_KEY` | 鉴权模式必填 | 腾讯云 SecretKey |
+| `CMG_REGION` | 可选 | 地域，默认 ap-shanghai |
+| `CMG_NO_AUTH_HOST` | 可选 | 免鉴权 endpoint host，默认 msp.cloud.tencent.com |
+| `CMG_NO_AUTH_PATH` | 可选 | 免鉴权 endpoint path，默认 /open/chat |
+| `CMG_NO_AUTH_SCHEME` | 可选 | 免鉴权 endpoint scheme，默认 https |

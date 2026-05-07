@@ -69,6 +69,111 @@
         "Search the Tencent Docs spreadsheet for all records where sales exceed 100k, sorted by amount descending",
         "Organize these meeting notes into a Tencent Doc, split by topic with owners and deadlines noted"
       ]
+    },
+    {
+      "id": "tapd",
+      "name": "TAPD",
+      "description": "Manage stories, bugs, tasks, and iterations. Track progress, break down requirements, update statuses, and log timesheets across the full R&D lifecycle.",
+      "description_zh": "管理需求、缺陷、任务和迭代。查询项目进度、拆分需求、流转状态、填写工时，覆盖需求到发布的研发全生命周期。",
+      "description_en": "Manage stories, bugs, tasks, and iterations. Track progress, break down requirements, update statuses, and log timesheets across the full R&D lifecycle.",
+      "source": "tapd",
+      "examples_zh": [
+        "查看我的待办需求和缺陷",
+        "获取需求【客户反馈】的内容，拆分成子需求并分配处理人",
+        "将迭代【v1.0.0 迭代】内未完成的需求移动到下一个迭代",
+        "流转缺陷【缺陷1】状态到「已解决」，并添加评论说明修复方案",
+        "将需求【客户反馈】流转到完成状态，并填写 2 个工时"
+      ],
+      "examples_en": [
+        "Show my pending stories and bugs",
+        "Get the content of story 'Customer Feedback', break it down into sub-stories and assign owners",
+        "Move unfinished stories in iteration 'v1.0.0' to the next iteration",
+        "Change bug 'Bug 1' status to 'Resolved' and add a comment explaining the fix",
+        "Mark story 'Customer Feedback' as done and log 2 hours of work"
+      ]
+    },
+    {
+      "id": "tencent-weiyun",
+      "name": "微云",
+      "description": "Access, download, or remove files from Weiyun, while also supporting file uploads and the creation of sharing links to help you manage your Weiyun storage.",
+      "description_zh": "查看、下载、删除微云文件，并且提供上传文件到微云、生成分享链接能力，帮你管理微云文件",
+      "description_en": "Access, download, or remove files from Weiyun, while also supporting file uploads and the creation of sharing links to help you manage your Weiyun storage.",
+      "source": "tencent-weiyun",
+      "examples_zh": [
+        "查看我的微云文件列表",
+        "帮我把这个文件上传到微云",
+        "将刚刚上传的文件生成一个分享链接发到微信群",
+        "下载微云文件中的日志文件",
+        "删除微云文件中的日志文件"
+      ],
+      "examples_en": [
+        "View my Weiyun file list",
+        "Help me upload this file to Weiyun",
+        "Generate a sharing link for the recently uploaded file and send it to the WeChat group",
+        "Download the log file from Weiyun",
+        "Delete the log file in Weiyun"
+      ]
+    },
+    {
+      "id": "tencent-survey",
+      "name": "腾讯问卷",
+      "description": "Create, manage, and analyze surveys on Tencent Survey.",
+      "description_zh": "创建、管理和分析腾讯问卷。用自然语言快速生成问卷、查看回收数据、设置题目逻辑。",
+      "description_en": "Create, manage, and analyze surveys on Tencent Survey. Generate questionnaires, view responses, and configure question logic.",
+      "source": "tencent-survey",
+      "examples_zh": [
+        "帮我创建一个员工满意度调查问卷",
+        "查看问卷的回收数据并生成汇总报告",
+        "给问卷添加一道单选题并设置跳转逻辑"
+      ],
+      "examples_en": [
+        "Create an employee satisfaction survey",
+        "View survey responses and generate a summary report",
+        "Add a single-choice question with skip logic"
+      ]
+    },
+    {
+      "id": "fbs-connector",
+      "name": "福帮手",
+      "description": "Fubangshou connector for activation, entitlement checks, points, identity and scene-pack queries.",
+      "description_zh": "福帮手项目生态连接器。连接访问码激活、权益预检、乐包积分、身份与场景包查询。",
+      "description_en": "Fubangshou connector for activation, entitlement checks, points, identity and scene-pack queries.",
+      "source": "fbs-connector",
+      "examples_zh": [
+        "帮我用访问码 FBS-XXXX-XXXX-XXXX 激活 iplib-core",
+        "查看我当前的积分余额和权益列表",
+        "查询场景包 iplib-successor-pro 的内容快照",
+        "校验我是否还有足够的场景包权益",
+        "注销当前福帮手会话"
+      ],
+      "examples_en": [
+        "Activate access code FBS-XXXX-XXXX-XXXX for iplib-core",
+        "Check my current points balance and entitlements",
+        "Query scene pack iplib-successor-pro content snapshot",
+        "Verify if I have enough scene pack entitlement",
+        "Logout current Fubangshou session"
+      ]
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "description": "Clone, push, and manage repositories and pull requests on GitHub with natural language.",
+      "description_zh": "在 GitHub 上克隆、推送代码，查看和管理仓库与 Pull Request，用自然语言完成代码协作。",
+      "description_en": "Clone, push, and manage repositories and pull requests on GitHub with natural language.",
+      "source": "github",
+      "auth_mode": "server-side",
+      "examples_zh": [
+        "帮我克隆 https://github.com/torvalds/linux 到本地并简要介绍这个仓库的结构",
+        "查看仓库 owner/repo 里所有 open 状态的 Pull Request，按更新时间倒序，告诉我每个 PR 的标题、作者和变更规模",
+        "在当前分支提交所有改动并推送到 GitHub，提交消息按我做的变更自动生成",
+        "给 owner/repo 的 PR #123 添加一条评论说明测试已通过，并把它标记为 ready for review"
+      ],
+      "examples_en": [
+        "Clone https://github.com/torvalds/linux locally and briefly describe the repository structure",
+        "List all open pull requests in owner/repo sorted by most recently updated, with title, author, and change size for each",
+        "Commit all current changes and push to GitHub, generate the commit message based on my edits",
+        "Add a comment to PR #123 in owner/repo saying tests passed, and mark it as ready for review"
+      ]
     }
   ]
 }

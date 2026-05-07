@@ -1,0 +1,9 @@
+{
+  "name": "腾讯技术公益智能助手",
+  "slug": "tencent-ssv-techforgood",
+  "version": "1.3.13",
+  "installedAt": 1778038703208,
+  "source": "marketplace",
+  "iconSource": "tencent-ssv-techforgood",
+  "preinstalledTemplate": true
+}

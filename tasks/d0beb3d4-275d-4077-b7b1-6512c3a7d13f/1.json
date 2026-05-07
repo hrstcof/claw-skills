@@ -1,0 +1,9 @@
+{
+  "subject": "修正5个自动化任务的RRULE时区",
+  "description": "将所有自动化任务的BYHOUR从北京时间换算为UTC（减8小时），确保按预期时间执行",
+  "activeForm": "修正自动化任务时区设置",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1778031397490,
+  "updatedAt": 1778031455927
+}

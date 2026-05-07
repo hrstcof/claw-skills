@@ -1,0 +1,9 @@
+{
+  "subject": "编写 Markdown 转 PDF 的 Python 脚本",
+  "description": "编写 Python 脚本，实现：1) 自定义封面页（标题+作者+日期）2) 自动生成目录 3) 代码块语法高亮 4) 表格交替行底色 5) 页脚显示页码",
+  "activeForm": "编写转换脚本",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1777532160622,
+  "updatedAt": 1777532294914
+}

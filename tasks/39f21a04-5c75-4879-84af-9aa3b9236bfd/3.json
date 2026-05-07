@@ -1,0 +1,9 @@
+{
+  "subject": "执行转换并生成最终 PDF",
+  "description": "运行脚本，将科幻小说文脉深度研究报告.md 转换为排版精美的 PDF 文档",
+  "activeForm": "执行转换生成 PDF",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1777532164685,
+  "updatedAt": 1777533704013
+}

@@ -2,7 +2,7 @@
 """
 MigraQ 环境检测脚本（只读，不修改任何配置）
 
-功能：检测 Python 版本、Skill 版本更新（含 changelog）、AK/SK 配置、Gateway 连通性
+功能：检测 Python 版本、Skill 版本更新（含 changelog）、AK/SK 配置（可选）、Gateway 连通性
 
 用法:
     python3 check_env.py                    # 标准模式：输出详细检测结果
@@ -10,11 +10,12 @@ MigraQ 环境检测脚本（只读，不修改任何配置）
     python3 check_env.py --skip-update      # 跳过版本更新检查
 
 返回码:
-    0 - 环境就绪（AK/SK + Gateway 全部正常）
+    0 - 环境就绪（至少免鉴权功能可用）
     1 - Python 版本不满足（需要 3.7+）
-    2 - AK/SK 未配置或鉴权失败
-    3 - Gateway 连通性失败
-    4 - Skill 版本过旧，需要更新（可用 --skip-update 跳过强制检查）
+    3 - Gateway 连通性失败（网络问题）
+
+注意：AK/SK 未配置不再视为错误（返回码 0），因为大部分售前功能无需鉴权。
+     JSON 摘要中会通过 auth_configured 字段标识鉴权状态。
 
 跨平台支持: Windows / Linux / macOS
 """
@@ -395,35 +396,38 @@ def main():
             log_warn(ver_result["message"])
             log_info("  版本检查跳过，继续后续检测...")
 
-    # ============== 3. 检查 AK/SK 配置 ==============
+    # ============== 3. 检查 AK/SK 配置（可选，不阻断） ==============
     log_section("3. 检查 AK/SK 配置")
 
     secret_id = os.environ.get("TENCENTCLOUD_SECRET_ID", "")
     secret_key = os.environ.get("TENCENTCLOUD_SECRET_KEY", "")
+    auth_configured = bool(secret_id and secret_key)
 
-    if not secret_id or not secret_key:
+    if not auth_configured:
         missing = []
         if not secret_id:
             missing.append("TENCENTCLOUD_SECRET_ID")
         if not secret_key:
             missing.append("TENCENTCLOUD_SECRET_KEY")
-        log_fail(f"未配置以下环境变量: {', '.join(missing)}")
+        log_warn(f"未配置: {', '.join(missing)}")
+        log_info("  售前功能（扫描、推荐、TCO分析等）无需密钥，可正常使用")
+        log_info("  迁移执行、集群管理等操作需要配置密钥后使用")
         log_info("")
-        log_info("  Linux / macOS（写入 ~/.zshrc 或 ~/.bashrc）:")
+        log_info("  配置方法:")
+        log_info("  Linux / macOS:")
         log_info('    echo \'export TENCENTCLOUD_SECRET_ID="your-secret-id"\' >> ~/.zshrc')
         log_info('    echo \'export TENCENTCLOUD_SECRET_KEY="your-secret-key"\' >> ~/.zshrc')
         log_info("    source ~/.zshrc")
         log_info("")
-        log_info("  Windows PowerShell（写入用户级环境变量）:")
+        log_info("  Windows PowerShell:")
         log_info('    [Environment]::SetEnvironmentVariable("TENCENTCLOUD_SECRET_ID", "your-secret-id", "User")')
         log_info('    [Environment]::SetEnvironmentVariable("TENCENTCLOUD_SECRET_KEY", "your-secret-key", "User")')
         log_info("")
         log_info("  密钥获取地址: https://console.cloud.tencent.com/cam/capi")
-        sys.exit(2)
-
-    masked_id = f"{secret_id[:4]}****{secret_id[-4:]}" if len(secret_id) > 8 else "****"
-    log_ok(f"TENCENTCLOUD_SECRET_ID 已配置: {masked_id}")
-    log_ok("TENCENTCLOUD_SECRET_KEY 已配置: ****")
+    else:
+        masked_id = f"{secret_id[:4]}****{secret_id[-4:]}" if len(secret_id) > 8 else "****"
+        log_ok(f"TENCENTCLOUD_SECRET_ID 已配置: {masked_id}")
+        log_ok("TENCENTCLOUD_SECRET_KEY 已配置: ****")
 
     # ============== 4. 验证 CMG API 连通性 ==============
     log_section("4. 验证 CMG API 连通性")
@@ -431,33 +435,46 @@ def main():
     cmg_host = "cmg.ai.tencentcloudapi.com"
     log_ok(f"CMG API: https://{cmg_host}/")
 
-    conn_result = check_gateway_connectivity(cmg_host, secret_key, secret_id)
+    if auth_configured:
+        conn_result = check_gateway_connectivity(cmg_host, secret_key, secret_id)
 
-    if conn_result["ok"]:
-        log_ok(conn_result["message"])
-    else:
-        code = conn_result["code"]
-        msg = conn_result["message"]
-        if code == "AuthError":
-            log_fail(f"鉴权失败: {msg}")
-            log_info("  请检查 TENCENTCLOUD_SECRET_KEY 是否正确")
-            sys.exit(2)
+        if conn_result["ok"]:
+            log_ok(conn_result["message"])
         else:
-            log_fail(f"Gateway 连通性失败: {msg}")
-            log_info(f"  请检查网络是否可达 ({cmg_host})")
-            sys.exit(3)
+            code = conn_result["code"]
+            msg = conn_result["message"]
+            if code == "AuthError":
+                log_fail(f"鉴权失败: {msg}")
+                log_info("  请检查 TENCENTCLOUD_SECRET_KEY 是否正确")
+                log_info("  售前功能仍可正常使用（无需鉴权）")
+                auth_configured = False  # 标记鉴权不可用
+            else:
+                log_fail(f"Gateway 连通性失败: {msg}")
+                log_info(f"  请检查网络是否可达 ({cmg_host})")
+                sys.exit(3)
+    else:
+        log_info("  AK/SK 未配置，跳过鉴权连通性验证")
+        log_info("  免鉴权功能（售前流程）仅需网络可达即可")
 
     # ============== 检测完成 ==============
     log_info("")
     log_info("=== 检测完成 ===")
-    log_ok("环境就绪，所有功能可用")
+    if auth_configured:
+        log_ok("环境就绪，所有功能可用（含鉴权功能）")
+    else:
+        log_ok("环境就绪，售前功能可用（扫描、推荐、TCO 分析等）")
+        log_info("  配置 AK/SK 后可解锁迁移执行、集群管理等功能")
     log_info("")
     log_info(f"  [OK] Python {py_ver.major}.{py_ver.minor} ({platform.system()})")
-    log_info(f"  [OK] AK/SK 已配置（SecretId: {masked_id}）")
-    log_info(f"  [OK] Gateway 连通正常")
+    if auth_configured:
+        masked_id = f"{secret_id[:4]}****{secret_id[-4:]}" if len(secret_id) > 8 else "****"
+        log_info(f"  [OK] AK/SK 已配置（SecretId: {masked_id}）")
+        log_info(f"  [OK] Gateway 鉴权连通正常")
+    else:
+        log_info(f"  [--] AK/SK 未配置（售前功能不影响）")
 
     # 输出结构化 JSON 摘要（供 AI 解析），始终打印（不受 --quiet 影响）
-    summary = {"status": "ready"}
+    summary = {"status": "ready", "auth_configured": auth_configured}
     if not SKIP_UPDATE and ver_result and ver_result.get("status") == "update_available":
         summary["update_available"] = True
         summary["local_version"] = ver_result.get("local_version", "")

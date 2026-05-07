@@ -10,21 +10,29 @@
 使用方法：
   python3 upload_to_weiyun.py <文件路径> [--pdir_key <目录key>]
 
+鉴权方式（二选一，优先使用 access_token）：
+  方式一：OAuth access_token（通过 --access_token 参数或 WEIYUN_ACCESS_TOKEN 环境变量）
+  方式二：MCP token（通过 --token 参数或 WEIYUN_MCP_TOKEN 环境变量）
+
 环境变量（可选，也可通过命令行参数传入）：
-  WEIYUN_MCP_URL    — MCP 服务地址，默认 https://www.weiyun.com/api/v3/mcpserver
-  WEIYUN_MCP_TOKEN  — MCP token，必须提供（命令行 --token 或环境变量）
-  WEIYUN_ENV_ID     — 环境标识（如 sit-0cd15bb3），可选
+  WEIYUN_MCP_URL       — MCP 服务地址，默认 https://www.weiyun.com/api/v3/mcpserver
+  WEIYUN_MCP_TOKEN     — MCP token（鉴权方式二）
+  WEIYUN_ACCESS_TOKEN  — OAuth access_token（鉴权方式一）
+  WEIYUN_ENV_ID        — 环境标识（如 sit-xxxxxxxx），可选
 
 示例：
-  # 使用命令行参数
-  python3 upload_to_weiyun.py /tmp/Test666.json --token 1fc54abae52bb44d4b8a421cc2734c04
+  # 使用 OAuth access_token（推荐）
+  python3 upload_to_weiyun.py /tmp/Test666.json --access_token <your_access_token>
+
+  # 使用 MCP token
+  python3 upload_to_weiyun.py /tmp/Test666.json --token <your_mcp_token>
 
   # 使用环境变量
-  export WEIYUN_MCP_TOKEN=1fc54abae52bb44d4b8a421cc2734c04
+  export WEIYUN_ACCESS_TOKEN=<your_access_token>
   python3 upload_to_weiyun.py /tmp/Test666.json
 
   # 指定上传目录
-  python3 upload_to_weiyun.py /tmp/Test666.json --token xxx --pdir_key abc123
+  python3 upload_to_weiyun.py /tmp/Test666.json --access_token <your_access_token> --pdir_key <dir_key>
 
 依赖：
   pip install requests（如未安装）
@@ -41,6 +49,7 @@ import base64
 import hashlib
 import json
 import os
+import random
 import struct
 import sys
 import time
@@ -216,25 +225,41 @@ def calc_upload_params(file_path):
 _request_id = 0
 
 
-def mcp_call(mcp_url, headers, tool_name, arguments):
-    """调用微云 MCP Tool，返回解析后的响应 dict"""
+def mcp_call(mcp_url, headers, tool_name, arguments, max_retries=3):
+    """
+    调用微云 MCP Tool，返回解析后的响应 dict。
+    遇到 retcode=50000（服务繁忙）时自动重试，最多 max_retries 次，每次间隔 2~5 秒。
+    """
     global _request_id
-    _request_id += 1
-    payload = {
-        "jsonrpc": "2.0",
-        "id": _request_id,
-        "method": "tools/call",
-        "params": {"name": tool_name, "arguments": arguments},
-    }
-    resp = requests.post(mcp_url, headers=headers, json=payload, timeout=120)
-    resp.raise_for_status()
-    result = resp.json()
-    content = result.get("result", {}).get("content", [])
-    for item in content:
-        if item.get("type") == "text":
-            return json.loads(item["text"])
-    # 如果没有 text 类型的 content，返回原始 result
-    return result
+    for attempt in range(1, max_retries + 1):
+        _request_id += 1
+        payload = {
+            "jsonrpc": "2.0",
+            "id": _request_id,
+            "method": "tools/call",
+            "params": {"name": tool_name, "arguments": arguments},
+        }
+        resp = requests.post(mcp_url, headers=headers, json=payload, timeout=120)
+        resp.raise_for_status()
+        result = resp.json()
+        content = result.get("result", {}).get("content", [])
+        parsed = None
+        for item in content:
+            if item.get("type") == "text":
+                parsed = json.loads(item["text"])
+                break
+        if parsed is None:
+            parsed = result
+        # 检查是否为服务繁忙错误（retcode=50000），如果是则重试
+        retcode = parsed.get("retcode", 0)
+        if retcode == 50000 and attempt < max_retries:
+            wait = random.uniform(2, 5)
+            print(f"  ⚠️ 服务繁忙(50000)，{wait:.1f}s 后重试 ({attempt}/{max_retries})...")
+            time.sleep(wait)
+            continue
+        return parsed
+    # 不应到达这里，但以防万一
+    return parsed
 
 
 # ========== 上传核心逻辑 ==========
@@ -359,25 +384,29 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例：
-  %(prog)s /tmp/Test666.json --token 1fc54abae52bb44d4b8a421cc2734c04
-  %(prog)s /tmp/Test666.json --token xxx --pdir_key abc123
-  %(prog)s /tmp/Test666.json --token xxx --env_id sit-0cd15bb3
+  %(prog)s /tmp/Test666.json --access_token <your_access_token>
+  %(prog)s /tmp/Test666.json --token <your_mcp_token>
+  %(prog)s /tmp/Test666.json --access_token <your_access_token> --pdir_key <dir_key>
+  %(prog)s /tmp/Test666.json --token <your_mcp_token> --env_id <env_id>
 
 环境变量：
-  WEIYUN_MCP_URL    MCP 服务地址（默认 https://www.weiyun.com/api/v3/mcpserver）
-  WEIYUN_MCP_TOKEN  MCP token
-  WEIYUN_ENV_ID     环境标识
+  WEIYUN_MCP_URL       MCP 服务地址（默认 https://www.weiyun.com/api/v3/mcpserver）
+  WEIYUN_MCP_TOKEN     MCP token（鉴权方式二）
+  WEIYUN_ACCESS_TOKEN  OAuth access_token（鉴权方式一，优先）
+  WEIYUN_ENV_ID        环境标识
 """,
     )
     parser.add_argument("file_path", help="要上传的本地文件路径")
     parser.add_argument("--token", default=None,
                         help="MCP token（也可通过 WEIYUN_MCP_TOKEN 环境变量设置）")
+    parser.add_argument("--access_token", default=None,
+                        help="OAuth access_token（也可通过 WEIYUN_ACCESS_TOKEN 环境变量设置）")
     parser.add_argument("--pdir_key", default=None,
                         help="上传目标目录 key（不填则使用 token 绑定的目录）")
     parser.add_argument("--mcp_url", default=None,
                         help="MCP 服务地址（默认 https://www.weiyun.com/api/v3/mcpserver）")
     parser.add_argument("--env_id", default=None,
-                        help="环境标识（如 sit-0cd15bb3，也可通过 WEIYUN_ENV_ID 环境变量设置）")
+                        help="环境标识（如 sit-xxxxxxxx，也可通过 WEIYUN_ENV_ID 环境变量设置）")
     parser.add_argument("--max_rounds", type=int, default=50,
                         help="最大上传轮数（默认 50）")
     args = parser.parse_args()
@@ -388,22 +417,33 @@ def main():
     # 解析参数（命令行 > 环境变量 > 默认值）
     mcp_url = args.mcp_url or os.environ.get("WEIYUN_MCP_URL", "https://www.weiyun.com/api/v3/mcpserver")
     mcp_token = args.token or os.environ.get("WEIYUN_MCP_TOKEN")
+    access_token = args.access_token or os.environ.get("WEIYUN_ACCESS_TOKEN")
     env_id = args.env_id or os.environ.get("WEIYUN_ENV_ID")
-    if not mcp_token:
-        print("错误：必须提供 MCP token（--token 参数或 WEIYUN_MCP_TOKEN 环境变量）")
+    if not mcp_token and not access_token:
+        print("错误：必须提供鉴权凭证，二选一：")
+        print("  方式一：--access_token 参数或 WEIYUN_ACCESS_TOKEN 环境变量（OAuth）")
+        print("  方式二：--token 参数或 WEIYUN_MCP_TOKEN 环境变量（MCP token）")
         sys.exit(1)
-    # 构建 HTTP 请求头
+    # 构建 HTTP 请求头（优先使用 access_token）
     headers = {
         "Content-Type": "application/json",
-        "WyHeader": f"mcp_token={mcp_token}",
     }
+    if access_token:
+        headers["Authorization"] = f"Bearer {access_token}"
+    else:
+        headers["WyHeader"] = f"mcp_token={mcp_token}"
     if env_id:
         headers["Cookie"] = f"env_id={env_id}"
     # 执行上传
     print(f"=" * 60)
     print(f"微云上传: {args.file_path}")
     print(f"MCP URL:  {mcp_url}")
-    print(f"Token:    {mcp_token[:8]}...{mcp_token[-4:]}")
+    if access_token:
+        print(f"鉴权方式: OAuth access_token")
+        print(f"Token:    {access_token[:8]}...{access_token[-4:]}")
+    else:
+        print(f"鉴权方式: MCP token")
+        print(f"Token:    {mcp_token[:8]}...{mcp_token[-4:]}")
     if args.pdir_key:
         print(f"目标目录: {args.pdir_key}")
     if env_id:

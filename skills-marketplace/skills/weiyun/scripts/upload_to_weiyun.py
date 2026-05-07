@@ -41,6 +41,7 @@ import base64
 import hashlib
 import json
 import os
+import random
 import struct
 import sys
 import time
@@ -216,25 +217,41 @@ def calc_upload_params(file_path):
 _request_id = 0
 
 
-def mcp_call(mcp_url, headers, tool_name, arguments):
-    """调用微云 MCP Tool，返回解析后的响应 dict"""
+def mcp_call(mcp_url, headers, tool_name, arguments, max_retries=3):
+    """
+    调用微云 MCP Tool，返回解析后的响应 dict。
+    遇到 retcode=50000（服务繁忙）时自动重试，最多 max_retries 次，每次间隔 2~5 秒。
+    """
     global _request_id
-    _request_id += 1
-    payload = {
-        "jsonrpc": "2.0",
-        "id": _request_id,
-        "method": "tools/call",
-        "params": {"name": tool_name, "arguments": arguments},
-    }
-    resp = requests.post(mcp_url, headers=headers, json=payload, timeout=120)
-    resp.raise_for_status()
-    result = resp.json()
-    content = result.get("result", {}).get("content", [])
-    for item in content:
-        if item.get("type") == "text":
-            return json.loads(item["text"])
-    # 如果没有 text 类型的 content，返回原始 result
-    return result
+    for attempt in range(1, max_retries + 1):
+        _request_id += 1
+        payload = {
+            "jsonrpc": "2.0",
+            "id": _request_id,
+            "method": "tools/call",
+            "params": {"name": tool_name, "arguments": arguments},
+        }
+        resp = requests.post(mcp_url, headers=headers, json=payload, timeout=120)
+        resp.raise_for_status()
+        result = resp.json()
+        content = result.get("result", {}).get("content", [])
+        parsed = None
+        for item in content:
+            if item.get("type") == "text":
+                parsed = json.loads(item["text"])
+                break
+        if parsed is None:
+            parsed = result
+        # 检查是否为服务繁忙错误（retcode=50000），如果是则重试
+        retcode = parsed.get("retcode", 0)
+        if retcode == 50000 and attempt < max_retries:
+            wait = random.uniform(2, 5)
+            print(f"  ⚠️ 服务繁忙(50000)，{wait:.1f}s 后重试 ({attempt}/{max_retries})...")
+            time.sleep(wait)
+            continue
+        return parsed
+    # 不应到达这里，但以防万一
+    return parsed
 
 
 # ========== 上传核心逻辑 ==========

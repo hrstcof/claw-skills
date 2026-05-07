@@ -1,0 +1,9 @@
+{
+  "name": "API Gateway",
+  "slug": "api-gateway",
+  "version": "1.0.112",
+  "installedAt": 1778038703442,
+  "source": "marketplace",
+  "iconSource": "api-gateway",
+  "preinstalledTemplate": true
+}

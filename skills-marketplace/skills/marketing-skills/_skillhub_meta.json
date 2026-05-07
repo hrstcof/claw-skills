@@ -1,0 +1,9 @@
+{
+  "name": "营销技能库",
+  "slug": "marketing-skills",
+  "version": "0.1.2",
+  "installedAt": 1778038703597,
+  "source": "marketplace",
+  "iconSource": "marketing-skills",
+  "preinstalledTemplate": true
+}

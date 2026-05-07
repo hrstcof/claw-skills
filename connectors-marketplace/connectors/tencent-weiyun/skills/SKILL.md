@@ -1,7 +1,7 @@
 ---
 name: weiyun
-version: "1.0.3"
-description: "微云网盘 MCP 接口完整技能。包含目录列表查询（weiyun.list）、按分类拉取文件列表（weiyun.list_by_category）、批量下载（weiyun.download）、批量删除（weiyun.delete）、文件上传（weiyun.upload）、生成分享外链（weiyun.gen_share_link）、重命名文件（weiyun.rename_file）、重命名目录（weiyun.rename_dir）、创建文件夹（weiyun.create_dir）、移动文件夹（weiyun.move_dir）、移动文件（weiyun.move_file）、技能版本检查更新（check_skill_update）十二个 MCP Tool 的使用指南。其中上传功能提供了微云 FTN 上传协议所需的特殊 SHA1 分块计算算法（纯 Python 实现），支持获取 SHA1 内部寄存器中间状态（h0-h4 小端序输出）。当用户提到微云上传、MCP 上传、block_sha_list 计算、FTN 上传、微云文件管理、weiyun.list、weiyun.list_by_category、weiyun.download、weiyun.delete、weiyun.upload、weiyun.gen_share_link、weiyun.rename_file、weiyun.rename_dir、weiyun.create_dir、weiyun.move_dir、weiyun.move_file、check_skill_update 时触发。"
+version: "1.0.5"
+description: "微云网盘 MCP 接口完整技能。包含 weiyun.list、weiyun.list_by_category、weiyun.download、weiyun.delete、weiyun.upload、weiyun.gen_share_link、weiyun.rename_file、weiyun.rename_dir、weiyun.create_dir、weiyun.move_dir、weiyun.move_file、check_skill_update 共 12 个 MCP Tool 的使用指南，以及 FTN 上传协议所需的 SHA1 分块计算脚本。当用户提到微云上传、MCP 上传、block_sha_list 计算、FTN 上传、微云文件管理或上述任一 Tool 名时触发。"
 ---
 
 # 微云网盘 MCP 技能
@@ -155,10 +155,31 @@ JSON 格式数据返回，返回参数示例：
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | file_list | McpDeleteFileItem[] | 否 | 待删除的文件列表（`file_id` + `pdir_key`） |
-| dir_list | McpDeleteDirItem[] | 否 | 待删除的目录列表（`dir_key` + `pdir_key`） |
+| dir_list | McpDeleteDirItem[] | 否 | 待删除的目录列表（`dir_key` + `pdir_key` + `dir_name`） |
 | delete_completely | bool | 否 | false-移到回收站（默认），true-彻底删除 |
 
+**McpDeleteFileItem 字段**：
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| file_id | string | **是** | 文件唯一标识符 |
+| pdir_key | string | **是** | 文件所在目录 key |
+
+**McpDeleteDirItem 字段**：
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| dir_key | string | **是** | 目录 key（hex 编码） |
+| pdir_key | string | **是** | 父目录 key（hex 编码） |
+| dir_name | string | **是** | 目录名称（**后端必填**，缺失会导致 `1192 参数错误，目录名无效`） |
+
 **注意**：`file_list` 和 `dir_list` 至少要填一个。
+
+**⚠️ 删除目录时,必须要用户再次确认是否删除，禁止 AI 自己做决定！！**：
+
+**⚠️ 删除目录时 `dir_name` 必填**：
+- `dir_name` 可通过 `weiyun.list` 获取目录信息时得到，删除目录时必须传入，否则后端返回 `1192 参数错误`。
+- 删除**文件**不受影响，无需 `dir_name`。
 
 **响应**：返回 `freed_space`（释放的空间字节数）和 `freed_index_cnt`（删除的文件/目录总数）。
 
@@ -207,6 +228,12 @@ JSON 格式数据返回，返回参数示例：
 **响应判断**：
 - `file_exist=true` → 秒传成功，上传完毕
 - `file_exist=false` → 使用返回的 `upload_key`、`channel_list`、`ex` 进行分片上传
+
+**⚠️ 重试策略**：
+- 预上传或分片上传时，服务端可能返回 `retcode=50000, msg=服务繁忙`（瞬时不可用），这**不是 MCP 工具自身缺陷**。
+- **推荐重试方式**：遇到 `50000` 错误时，等待 2~5 秒后重试，最多重试 3 次。
+- 一键上传脚本 `upload_to_weiyun.py` 已内置重试逻辑，优先使用脚本上传。
+- 手动调用 MCP 上传时，调用方应自行实现重试。
 
 #### 阶段二：分片上传
 
@@ -416,6 +443,8 @@ MCP 接口在出现异常时会返回以下错误码，调用方可根据错误�
 
 | 错误码 | 名称 | 说明 |
 |--------|------|------|
+| 1192 | 参数错误，目录名无效 | 删除目录时缺少 `dir_name` 字段，需通过 `weiyun.list` 获取后传入 |
+| 50000 | 服务繁忙 | 服务端瞬时不可用，等待 2~5 秒后重试，最多重试 3 次 |
 | 117401 | ERR_RATE_LIMIT | 每日调用配额已耗尽，请明天再试 |
 | 117402 | ERR_MCP_TOKEN_INVALID | MCP token 无效或已过期，请重新生成 token |
 | 117403 | ERR_MCP_PARAM_EMPTY | 请求必填参数为空（如删除接口 file_list 和 dir_list 都为空） |
@@ -425,6 +454,8 @@ MCP 接口在出现异常时会返回以下错误码，调用方可根据错误�
 | 117407 | ERR_MCP_TOKEN_DISABLED | MCP token 已被禁用（取消授权/手动拉黑/安全打击） |
 
 **处理建议**：
+- **1192**：删除目录时 `dir_name` 缺失导致，请先通过 `weiyun.list` 获取目录名再传入 `weiyun.delete`
+- **50000**：服务端临时异常，等待 2~5 秒后重试，最多 3 次。上传场景建议优先使用 `upload_to_weiyun.py`（已内置重试）
 - **117401**：等待次日零点配额自动重置，或开通微云会员提升配额
 - **117402**：重新生成 token
 - **117403/117404**：检查请求参数是否完整且格式正确
@@ -521,17 +552,24 @@ python3 scripts/upload_to_weiyun.py /path/to/file --pdir_key <pdir_key>
 
 **⚠️ 关键**：`pdir_key` 必须使用 `weiyun.list` 响应中**顶层的 `pdir_key`**，绝对不能传空字符串！文件项中的 `pdir_key` 字段可能为空，不可使用。
 
-### 工作流 4：删除文件
+### 工作流 4：删除文件或目录
 
 ```
 # 1. 先查目录获取文件信息
-调用 weiyun.list → 找到目标文件的 file_id，记住响应顶层 pdir_key
+调用 weiyun.list → 找到目标文件的 file_id 或目录的 dir_key 和 dir_name，记住响应顶层 pdir_key
 
-# 2. 删除
+# 2a. 删除文件
 调用 weiyun.delete，参数：
   file_list = [{"file_id": "<file_id>", "pdir_key": "<pdir_key>"}]
   delete_completely = false  （移到回收站，更安全）
+
+# 2b. 删除目录（dir_name 必填）
+调用 weiyun.delete，参数：
+  dir_list = [{"dir_key": "<dir_key>", "pdir_key": "<pdir_key>", "dir_name": "<目录名>"}]
+  delete_completely = false
 ```
+
+**注意**：删除目录时 `dir_name` 必填，可通过 `weiyun.list` 返回的 `dir_list[].dir_name` 获取。
 
 ### 工作流 5：重命名文件或目录
 
@@ -631,7 +669,7 @@ WyHeader: mcp_token=<token>
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `qua` | string | 推荐 | 用户设备信息，格式：`{平台}_{平台版本}_{渠道}_{渠道方版本}`，如 `MAC_15.4.1_CODEBUDDY_4.8.1` |
-| `version` | string | 推荐 | skill 的版本号，如 `1.0.3`，取自本文件顶部 frontmatter 的 `version` 字段 |
+| `version` | string | 推荐 | skill 的版本号，如 `1.0.4`，取自本文件顶部 frontmatter 的 `version` 字段 |
 
 ### qua 规则（客户端实时采集）
 
@@ -659,7 +697,7 @@ QUA 是一个字符串，由设备信息拼接而成：
   "limit": 50,
   "req_header": {
     "qua": "MAC_15.4.1_CODEBUDDY_4.8.1",
-    "version": "1.0.3"
+    "version": "1.0.5"
   }
 }
 ```
@@ -690,5 +728,7 @@ QUA 是一个字符串，由设备信息拼接而成：
 22. **创建文件夹**：调用 `weiyun.create_dir`，传入 `pdir_key`（父目录 key）和 `dir_name`（文件夹名称）。`pdir_key` 为空时在 token 绑定的根目录下创建。返回的 `dir_name` 可能因同名冲突被自动改名
 23. **移动文件/目录**：使用 `weiyun.move_file` 或 `weiyun.move_dir`。需要先通过 `weiyun.list` 分别获取源目录和目标目录的 `pdir_key`，填入 `src_pdir_key` 和 `dst_pdir_key`。两个 key 都不能为空
 24. **移动操作的目录 key 获取**：`src_pdir_key` 来自文件/目录当前所在位置的 `weiyun.list` 响应顶层 `pdir_key`；`dst_pdir_key` 来自目标位置的 `weiyun.list` 响应顶层 `pdir_key` 或目标目录的 `dir_key`
+25. **删除目录返回 1192 错误**：`dir_name` 是删除目录时的必填字段，需通过 `weiyun.list` 获取目录的 `dir_name` 后传入 `weiyun.delete`。删除文件不需要此字段
+26. **上传时报 50000 服务繁忙**：这是服务端瞬时不可用，非 MCP 工具缺陷。等待 2~5 秒后重试，最多 3 次。推荐使用 `upload_to_weiyun.py` 一键上传脚本（已内置重试逻辑）
 
 

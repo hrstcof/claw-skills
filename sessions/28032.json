@@ -1,16 +1,16 @@
 {
   "pid": 28032,
-  "lastHeartbeat": 1777368720240,
-  "sessionId": "interactive-28032",
-  "cwd": "C:\\Users\\hrstc\\.workbuddy",
-  "startedAt": 1777367608474,
+  "lastHeartbeat": 1777530812919,
+  "sessionId": "8cd726d6-d877-4c91-8f2b-f45080bb1273",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\20260430141513",
+  "startedAt": 1777530542732,
   "kind": "interactive",
-  "url": "http://127.0.0.1:59064",
-  "endpoint": "http://127.0.0.1:59064",
+  "url": "http://127.0.0.1:63097",
+  "endpoint": "http://127.0.0.1:63097",
   "mode": "local",
-  "version": "2.93.0",
+  "version": "2.93.7",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1777368720242
+  "updatedAt": 1777530812921
 }

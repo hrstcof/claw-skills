@@ -1,0 +1,9 @@
+{
+  "name": "博客监控",
+  "slug": "blogwatcher",
+  "version": "1.0.0",
+  "installedAt": 1778038703401,
+  "source": "marketplace",
+  "iconSource": "blogwatcher",
+  "preinstalledTemplate": true
+}

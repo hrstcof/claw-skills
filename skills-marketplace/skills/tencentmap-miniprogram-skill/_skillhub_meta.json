@@ -1,0 +1,9 @@
+{
+  "name": "tencentmap-miniprogram-skill",
+  "slug": "tencentmap-miniprogram-skill",
+  "version": "1.0.0",
+  "installedAt": 1778038703285,
+  "source": "marketplace",
+  "iconSource": "tencentmap-miniprogram-skill",
+  "preinstalledTemplate": true
+}

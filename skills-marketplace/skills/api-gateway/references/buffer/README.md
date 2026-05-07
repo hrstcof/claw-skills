@@ -1,7 +1,7 @@
 # Buffer Routing Reference
 
 **App name:** `buffer`
-**Base URL proxied:** `api.buffer.com`
+**Service API host:** `api.buffer.com`
 
 ## API Path Pattern
 
@@ -153,6 +153,13 @@ Each platform supports specific metadata in `CreatePostInput.metadata`:
 ## Pagination
 
 Cursor-based pagination with `first`, `after`, and `pageInfo`.
+
+## Review Requirements
+
+- **Default to draft mode.** Use `schedulingType: "draft"` unless the user explicitly requests a scheduled or immediate release.
+- **Confirm channel and content.** Before any mutation, show the target channel name/service, post text, timing choice, and relevant metadata for user review.
+- **Use read checks first.** Retrieve the account, channel, and existing post details before changing Buffer content.
+- **Small scoped changes only.** Handle one channel/post set at a time unless the user confirms a broader batch.
 
 ## Notes
 

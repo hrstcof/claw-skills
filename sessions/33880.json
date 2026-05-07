@@ -1,0 +1,16 @@
+{
+  "pid": 33880,
+  "lastHeartbeat": 1777541553575,
+  "sessionId": "88da5f7e-ab77-40d4-a451-2035db05b375",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\每日一个为什么",
+  "startedAt": 1777539631757,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:65357",
+  "endpoint": "http://127.0.0.1:65357",
+  "mode": "local",
+  "version": "2.93.7",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1777541553576
+}

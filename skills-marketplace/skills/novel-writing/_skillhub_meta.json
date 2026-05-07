@@ -1,0 +1,9 @@
+{
+  "name": "AI网文创作",
+  "slug": "novel-writing",
+  "version": "1.2.0",
+  "installedAt": 1778038703696,
+  "source": "marketplace",
+  "iconSource": "novel-writing",
+  "preinstalledTemplate": true
+}

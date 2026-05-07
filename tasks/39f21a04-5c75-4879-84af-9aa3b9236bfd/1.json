@@ -1,0 +1,9 @@
+{
+  "subject": "安装 Python 依赖（weasyprint, markdown, pygments）",
+  "description": "安装 weasyprint、markdown、pygments 等 Python 库用于 Markdown 转 PDF",
+  "activeForm": "安装 Python 依赖",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1777532155829,
+  "updatedAt": 1777532206089
+}

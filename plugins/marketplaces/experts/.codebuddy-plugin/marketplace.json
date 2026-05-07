@@ -11,6 +11,11 @@
       "name": "kdocs-knowledge-collector",
       "source": "./plugins/kdocs-knowledge-collector",
       "description": "知识收藏专家：网页剪藏、碎片笔记整理、文档总结与内容生成。"
+    },
+    {
+      "name": "gpt-researcher-team",
+      "source": "./plugins/gpt-researcher-team",
+      "description": "Deep Research Team: 7 specialist roles orchestrate a 5-phase workflow (initial scouting → outline planning → per-chapter deep research with review-revise loop → report assembly → final publishing) to aggregate multi-source data into professional research reports with inline hyperlink citations."
     }
   ]
 }

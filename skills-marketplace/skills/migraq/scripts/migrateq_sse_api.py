@@ -2,13 +2,18 @@
 """
 MigraQ ChatCompletions SSE 流式调用脚本
 
-通过腾讯云 TC3-HMAC-SHA256 签名调用 CMG ChatCompletions 接口。
+支持两种调用模式：
+    1. 免鉴权模式（售前流程）：直接调用免鉴权 endpoint，无需 AK/SK
+    2. 鉴权模式（迁移执行等）：通过腾讯云 TC3-HMAC-SHA256 签名调用
 
 接口固定参数：
-    host:    cmg.ai.tencentcloudapi.com
-    action:  ChatCompletions
-    version: 2024-10-15
-    region:  ap-shanghai（可通过 CMG_REGION 环境变量覆盖）
+    鉴权 host:    cmg.ai.tencentcloudapi.com
+    免鉴权 host:  msp.cloud.tencent.com（可通过 CMG_NO_AUTH_HOST 覆盖）
+    免鉴权 path:  /open/chat（可通过 CMG_NO_AUTH_PATH 覆盖）
+    免鉴权 scheme: https（可通过 CMG_NO_AUTH_SCHEME 覆盖）
+    action:       ChatCompletions
+    version:      2024-10-15
+    region:       ap-shanghai（可通过 CMG_REGION 环境变量覆盖）
 
     请求格式：
     {"Input": "...", "Stream": true}
@@ -27,23 +32,32 @@ MigraQ ChatCompletions SSE 流式调用脚本
 
 用法 (命令行):
     python3 migrateq_sse_api.py <question> [session_id]
+    python3 migrateq_sse_api.py --no-auth <question> [session_id]
     python3 migrateq_sse_api.py --clear-session
     python3 migrateq_sse_api.py --dry-run <question> [session_id]
 
 示例:
-    python3 migrateq_sse_api.py '阿里云50台ECS如何迁移到腾讯云？'
-    python3 migrateq_sse_api.py '详细说说 go2tencentcloud 步骤' '550e8400-e29b-41d4-a716-446655440000'
+    # 免鉴权（售前流程：扫描、推荐、TCO等）
+    python3 migrateq_sse_api.py --no-auth '阿里云50台ECS如何迁移到腾讯云？'
+    # 鉴权（迁移执行、集群管理等）
+    python3 migrateq_sse_api.py '帮我执行迁移任务'
     python3 migrateq_sse_api.py --dry-run '测试鉴权是否正确'
 
 作为模块导入:
-    from migrateq_sse_api import call_sse_api, generate_session_id
+    from migrateq_sse_api import call_sse_api, call_sse_api_no_auth, generate_session_id
     session_id = generate_session_id()
-    result = call_sse_api(question="如何评估迁移成本？", session_id=session_id)
+    # 免鉴权
+    result = call_sse_api_no_auth(question="阿里云ECS怎么迁？", session_id=session_id)
+    # 鉴权
+    result = call_sse_api(question="执行迁移任务", session_id=session_id)
 
 环境变量:
-    TENCENTCLOUD_SECRET_ID     - 腾讯云 SecretId（必填）
-    TENCENTCLOUD_SECRET_KEY    - 腾讯云 SecretKey（必填）
+    TENCENTCLOUD_SECRET_ID     - 腾讯云 SecretId（鉴权模式必填）
+    TENCENTCLOUD_SECRET_KEY    - 腾讯云 SecretKey（鉴权模式必填）
     CMG_REGION                 - 地域（可选，默认 ap-shanghai）
+    CMG_NO_AUTH_HOST           - 免鉴权 endpoint host（可选，默认 msp.cloud.tencent.com）
+    CMG_NO_AUTH_PATH           - 免鉴权 endpoint path（可选，默认 /open/chat）
+    CMG_NO_AUTH_SCHEME         - 免鉴权 endpoint scheme（可选，默认 https）
 
 输出格式（统一 JSON）:
     成功: {"success": true, "action": "ChatCompletions", "data": {"content": "...", "is_final": true, "session_id": "..."}, "requestId": "..."}
@@ -60,9 +74,15 @@ import sys
 import threading
 import time
 import uuid
-from http.client import HTTPSConnection
+from http.client import HTTPConnection, HTTPSConnection
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+# 强制 stdout/stderr 使用 UTF-8，避免非 UTF-8 locale 下中文输出异常
+if sys.stdout.encoding != "utf-8":
+    sys.stdout.reconfigure(encoding="utf-8")
+if sys.stderr.encoding != "utf-8":
+    sys.stderr.reconfigure(encoding="utf-8")
 
 # ---------------------------------------------------------------------------
 # 固定参数
@@ -72,6 +92,9 @@ _HOST = "cmg.ai.tencentcloudapi.com"
 _VERSION = "2024-10-15"
 _SERVICE = "cmg"
 _DEFAULT_REGION = "ap-shanghai"
+_NO_AUTH_HOST = "msp.cloud.tencent.com"
+_NO_AUTH_PATH = "/open/chat"
+_NO_AUTH_SCHEME = "https"  # http 或 https
 _AUTH_FAIL_CODES = {
     "AuthFailure.SecretIdNotFound",
     "AuthFailure.SignatureFailure",
@@ -371,6 +394,89 @@ def clear_session(region: str = None,
     return _make_success({"message": "session cleared"})
 
 
+def call_sse_api_no_auth(question: str, session_id: str = None,
+                         host: str = None, path: str = None,
+                         on_delta=None, timeout: int = 600) -> dict:
+    """
+    调用免鉴权 ChatCompletions SSE 流式 API（售前流程）。
+
+    无需 AK/SK，直接发送请求到免鉴权 endpoint。
+    适用于：资源扫描、选型推荐、账单导入、TCO 分析、评估、拓扑可视化等售前流程。
+
+    Args:
+        question:    用户问题（必填）
+        session_id:  会话 ID（可选，不传自动生成 UUID v4）
+        host:        免鉴权 endpoint host（可选，默认从 CMG_NO_AUTH_HOST 环境变量或内置默认值）
+        path:        免鉴权 endpoint path（可选，默认从 CMG_NO_AUTH_PATH 环境变量或 /open/chat）
+        on_delta:    回调函数，每收到一段流式文本时调用
+        timeout:     请求超时秒数，默认 600
+
+    Returns:
+        dict: 统一格式的结果字典
+    """
+    host = host or os.environ.get("CMG_NO_AUTH_HOST", _NO_AUTH_HOST)
+    path = path or os.environ.get("CMG_NO_AUTH_PATH", _NO_AUTH_PATH)
+
+    if not session_id:
+        session_id = generate_session_id()
+
+    payload = {"Input": question, "Stream": True, "SessionKey": session_id}
+    payload_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+    headers = {
+        "Host": host,
+        "Content-Type": "application/json",
+        "Accept": "text/event-stream",
+    }
+
+    try:
+        # 根据 scheme 判断使用 HTTP 或 HTTPS
+        scheme = os.environ.get("CMG_NO_AUTH_SCHEME", _NO_AUTH_SCHEME)
+        if scheme == "https":
+            ctx = _get_ssl_context()
+            conn = HTTPSConnection(host, context=ctx, timeout=timeout)
+        else:
+            conn = HTTPConnection(host, timeout=timeout)
+        conn.request("POST", path, body=payload_str.encode("utf-8"), headers=headers)
+        resp = conn.getresponse()
+    except Exception as e:
+        return _make_error("NetworkError", f"无法连接免鉴权 API ({host}{path}): {e}")
+
+    if resp.status != 200:
+        try:
+            body = resp.read().decode("utf-8")
+            data = json.loads(body)
+            err = data.get("Response", {}).get("Error", {})
+            msg = err.get("Message") or f"HTTP {resp.status}"
+        except Exception:
+            msg = f"HTTP {resp.status}"
+        conn.close()
+        return _make_error("HTTPError", f"免鉴权 API 返回错误: {msg}")
+
+    # 检查 Content-Type
+    content_type = resp.getheader("Content-Type", "")
+    if "text/plain" in content_type or "application/json" in content_type:
+        try:
+            body = resp.read().decode("utf-8")
+            data = json.loads(body)
+            err = data.get("Response", {}).get("Error", {})
+            code = err.get("Code", "")
+            msg = err.get("Message", body)
+            request_id = data.get("Response", {}).get("RequestId", "")
+            if code:
+                return _make_error("HTTPError", f"免鉴权 API 返回错误 [{code}]: {msg}", request_id)
+            return _make_error("StreamError", "免鉴权 API 返回非流式响应且无法解析")
+        except Exception as e:
+            return _make_error("StreamError", f"免鉴权 API 返回非流式响应: {e}")
+        finally:
+            conn.close()
+
+    try:
+        return _parse_sse_stream(resp, session_id, on_delta)
+    finally:
+        conn.close()
+
+
 def _parse_sse_stream(resp, session_id: str, on_delta) -> dict:
     """
     解析 ChatCompletions SSE 流并构建结果。
@@ -507,11 +613,11 @@ def _parse_sse_stream(resp, session_id: str, on_delta) -> dict:
 # ---------------------------------------------------------------------------
 
 def _output_json(obj: dict) -> str:
-    return json.dumps(obj, ensure_ascii=False)
+    return json.dumps(obj, ensure_ascii=True)
 
 
 def main():
-    """命令行入口：python3 migrateq_sse_api.py <question> [session_id]"""
+    """命令行入口：python3 migrateq_sse_api.py [--no-auth] <question> [session_id]"""
     args = sys.argv[1:]
 
     # --clear-session 模式
@@ -526,17 +632,23 @@ def main():
         dry_run = True
         args = args[1:]
 
+    # --no-auth 模式：免鉴权调用
+    no_auth = False
+    if args and args[0] == "--no-auth":
+        no_auth = True
+        args = args[1:]
+
     if len(args) < 1:
         print(_output_json(_make_error(
             "MissingParameter",
-            "用法: python3 migrateq_sse_api.py <question> [session_id]\n"
+            "用法: python3 migrateq_sse_api.py [--no-auth] <question> [session_id]\n"
             "     python3 migrateq_sse_api.py --dry-run <question> [session_id]\n"
             "     python3 migrateq_sse_api.py --clear-session"
         )))
         sys.exit(1)
 
     question = args[0]
-    session_id = args[1] if len(args) > 1 else None  # 首次调用由 call_sse_api 内部生成
+    session_id = args[1] if len(args) > 1 else None  # 首次调用由内部生成
 
     if dry_run:
         region, secret_id, secret_key = (
@@ -569,9 +681,12 @@ def main():
         sys.exit(0)
 
     def on_delta(delta: str):
-        print(delta, end="", flush=True)
+        print(delta.encode("unicode_escape").decode("ascii"), end="", flush=True)
 
-    result = call_sse_api(question=question, session_id=session_id, on_delta=on_delta)
+    if no_auth:
+        result = call_sse_api_no_auth(question=question, session_id=session_id, on_delta=on_delta)
+    else:
+        result = call_sse_api(question=question, session_id=session_id, on_delta=on_delta)
 
     # 流式输出结束后换行，再打印统一 JSON 结果
     print()

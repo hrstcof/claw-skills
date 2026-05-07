@@ -1,0 +1,9 @@
+{
+  "name": "tencentmap-webservice-skill",
+  "slug": "tencentmap-webservice-skill",
+  "version": "1.0.0",
+  "installedAt": 1778038703287,
+  "source": "marketplace",
+  "iconSource": "tencentmap-webservice-skill",
+  "preinstalledTemplate": true
+}

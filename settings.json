@@ -6,5 +6,37 @@
     "find-skills@codebuddy-plugins-official": true,
     "document-skills@cb_teams_marketplace": true,
     "finance-data@cb_teams_marketplace": true
+  },
+  "skills": {
+    "entries": {
+      "tavily": {
+        "enabled": true,
+        "apiKey": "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"
+      }
+    }
+  },
+  "claw": {
+    "channels": {
+      "wechatmp": {
+        "enabled": true,
+        "connectionMode": "webhook"
+      },
+      "weixinClawBot": {
+        "enabled": true,
+        "channelId": "0557ca7cf0d5@im.bot",
+        "botToken": "0557ca7cf0d5@im.bot:0600001b086b2ac7f36cd70e085c65ada04c84",
+        "baseUrl": "https://ilinkai.weixin.qq.com",
+        "accountId": "0557ca7cf0d5@im.bot",
+        "userId": "o9cq800fInUds3L9GfSXYIPJvIsI@im.wechat",
+        "connectionMode": "polling"
+      },
+      "yuanbao": {
+        "enabled": true,
+        "channelId": "sXxnJ36QaCPwyVlwySEaFSa1Qb0YU6Fr",
+        "connectionMode": "websocket",
+        "appKey": "sXxnJ36QaCPwyVlwySEaFSa1Qb0YU6Fr",
+        "appSecret": "v5OqWhO6U8IaDPtx7HTTb2Z88k7ZAspN"
+      }
+    }
   }
 }

@@ -1,0 +1,9 @@
+{
+  "subject": "收集用户评价汇总",
+  "description": "从 G2、ProductHunt、Capterra 等平台收集 5 个竞品的正面/负面用户反馈，特别关注 AI 写作和报告生成相关的评价。",
+  "activeForm": "收集用户评价汇总",
+  "status": "pending",
+  "id": "2",
+  "createdAt": 1778059294614,
+  "updatedAt": 1778059294614
+}

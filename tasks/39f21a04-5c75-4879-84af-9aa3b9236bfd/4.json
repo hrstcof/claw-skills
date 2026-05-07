@@ -1,0 +1,9 @@
+{
+  "subject": "重写 md_to_pdf.py 中的谱系图处理逻辑",
+  "description": "将三个谱系图（西方科幻文脉、中国科幻文脉、理论发展谱系）从 ASCII 代码块转换为美观的 HTML/CSS 可视化图表，避免 Box Drawing Unicode 字符在 PDF 中无法渲染的问题。同时优化代码块渲染确保其他代码块正常显示。",
+  "activeForm": "重写谱系图处理逻辑",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1777534346168,
+  "updatedAt": 1777534513605
+}

@@ -1,0 +1,9 @@
+{
+  "name": "邮件管理",
+  "slug": "email-skill",
+  "version": "0.1.0",
+  "installedAt": 1778038703374,
+  "source": "marketplace",
+  "iconSource": "email-skill",
+  "preinstalledTemplate": true
+}
