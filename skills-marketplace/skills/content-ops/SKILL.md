@@ -1,17 +1,11 @@
 ---
 name: content-ops
-description: >-
-  Score, evaluate, and iteratively improve any content or strategy using an
-  auto-assembled panel of domain experts. Handles copy, sequences, landing pages,
-  strategy docs, titles, charts, recruiting evaluations, or anything else that
-  needs a quality gate. Recursively iterates until all scores hit 90+ (max 3
-  rounds). Use when asked to: "expert panel this", "score this", "rate these
-  variants", "quality check this", "panel review", "which version is better",
-  "expert score", "evaluate this copy/strategy/page", or when another skill
-  needs a quality gate on its output. Also triggers on: "score this landing page",
-  "expert panel these email variants", "rate this headline", "panel these charts".
-description_zh: "内容质量评分与专家评审面板，递归迭代至 90+ 分"
-description_en: "Content quality scoring with expert panel review, iterates until 90+ score"
+description: 'Score, evaluate, and iteratively improve any content or strategy using an auto-assembled panel of domain experts. Handles copy, sequences, landing pages, strategy docs, titles, charts, recruiting
+  evaluations, or anything else that needs a quality gate. Recursively iterates until all scores hit 90+ (max 3 rounds). Use when asked to: "expert panel this", "score this", "rate these variants", "quality
+  check this", "panel review", "which version is better", "expert score", "evaluate this copy/strategy/page", or when another skill needs a quality gate on its output. Also triggers on: "score this landing
+  page", "expert panel these email variants", "rate this headline", "panel these charts".'
+description_zh: 内容质量评分与专家评审面板，递归迭代至 90+ 分
+description_en: Content quality scoring with expert panel review, iterates until 90+ score
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---

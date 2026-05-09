@@ -12,7 +12,7 @@
     version:  2020-07-21
 
 请求格式：
-    {"SessionID":"<uuid>","Question":"..."}
+    {"SessionID":"<uuid>","Question":"...","Source":"<platform>"}
 
 响应格式（SSE 大驼峰字段）：
     event:<chat_id>
@@ -20,12 +20,21 @@
 
 纯 Python 标准库实现，无外部依赖。
 
+会话管理：
+    AI 记忆回传模式：
+    - 首次调用不传 --session-id，脚本生成新 UUID 并在输出 JSON 的 data.session_id 中返回
+    - AI 记住返回的 session_id，后续调用通过 --session-id 回传
+    - 不同会话使用不同 session_id，支持多会话并行
+
 用法 (命令行):
-    python3 tcloud_sse_api.py <question> [session_id]
+    python3 tcloud_sse_api.py <question> --source <platform> [--session-id <uuid>]
 
 示例:
-    python3 tcloud_sse_api.py '列出架构图'
-    python3 tcloud_sse_api.py '详细说说' 550e8400-e29b-41d4-a716-446655440000
+    python3 tcloud_sse_api.py '列出架构图' --source codebuddy
+    python3 tcloud_sse_api.py '详细说说' --source codebuddy --session-id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
+
+兼容旧用法（仍支持位置参数传入 session_id，但不推荐）:
+    python3 tcloud_sse_api.py '列出架构图' <session_id> [source]
 
 作为模块导入:
     from tcloud_sse_api import call_sse_api, generate_session_id
@@ -35,6 +44,7 @@
         session_id=session_id,
         on_event=lambda e: print(e["data"].get("Content", ""), end="", flush=True),
     )
+    # result["data"]["session_id"] 可用于后续调用
 
 环境变量（必须提前设置）:
     TENCENTCLOUD_SECRET_ID  - 腾讯云 SecretId
@@ -74,13 +84,10 @@ VERSION = "2020-07-21"
 # 会话管理
 # ---------------------------------------------------------------------------
 
+
 def generate_session_id() -> str:
     """
     生成新的 SessionID（UUID v4）。
-
-    SessionID 用于控制多轮对话上下文：
-    - 同一对话的所有轮次必须使用同一个 SessionID
-    - 用户开启新对话时必须调用本函数生成新的 SessionID
 
     Returns:
         str: UUID v4 格式的 SessionID
@@ -172,7 +179,7 @@ def parse_sse_line(line: str):
 def call_sse_api(question: str, session_id: str,
                  secret_id: str = None, secret_key: str = None,
                  token: str = None, region: str = "ap-guangzhou",
-                 on_event=None) -> dict:
+                 source: str = "", on_event=None) -> dict:
     """
     调用 CloudQChatCompletions SSE 流式 API。
 
@@ -183,6 +190,7 @@ def call_sse_api(question: str, session_id: str,
         secret_key: SecretKey，不传则从环境变量读取
         token:      临时密钥 Token，不传则从环境变量读取
         region:     地域字符串，默认 ap-guangzhou
+        source:     调用来源平台标识（不区分大小写），如 codebuddy、openclaw 等
         on_event:   回调函数，每收到一条 SSE data 事件时调用
 
     Returns:
@@ -200,6 +208,8 @@ def call_sse_api(question: str, session_id: str,
         )
 
     payload = {"Question": question, "SessionID": session_id}
+    if source:
+        payload["Source"] = source
     payload_str = json.dumps(payload, separators=(",", ":"))
 
     # ---- TC3-HMAC-SHA256 签名 ----
@@ -267,6 +277,11 @@ def call_sse_api(question: str, session_id: str,
     except Exception as e:
         return _make_error(ACTION, "NetworkError", f"请求异常: {e}")
 
+    # 检查响应类型：腾讯云 API 可能返回 HTTP 200 + JSON 错误体（非 SSE 流）
+    content_type = resp.headers.get("Content-Type", "")
+    if "text/event-stream" not in content_type:
+        return _handle_non_sse_response(resp)
+
     return _parse_sse_stream(resp, on_event)
 
 
@@ -274,12 +289,16 @@ def _parse_sse_stream(resp, on_event) -> dict:
     """
     解析 CloudQChatCompletions SSE 流并构建结果。
 
-    响应字段为大驼峰：Content, IsFinal, ChatId, SessionId, Event
+    响应字段为大驼峰：Content, IsFinal, ChatId, SessionId, Event, Error
     输出统一为小写字段名的结果 dict。
+
+    SSE 流中可能包含错误事件（如权限不足），Error 字段格式：
+      {"Code": "UnauthorizedOperation", "Message": "..."}
     """
     content_parts = []
     last_event_data = {}
     request_id = ""
+    session_id = ""
 
     for raw_line in resp:
         line = raw_line.decode("utf-8").rstrip("\r\n")
@@ -297,6 +316,18 @@ def _parse_sse_stream(resp, on_event) -> dict:
         if not request_id:
             request_id = data.get("ChatId", "")
 
+        if not session_id:
+            session_id = data.get("SessionId", "")
+
+        # 检查 SSE 流中的错误事件
+        error_info = data.get("Error")
+        if isinstance(error_info, dict) and error_info.get("Code"):
+            return _make_error(
+                ACTION, error_info.get("Code", "Unknown"),
+                error_info.get("Message", "未知错误"),
+                request_id,
+            )
+
         if on_event:
             on_event(parsed)
 
@@ -310,6 +341,7 @@ def _parse_sse_stream(resp, on_event) -> dict:
     processed = _ensure_login_url(processed)
 
     merged = {
+        "session_id": session_id,
         "content": processed,
         "is_final": last_event_data.get("IsFinal", True),
     }
@@ -482,6 +514,30 @@ def _handle_http_error(e: HTTPError) -> dict:
     )
 
 
+def _handle_non_sse_response(resp) -> dict:
+    """处理非 SSE 响应（HTTP 200 但 Content-Type 非 event-stream，通常是 JSON 错误体）"""
+    try:
+        body = resp.read().decode("utf-8")
+        data = json.loads(body)
+        response = data.get("Response", {})
+        error = response.get("Error", {})
+        if error:
+            return _make_error(
+                ACTION, error.get("Code", "Unknown"),
+                error.get("Message", "未知错误"),
+                response.get("RequestId", ""),
+            )
+        # 非错误但也非 SSE，返回原始数据
+        return _make_success(ACTION, response, response.get("RequestId", ""))
+    except (json.JSONDecodeError, ValueError):
+        return _make_error(
+            ACTION, "InvalidResponse",
+            f"接口返回非 SSE 格式且无法解析为 JSON: {body[:200]}"
+        )
+    except Exception as e:
+        return _make_error(ACTION, "InvalidResponse", f"解析响应失败: {e}")
+
+
 # ---------------------------------------------------------------------------
 # 命令行入口
 # ---------------------------------------------------------------------------
@@ -490,18 +546,89 @@ def _output_json(obj: dict) -> str:
     return json.dumps(obj, ensure_ascii=False)
 
 
+def _parse_args(args: list) -> dict:
+    """解析命令行参数，支持 --new / --continue / --source 标志位。
+
+    Returns:
+        dict: {
+            "question": str,
+            "session_id": str | None,  # 传入时非 None
+            "source": str,
+        }
+    """
+    if not args:
+        return {}
+
+    result = {
+        "question": "",
+        "session_id": None,
+        "source": "",
+    }
+
+    # 第一个非标志位参数为 question
+    positional = []
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--source":
+            if i + 1 < len(args):
+                result["source"] = args[i + 1]
+                i += 1
+        elif arg.startswith("--source="):
+            result["source"] = arg[len("--source="):]
+        elif arg == "--session-id":
+            if i + 1 < len(args):
+                result["session_id"] = args[i + 1]
+                i += 1
+        elif arg.startswith("--session-id="):
+            result["session_id"] = arg[len("--session-id="):]
+        elif not result["question"]:
+            result["question"] = arg
+            positional.append(arg)
+        else:
+            positional.append(arg)
+        i += 1
+
+    # 兼容旧用法：位置参数第2个为 session_id，第3个为 source
+    if len(positional) >= 2:
+        result["session_id"] = positional[1] if positional[1] else None
+    if len(positional) >= 3 and not result["source"]:
+        result["source"] = positional[2]
+
+    return result
+
+
 def main():
-    """命令行入口：python3 tcloud_sse_api.py <question> [session_id]"""
-    args = sys.argv[1:]
-    if len(args) < 1:
+    """命令行入口，支持 --session-id 传入会话 ID。"""
+    # 锁定 stdout/stderr 为 UTF-8，避免在 Agent 子进程中随 LANG 退化为 ascii
+    # 导致中文打印时抛 UnicodeEncodeError 或出现乱码。
+    import io
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    else:
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+        sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
+
+    parsed = _parse_args(sys.argv[1:])
+    if not parsed or not parsed.get("question"):
         print(_output_json(_make_error(
             ACTION, "MissingParameter",
-            "用法: python3 tcloud_sse_api.py <question> [session_id]"
+            "用法: python3 tcloud_sse_api.py <question> --source <platform> "
+            "[--session-id <uuid>]"
         )))
         sys.exit(1)
 
-    question = args[0]
-    session_id = args[1] if len(args) > 1 else generate_session_id()
+    question = parsed["question"]
+    source = parsed["source"]
+
+    # ---- SessionID 决策逻辑 ----
+    # 传了 --session-id：续接该会话
+    # 没传：生成新 UUID（新会话）
+    if parsed["session_id"] is not None:
+        session_id = parsed["session_id"]
+    else:
+        session_id = generate_session_id()
 
     def on_event(event):
         data = event.get("data", {})
@@ -509,7 +636,7 @@ def main():
         if content:
             print(content, end="", flush=True)
 
-    result = call_sse_api(question, session_id, on_event=on_event)
+    result = call_sse_api(question, session_id, source=source, on_event=on_event)
 
     print()
     print(_output_json(result))

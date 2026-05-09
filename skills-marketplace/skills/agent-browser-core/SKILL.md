@@ -1,5 +1,6 @@
 ---
 name: agent-browser-core
+display_name: "网页自动化"
 description: OpenClaw skill for the agent-browser CLI (Rust-based with Node.js fallback) enabling AI-friendly web automation with snapshots, refs, and structured commands.
 description_zh: "基于 agent-browser CLI 的 AI 友好型网页自动化"
 description_en: "AI-friendly web automation via agent-browser CLI with snapshots & refs"

@@ -90,7 +90,8 @@ browser-use screenshot [path.png]         # Screenshot (base64 if no path, --ful
 browser-use click <index>                 # Click element by index
 browser-use click <x> <y>                 # Click at pixel coordinates
 browser-use type "text"                   # Type into focused element
-browser-use input <index> "text"          # Click element, then type
+browser-use input <index> "text"          # Click element, clear existing text, then type
+browser-use input <index> ""              # Clear a field without typing new text
 browser-use keys "Enter"                  # Send keyboard keys (also "Control+a", etc.)
 browser-use select <index> "option"       # Select dropdown option
 browser-use upload <index> <path>         # Upload file to file input
@@ -244,10 +245,3 @@ Config stored in `~/.browser-use/config.json`.
 browser-use close                         # Close browser session
 browser-use tunnel stop --all             # Stop tunnels (if any)
 ```
-
-
-## 工具说明
-
-本技能使用以下工具：
-
-- **Bash(browser-use:*)**: 使用 Bash(browser-use:*) 工具

@@ -1,8 +1,9 @@
 ---
 name: x-longform-post
-description: Write long-form X (Twitter) posts and threads in a founder/CEO voice. Use when drafting X articles, long tweets, thought leadership threads, or viral content. Produces contrarian, data-backed posts with ASCII diagrams and code block visuals. Includes mandatory AI humanizer pass (24-pattern detector) before finalizing.
-description_zh: "撰写 X(Twitter) 长文，创始人语气 + AI 去味检测"
-description_en: "Write long-form X posts in founder voice with AI humanizer detection"
+description: Write long-form X (Twitter) posts and threads in a founder/CEO voice. Use when drafting X articles, long tweets, thought leadership threads, or viral content. Produces contrarian, data-backed
+  posts with ASCII diagrams and code block visuals. Includes mandatory AI humanizer pass (24-pattern detector) before finalizing.
+description_zh: 撰写 X(Twitter) 长文，创始人语气 + AI 去味检测
+description_en: Write long-form X posts in founder voice with AI humanizer detection
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---

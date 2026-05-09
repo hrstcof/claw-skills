@@ -1,8 +1,10 @@
 ---
 name: finance-ops
-description: "AI-powered financial analysis suite. Generates executive CFO briefings from QuickBooks exports (P&L, Balance Sheet, General Ledger, Cash Flow, etc.) with anomaly detection, burn rate, runway analysis, and scenario modeling. Also estimates codebase development costs with organizational overhead and AI ROI analysis. Triggers on: 'CFO briefing', 'financial analysis', 'cost briefing', 'expense review', 'runway analysis', 'burn rate', 'cost estimate', 'how much would this cost to build', 'development cost', 'Claude ROI'."
-description_zh: "AI CFO 助手，财务简报、成本分析与场景建模"
-description_en: "AI CFO assistant for financial briefings, cost analysis, and scenario modeling"
+description: 'AI-powered financial analysis suite. Generates executive CFO briefings from QuickBooks exports (P&L, Balance Sheet, General Ledger, Cash Flow, etc.) with anomaly detection, burn rate, runway
+  analysis, and scenario modeling. Also estimates codebase development costs with organizational overhead and AI ROI analysis. Triggers on: ''CFO briefing'', ''financial analysis'', ''cost briefing'', ''expense
+  review'', ''runway analysis'', ''burn rate'', ''cost estimate'', ''how much would this cost to build'', ''development cost'', ''Claude ROI''.'
+description_zh: AI CFO 助手，财务简报、成本分析与场景建模
+description_en: AI CFO assistant for financial briefings, cost analysis, and scenario modeling
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---

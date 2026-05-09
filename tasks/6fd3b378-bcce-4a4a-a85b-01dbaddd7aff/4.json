@@ -1,0 +1,9 @@
+{
+  "subject": "配置 126 邮箱",
+  "description": "配置 sse-email-mcp-server 连接 126 邮箱，包括环境变量设置和 MCP 配置",
+  "activeForm": "正在配置 126 邮箱",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1778223271186,
+  "updatedAt": 1778223368271
+}

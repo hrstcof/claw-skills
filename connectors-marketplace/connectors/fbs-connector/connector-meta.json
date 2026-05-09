@@ -1,22 +1,23 @@
 {
   "name": "福帮手",
-  "description": "福帮手项目生态连接器。连接访问码激活、权益预检、乐包积分、身份与场景包查询。",
-  "description_zh": "福帮手项目生态连接器。连接访问码激活、权益预检、乐包积分、身份与场景包查询。",
-  "description_en": "Fubangshou connector for activation, entitlement checks, points, identity and scene-pack queries.",
+  "description": "Fbsir connector for activation, entitlements, points, lebao, identity, and scene packs.",
+  "description_zh": "福帮手生态连接器：访问码激活、权益预检、积分、乐包兑换/状态、身份与场景包查询。",
+  "description_en": "Fbsir connector for activation, entitlements, points, lebao, identity, and scene packs.",
   "source": "fbs-connector",
-  "icon": "logo.png",
+  "icon": "icon.png",
   "examples_zh": [
     "帮我用访问码 FBS-XXXX-XXXX-XXXX 激活 iplib-core",
     "查看我当前的积分余额和权益列表",
-    "查询场景包 iplib-successor-pro 的内容快照",
-    "校验我是否还有足够的场景包权益",
-    "注销当前福帮手会话"
+    "兑换我在家族IP库中获得的乐包",
+    "查询我的乐包兑换状态",
+    "查询场景包 iplib-successor-pro 的内容快照"
   ],
   "examples_en": [
     "Activate access code FBS-XXXX-XXXX-XXXX for iplib-core",
     "Check my current points balance and entitlements",
-    "Query scene pack iplib-successor-pro content snapshot",
-    "Verify if I have enough scene pack entitlement",
-    "Logout current Fubangshou session"
-  ]
+    "Redeem the lebao voucher I earned in IPLib",
+    "Check my lebao redemption status",
+    "Query scene pack iplib-successor-pro content snapshot"
+  ],
+  "version": "1.2.5"
 }

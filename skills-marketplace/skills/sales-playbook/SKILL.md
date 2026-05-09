@@ -1,12 +1,12 @@
 ---
 name: sales-playbook
-description: "Build value-based pricing frameworks, generate pre-call briefings, analyze sales calls for patterns, and create tiered pricing packages. Use when asked to "create pricing tiers", "pre-call briefing", "analyze this sales call", "value-based pricing", "upsell strategy", or "deal packaging"."
-description_zh: "基于价值的定价与销售剧本，通话分析与报价打包"
-description_en: "Value-based pricing playbook with call analysis and tiered packaging"
+description: Build value-based pricing frameworks, generate pre-call briefings, analyze sales calls for patterns, and create tiered pricing packages. Use when asked to "create pricing tiers", "pre-call
+  briefing", "analyze this sales call", "value-based pricing", "upsell strategy", or "deal packaging".
+description_zh: 基于价值的定价与销售剧本，通话分析与报价打包
+description_en: Value-based pricing playbook with call analysis and tiered packaging
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
-
 # AI Sales Playbook — Value-Based Pricing & Deal Upselling
 
 ## Preamble (runs on skill start)

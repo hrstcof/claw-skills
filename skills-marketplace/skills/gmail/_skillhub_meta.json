@@ -1,8 +1,8 @@
 {
   "name": "Gmail",
   "slug": "gmail",
-  "version": "1.0.7",
-  "installedAt": 1778038703314,
+  "version": "1.0.8",
+  "installedAt": 1778305113734,
   "source": "marketplace",
   "iconSource": "gmail",
   "preinstalledTemplate": true

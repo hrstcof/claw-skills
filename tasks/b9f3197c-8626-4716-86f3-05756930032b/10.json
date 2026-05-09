@@ -1,0 +1,9 @@
+{
+  "subject": "汇总调研结果并写入文件",
+  "description": "汇总所有调研结果，按14个字段整理成结构化数据，写入linear.yaml文件",
+  "activeForm": "汇总调研结果并写入文件",
+  "status": "completed",
+  "id": "10",
+  "createdAt": 1778140689510,
+  "updatedAt": 1778141356366
+}

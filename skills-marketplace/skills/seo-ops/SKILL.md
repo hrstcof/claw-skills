@@ -1,12 +1,12 @@
 ---
 name: seo-ops
-description: "SEO operations automation: generate content attack briefs from competitor gaps, optimize GSC data for quick wins, and scout emerging search trends. Use when asked to "SEO audit", "content attack brief", "GSC optimization", "find keyword gaps", "trending topics for SEO", or "search console analysis"."
-description_zh: "SEO 运营自动化，内容攻击简报、GSC 优化与趋势侦察"
-description_en: "SEO operations: content attack briefs, GSC optimization, and trend scouting"
+description: 'SEO operations automation: generate content attack briefs from competitor gaps, optimize GSC data for quick wins, and scout emerging search trends. Use when asked to "SEO audit", "content
+  attack brief", "GSC optimization", "find keyword gaps", "trending topics for SEO", or "search console analysis".'
+description_zh: SEO 运营自动化，内容攻击简报、GSC 优化与趋势侦察
+description_en: 'SEO operations: content attack briefs, GSC optimization, and trend scouting'
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
-
 # AI SEO Ops
 
 ## Preamble (runs on skill start)

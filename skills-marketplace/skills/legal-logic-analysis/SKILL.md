@@ -1,5 +1,5 @@
 ---
-name: Legal
+name: legal-logic-analysis
 description: "Think through any legal situation like a lawyer. Issue spotting, jurisdiction, risk assessment, actionable conclusions."
 ---
 

@@ -1,0 +1,9 @@
+{
+  "subject": "配置 Hotmail 邮箱",
+  "description": "配置 sse-email-mcp-server 连接 Hotmail/Outlook 邮箱，包括环境变量设置和 MCP 配置",
+  "activeForm": "正在配置 Hotmail 邮箱",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1778223271176,
+  "updatedAt": 1778223368232
+}

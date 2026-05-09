@@ -1,0 +1,9 @@
+{
+  "subject": "写入结果到 YAML 文件",
+  "description": "将调研结果写入指定路径的 YAML 文件",
+  "activeForm": "写入结果文件中",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1778140687158,
+  "updatedAt": 1778141368024
+}

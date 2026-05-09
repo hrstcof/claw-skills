@@ -451,3 +451,32 @@ TAPD 是腾讯敏捷研发管理平台，覆盖需求、计划、研发、测试
 - 如遇到 Token 过期（401 错误），系统会自动刷新，用户无感
 - 描述字段支持 Markdown 格式，会自动转换为 HTML
 - 单次查询默认返回 10-30 条，可通过 `limit` 和 `page` 参数分页
+
+## 发送企业微信群消息
+
+如果用户需要将 TAPD 相关信息推送到企业微信群，可以通过企微群机器人 Webhook 实现。
+
+### 前置条件
+
+用户需要提供企业微信群机器人的 Webhook 地址（格式：`https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx`）。
+
+### 使用方式
+
+直接通过 HTTP 请求发送消息，支持 Markdown 格式：
+
+```bash
+curl -X POST 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=用户的key' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "msgtype": "markdown",
+    "markdown": {
+      "content": "消息内容（支持Markdown）"
+    }
+  }'
+```
+
+### 常见场景
+
+- 将需求/缺陷的状态变更通知到群
+- 汇总迭代进度并推送到群
+- 将查询结果（如待办列表）格式化后发送到群

@@ -1,11 +1,9 @@
 ---
 name: yt-competitive-analysis
-description: >-
-  Analyze YouTube channels for outlier videos and packaging patterns. Identifies
-  what's working (2x+ average views) across any set of channels. Use when asked for
-  YouTube competitive analysis, viral video patterns, or packaging/title inspiration.
-description_zh: "YouTube 竞品分析，发现爆款视频与标题包装规律"
-description_en: "YouTube competitive analysis: outlier video detection and packaging patterns"
+description: Analyze YouTube channels for outlier videos and packaging patterns. Identifies what's working (2x+ average views) across any set of channels. Use when asked for YouTube competitive analysis,
+  viral video patterns, or packaging/title inspiration.
+description_zh: YouTube 竞品分析，发现爆款视频与标题包装规律
+description_en: 'YouTube competitive analysis: outlier video detection and packaging patterns'
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---

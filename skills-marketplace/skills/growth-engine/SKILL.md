@@ -1,12 +1,12 @@
 ---
 name: growth-engine
-description: "Run autonomous marketing experiments with pacing alerts and weekly scorecards. Generates experiment hypotheses, tracks metrics, sends alerts when pacing is off, and produces weekly growth reports. Use when asked to "run growth experiments", "set up pacing alerts", "growth scorecard", "marketing experiment", or "track experiment metrics"."
-description_zh: "自主营销实验引擎，自动运行、度量与优化增长实验"
-description_en: "Autonomous marketing experiment engine that runs, measures, and optimizes growth"
+description: Run autonomous marketing experiments with pacing alerts and weekly scorecards. Generates experiment hypotheses, tracks metrics, sends alerts when pacing is off, and produces weekly growth reports.
+  Use when asked to "run growth experiments", "set up pacing alerts", "growth scorecard", "marketing experiment", or "track experiment metrics".
+description_zh: 自主营销实验引擎，自动运行、度量与优化增长实验
+description_en: Autonomous marketing experiment engine that runs, measures, and optimizes growth
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
-
 # Growth Engine
 
 ## Preamble (runs on skill start)

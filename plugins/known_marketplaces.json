@@ -10,7 +10,7 @@
     "isBuiltIn": true,
     "autoUpdate": true,
     "description": "CodeBuddy Teams Marketplace - 团队协作与文档处理插件集合",
-    "lastUpdated": "2026-05-07T00:04:36.043Z",
+    "lastUpdated": "2026-05-09T03:12:12.868Z",
     "manifest": {
       "name": "cb_teams_marketplace",
       "description": "CodeBuddy Teams Marketplace - 团队协作与文档处理插件集合",
@@ -664,7 +664,7 @@
     "isBuiltIn": true,
     "autoUpdate": true,
     "description": "CodeBuddy 官方插件市场",
-    "lastUpdated": "2026-05-07T00:04:54.747Z",
+    "lastUpdated": "2026-05-09T06:32:50.163Z",
     "manifest": {
       "name": "codebuddy-plugins-official",
       "description": "CodeBuddy 官方插件市场",

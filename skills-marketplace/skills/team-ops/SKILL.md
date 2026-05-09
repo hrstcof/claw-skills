@@ -1,12 +1,12 @@
 ---
 name: team-ops
-description: "Audit team performance using the Elon Algorithm (identify A/B/C players) and extract action items from meeting transcripts. Use when asked to "audit team performance", "review my team", "extract meeting actions", "meeting notes to tasks", "team efficiency audit", or "identify underperformers"."
-description_zh: "团队绩效审计与会议行动项提取，识别 A/B/C 员工"
-description_en: "Team performance audit and meeting action extraction, identify A/B/C players"
+description: Audit team performance using the Elon Algorithm (identify A/B/C players) and extract action items from meeting transcripts. Use when asked to "audit team performance", "review my team", "extract
+  meeting actions", "meeting notes to tasks", "team efficiency audit", or "identify underperformers".
+description_zh: 团队绩效审计与会议行动项提取，识别 A/B/C 员工
+description_en: Team performance audit and meeting action extraction, identify A/B/C players
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
-
 # AI Team Ops
 
 ## Preamble (runs on skill start)

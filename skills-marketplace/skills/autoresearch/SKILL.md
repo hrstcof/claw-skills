@@ -1,8 +1,10 @@
 ---
 name: autoresearch
-description: Run Karpathy-style autoresearch optimization on any content. Generates 50+ variants, scores with a 5-expert simulated panel, evolves winners through multiple rounds, outputs optimized version + full experiment log. Use when optimizing landing pages, email sequences, ad copy, headlines, form pages, CTA text, or any conversion-focused content. Triggers on "optimize this page", "run autoresearch", "score these variants", "A/B test this copy".
-description_zh: "Karpathy 风格内容优化，50+ 变体 + 专家评分 + 进化迭代"
-description_en: "Karpathy-style content optimization with 50+ variants, expert scoring, and evolution"
+description: Run Karpathy-style autoresearch optimization on any content. Generates 50+ variants, scores with a 5-expert simulated panel, evolves winners through multiple rounds, outputs optimized version
+  + full experiment log. Use when optimizing landing pages, email sequences, ad copy, headlines, form pages, CTA text, or any conversion-focused content. Triggers on "optimize this page", "run autoresearch",
+  "score these variants", "A/B test this copy".
+description_zh: Karpathy 风格内容优化，50+ 变体 + 专家评分 + 进化迭代
+description_en: Karpathy-style content optimization with 50+ variants, expert scoring, and evolution
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
@@ -43,7 +45,7 @@ Score every variant against all 5. Batch all variants into a **single API call**
 | 4 | **Senior copywriter** | "Is this compelling, differentiated, and well-crafted?" |
 | 5 | **Your CEO/founder** | "Direct, ROI-obsessed, no BS. Would I put this on my site?" |
 
-> **Customization:** Replace persona #5 with your own CEO/founder voice. Define their priorities and communication style in a `references/founder-voice.md` file.
+> **Customization:** Replace persona #5 with your own CEO/founder voice. Create a `founder-voice.md` file inside a `references/` directory to define their priorities and communication style.
 
 Each judge scores 0–100. **Final score = average across all 5 judges.**
 

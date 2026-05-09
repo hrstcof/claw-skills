@@ -1,8 +1,10 @@
 ---
 name: outbound-engine
-description: Design, analyze, and optimize cold outbound email campaigns for Instantly. Handles end-to-end ICP definition, expert panel scoring (recursive to 90+), sequence copywriting, infrastructure audit, capacity planning, and implementation docs. Use when asked to build cold outbound sequences, optimize cold email, analyze outbound campaigns, build sales sequences, build Instantly sequences, create cold outbound strategies, or design email campaigns. Supports both "start from scratch" and "optimize existing" modes.
-description_zh: "自动化外拓邮件引擎，从 ICP 定义到邮件入站全流程"
-description_en: "Automated cold outbound engine from ICP definition to inbox delivery"
+description: Design, analyze, and optimize cold outbound email campaigns for Instantly. Handles end-to-end ICP definition, expert panel scoring (recursive to 90+), sequence copywriting, infrastructure audit,
+  capacity planning, and implementation docs. Use when asked to build cold outbound sequences, optimize cold email, analyze outbound campaigns, build sales sequences, build Instantly sequences, create cold
+  outbound strategies, or design email campaigns. Supports both "start from scratch" and "optimize existing" modes.
+description_zh: 自动化外拓邮件引擎，从 ICP 定义到邮件入站全流程
+description_en: Automated cold outbound engine from ICP definition to inbox delivery
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---

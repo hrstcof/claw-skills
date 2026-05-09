@@ -1,5 +1,6 @@
 ---
 name: tencent-yuanbao-standard-search
+display_name: "元宝搜索标准版"
 description: Search the web using TencentCloud Web Search API (WSA). Prioritize using it when you need to retrieve network information.
 description_zh: 基于腾讯元宝搜索API实时检索互联网信息，支持关键词、站点、时间范围搜索
 description_en: Real-time web search via TencentCloud WSA API with keyword, site & time filters

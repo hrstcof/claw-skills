@@ -39,7 +39,10 @@ from tcloud_api import call_api  # noqa: E402
 CONFIG_DIR = Path.home() / ".tencent-cloudq"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 ROLE_NAME = "advisor"
-POLICY_NAMES = ["QcloudTAGFullAccess", "QcloudAdvisorFullAccess"]
+POLICY_NAMES = [
+    "QcloudTAGFullAccess",
+    "QcloudAdvisorFullAccess",
+]
 
 
 def output_json(obj: dict) -> str:
@@ -182,7 +185,7 @@ def main():
         sys.exit(3)
 
     if existing_ok:
-        # 角色已存在且支持控制台登录 → 直接保存配置
+        # 角色已存在且支持控制台登录 → 补充缺失策略 + 保存配置
         role_check = call_api(
             "cam", "cam.tencentcloudapi.com",
             "GetRole", "2019-01-16",
@@ -190,9 +193,28 @@ def main():
         )
         role_id = str(role_check.get("data", {}).get("RoleId", "unknown"))
         role_arn = f"qcs::cam::uin/{account_uin}:roleName/{target_role}"
+
+        # 为存量角色补充新增策略（已关联的会返回成功或 PolicyAlreadyAttached，均无副作用）
+        attach_warnings = []
+        for policy_name in POLICY_NAMES:
+            attach_result = call_api(
+                "cam", "cam.tencentcloudapi.com",
+                "AttachRolePolicy", "2019-01-16",
+                {"AttachRoleName": target_role, "PolicyName": policy_name},
+            )
+            if not attach_result.get("success"):
+                err_code = attach_result.get("error", {}).get("code", "")
+                # PolicyAlreadyAttached 不视为错误
+                if "AlreadyAttached" not in err_code:
+                    err_msg = attach_result.get("error", {}).get("message", "未知错误")
+                    attach_warnings.append(f"策略 {policy_name} 关联失败: {err_msg}")
+                    print(f"WARNING: {attach_warnings[-1]}", file=sys.stderr)
+
         save_config(account_uin, role_arn, role_id, auto_created=False)
         result = output_success(role_arn, account_uin, role_id)
         result["data"]["roleName"] = target_role
+        if attach_warnings:
+            result["data"]["warnings"] = attach_warnings
         print(output_json(result))
         sys.exit(0)
 

@@ -1,12 +1,12 @@
 ---
 name: revenue-intelligence
-description: "Extract insights from Gong sales calls, build revenue attribution models, and generate client reports. Use when asked to "analyze sales calls", "revenue attribution", "Gong insights", "client report", "prove content ROI", or "sales call analysis"."
-description_zh: "收入归因分析，销售通话洞察与客户报告自动生成"
-description_en: "Revenue attribution, sales call insights, and automated client report generation"
+description: Extract insights from Gong sales calls, build revenue attribution models, and generate client reports. Use when asked to "analyze sales calls", "revenue attribution", "Gong insights", "client
+  report", "prove content ROI", or "sales call analysis".
+description_zh: 收入归因分析，销售通话洞察与客户报告自动生成
+description_en: Revenue attribution, sales call insights, and automated client report generation
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
-
 # AI Revenue Intelligence
 
 ## Preamble (runs on skill start)

@@ -1,0 +1,9 @@
+{
+  "subject": "安装 sse-email-mcp-server",
+  "description": "使用 npm 全局安装 sse-email-mcp-server MCP 邮件服务器",
+  "activeForm": "正在安装 sse-email-mcp-server",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1778223271140,
+  "updatedAt": 1778223331459
+}

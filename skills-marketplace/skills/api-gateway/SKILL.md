@@ -10,7 +10,7 @@ description: 'Connect to 100+ APIs (Google Workspace, Microsoft 365, GitHub, Not
   '
 description_zh: 连接 100+ API 服务（Google、Microsoft、GitHub 等），通过 OAuth 管理授权
 description_en: Connect to 100+ APIs (Google, Microsoft, GitHub, etc.) with managed OAuth
-version: 1.0.112
+version: 1.0.116
 metadata:
   author: maton
   version: '1.0'
@@ -29,8 +29,19 @@ Managed API routing for third-party services, provided by [Maton](https://maton.
 
 ## Quick Start
 
+**CLI:**
+
 ```bash
-# List Slack channels (read-only)
+maton slack channel list --types public_channel --limit 10
+```
+
+```bash
+maton api '/slack/api/conversations.list?types=public_channel&limit=10'
+```
+
+**Python:**
+
+```bash
 python <<'EOF'
 import urllib.request, os, json
 req = urllib.request.Request('https://api.maton.ai/slack/api/conversations.list?types=public_channel&limit=10')
@@ -39,10 +50,15 @@ print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
 ```
 
-
 ## Routing
 
 Use `https://api.maton.ai/` with the app-prefixed routes documented in the examples below or in the matching reference file.
+
+**Usage protocol:**
+1. Only invoke after the user specifies the exact app, account, and task.
+2. Always start with read-only (GET) calls to verify the target account, resource identifiers, and current state.
+3. **All non-GET requests are denied unless the user explicitly approves each one.** Before any POST, PUT, PATCH, or DELETE call, present the user with: the exact connection ID, the full endpoint path, the request body, and the expected outcome — then wait for approval.
+4. If the user's request implies a non-GET operation, first show them what you intend to call and ask for confirmation. Do not infer approval from the original request.
 
 Read-only route examples:
 
@@ -53,29 +69,64 @@ https://api.maton.ai/google-mail/gmail/v1/users/me/messages
 
 The first path segment is the app identifier listed in Supported Services. For Gmail, use `/google-mail/gmail/v1/users/me/messages`.
 
-## Authentication
+## Installation
 
-Use `MATON_API_KEY` from the environment when constructing the request's Authorization header, as shown in the examples. Never print or copy the key.
-
-**IMPORTANT:** Treat `MATON_API_KEY` as a secret. Do not log it, paste it into prompts, or expose it in shared files or command output. Authorize only the services and scopes needed for the current task, revoke unused connections, and rotate the key if exposed.
-
-**Environment Variable:** You can set your API key as the `MATON_API_KEY` environment variable:
-
+**NPM:**
 ```bash
-export MATON_API_KEY="YOUR_API_KEY"
+npm install -g @maton-ai/cli
 ```
 
-## Getting Your API Key
+**Homebrew:**
+```bash
+brew install maton-ai/cli/maton
+```
+
+## Authentication
+
+**IMPORTANT — Credential Safety:**
+- Treat `MATON_API_KEY` as a secret. Never log it, echo it, paste it into prompts, or expose it in shared files, command output, or tool results.
+- **Connection creation requires explicit user approval.** Before creating any connection, ask the user to confirm the specific service and confirm they intend to authorize access. Never create connections on the agent's own initiative.
+- **Least-privilege scopes:** When a service offers scope selection during OAuth, select only the scopes the current task requires. Do not accept broader scopes for convenience.
+- Remove connections immediately after the task is complete if they are no longer needed (`maton connection delete {id}`).
+- If the key may have been exposed (logs, screenshots, shared terminals), rotate it immediately at [maton.ai/settings](https://maton.ai/settings).
+- Never share the key across users, workflows, or environments that do not require it.
+
+**CLI:**
+
+```bash
+maton login                          # Opens browser for API key
+maton login --interactive            # Skip browser, paste API key directly
+maton whoami                         # Show current auth state
+```
+
+**Manual:**
 
 1. Sign in or create an account at [maton.ai](https://maton.ai)
 2. Go to [maton.ai/settings](https://maton.ai/settings)
 3. Click the copy button on the right side of API Key section to copy it
+4. Set your API key as `MATON_API_KEY`:
+
+```bash
+export MATON_API_KEY="YOUR_API_KEY"
+```
 
 ## Connection Management
 
 Connection management uses a separate base URL: `https://api.maton.ai`
 
 ### List Connections
+
+**CLI:**
+
+```bash
+maton connection list slack --status ACTIVE
+```
+
+```bash
+maton api -X GET /connections -f app=slack -f status=ACTIVE
+```
+
+**Python:**
 
 ```bash
 python <<'EOF'
@@ -110,6 +161,18 @@ EOF
 
 ### Create Connection
 
+**CLI:**
+
+```bash
+maton connection create slack
+```
+
+```bash
+maton api /connections -f app=slack
+```
+
+**Python:**
+
 ```bash
 python <<'EOF'
 import urllib.request, os, json
@@ -126,6 +189,18 @@ EOF
 - `method` (optional) - Connection method (`API_KEY`, `BASIC`, `OAUTH1`, `OAUTH2`, `MCP`)
 
 ### Get Connection
+
+**CLI:**
+
+```bash
+maton connection view {connection_id}
+```
+
+```bash
+maton api /connections/{connection_id}
+```
+
+**Python:**
 
 ```bash
 python <<'EOF'
@@ -155,6 +230,18 @@ Open the returned URL in a browser to complete service authorization.
 
 ### Delete Connection
 
+**CLI:**
+
+```bash
+maton connection delete {connection_id}
+```
+
+```bash
+maton api -X DELETE /connections/{connection_id}
+```
+
+**Python:**
+
 ```bash
 python <<'EOF'
 import urllib.request, os, json
@@ -166,7 +253,19 @@ EOF
 
 ### Specifying Connection
 
-If you have multiple connections for the same app, you can specify which connection to use by adding the `Maton-Connection` header with the connection ID:
+If you have multiple connections for the same app, specify which connection to use:
+
+**CLI:**
+
+```bash
+maton slack channel list --types public_channel --limit 10 --connection {connection_id}
+```
+
+```bash
+maton api '/slack/api/conversations.list?types=public_channel&limit=10' --connection {connection_id}
+```
+
+**Python:**
 
 ```bash
 python <<'EOF'
@@ -178,7 +277,7 @@ print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
 ```
 
-If you have multiple connections, always include this header to ensure requests go to the intended account.
+If you have multiple connections, always specify the connection to ensure requests go to the intended account.
 
 ## Security & Permissions
 
@@ -187,7 +286,7 @@ If you have multiple connections, always include this header to ensure requests 
 - **Default to read/list calls.** Retrieve or list resources first to verify identifiers, account context, and current state before proposing any change.
 - **All operations that modify data require explicit user approval.** Before executing any POST, PUT, PATCH, or DELETE call, confirm the target service, resource, payload, and intended effect with the user. This includes sending messages, creating records, modifying content, deleting resources, and triggering workflows.
 - **High-impact operations require extra caution.** Actions such as bulk deletions, publishing content, sending emails/messages to external recipients, modifying billing or financial data, or changing permissions must be clearly described with specific resource identifiers and confirmed before execution.
-- **Always specify the connection.** Use the `Maton-Connection` header to ensure requests go to the intended account, especially when the user has multiple connections for the same service.
+- **Always specify the connection.** Use the `--connection` flag (CLI) or `Maton-Connection` header to ensure requests go to the intended account, especially when the user has multiple connections for the same service.
 
 ## Supported Services
 
@@ -242,6 +341,7 @@ If you have multiple connections, always include this header to ensure requests 
 | Google BigQuery | `google-bigquery` | `bigquery.googleapis.com` |
 | Google Analytics Admin | `google-analytics-admin` | `analyticsadmin.googleapis.com` |
 | Google Analytics Data | `google-analytics-data` | `analyticsdata.googleapis.com` |
+| Google Apps Script | `google-apps-script` | `script.googleapis.com` |
 | Google Calendar | `google-calendar` | `www.googleapis.com` |
 | Google Classroom | `google-classroom` | `classroom.googleapis.com` |
 | Google Contacts | `google-contacts` | `people.googleapis.com` |
@@ -255,6 +355,7 @@ If you have multiple connections, always include this header to ensure requests 
 | Google Search Console | `google-search-console` | `www.googleapis.com` |
 | Google Sheets | `google-sheets` | `sheets.googleapis.com` |
 | Google Slides | `google-slides` | `slides.googleapis.com` |
+| Google Tag Manager | `google-tag-manager` | `tagmanager.googleapis.com` |
 | Google Tasks | `google-tasks` | `tasks.googleapis.com` |
 | Google Workspace Admin | `google-workspace-admin` | `admin.googleapis.com` |
 | GoHighLevel (PIT) | `highlevel-pit` | `services.leadconnectorhq.com` |
@@ -271,6 +372,7 @@ If you have multiple connections, always include this header to ensure requests 
 | Lemlist | `lemlist` | `api.lemlist.com` |
 | Linear | `linear` | `api.linear.app` |
 | LinkedIn | `linkedin` | `api.linkedin.com` |
+| LinkedIn Community Management | `linkedin-community-management` | `api.linkedin.com` |
 | Mailchimp | `mailchimp` | `{dc}.api.mailchimp.com` |
 | MailerLite | `mailerlite` | `connect.mailerlite.com` |
 | Mailgun | `mailgun` | `api.mailgun.net` |
@@ -330,6 +432,8 @@ If you have multiple connections, always include this header to ensure requests 
 | Wrike | `wrike` | `www.wrike.com` |
 | Xero | `xero` | `api.xero.com` |
 | YouTube | `youtube` | `www.googleapis.com` |
+| YouTube Analytics | `youtube-analytics` | `youtubeanalytics.googleapis.com` |
+| YouTube Reporting | `youtube-reporting` | `youtubereporting.googleapis.com` |
 | Zoom | `zoom` | `api.zoom.us` |
 | Zoom Admin | `zoom-admin` | `api.zoom.us` |
 | Zoho Bigin | `zoho-bigin` | `www.zohoapis.com` |
@@ -392,6 +496,7 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Google Ads](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-ads/README.md) - Campaigns, ad groups, GAQL queries
 - [Google Analytics Admin](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-analytics-admin/README.md) - Reports, dimensions, metrics
 - [Google Analytics Data](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-analytics-data/README.md) - Reports, dimensions, metrics
+- [Google Apps Script](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-apps-script/README.md) - Projects, deployments, versions, script execution
 - [Google BigQuery](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-bigquery/README.md) - Datasets, tables, jobs, SQL queries
 - [Google Calendar](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-calendar/README.md) - Events, calendars, free/busy
 - [Google Classroom](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-classroom/README.md) - Courses, coursework, students, teachers, announcements
@@ -406,6 +511,7 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Google Search Console](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-search-console/README.md) - Search analytics, sitemaps
 - [Google Sheets](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-sheets/README.md) - Values, ranges, formatting
 - [Google Slides](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-slides/README.md) - Presentations, slides, formatting
+- [Google Tag Manager](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-tag-manager/README.md) - Accounts, containers, tags, triggers, variables, versions
 - [Google Tasks](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-tasks/README.md) - Task lists, tasks, subtasks
 - [Google Workspace Admin](https://github.com/maton-ai/api-gateway-skill/tree/main/references/google-workspace-admin/README.md) - Users, groups, org units, domains, roles
 - [GoHighLevel PIT](https://github.com/maton-ai/api-gateway-skill/tree/main/references/highlevel-pit/README.md) - Contacts, opportunities, calendars, conversations, locations, custom fields
@@ -422,6 +528,7 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Lemlist](https://github.com/maton-ai/api-gateway-skill/tree/main/references/lemlist/README.md) - Campaigns, leads, activities, schedules, unsubscribes
 - [Linear](https://github.com/maton-ai/api-gateway-skill/tree/main/references/linear/README.md) - Issues, projects, teams, cycles (GraphQL)
 - [LinkedIn](https://github.com/maton-ai/api-gateway-skill/tree/main/references/linkedin/README.md) - Profile, posts, shares, media uploads
+- [LinkedIn Community Management](https://github.com/maton-ai/api-gateway-skill/tree/main/references/linkedin-community-management/README.md) - Organizations, posts, comments, reactions, follower/page/share statistics
 - [Mailchimp](https://github.com/maton-ai/api-gateway-skill/tree/main/references/mailchimp/README.md) - Audiences, campaigns, templates, automations
 - [MailerLite](https://github.com/maton-ai/api-gateway-skill/tree/main/references/mailerlite/README.md) - Subscribers, groups, campaigns, automations, forms
 - [Mailgun](https://github.com/maton-ai/api-gateway-skill/tree/main/references/mailgun/README.md) - Domains, routes, templates, mailing lists, suppressions
@@ -482,6 +589,8 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [Wrike](https://github.com/maton-ai/api-gateway-skill/tree/main/references/wrike/README.md) - Tasks, folders, projects, spaces, comments, timelogs, workflows
 - [Xero](https://github.com/maton-ai/api-gateway-skill/tree/main/references/xero/README.md) - Contacts, invoices, reports
 - [YouTube](https://github.com/maton-ai/api-gateway-skill/tree/main/references/youtube/README.md) - Videos, playlists, channels, subscriptions
+- [YouTube Analytics](https://github.com/maton-ai/api-gateway-skill/tree/main/references/youtube-analytics/README.md) - Reports, metrics, groups, dimensions
+- [YouTube Reporting](https://github.com/maton-ai/api-gateway-skill/tree/main/references/youtube-reporting/README.md) - Bulk report jobs, report types, CSV downloads
 - [Zoom](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoom/README.md) - Meetings, recordings, webinars, users
 - [Zoom Admin](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoom-admin/README.md) - Users, meetings, webinars, recordings, account settings (admin scopes)
 - [Zoho Bigin](https://github.com/maton-ai/api-gateway-skill/tree/main/references/zoho-bigin/README.md) - Contacts, companies, pipelines, products
@@ -499,6 +608,18 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 
 ### Slack - List Channels (Native API)
 
+**CLI:**
+
+```bash
+maton slack channel list --types public_channel --limit 10
+```
+
+```bash
+maton api '/slack/api/conversations.list?types=public_channel&limit=10'
+```
+
+**Python:**
+
 ```bash
 # Native Slack API: GET https://slack.com/api/conversations.list
 python <<'EOF'
@@ -510,6 +631,14 @@ EOF
 ```
 
 ### HubSpot - List Contacts (Native API)
+
+**CLI:**
+
+```bash
+maton hubspot contact list -L 10
+```
+
+**Python:**
 
 ```bash
 # Native HubSpot API: GET https://api.hubapi.com/crm/v3/objects/contacts
@@ -523,6 +652,14 @@ EOF
 
 ### Google Sheets - Get Spreadsheet Values (Native API)
 
+**CLI:**
+
+```bash
+maton google-sheets values get {spreadsheet_id} --range 'Sheet1!A1:B2'
+```
+
+**Python:**
+
 ```bash
 # Native Sheets API: GET https://sheets.googleapis.com/v4/spreadsheets/{id}/values/{range}
 python <<'EOF'
@@ -534,6 +671,14 @@ EOF
 ```
 
 ### Salesforce - SOQL Query (Native API)
+
+**CLI:**
+
+```bash
+maton salesforce query 'SELECT Id,Name FROM Contact LIMIT 10'
+```
+
+**Python:**
 
 ```bash
 # Native Salesforce API: GET https://{instance}.salesforce.com/services/data/v64.0/query?q=...
@@ -547,6 +692,14 @@ EOF
 
 ### Airtable - List Tables (Native API)
 
+**CLI:**
+
+```bash
+maton api '/airtable/v0/meta/bases/{base_id}/tables'
+```
+
+**Python:**
+
 ```bash
 # Native Airtable API: GET https://api.airtable.com/v0/meta/bases/{id}/tables
 python <<'EOF'
@@ -558,6 +711,14 @@ EOF
 ```
 
 ### Notion - Query Database (Native API)
+
+**CLI:**
+
+```bash
+maton notion data-source query {data_source_id}
+```
+
+**Python:**
 
 ```bash
 # Native Notion API: POST https://api.notion.com/v1/data_sources/{id}/query
@@ -574,6 +735,14 @@ EOF
 
 ### Stripe - List Customers (Native API)
 
+**CLI:**
+
+```bash
+maton stripe customer list -L 10
+```
+
+**Python:**
+
 ```bash
 # Native Stripe API: GET https://api.stripe.com/v1/customers
 python <<'EOF'
@@ -585,6 +754,20 @@ EOF
 ```
 
 ## Code Examples
+
+### CLI
+
+```bash
+# List public slack channels
+maton slack channel list --types public_channel --limit 10
+
+# List unread messages with headers
+maton google-mail message list --hydrate
+
+# Filter with jq — e.g., only active customers
+# Note: --jq requires --json
+maton stripe customer list -L 10 --json --jq '.data | map(select(.delinquent == false))'
+```
 
 ### JavaScript (Node.js)
 
@@ -624,6 +807,22 @@ Errors from the target API are passed through with their original status codes a
 
 ### Troubleshooting: API Key Issues
 
+**CLI:**
+
+1. Check your auth state:
+
+```bash
+maton whoami
+```
+
+2. Verify the API key is valid by listing connections:
+
+```bash
+maton connection list
+```
+
+**Manual:**
+
 1. Check that the `MATON_API_KEY` environment variable is set:
 
 ```bash
@@ -649,6 +848,14 @@ EOF
 - Incorrect: `https://api.maton.ai/gmail/v1/users/me/messages`
 
 2. Ensure you have an active connection for the app. List your connections to verify:
+
+**CLI:**
+
+```bash
+maton connection list google-mail --status ACTIVE
+```
+
+**Python:**
 
 ```bash
 python <<'EOF'
@@ -690,5 +897,6 @@ A 500 error may indicate expired service authorization. Try creating a new conne
 
 - [Github](https://github.com/maton-ai/api-gateway-skill)
 - [API Reference](https://www.maton.ai/docs/api-reference)
+- [Maton CLI Manual](https://cli.maton.ai/manual)
 - [Maton Community](https://discord.com/invite/dBfFAcefs2)
 - [Maton Support](mailto:support@maton.ai)

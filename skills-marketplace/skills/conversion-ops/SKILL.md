@@ -1,12 +1,12 @@
 ---
 name: conversion-ops
-description: "Score any landing page with a CRO audit framework, and convert survey data into lead magnets. Use when asked to "audit this landing page", "score this page", "CRO audit", "convert survey to lead magnet", "optimize conversion rate", or "analyze this form page"."
-description_zh: "CRO 审计与落地页转化优化，调查问卷转化为引流磁铁"
-description_en: "CRO audit, landing page optimization, and survey-to-lead-magnet conversion"
+description: Score any landing page with a CRO audit framework, and convert survey data into lead magnets. Use when asked to "audit this landing page", "score this page", "CRO audit", "convert survey to
+  lead magnet", "optimize conversion rate", or "analyze this form page".
+description_zh: CRO 审计与落地页转化优化，调查问卷转化为引流磁铁
+description_en: CRO audit, landing page optimization, and survey-to-lead-magnet conversion
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
-
 # AI Conversion Ops
 
 ## Preamble (runs on skill start)

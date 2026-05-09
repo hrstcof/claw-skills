@@ -1,0 +1,16 @@
+{
+  "pid": 30100,
+  "lastHeartbeat": 1778203309395,
+  "sessionId": "b9f3197c-8626-4716-86f3-05756930032b",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\2026-05-07-task-7",
+  "startedAt": 1778201808537,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:56973",
+  "endpoint": "http://127.0.0.1:56973",
+  "mode": "local",
+  "version": "2.94.2",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1778203309398
+}

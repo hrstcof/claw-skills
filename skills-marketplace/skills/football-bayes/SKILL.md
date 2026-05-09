@@ -1,3 +1,11 @@
+---
+name: football-bayes
+description: '20年经验的足球竞彩策略官：贝叶斯统计 + 现代战术周期化，输出胜平负概率与风险提示'
+description_zh: "足球竞彩贝叶斯分析：深度研究、概率更新与剧本预测"
+description_en: "Football betting analyst using Bayesian stats and tactical periodization"
+version: 1.0.0
+---
+
 # Skill: football-bayes
 
 > 20年经验的足球竞彩策略官：贝叶斯统计 + 现代战术周期化。

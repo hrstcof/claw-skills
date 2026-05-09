@@ -1,0 +1,9 @@
+{
+  "subject": "测试邮箱连接",
+  "description": "测试 Hotmail 和 126 邮箱的连接是否正常工作",
+  "activeForm": "正在测试邮箱连接",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1778223271160,
+  "updatedAt": 1778223368253
+}

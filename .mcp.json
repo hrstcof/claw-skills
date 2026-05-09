@@ -2,8 +2,8 @@
   "mcpServers": {
     "connector-proxy": {
       "type": "http",
-      "url": "http://127.0.0.1:49700/mcp",
-      "description": "Aggregated proxy containing MCP servers: qq-mail, tencent-docs"
+      "url": "http://127.0.0.1:49727/mcp",
+      "description": "Aggregated proxy containing MCP servers: qq-mail, sse-email-126, sse-email-hotmail, tencent-docs"
     }
   }
 }

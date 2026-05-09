@@ -1,18 +1,11 @@
 ---
 name: podcast-ops
-description: >-
-  Podcast-to-Everything content pipeline. Takes a podcast RSS feed or raw
-  transcript and generates a full cross-platform content calendar: short-form
-  video clips, Twitter/X threads, LinkedIn articles, newsletter sections, quote
-  cards, blog outlines with SEO keywords, and YouTube Shorts/TikTok scripts.
-  Scores each piece by viral potential (novelty × controversy × utility) and
-  deduplicates against recent output. Use when asked to: "repurpose this podcast",
-  "turn this episode into content", "podcast content calendar", "extract clips
-  from this episode", "podcast to social", "content from RSS feed", "batch
-  process episodes", or any request to turn podcast/audio content into a
-  multi-platform content plan.
-description_zh: "播客内容拆解流水线，一期节目生成 20+ 跨平台内容"
-description_en: "Podcast content repurposing pipeline, one episode to 20+ cross-platform pieces"
+description: 'Podcast-to-Everything content pipeline. Takes a podcast RSS feed or raw transcript and generates a full cross-platform content calendar: short-form video clips, Twitter/X threads, LinkedIn
+  articles, newsletter sections, quote cards, blog outlines with SEO keywords, and YouTube Shorts/TikTok scripts. Scores each piece by viral potential (novelty × controversy × utility) and deduplicates
+  against recent output. Use when asked to: "repurpose this podcast", "turn this episode into content", "podcast content calendar", "extract clips from this episode", "podcast to social", "content from
+  RSS feed", "batch process episodes", or any request to turn podcast/audio content into a multi-platform content plan.'
+description_zh: 播客内容拆解流水线，一期节目生成 20+ 跨平台内容
+description_en: Podcast content repurposing pipeline, one episode to 20+ cross-platform pieces
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---

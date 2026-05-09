@@ -1,12 +1,12 @@
 ---
 name: sales-pipeline
-description: "Automate sales pipeline with RB2B anonymous visitor routing, deal resurrection, trigger-based prospecting, and ICP learning. Use when asked to "set up sales pipeline", "route website visitors", "resurrect dead deals", "find trigger events", "learn ICP patterns", or "sales automation"."
-description_zh: "销售管道自动化，匿名访客转化、沉睡交易激活与 ICP 学习"
-description_en: "Sales pipeline automation: anonymous visitor routing, deal resurrection, ICP learning"
+description: Automate sales pipeline with RB2B anonymous visitor routing, deal resurrection, trigger-based prospecting, and ICP learning. Use when asked to "set up sales pipeline", "route website visitors",
+  "resurrect dead deals", "find trigger events", "learn ICP patterns", or "sales automation".
+description_zh: 销售管道自动化，匿名访客转化、沉睡交易激活与 ICP 学习
+description_en: 'Sales pipeline automation: anonymous visitor routing, deal resurrection, ICP learning'
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
-
 # AI Sales Pipeline
 
 ## Preamble (runs on skill start)

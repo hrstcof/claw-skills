@@ -6,7 +6,7 @@ description: 'Gmail API integration with managed OAuth. Read, send, and manage e
   '
 description_zh: 通过 Gmail API 收发邮件、管理标签和草稿
 description_en: Read, send, and manage Gmail emails, threads, labels, and drafts via API
-version: 1.0.7
+version: 1.0.8
 metadata:
   author: maton
   version: '1.0'
@@ -24,8 +24,19 @@ Access the Gmail API with managed OAuth authentication. Read, send, and manage e
 
 ## Quick Start
 
+**CLI:**
+
 ```bash
-# List messages
+maton google-mail message list -L 10
+```
+
+```bash
+maton api '/google-mail/gmail/v1/users/me/messages?maxResults=10'
+```
+
+**Python:**
+
+```bash
 python <<'EOF'
 import urllib.request, os, json
 req = urllib.request.Request('https://api.maton.ai/google-mail/gmail/v1/users/me/messages?maxResults=10')
@@ -40,33 +51,58 @@ EOF
 https://api.maton.ai/google-mail/{native-api-path}
 ```
 
-Only the endpoints listed in the API Reference section below are supported. Maton proxies requests to `gmail.googleapis.com` and automatically injects your OAuth token.
+Maton proxies requests to `gmail.googleapis.com` and automatically injects your OAuth token.
+
+## Installation
+
+**NPM:**
+```bash
+npm install -g @maton-ai/cli
+```
+
+**Homebrew:**
+```bash
+brew install maton-ai/cli/maton
+```
 
 ## Authentication
 
-All requests require the Maton API key in the Authorization header:
-
-```
-Authorization: Bearer $MATON_API_KEY
-```
-
-**Environment Variable:** Set your API key as `MATON_API_KEY`:
+**CLI:**
 
 ```bash
-export MATON_API_KEY="YOUR_API_KEY"
+maton login                          # Opens browser for API key
+maton login --interactive            # Skip browser, paste API key directly
+maton whoami                         # Show current auth state
 ```
 
-### Getting Your API Key
+**Manual:**
 
 1. Sign in or create an account at [maton.ai](https://maton.ai)
 2. Go to [maton.ai/settings](https://maton.ai/settings)
 3. Copy your API key
+4. Set your API key as `MATON_API_KEY`:
+
+```bash
+export MATON_API_KEY="YOUR_API_KEY"
+```
 
 ## Connection Management
 
 Manage your Google OAuth connections at `https://api.maton.ai`.
 
 ### List Connections
+
+**CLI:**
+
+```bash
+maton connection list google-mail --status ACTIVE
+```
+
+```bash
+maton api -X GET /connections -f app=google-mail -f status=ACTIVE
+```
+
+**Python:**
 
 ```bash
 python <<'EOF'
@@ -78,6 +114,18 @@ EOF
 ```
 
 ### Create Connection
+
+**CLI:**
+
+```bash
+maton connection create google-mail
+```
+
+```bash
+maton api /connections -f app=google-mail
+```
+
+**Python:**
 
 ```bash
 python <<'EOF'
@@ -91,6 +139,18 @@ EOF
 ```
 
 ### Get Connection
+
+**CLI:**
+
+```bash
+maton connection view {connection_id}
+```
+
+```bash
+maton api /connections/{connection_id}
+```
+
+**Python:**
 
 ```bash
 python <<'EOF'
@@ -120,6 +180,18 @@ Open the returned `url` in a browser to complete OAuth authorization.
 
 ### Delete Connection
 
+**CLI:**
+
+```bash
+maton connection delete {connection_id}
+```
+
+```bash
+maton api -X DELETE /connections/{connection_id}
+```
+
+**Python:**
+
 ```bash
 python <<'EOF'
 import urllib.request, os, json
@@ -131,7 +203,19 @@ EOF
 
 ### Specifying Connection
 
-If you have multiple Gmail connections, specify which one to use with the `Maton-Connection` header:
+If you have multiple Gmail connections, specify which one to use:
+
+**CLI:**
+
+```bash
+maton google-mail message list -L 10 --connection {connection_id}
+```
+
+```bash
+maton api /google-mail/gmail/v1/users/me/messages --connection {connection_id}
+```
+
+**Python:**
 
 ```bash
 python <<'EOF'
@@ -143,7 +227,7 @@ print(json.dumps(json.load(urllib.request.urlopen(req)), indent=2))
 EOF
 ```
 
-If you have multiple connections, always include this header to ensure requests go to the intended account.
+If you have multiple connections, always specify the connection to ensure requests go to the intended account.
 
 ## Security & Permissions
 
@@ -158,10 +242,22 @@ If you have multiple connections, always include this header to ensure requests 
 GET /google-mail/gmail/v1/users/me/messages?maxResults=10
 ```
 
+Example:
+
+```bash
+maton google-mail message list -L 10
+```
+
 With query filter:
 
 ```bash
 GET /google-mail/gmail/v1/users/me/messages?q=is:unread&maxResults=10
+```
+
+Example:
+
+```bash
+maton google-mail message list --query 'is:unread' -L 10
 ```
 
 ### Get Message
@@ -170,10 +266,22 @@ GET /google-mail/gmail/v1/users/me/messages?q=is:unread&maxResults=10
 GET /google-mail/gmail/v1/users/me/messages/{messageId}
 ```
 
+Example:
+
+```bash
+maton google-mail message view {messageId} --headers
+```
+
 With metadata only:
 
 ```bash
 GET /google-mail/gmail/v1/users/me/messages/{messageId}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date
+```
+
+Example:
+
+```bash
+maton google-mail message view {messageId} --fetch-format metadata --metadata-header From,Subject,Date
 ```
 
 ### Send Message
@@ -187,10 +295,34 @@ Content-Type: application/json
 }
 ```
 
+Example:
+
+```bash
+maton google-mail message send --to alice@example.com --subject 'Hello' --body 'Hi there!'
+```
+
+### Reply to Message
+
+```bash
+maton google-mail message reply {messageId} --body 'Thanks!'
+```
+
+### Forward Message
+
+```bash
+maton google-mail message forward {messageId} --to dave@example.com --body 'FYI'
+```
+
 ### List Labels
 
 ```bash
 GET /google-mail/gmail/v1/users/me/labels
+```
+
+Example:
+
+```bash
+maton google-mail label list
 ```
 
 ### List Threads
@@ -199,10 +331,22 @@ GET /google-mail/gmail/v1/users/me/labels
 GET /google-mail/gmail/v1/users/me/threads?maxResults=10
 ```
 
+Example:
+
+```bash
+maton google-mail thread list -L 10
+```
+
 ### Get Thread
 
 ```bash
 GET /google-mail/gmail/v1/users/me/threads/{threadId}
+```
+
+Example:
+
+```bash
+maton google-mail thread view {threadId}
 ```
 
 ### Modify Message Labels
@@ -217,10 +361,22 @@ Content-Type: application/json
 }
 ```
 
+Example:
+
+```bash
+maton google-mail message modify {messageId} --add-label STARRED --remove-label UNREAD
+```
+
 ### Trash Message
 
 ```bash
 POST /google-mail/gmail/v1/users/me/messages/{messageId}/trash
+```
+
+Example:
+
+```bash
+maton google-mail message trash {messageId}
 ```
 
 ### Create Draft
@@ -236,6 +392,12 @@ Content-Type: application/json
 }
 ```
 
+Example:
+
+```bash
+maton google-mail draft create --to alice@example.com --subject 'Hello' --body 'Draft content here'
+```
+
 ### Send Draft
 
 ```bash
@@ -245,6 +407,12 @@ Content-Type: application/json
 {
   "id": "{draftId}"
 }
+```
+
+Example:
+
+```bash
+maton google-mail draft send {draftId}
 ```
 
 ### Get Profile
@@ -266,6 +434,19 @@ Use in the `q` parameter:
 - `has:attachment` - Has attachments
 
 ## Code Examples
+
+### CLI
+
+```bash
+# List unread messages with headers
+maton google-mail message list --hydrate
+
+# Filter with jq — e.g., only messages from a specific sender
+maton google-mail message list -L 20 --query 'from:boss@example.com' --json --jq '.messages[].id'
+
+# List all threads with pagination
+maton google-mail thread list --paginate --query 'newer_than:7d'
+```
 
 ### JavaScript
 
@@ -312,6 +493,22 @@ response = requests.get(
 
 ### Troubleshooting: API Key Issues
 
+**CLI:**
+
+1. Check your auth state:
+
+```bash
+maton whoami
+```
+
+2. Verify the API key is valid by listing connections:
+
+```bash
+maton connection list
+```
+
+**Manual:**
+
 1. Check that the `MATON_API_KEY` environment variable is set:
 
 ```bash
@@ -345,5 +542,6 @@ EOF
 - [List Threads](https://developers.google.com/gmail/api/reference/rest/v1/users.threads/list)
 - [List Labels](https://developers.google.com/gmail/api/reference/rest/v1/users.labels/list)
 - [Create Draft](https://developers.google.com/gmail/api/reference/rest/v1/users.drafts/create)
+- [Maton CLI Manual](https://cli.maton.ai/manual)
 - [Maton Community](https://discord.com/invite/dBfFAcefs2)
 - [Maton Support](mailto:support@maton.ai)

@@ -1,0 +1,9 @@
+{
+  "subject": "下载B站视频字幕和音频",
+  "description": "从 https://b23.tv/1k2kJSL 下载字幕和音频文件",
+  "activeForm": "正在下载字幕和音频",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1778308359991,
+  "updatedAt": 1778308567227
+}

@@ -1,8 +1,9 @@
 ---
 name: deck-generator
-description: Generate professional presentations with AI-generated images. Use when asked to create a deck, presentation, pitch deck, or slides. Supports style presets (whiteboard, corporate, minimalist, etc). Uses Imagen 4.0 API for image generation and Google Slides API for assembly. Produces full decks from markdown content specs in minutes.
-description_zh: "AI 驱动的演示文稿生成，统一视觉风格的幻灯片"
-description_en: "AI-powered slide deck generation with consistent visual styling"
+description: Generate professional presentations with AI-generated images. Use when asked to create a deck, presentation, pitch deck, or slides. Supports style presets (whiteboard, corporate, minimalist,
+  etc). Uses Imagen 4.0 API for image generation and Google Slides API for assembly. Produces full decks from markdown content specs in minutes.
+description_zh: AI 驱动的演示文稿生成，统一视觉风格的幻灯片
+description_en: AI-powered slide deck generation with consistent visual styling
 version: 1.0.0
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---

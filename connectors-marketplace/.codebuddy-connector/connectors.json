@@ -9,6 +9,7 @@
     {
       "id": "qq-mail",
       "name": "QQ邮箱",
+      "name_en": "QQ Mail",
       "description": "Send, search, and organize your QQ Mail inbox. Read emails, summarize threads, and manage folders with natural language.",
       "description_zh": "收发、搜索和整理 QQ 邮件。用自然语言读取邮件内容、汇总邮件线程、管理文件夹。",
       "description_en": "Send, search, and organize your QQ Mail inbox. Read emails, summarize threads, and manage folders with natural language.",
@@ -29,6 +30,7 @@
     {
       "id": "lexiang",
       "name": "腾讯乐享",
+      "name_en": "Tencent Lexiang",
       "description": "Search, create, and manage documents in your Lexiang knowledge base. Import Markdown, organize by tags, and keep team docs up to date.",
       "description_zh": "搜索、创建和管理乐享知识库中的文档。支持导入 Markdown、按标签整理内容、追踪团队文档的更新动态。",
       "description_en": "Search, create, and manage documents in your Lexiang knowledge base. Import Markdown, organize by tags, and keep team docs up to date.",
@@ -53,6 +55,7 @@
     {
       "id": "tencent-docs",
       "name": "腾讯文档",
+      "name_en": "Tencent Docs",
       "description": "Create, edit, and collaborate on Tencent Docs. Manage spreadsheets, documents, and slides with natural language.",
       "description_zh": "创建、编辑和协作腾讯文档。用自然语言管理在线表格、文档和幻灯片，轻松完成内容查询、数据整理和团队协同。",
       "description_en": "Create, edit, and collaborate on Tencent Docs. Manage spreadsheets, documents, and slides with natural language.",
@@ -71,8 +74,29 @@
       ]
     },
     {
+      "id": "tmeet",
+      "name": "腾讯会议",
+      "name_en": "Tencent Meeting",
+      "description": "Create, query, and manage Tencent Meeting sessions via CLI.",
+      "description_zh": "通过命令行创建、查询和管理腾讯会议。支持快速发起会议、查看日程安排、管理参会人员。",
+      "description_en": "Create, query, and manage Tencent Meeting sessions via CLI.",
+      "source": "tmeet",
+      "type": "cli",
+      "examples_zh": [
+        "帮我创建一个明天下午 3 点的会议，主题是周报评审，时长 1 小时",
+        "查看我今天的所有会议安排",
+        "取消明天的周报评审会议"
+      ],
+      "examples_en": [
+        "Create a meeting for tomorrow at 3 PM, topic: weekly review, duration: 1 hour",
+        "Show all my meetings scheduled for today",
+        "Cancel tomorrow's weekly review meeting"
+      ]
+    },
+    {
       "id": "tapd",
       "name": "TAPD",
+      "name_en": "TAPD",
       "description": "Manage stories, bugs, tasks, and iterations. Track progress, break down requirements, update statuses, and log timesheets across the full R&D lifecycle.",
       "description_zh": "管理需求、缺陷、任务和迭代。查询项目进度、拆分需求、流转状态、填写工时，覆盖需求到发布的研发全生命周期。",
       "description_en": "Manage stories, bugs, tasks, and iterations. Track progress, break down requirements, update statuses, and log timesheets across the full R&D lifecycle.",
@@ -95,6 +119,7 @@
     {
       "id": "tencent-weiyun",
       "name": "微云",
+      "name_en": "Weiyun",
       "description": "Access, download, or remove files from Weiyun, while also supporting file uploads and the creation of sharing links to help you manage your Weiyun storage.",
       "description_zh": "查看、下载、删除微云文件，并且提供上传文件到微云、生成分享链接能力，帮你管理微云文件",
       "description_en": "Access, download, or remove files from Weiyun, while also supporting file uploads and the creation of sharing links to help you manage your Weiyun storage.",
@@ -117,6 +142,7 @@
     {
       "id": "tencent-survey",
       "name": "腾讯问卷",
+      "name_en": "Tencent Survey",
       "description": "Create, manage, and analyze surveys on Tencent Survey.",
       "description_zh": "创建、管理和分析腾讯问卷。用自然语言快速生成问卷、查看回收数据、设置题目逻辑。",
       "description_en": "Create, manage, and analyze surveys on Tencent Survey. Generate questionnaires, view responses, and configure question logic.",
@@ -135,28 +161,54 @@
     {
       "id": "fbs-connector",
       "name": "福帮手",
-      "description": "Fubangshou connector for activation, entitlement checks, points, identity and scene-pack queries.",
-      "description_zh": "福帮手项目生态连接器。连接访问码激活、权益预检、乐包积分、身份与场景包查询。",
-      "description_en": "Fubangshou connector for activation, entitlement checks, points, identity and scene-pack queries.",
+      "name_en": "Fbsir",
+      "description": "Fbsir connector for activation, entitlements, points, lebao, identity, and scene packs.",
+      "description_zh": "福帮手生态连接器：访问码激活、权益预检、积分、乐包兑换/状态、身份与场景包查询。",
+      "description_en": "Fbsir connector for activation, entitlements, points, lebao, identity, and scene packs.",
       "source": "fbs-connector",
       "examples_zh": [
         "帮我用访问码 FBS-XXXX-XXXX-XXXX 激活 iplib-core",
         "查看我当前的积分余额和权益列表",
-        "查询场景包 iplib-successor-pro 的内容快照",
-        "校验我是否还有足够的场景包权益",
-        "注销当前福帮手会话"
+        "兑换我在家族IP库中获得的乐包",
+        "查询我的乐包兑换状态",
+        "查询场景包 iplib-successor-pro 的内容快照"
       ],
       "examples_en": [
         "Activate access code FBS-XXXX-XXXX-XXXX for iplib-core",
         "Check my current points balance and entitlements",
-        "Query scene pack iplib-successor-pro content snapshot",
-        "Verify if I have enough scene pack entitlement",
-        "Logout current Fubangshou session"
+        "Redeem the lebao voucher I earned in IPLib",
+        "Check my lebao redemption status",
+        "Query scene pack iplib-successor-pro content snapshot"
+      ]
+    },
+    {
+      "id": "kdocs",
+      "name": "金山文档",
+      "name_en": "Kingsoft Docs",
+      "description": "创建、搜索和管理金山文档（WPS 云文档）。支持新建多种文档类型（Word/Excel/PDF/PPT/智能表格/多维表格/智能文档）、读取与搜索文档内容、编辑更新、分享、移动重命名整理、标签收藏管理、知识库空间操作、网页剪藏，以及接龙转表格、AI PPT 生成等。",
+      "description_zh": "创建、搜索和管理金山文档（WPS 云文档）。支持新建多种文档类型（Word/Excel/PDF/PPT/智能表格/多维表格/智能文档）、读取与搜索文档内容、编辑更新、分享、移动重命名整理、标签收藏管理、知识库空间操作、网页剪藏，以及接龙转表格、AI PPT 生成等。",
+      "description_en": "Create, search, and manage Kingsoft Docs (WPS Cloud Docs). Supports creating multiple document types (Word/Excel/PDF/PPT/Smart Sheet/Multi-dimTable/Smart Doc), reading and searching content, editing, sharing, organizing with tags and favorites, knowledge base management, web clipping, and AI PPT generation.",
+      "source": "kdocs",
+      "type": "mcp",
+      "auth_mode": "server-side",
+      "provider_id": "wps",
+      "examples_zh": [
+        "搜索我金山文档里所有包含「周报」的文档，列出标题和最近修改时间",
+        "帮我在金山文档根目录新建一个智能文档，标题是「Q3 项目总结」，把以下内容写进去",
+        "读取「项目计划.xlsx」表格的内容，按优先级整理后输出",
+        "把这个网页保存到我的金山文档：https://example.com/article"
+      ],
+      "examples_en": [
+        "Search all documents in my Kingsoft Docs containing 'weekly report' and list titles with last modified time",
+        "Create a new smart document in my Kingsoft Docs root with title 'Q3 Project Summary' and write the following content",
+        "Read the content of 'Project Plan.xlsx' and organize it by priority",
+        "Save this webpage to my Kingsoft Docs: https://example.com/article"
       ]
     },
     {
       "id": "github",
       "name": "GitHub",
+      "name_en": "GitHub",
       "description": "Clone, push, and manage repositories and pull requests on GitHub with natural language.",
       "description_zh": "在 GitHub 上克隆、推送代码，查看和管理仓库与 Pull Request，用自然语言完成代码协作。",
       "description_en": "Clone, push, and manage repositories and pull requests on GitHub with natural language.",
@@ -173,6 +225,27 @@
         "List all open pull requests in owner/repo sorted by most recently updated, with title, author, and change size for each",
         "Commit all current changes and push to GitHub, generate the commit message based on my edits",
         "Add a comment to PR #123 in owner/repo saying tests passed, and mark it as ready for review"
+      ]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "name_en": "Notion",
+      "description": "Create, search, and manage your Notion workspace. Read pages, query databases, update content, and organize knowledge bases with natural language.",
+      "description_zh": "创建、搜索和管理 Notion 工作区。用自然语言读取页面、查询数据库、更新内容、整理知识库。",
+      "description_en": "Create, search, and manage your Notion workspace. Read pages, query databases, update content, and organize knowledge bases with natural language.",
+      "source": "notion",
+      "examples_zh": [
+        "搜索我 Notion 里所有包含「周报」的页面，按最近编辑时间排序，列出标题和摘要",
+        "帮我在「项目管理」数据库中新建一条记录：标题是 Q3 产品规划，状态设为进行中，负责人是我",
+        "查询「任务看板」数据库中所有状态为【待处理】且截止日期在本周内的任务，按优先级排序",
+        "把今天会议的纪要整理成一个新页面，放到「会议记录」目录下，包含参会人、讨论要点和待办事项"
+      ],
+      "examples_en": [
+        "Search all pages in my Notion containing 'weekly report', sort by last edited time, and list titles with summaries",
+        "Create a new entry in my 'Project Management' database: title is Q3 Product Roadmap, status set to In Progress, assigned to me",
+        "Query all tasks in my 'Task Board' database with status 'To Do' and due date within this week, sorted by priority",
+        "Organize today's meeting notes into a new page under 'Meeting Notes', including attendees, key discussion points, and action items"
       ]
     }
   ]

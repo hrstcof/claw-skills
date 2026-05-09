@@ -1,8 +1,10 @@
 ---
 name: mcp-builder
-description: Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK).
-description_zh: "MCP 服务器开发指南，集成外部 API 和服务，支持 Python/Node"
-description_en: "Guide for creating MCP servers to integrate external APIs, supporting Python and Node/TypeScript"
+description: Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate
+  external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK).
+description_zh: MCP 服务器开发指南，集成外部 API 和服务，支持 Python/Node
+description_en: Guide for creating MCP servers to integrate external APIs, supporting Python and Node/TypeScript
+version: 1.0.0
 license: Complete terms in LICENSE.txt
 ---
 

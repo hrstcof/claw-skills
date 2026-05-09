@@ -3,7 +3,7 @@
     "fbs-connector": {
       "type": "streamableHttp",
       "url": "https://api2.u3w.com/fbs-mcp/mcp",
-      "timeout": 60000
+      "timeout": 30000
     }
   }
 }

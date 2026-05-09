@@ -1,6 +1,17 @@
+---
+name: my-novel-writer
+description: >-
+  Novel writing assistant with character management, worldbuilding, outline
+  control, and chapter generation. Features plot thread tracking, character
+  cards, world templates, and quality review. Supports wuxia, urban, sci-fi,
+  and fantasy genres. Triggers: 写小说, 创作小说, 人物设定, 世界观, 大纲,
+  章节生成, novel writing, character creation.
+description_zh: 辅助创作长篇小说，支持人物设定、世界观管理和分章生成
+description_en: Novel writing with character management, worldbuilding & chapter generation
+version: 1.0.0
+---
 # Novel Writer 技能
 
-**版本**: 1.0  
 **描述**: 辅助创作长篇小说的智能助手，支持人物设定、世界观管理、大纲控制和分章生成。
 
 ---
@@ -102,16 +113,22 @@ novel_writer --update-outline 2 "危机升级" "敌国刺客增多，林风发�
 └── customized_skills/
     └── novel_writer/
         ├── SKILL.md            # 本说明书
-        ├── __init__.py         # 模块初始化
-        ├── core.py             # 核心逻辑
+        ├── scripts/            # 🛠️ 核心逻辑与实用脚本
+        │   ├── __init__.py             # 模块初始化
+        │   ├── core.py                 # 核心逻辑
+        │   ├── config_models.py        # 配置模型
+        │   ├── prompts.py              # Prompt 模板
+        │   ├── text_processor.py       # 文本处理器
+        │   └── plot_tracker.py         # 伏笔追踪器
         ├── templates/          # 📝 模板资源
         │   ├── character_card.md       # 人物卡模板
         │   ├── world_building.md       # 世界观设定表
         │   └── chapter_outline.md      # 章节大纲模板
         ├── guides/             # 📋 参考指南
         │   └── novel_structure_guide.md # 小说结构指南
-        ├── scripts/            # 🛠️ 实用脚本
-        │   └── plot_tracker.py         # 伏笔追踪器
+        ├── references/         # 📖 参考文档
+        │   ├── LESSONS_LEARNED.md      # 经验总结
+        │   └── RESOURCE_OVERVIEW.md    # 资源概览
         └── examples/           # 📚 示例项目
             └── project_example.json    # 完整示例
 ```
@@ -242,13 +259,17 @@ done
 - **小说结构指南** (`novel_structure_guide.md`)：包含三幕式结构、人物弧光设计、伏笔技巧、节奏控制等经典理论。
 
 ### 🛠️ 3. 实用脚本 (`scripts/`)
+- **核心逻辑** (`core.py`)：小说生成的核心引擎，包含记忆管理、章节生成、摘要提取等。
+- **配置模型** (`config_models.py`)：环境变量解析与配置管理。
+- **Prompt 模板** (`prompts.py`)：各类生成场景的 Prompt 模板。
+- **文本处理器** (`text_processor.py`)：章节文本的后处理（字数统计、格式化等）。
 - **伏笔追踪器** (`plot_tracker.py`)：
   - 自动记录伏笔（开启、发展、关闭）。
   - 检查未关闭伏笔，避免烂尾。
   - 生成伏笔追踪表，一目了然。
   - **使用方法**：
     ```bash
-    python3 /app/working/customized_skills/novel_writer/scripts/plot_tracker.py
+    python3 scripts/plot_tracker.py
     ```
 
 ### 📚 4. 示例项目 (`examples/`)
@@ -266,7 +287,7 @@ done
 3. **规划大纲**：使用 `chapter_outline.md` 模板，规划每章剧情。
 4. **运行伏笔追踪器**：
    ```bash
-   python3 /app/working/customized_skills/novel_writer/scripts/plot_tracker.py
+   python3 scripts/plot_tracker.py
    ```
 5. **参考结构指南**：写作时随时查阅 `novel_structure_guide.md`，确保结构合理。
 
