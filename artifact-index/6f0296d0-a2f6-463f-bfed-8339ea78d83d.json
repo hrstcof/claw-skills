@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "lastUpdated": 1778227655238,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/self-improving/corrections.md",
+      "name": "corrections.md",
+      "title": "corrections.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 754,
+      "createdAt": 1778227655068,
+      "updatedAt": 1778227655080
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/self-improving/heartbeat-state.md",
+      "name": "heartbeat-state.md",
+      "title": "heartbeat-state.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 289,
+      "createdAt": 1778227655080,
+      "updatedAt": 1778227655093
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/self-improving/memory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1462,
+      "createdAt": 1778227655068,
+      "updatedAt": 1778227655069
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/self-improving/index.md",
+      "name": "index.md",
+      "title": "index.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 625,
+      "createdAt": 1778227655068,
+      "updatedAt": 1778227655080
+    }
+  ]
+}

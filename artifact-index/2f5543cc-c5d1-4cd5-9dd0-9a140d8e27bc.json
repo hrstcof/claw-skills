@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "lastUpdated": 1779066137103,
+  "artifacts": [
+    {
+      "type": "tasks",
+      "uri": "agent:///2f5543cc-c5d1-4cd5-9dd0-9a140d8e27bc/tasks/2f5543cc-c5d1-4cd5-9dd0-9a140d8e27bc",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "上传WorkBuddy产物至夸克网盘",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

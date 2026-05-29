@@ -1,0 +1,13 @@
+{
+  "subject": "Phase 3.1：第3章深度研究",
+  "description": "调度谭溯源(topic-researcher)对\"企业级AI Agent的落地实践与ROI困境\"进行深度研究",
+  "activeForm": "深度研究第3章",
+  "status": "pending",
+  "id": "4",
+  "createdAt": 1779091217723,
+  "updatedAt": 1779091225303,
+  "blockedBy": [
+    "3",
+    "5"
+  ]
+}

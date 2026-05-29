@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-腾讯云智能顾问 CloudQChatCompletions SSE 流式调用脚本
+腾讯云智能顾问 CloudQ SSE 流式调用脚本
 
-通过 TC3-HMAC-SHA256 签名调用 CloudQChatCompletions 接口。
-该接口为全局对话接口，不绑定特定架构图，可回答所有云相关问题。
+通过 TC3-HMAC-SHA256 签名调用 CloudQ 对话接口。
+支持 AK/SK 和 OAuth 两种鉴权方式，根据凭证来源自动选择接口：
+    - AK/SK（环境变量）  → CloudQChatCompletions
+    - OAuth（浏览器授权）→ ConsoleChatCompletions
 
 接口固定参数：
     service:  advisor
     host:     advisor.ai.tencentcloudapi.com
-    action:   CloudQChatCompletions
+    action:   CloudQChatCompletions | ConsoleChatCompletions（根据凭证来源自动选择）
     version:  2020-07-21
 
 请求格式：
@@ -46,10 +48,14 @@
     )
     # result["data"]["session_id"] 可用于后续调用
 
-环境变量（必须提前设置）:
-    TENCENTCLOUD_SECRET_ID  - 腾讯云 SecretId
-    TENCENTCLOUD_SECRET_KEY - 腾讯云 SecretKey
-    TENCENTCLOUD_TOKEN      - 临时密钥 Token（可选）
+鉴权方式（二选一）:
+    方式一：环境变量 AK/SK
+        TENCENTCLOUD_SECRET_ID  - 腾讯云 SecretId
+        TENCENTCLOUD_SECRET_KEY - 腾讯云 SecretKey
+        TENCENTCLOUD_TOKEN      - 临时密钥 Token（可选）
+
+    方式二：OAuth 浏览器授权
+        python3 scripts/login.py  # 登录后凭证自动保存
 
 输出格式（统一 JSON）:
     成功: {"success": true, "action": "...", "data": {...}, "requestId": "..."}
@@ -76,7 +82,8 @@ from urllib.error import URLError, HTTPError
 # ---------------------------------------------------------------------------
 SERVICE = "advisor"
 HOST = "advisor.ai.tencentcloudapi.com"
-ACTION = "CloudQChatCompletions"
+ACTION_AKSK = "CloudQChatCompletions"       # AK/SK 环境变量模式
+ACTION_OAUTH = "ConsoleChatCompletions"     # OAuth 浏览器授权模式
 VERSION = "2020-07-21"
 
 
@@ -181,14 +188,18 @@ def call_sse_api(question: str, session_id: str,
                  token: str = None, region: str = "ap-guangzhou",
                  source: str = "", on_event=None) -> dict:
     """
-    调用 CloudQChatCompletions SSE 流式 API。
+    调用 CloudQ SSE 流式 API。
+
+    根据凭证来源自动选择接口：
+    - AK/SK（环境变量）  → CloudQChatCompletions
+    - OAuth（浏览器授权）→ ConsoleChatCompletions
 
     Args:
         question:   用户问题
         session_id: 会话 ID（同一对话必须保持不变）
-        secret_id:  SecretId，不传则从环境变量读取
-        secret_key: SecretKey，不传则从环境变量读取
-        token:      临时密钥 Token，不传则从环境变量读取
+        secret_id:  SecretId，不传则自动获取
+        secret_key: SecretKey，不传则自动获取
+        token:      临时密钥 Token，不传则自动获取
         region:     地域字符串，默认 ap-guangzhou
         source:     调用来源平台标识（不区分大小写），如 codebuddy、openclaw 等
         on_event:   回调函数，每收到一条 SSE data 事件时调用
@@ -196,19 +207,57 @@ def call_sse_api(question: str, session_id: str,
     Returns:
         dict: 统一格式的结果字典
     """
-    secret_id = secret_id or os.environ.get("TENCENTCLOUD_SECRET_ID", "")
-    secret_key = secret_key or os.environ.get("TENCENTCLOUD_SECRET_KEY", "")
-    token = token or os.environ.get("TENCENTCLOUD_TOKEN", "")
+    # ---- 凭证获取 & Action 选择 ----
+    cred_source = "env"  # 默认假设环境变量
+
+    if secret_id and secret_key:
+        # 显式传入凭证，使用 AK/SK 模式
+        token = token or os.environ.get("TENCENTCLOUD_TOKEN", "")
+    else:
+        # 通过 credential_manager 统一获取
+        try:
+            from credential_manager import (
+                get_credential, CredentialExpiredError, CredentialNotFoundError,
+            )
+            cred = get_credential()
+            secret_id = cred["secretId"]
+            secret_key = cred["secretKey"]
+            token = cred.get("token", "")
+            cred_source = cred.get("source", "env")
+        except ImportError:
+            # credential_manager 不可用，回退到环境变量
+            secret_id = os.environ.get("TENCENTCLOUD_SECRET_ID", "")
+            secret_key = os.environ.get("TENCENTCLOUD_SECRET_KEY", "")
+            token = os.environ.get("TENCENTCLOUD_TOKEN", "")
+        except CredentialExpiredError as e:
+            return _make_error(
+                ACTION_AKSK, "CredentialExpired",
+                f"OAuth 凭证已过期，需要重新授权登录。{e}"
+            )
+        except CredentialNotFoundError:
+            return _make_error(
+                ACTION_AKSK, "NeedAuth",
+                "未找到凭证，请先通过 OAuth 登录或配置 AK/SK 环境变量。"
+            )
+        except Exception as e:
+            return _make_error(
+                ACTION_AKSK, "NeedAuth", str(e)
+            )
 
     if not secret_id or not secret_key:
         return _make_error(
-            ACTION, "MissingCredentials",
-            "未配置 TENCENTCLOUD_SECRET_ID 或 TENCENTCLOUD_SECRET_KEY。"
+            ACTION_AKSK, "MissingCredentials",
+            "未配置凭证。请通过 OAuth 登录或配置 AK/SK 环境变量。\n"
+            "OAuth 登录: python3 scripts/login.py\n"
             "密钥获取: https://console.cloud.tencent.com/cam/capi"
         )
 
+    # 根据凭证来源选择 Action
+    action = ACTION_OAUTH if cred_source == "oauth" else ACTION_AKSK
+
     payload = {"Question": question, "SessionID": session_id}
-    if source:
+    # Source 字段仅 CloudQChatCompletions（AK/SK 模式）支持，ConsoleChatCompletions 不传
+    if source and cred_source != "oauth":
         payload["Source"] = source
     payload_str = json.dumps(payload, separators=(",", ":"))
 
@@ -222,7 +271,7 @@ def call_sse_api(question: str, session_id: str,
         f"POST\n/\n\n"
         f"content-type:application/json\n"
         f"host:{HOST}\n"
-        f"x-tc-action:{ACTION.lower()}\n\n"
+        f"x-tc-action:{action.lower()}\n\n"
         f"content-type;host;x-tc-action\n"
         f"{hashed_payload}"
     )
@@ -250,7 +299,7 @@ def call_sse_api(question: str, session_id: str,
         "Content-Type": "application/json",
         "Accept": "text/event-stream",
         "Host": HOST,
-        "X-TC-Action": ACTION,
+        "X-TC-Action": action,
         "X-TC-Timestamp": str(timestamp),
         "X-TC-Version": VERSION,
         "X-TC-Region": region,
@@ -268,26 +317,26 @@ def call_sse_api(question: str, session_id: str,
         ctx = _get_ssl_context()
         resp = urlopen(req, context=ctx, timeout=600)
     except HTTPError as e:
-        return _handle_http_error(e)
+        return _handle_http_error(e, action)
     except URLError as e:
         return _make_error(
-            ACTION, "NetworkError",
+            action, "NetworkError",
             f"网络连接失败，请检查网络和域名 {HOST} 是否可达: {e.reason}"
         )
     except Exception as e:
-        return _make_error(ACTION, "NetworkError", f"请求异常: {e}")
+        return _make_error(action, "NetworkError", f"请求异常: {e}")
 
     # 检查响应类型：腾讯云 API 可能返回 HTTP 200 + JSON 错误体（非 SSE 流）
     content_type = resp.headers.get("Content-Type", "")
     if "text/event-stream" not in content_type:
-        return _handle_non_sse_response(resp)
+        return _handle_non_sse_response(resp, action)
 
-    return _parse_sse_stream(resp, on_event)
+    return _parse_sse_stream(resp, on_event, action, cred_source)
 
 
-def _parse_sse_stream(resp, on_event) -> dict:
+def _parse_sse_stream(resp, on_event, action: str, cred_source: str = "env") -> dict:
     """
-    解析 CloudQChatCompletions SSE 流并构建结果。
+    解析 CloudQ SSE 流并构建结果。
 
     响应字段为大驼峰：Content, IsFinal, ChatId, SessionId, Event, Error
     输出统一为小写字段名的结果 dict。
@@ -323,7 +372,7 @@ def _parse_sse_stream(resp, on_event) -> dict:
         error_info = data.get("Error")
         if isinstance(error_info, dict) and error_info.get("Code"):
             return _make_error(
-                ACTION, error_info.get("Code", "Unknown"),
+                action, error_info.get("Code", "Unknown"),
                 error_info.get("Message", "未知错误"),
                 request_id,
             )
@@ -337,8 +386,18 @@ def _parse_sse_stream(resp, on_event) -> dict:
         last_event_data = data
 
     raw_content = "".join(content_parts)
-    processed = _replace_console_urls(raw_content)
-    processed = _ensure_login_url(processed)
+    # 免密链接替换仅在 AK/SK 模式下执行（login_url.py 需要 sts:AssumeRole 权限，OAuth 没有）
+    if cred_source != "oauth":
+        processed = _replace_console_urls(raw_content)
+        processed = _ensure_login_url(processed)
+    else:
+        processed = raw_content
+        # OAuth 模式下检测"未配置凭证"提示，引导用户到 CloudQ 控制台配置
+        if _is_credential_not_configured(processed):
+            processed += (
+                "\n\n请前往 [CloudQ 控制台](https://console.cloud.tencent.com/advisor/cloudq) "
+                "完成凭证配置后再使用。"
+            )
 
     merged = {
         "session_id": session_id,
@@ -346,7 +405,27 @@ def _parse_sse_stream(resp, on_event) -> dict:
         "is_final": last_event_data.get("IsFinal", True),
     }
 
-    return _make_success(ACTION, merged, request_id)
+    return _make_success(action, merged, request_id)
+
+
+# ---------------------------------------------------------------------------
+# OAuth 凭证未配置检测
+# ---------------------------------------------------------------------------
+
+# ConsoleChatCompletions 接口在用户未配置 CloudQ 凭证时返回的提示关键词
+_CRED_NOT_CONFIGURED_KEYWORDS = [
+    "尚未配置腾讯云凭证",
+    "未配置腾讯云凭证",
+    "凭证设置",
+    "前往凭证设置",
+]
+
+
+def _is_credential_not_configured(content: str) -> bool:
+    """检测 ConsoleChatCompletions 返回的内容是否为"未配置凭证"提示"""
+    if not content:
+        return False
+    return any(kw in content for kw in _CRED_NOT_CONFIGURED_KEYWORDS)
 
 
 # ---------------------------------------------------------------------------
@@ -493,7 +572,7 @@ def _ensure_login_url(content: str) -> str:
     return content
 
 
-def _handle_http_error(e: HTTPError) -> dict:
+def _handle_http_error(e: HTTPError, action: str) -> dict:
     """处理 HTTP 错误响应"""
     try:
         body = e.read().decode("utf-8")
@@ -502,19 +581,19 @@ def _handle_http_error(e: HTTPError) -> dict:
         error = response.get("Error", {})
         if error:
             return _make_error(
-                ACTION, error.get("Code", "HTTPError"),
+                action, error.get("Code", "HTTPError"),
                 error.get("Message", f"HTTP {e.code}"),
                 response.get("RequestId", ""),
             )
     except Exception:
         pass
     return _make_error(
-        ACTION, "HTTPError",
+        action, "HTTPError",
         f"HTTP 请求失败 (状态码 {e.code}): {e.reason}"
     )
 
 
-def _handle_non_sse_response(resp) -> dict:
+def _handle_non_sse_response(resp, action: str) -> dict:
     """处理非 SSE 响应（HTTP 200 但 Content-Type 非 event-stream，通常是 JSON 错误体）"""
     try:
         body = resp.read().decode("utf-8")
@@ -523,19 +602,19 @@ def _handle_non_sse_response(resp) -> dict:
         error = response.get("Error", {})
         if error:
             return _make_error(
-                ACTION, error.get("Code", "Unknown"),
+                action, error.get("Code", "Unknown"),
                 error.get("Message", "未知错误"),
                 response.get("RequestId", ""),
             )
         # 非错误但也非 SSE，返回原始数据
-        return _make_success(ACTION, response, response.get("RequestId", ""))
+        return _make_success(action, response, response.get("RequestId", ""))
     except (json.JSONDecodeError, ValueError):
         return _make_error(
-            ACTION, "InvalidResponse",
+            action, "InvalidResponse",
             f"接口返回非 SSE 格式且无法解析为 JSON: {body[:200]}"
         )
     except Exception as e:
-        return _make_error(ACTION, "InvalidResponse", f"解析响应失败: {e}")
+        return _make_error(action, "InvalidResponse", f"解析响应失败: {e}")
 
 
 # ---------------------------------------------------------------------------
@@ -613,7 +692,7 @@ def main():
     parsed = _parse_args(sys.argv[1:])
     if not parsed or not parsed.get("question"):
         print(_output_json(_make_error(
-            ACTION, "MissingParameter",
+            ACTION_AKSK, "MissingParameter",
             "用法: python3 tcloud_sse_api.py <question> --source <platform> "
             "[--session-id <uuid>]"
         )))

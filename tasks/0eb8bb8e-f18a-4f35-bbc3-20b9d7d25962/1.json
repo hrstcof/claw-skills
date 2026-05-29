@@ -1,0 +1,9 @@
+{
+  "subject": "安装 quarkpan 库",
+  "description": "通过 pip 安装 quarkpan Python 库，用于夸克网盘 API 调用",
+  "activeForm": "安装 quarkpan 库",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1778831182864,
+  "updatedAt": 1778831262476
+}

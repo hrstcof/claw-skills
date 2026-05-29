@@ -8,7 +8,7 @@
 
 - 用户粘贴了接龙文本或要求将文字转为表格
 
-**工具链**：`create_file(.ksheet)` → `sheet.update_range_data`（表头）→ `sheet.update_range_data`（数据）→ `get_file_link`
+**工具链**：`create_file` → `sheet.update_range_data`（表头）→ `sheet.update_range_data`（数据）→ `get_file_link`
 
 ## 涉及工具
 
@@ -26,6 +26,6 @@
 
 **步骤 3**：按照接龙顺序和表头字段，依次提取接龙信息(`infoList`)，通过 `sheet.update_range_data` 写入数据
 
-**步骤 4（可选 - 汇总统计）**：若用户要求按品类/分类汇总数量，在数据区域下方通过 `sheet.update_range_data(opType=formula)` 写入汇总公式（如 `=SUMIF(品类列, "苹果", 数量列)`），生成分类汇总行
+**步骤 4（可选 - 汇总统计）**：若用户要求按品类/分类汇总数量，在数据区域下方通过 `sheet.update_range_data(op_type=cell_operation_type_formula)` 写入汇总公式（如 `=SUMIF(品类列, "苹果", 数量列)`），生成分类汇总行
 
 **步骤 5**：创建成功，回复"已将接龙转为表格"，输出表格统计信息和新表格链接

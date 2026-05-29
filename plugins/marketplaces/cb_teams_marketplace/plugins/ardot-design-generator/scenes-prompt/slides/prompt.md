@@ -35,15 +35,16 @@ The core reference of this scene is **`references/slides-workflow.md`**, which *
 | Reference File                         | When to Load                                              |
 |----------------------------------------|-----------------------------------------------------------|
 | `references/slides-workflow.md`        | **Core. Required in Phase 0** — 5-phase workflow + three mandatory rules. |
-| `references/design-rules.md`           | **Required in Phase 0** — flexbox, text, property specs, troubleshooting. |
+| `rules/design-rules.md`                | **Required in Phase 0** — flexbox, text, property specs, troubleshooting. |
 | `references/ardot-workflow.md`         | **Required in Phase 0** — end-to-end MCP invocation paradigm. |
-| `references/style_guide.md`            | Creative aid for Phase 0–1 — layout inspiration, bento grid, anti-patterns. |
+| `rules/style-guide.md`                 | Creative aid for Phase 0–1 — layout inspiration, bento grid, anti-patterns. |
+| `rules/style-guide-tags.md`            | Static list of valid `fetch_style_guide(tags)` — read this instead of calling `fetch_style_guide_tags`. |
 
 **Required guidelines / style fetches** (within Phase 0):
 ```
 fetch_guidelines(topic: "slides")
-fetch_style_guide_tags
-fetch_style_guide(tags including "slides" or "presentation")
+# Pick 5–10 tags from rules/style-guide-tags.md (must include "slides" or "presentation")
+fetch_style_guide(tags: [...])
 ```
 
 ## 4. MCP Tool Whitelist (Strictly Limited)
@@ -51,7 +52,7 @@ fetch_style_guide(tags including "slides" or "presentation")
 **Core Tools**:
 - `fetch_editor_state`
 - `fetch_guidelines` (topic fixed to `slides`)
-- `fetch_style_guide_tags`
+- `fetch_style_guide_tags` (optional — prefer reading `rules/style-guide-tags.md` directly; the tag list is static)
 - `fetch_style_guide` (tags MUST include `slides`)
 - `fetch_variables`
 - `apply_variables`
@@ -68,7 +69,7 @@ fetch_style_guide(tags including "slides" or "presentation")
 
 1. **Strict Size Rule**: Each slide is strictly **1920×1080**; rows and columns are arranged according to Phase 1 planning with 100px spacing, and **MUST NOT overlap**.
 2. **Cover (Homepage) Required**: Main title (≥72px, recommended 80–120px), subtitle (optional, 40–48px), brand identity slot, visual focal point.
-3. **Layout Variety**: Three consecutive slides MUST NOT use the same layout; recommended options include bento grid / comparison layout / image-and-text two-column / full-bleed image / data feature (see `style_guide.md`).
+3. **Layout Variety**: Three consecutive slides MUST NOT use the same layout; recommended options include bento grid / comparison layout / image-and-text two-column / full-bleed image / data feature (see `rules/style-guide.md`).
 4. **Contrast**: All text MUST pass WCAG AA; on dark backgrounds, body `fill` is explicitly set to a light color.
 6. **Image Retrieval**: Prefer `G(nodeId, "ai", prompt)`; do NOT manually fill any URL into `fills`.
 7. **After each slide is completed, `capture_screenshot` + `capture_layout` double verification MUST be performed** before moving on to the next slide.

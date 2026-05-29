@@ -1,0 +1,9 @@
+{
+  "subject": "执行组织奖申报材料生成脚本",
+  "description": "运行create_org_report.py生成组织奖（市长质量奖企业奖）自评报告DOCX文件",
+  "activeForm": "生成组织奖申报材料",
+  "status": "completed",
+  "id": "7",
+  "createdAt": 1779178205836,
+  "updatedAt": 1779178274631
+}

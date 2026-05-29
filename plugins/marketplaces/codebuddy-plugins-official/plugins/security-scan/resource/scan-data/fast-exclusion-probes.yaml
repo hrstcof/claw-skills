@@ -1,6 +1,14 @@
 # Fast Exclusion Grep 探针列表
 # 引用方: vuln-scan / logic-scan / red-team
 # 用途: 在 Sink 发现之前并行执行 Grep 探针。0-hit 的维度直接跳过，不进入 LSP 追踪。
+#
+# === 知识版本管理 ===
+# version: 2.0.0
+# last_updated: "2026-04-29"
+# update_strategy: semi_auto
+# changelog:
+#   - "2.0.0 (2026-04-29): 优化探针检测机制"
+#   - "1.0.0 (2026-03-01): 初始版本"
 
 probes:
   - dimension: 反序列化
@@ -52,6 +60,8 @@ probes:
     pattern: '@ModelAttribute'
     file_types: ['*.java']
     zero_hit_action: SKIP
+
+
 
 always_execute:
   description: "以下维度始终执行，不参与 Fast Exclusion"

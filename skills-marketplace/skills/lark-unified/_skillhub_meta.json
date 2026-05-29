@@ -1,8 +1,8 @@
 {
   "name": "飞书套件",
   "slug": "lark-unified",
-  "version": "1.0.0",
-  "installedAt": 1778305113726,
+  "version": "1.0.3",
+  "installedAt": 1779350717357,
   "source": "marketplace",
   "iconSource": "lark-unified",
   "preinstalledTemplate": true

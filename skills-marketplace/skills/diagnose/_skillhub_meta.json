@@ -1,0 +1,9 @@
+{
+  "name": "diagnose",
+  "slug": "diagnose",
+  "version": "1.0.0",
+  "installedAt": 1779350717395,
+  "source": "marketplace",
+  "iconSource": "diagnose",
+  "preinstalledTemplate": true
+}

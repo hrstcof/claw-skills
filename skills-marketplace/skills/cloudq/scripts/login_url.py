@@ -163,7 +163,7 @@ def _get_role_arn(secret_id: str, secret_key: str) -> str:
 
 
 def sts_assume_role(secret_id: str, secret_key: str, role_arn: str,
-                    role_session: str, duration: int) -> dict:
+                    role_session: str, duration: int, token: str = "") -> dict:
     """
     第一步：调用 STS AssumeRole 获取临时凭证
     使用 TC3-HMAC-SHA256 签名算法
@@ -236,6 +236,8 @@ def sts_assume_role(secret_id: str, secret_key: str, role_arn: str,
         "X-TC-Region": region,
         "X-TC-Timestamp": str(timestamp),
     }
+    if token:
+        headers["X-TC-Token"] = token
 
     req = Request(
         f"https://{host}",
@@ -325,15 +327,24 @@ def main():
     # ============== 密钥检查 ==============
     secret_id = os.environ.get("TENCENTCLOUD_SECRET_ID", "")
     secret_key = os.environ.get("TENCENTCLOUD_SECRET_KEY", "")
+    token = os.environ.get("TENCENTCLOUD_TOKEN", "")
 
-    missing = []
-    if not secret_id:
-        missing.append("TENCENTCLOUD_SECRET_ID")
-    if not secret_key:
-        missing.append("TENCENTCLOUD_SECRET_KEY")
+    if not secret_id or not secret_key:
+        # 尝试通过 credential_manager 获取凭证
+        try:
+            from credential_manager import get_credential
+            cred = get_credential()
+            secret_id = cred["secretId"]
+            secret_key = cred["secretKey"]
+            token = cred.get("token", "")
+        except ImportError:
+            pass
+        except Exception:
+            pass
 
-    if missing:
-        print(output_error("MissingCredentials", f"缺少环境变量: {' '.join(missing)}"))
+    if not secret_id or not secret_key:
+        print(output_error("MissingCredentials",
+                           "缺少凭证。请通过 OAuth 登录或配置 AK/SK 环境变量。"))
         sys.exit(1)
 
     # ============== 获取 RoleArn ==============
@@ -359,7 +370,7 @@ def main():
 
     # ============== 第一步：STS AssumeRole ==============
     try:
-        sts_result = sts_assume_role(secret_id, secret_key, role_arn, role_session, duration)
+        sts_result = sts_assume_role(secret_id, secret_key, role_arn, role_session, duration, token)
     except Exception as e:
         print(output_error("STSError", f"STS AssumeRole 请求异常: {e}"))
         sys.exit(1)

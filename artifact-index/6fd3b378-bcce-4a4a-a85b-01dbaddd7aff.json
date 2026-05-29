@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "lastUpdated": 1778462530937,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-08-task-9/sse-email-mcp-server-%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.md",
+      "name": "sse-email-mcp-server-配置指南.md",
+      "title": "sse-email-mcp-server-配置指南.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 4044,
+      "createdAt": 1778223440557,
+      "updatedAt": 1778223440564
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///6fd3b378-bcce-4a4a-a85b-01dbaddd7aff/tasks/6fd3b378-bcce-4a4a-a85b-01dbaddd7aff",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "安装 sse-email-mcp-server",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "测试邮箱连接",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "配置 Hotmail 邮箱",
+          "status": "completed"
+        },
+        {
+          "id": "4",
+          "content": "配置 126 邮箱",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

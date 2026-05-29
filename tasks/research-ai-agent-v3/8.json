@@ -1,0 +1,9 @@
+{
+  "subject": "Revise Chapter 1 draft per reviewer feedback",
+  "description": "Revise the Chapter 1 draft based on reviewer 明鉴秋's feedback (round 1/3). Must-fix items: (1) MCP donation date error, (2) GPT-5 tool usage rate verification, (3) Princeton NLP original source. Also consider suggested improvements.",
+  "activeForm": "Revising Chapter 1 draft based on reviewer feedback",
+  "status": "completed",
+  "id": "8",
+  "createdAt": 1779091623072,
+  "updatedAt": 1779092295067
+}

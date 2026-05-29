@@ -1,8 +1,8 @@
 {
   "name": "Skill安全审计（云鼎实验室）",
   "slug": "skills-security-check",
-  "version": "1.0.0",
-  "installedAt": 1778305113677,
+  "version": "1.0.2",
+  "installedAt": 1779350717304,
   "source": "marketplace",
   "iconSource": "skills-security-check",
   "preinstalledTemplate": true

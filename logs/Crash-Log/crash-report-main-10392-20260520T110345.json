@@ -1,0 +1,24 @@
+{
+  "launchedAt": "2026-05-20T11:03:45.094+08:00",
+  "pid": 10392,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "4.22.15",
+  "entries": [
+    {
+      "timestamp": "2026-05-20T11:03:48.049+08:00",
+      "type": "unhandled_rejection",
+      "errorName": "Error",
+      "errorMessage": "Cannot find module 'better-sqlite3'\nRequire stack:\n- C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js\n- \n[UnifiedDatabaseService] electron=37.10.3 better-sqlite3=C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\node_modules\\better-sqlite3\\package.json\n[UnifiedDatabaseService] Run \"yarn rebuild:native\" in apps/workbuddy-desktop to repair Electron native dependencies.",
+      "stack": "Error: Cannot find module 'better-sqlite3'\nRequire stack:\n- C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js\n- \n[UnifiedDatabaseService] electron=37.10.3 better-sqlite3=C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\node_modules\\better-sqlite3\\package.json\n[UnifiedDatabaseService] Run \"yarn rebuild:native\" in apps/workbuddy-desktop to repair Electron native dependencies.\n    at UnifiedDatabaseService.initialize (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:231961:10)\n    at bootstrapMainProcess (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:370793:11)\n    at async C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:372824:19"
+    }
+  ],
+  "droppedCount": 0
+}

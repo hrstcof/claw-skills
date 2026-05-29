@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "lastUpdated": 1779350674709,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-19-task-47/%E7%BB%84%E7%BB%87%E5%A5%96_%E8%87%AA%E8%AF%84%E6%8A%A5%E5%91%8A_%E8%8D%89%E7%A8%BF.docx",
+      "name": "组织奖_自评报告_草稿.docx",
+      "title": "组织奖_自评报告_草稿.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 49266,
+      "createdAt": 1779178251291,
+      "updatedAt": 1779178251308
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-19-task-47/%E4%B8%AA%E4%BA%BA%E5%A5%96_%E8%87%AA%E8%AF%84%E6%8A%A5%E5%91%8A_%E8%8D%89%E7%A8%BF.docx",
+      "name": "个人奖_自评报告_草稿.docx",
+      "title": "个人奖_自评报告_草稿.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 48888,
+      "createdAt": 1779178681992,
+      "updatedAt": 1779178682021
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-19-task-47/%E9%99%84%E4%BB%B6%E8%A1%A8%E6%A0%BC_%E5%B7%B2%E5%A1%AB%E5%86%99_%E8%8D%89%E7%A8%BF.docx",
+      "name": "附件表格_已填写_草稿.docx",
+      "title": "附件表格_已填写_草稿.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 366389,
+      "createdAt": 1779178978802,
+      "updatedAt": 1779178978957
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///b728e187-50bc-4885-bcff-fca16dd1646b/tasks/b728e187-50bc-4885-bcff-fca16dd1646b",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "读取所有参考材料（DOCX和PDF）",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "搜索南京市长质量奖申报要求与标准",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "撰写个人奖申报材料草稿（董事长A）",
+          "status": "completed"
+        },
+        {
+          "id": "4",
+          "content": "搜索南京龙鑫电子科技公司背景信息",
+          "status": "in_progress"
+        },
+        {
+          "id": "5",
+          "content": "撰写组织奖申报材料草稿",
+          "status": "completed"
+        },
+        {
+          "id": "6",
+          "content": "填写附件表格(3).docx",
+          "status": "completed"
+        },
+        {
+          "id": "7",
+          "content": "执行组织奖申报材料生成脚本",
+          "status": "completed"
+        },
+        {
+          "id": "8",
+          "content": "填写附件表格(3).docx",
+          "status": "completed"
+        },
+        {
+          "id": "9",
+          "content": "撰写个人奖（董事长A）申报材料草稿",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

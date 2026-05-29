@@ -5,7 +5,9 @@
     "skills-sec-audit@codebuddy-plugins-official": true,
     "find-skills@codebuddy-plugins-official": true,
     "document-skills@cb_teams_marketplace": true,
-    "finance-data@cb_teams_marketplace": true
+    "finance-data@cb_teams_marketplace": true,
+    "openspec-doc-team@experts": true,
+    "kdocs-knowledge-collector@experts": true
   },
   "skills": {
     "entries": {
@@ -37,6 +39,8 @@
         "appKey": "sXxnJ36QaCPwyVlwySEaFSa1Qb0YU6Fr",
         "appSecret": "v5OqWhO6U8IaDPtx7HTTb2Z88k7ZAspN"
       }
-    }
+    },
+    "users": {},
+    "legacyOwnerUid": "b802db34-2963-4954-b721-f65b1b85f62b"
   }
 }

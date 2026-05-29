@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "lastUpdated": 1779177066567,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96/%E4%B8%AA%E4%BA%BA%E5%A5%96_%E7%94%B3%E6%8A%A5%E6%9D%90%E6%96%99%E6%92%B0%E5%86%99%E6%8C%87%E5%AF%BC.docx",
+      "name": "个人奖_申报材料撰写指导.docx",
+      "title": "个人奖_申报材料撰写指导.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 20674,
+      "createdAt": 1779174479187,
+      "updatedAt": 1779174479187
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///401dcce1-9de0-4cfd-aa19-700cff80771f/tasks/401dcce1-9de0-4cfd-aa19-700cff80771f",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "解读全部8份市长质量奖资料",
+          "status": "in_progress"
+        },
+        {
+          "id": "2",
+          "content": "批量提取所有PDF和DOC文件文本",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "解读关键PDF资料并提取评分细则",
+          "status": "in_progress"
+        },
+        {
+          "id": "4",
+          "content": "读取南京市市长质量奖申报表.docx",
+          "status": "pending"
+        },
+        {
+          "id": "5",
+          "content": "撰写个人奖申报材料指导文档",
+          "status": "pending"
+        },
+        {
+          "id": "6",
+          "content": "撰写企业奖（组织奖）申报材料指导文档",
+          "status": "pending"
+        },
+        {
+          "id": "7",
+          "content": "完成企业奖（组织奖）申报材料撰写指导文档",
+          "status": "in_progress"
+        },
+        {
+          "id": "8",
+          "content": "完成个人奖申报材料撰写指导文档",
+          "status": "pending"
+        },
+        {
+          "id": "9",
+          "content": "Create individual award guidance document (个人奖_申报材料撰写指导.docx)",
+          "status": "completed"
+        },
+        {
+          "id": "10",
+          "content": "Read and understand the attachment form (附件表格(3).docx)",
+          "status": "completed"
+        },
+        {
+          "id": "11",
+          "content": "Research 南京龙鑫电子科技有限公司 online",
+          "status": "pending"
+        },
+        {
+          "id": "12",
+          "content": "Write organization award application draft for 南京龙鑫电子科技有限公司",
+          "status": "pending"
+        },
+        {
+          "id": "13",
+          "content": "Write individual award application draft for chairman (A)",
+          "status": "pending"
+        },
+        {
+          "id": "14",
+          "content": "Fill in 附件表格(3).docx with relevant information",
+          "status": "pending"
+        },
+        {
+          "id": "15",
+          "content": "研究南京龙鑫电子科技有限公司信息",
+          "status": "completed"
+        },
+        {
+          "id": "16",
+          "content": "阅读所有PDF参考材料",
+          "status": "completed"
+        },
+        {
+          "id": "17",
+          "content": "阅读撰写指导文档和附件表格",
+          "status": "completed"
+        },
+        {
+          "id": "18",
+          "content": "撰写组织奖申报材料草稿",
+          "status": "in_progress"
+        },
+        {
+          "id": "19",
+          "content": "撰写个人奖申报材料草稿（董事长A）",
+          "status": "pending"
+        },
+        {
+          "id": "20",
+          "content": "填写附件表格(3).docx",
+          "status": "pending"
+        },
+        {
+          "id": "21",
+          "content": "确认个人奖草稿生成状态",
+          "status": "completed"
+        },
+        {
+          "id": "22",
+          "content": "填写附件表格(3).docx",
+          "status": "in_progress"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

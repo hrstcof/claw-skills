@@ -277,7 +277,7 @@ CREATE TABLE IF NOT EXISTS scan_history (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     batch_id        TEXT NOT NULL UNIQUE,
     project_path    TEXT NOT NULL,
-    scan_mode       TEXT,                 -- deep/light
+    scan_mode       TEXT,                 -- deep/light/fast
     started_at      TEXT NOT NULL,
     completed_at    TEXT,
     total_findings  INTEGER DEFAULT 0,
@@ -772,6 +772,7 @@ def cmd_query(args):
       summary          — 项目概况摘要（供编排器使用）
       sinks-by-severity — 按 severity_level 排序的 Sink 列表（供扫描 Agent）
       sinks-untraced   — 未追踪的 Sink（供扫描 Agent 增量扫描）
+      sinks-top-per-file — 每文件 Top-K Sink（按 severity_level 裁剪；--limit 控制 K，默认 3；供 Fast 批量三判）
       endpoints-by-priority — 按优先级排序的端点（供扫描 Agent）
       endpoints-noauth — 无认证端点（供扫描 Agent）
       defenses         — 防御映射（供 verifier.py）
@@ -862,6 +863,38 @@ def _preset_query(conn, preset, args):
             "SELECT * FROM sinks WHERE trace_status='pending' ORDER BY severity_level ASC LIMIT ?", (limit,)
         ).fetchall()
         return {"sinks": [dict(r) for r in rows], "count": len(rows)}
+
+    elif preset == "sinks-top-per-file":
+        # Fast P0+：每文件 Top-K Sink 裁剪（按 severity_level 优先）
+        # 用途：阶段 2 LLM 按 Sink 清单扫描时，避免同文件多个同类型 Sink 导致 LLM 重复 Read/判定
+        # 默认 k=3；可通过 --limit 覆盖
+        # 排序规则：外层按 file_path 聚合（同文件连续），文件内按 severity_level 优先再 line 升序，
+        #   便于 LLM "Read 一个文件 → 对该文件所有 Sink 批量 verdict"
+        k = getattr(args, 'limit', None) or 3
+        rows = conn.execute("""
+            WITH ranked AS (
+                SELECT
+                    id, file_path, line, type, severity_level, code_snippet,
+                    incoming_callers, defense_status, trace_status,
+                    ast_verified, enclosing_func, func_range_start, func_range_end,
+                    call_expression, param_variables, parser_engine,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY file_path
+                        ORDER BY severity_level ASC, line ASC, id ASC
+                    ) AS rn,
+                    MIN(severity_level) OVER (PARTITION BY file_path) AS file_top_severity
+                FROM sinks
+            )
+            SELECT
+                id, file_path, line, type, severity_level, code_snippet,
+                incoming_callers, defense_status, trace_status,
+                ast_verified, enclosing_func, func_range_start, func_range_end,
+                call_expression, param_variables, parser_engine
+            FROM ranked
+            WHERE rn <= ?
+            ORDER BY file_top_severity ASC, file_path ASC, severity_level ASC, line ASC
+        """, (k,)).fetchall()
+        return {"sinks": [dict(r) for r in rows], "count": len(rows), "k_per_file": k}
     
     elif preset == "endpoints-by-priority":
         rows = conn.execute(
@@ -912,11 +945,30 @@ def _preset_query(conn, preset, args):
         file_path = getattr(args, 'filter_file', None)
         if not file_path:
             return {"error": "--filter-file required for defenses-for-file"}
-        rows = conn.execute(
-            "SELECT * FROM defenses WHERE file_path = ? ORDER BY line ASC",
-            (file_path,)
-        ).fetchall()
-        return {"defenses": [dict(r) for r in rows], "count": len(rows)}
+        # scope 白名单：当前 pattern_grep.py 写入 'global' / 'method' 两种（见 pattern_grep.py 的
+        # defense config["scope"]）；其余 'package' / 'project' / 'framework' 预留给未来扩展——
+        # schema 注释标注 scope TEXT -- global/package/file/method。如果 pattern_grep 扩展了新的
+        # 全局类 scope，请同步更新此白名单和下面的 ORDER BY 分桶。
+        rows = conn.execute("""
+            SELECT * FROM defenses
+            WHERE file_path = ?
+               OR scope IN ('global', 'package', 'project', 'framework')
+            ORDER BY
+                CASE
+                    WHEN file_path = ? THEN 1
+                    WHEN scope IN ('package', 'project', 'framework') THEN 2
+                    WHEN scope = 'global' THEN 3
+                    ELSE 4
+                END ASC,
+                COALESCE(line, 0) ASC,
+                id ASC
+        """, (file_path, file_path)).fetchall()
+        defenses = [dict(r) for r in rows]
+        scope_count = {}
+        for defense in defenses:
+            scope = defense.get('scope') or 'unknown'
+            scope_count[scope] = scope_count.get(scope, 0) + 1
+        return {"defenses": defenses, "count": len(defenses), "scopeCount": scope_count}
     
     elif preset == "sinks-untraced-count":
         rows = conn.execute("""

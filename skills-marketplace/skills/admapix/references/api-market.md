@@ -1,7 +1,7 @@
 # Market Analysis API / 市场分析接口
 
 Base URL: `https://api.admapix.com`
-Auth: `X-API-Key: $ADMAPIX_API_KEY`
+Auth: include the configured AdMapix API key in the `X-API-Key` request header.
 
 ---
 

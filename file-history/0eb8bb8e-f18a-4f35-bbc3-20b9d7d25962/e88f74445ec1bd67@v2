@@ -1,0 +1,73 @@
+"""
+夸克网盘MCP连接器
+WorkBuddy自动化集成
+"""
+
+__version__ = "1.0.0"
+__author__ = "WorkBuddy"
+
+from .auth import QuarkAuth
+from .hash_utils import calculate_file_hashes
+from .file_upload import QuarkUploader, upload_to_quark
+from .file_manager import QuarkFileManager
+
+
+class QuarkConnector:
+    """夸克网盘连接器主类"""
+    
+    def __init__(self, cookie: str, user_agent: str = None):
+        self.cookie = cookie
+        self.uploader = QuarkUploader(cookie, user_agent)
+        self.file_manager = QuarkFileManager(cookie, user_agent)
+    
+    def upload_file(self, file_path: str, pdir_fid: str = "0", progress_callback=None):
+        """上传文件"""
+        return self.uploader.upload_file(file_path, pdir_fid, progress_callback)
+    
+    def list_files(self, pdir_fid: str = "0", page: int = 1, size: int = 50):
+        """列出文件"""
+        return self.file_manager.list_files(pdir_fid, page, size)
+    
+    def search_files(self, query: str, pdir_fid: str = "0"):
+        """搜索文件"""
+        return self.file_manager.search_files(query, pdir_fid)
+    
+    def get_file_info(self, fid: str):
+        """获取文件信息"""
+        return self.file_manager.get_file_info(fid)
+    
+    def rename_file(self, fid: str, new_name: str):
+        """重命名文件"""
+        return self.file_manager.rename_file(fid, new_name)
+    
+    def delete_file(self, fid: str):
+        """删除文件"""
+        return self.file_manager.delete_file(fid)
+    
+    @classmethod
+    def from_config_file(cls, config_path: str):
+        """从配置文件加载"""
+        import configparser
+        
+        config = configparser.ConfigParser()
+        config.read(config_path, encoding='utf-8')
+        
+        cookie = config.get('quark', 'cookie')
+        user_agent = config.get('quark', 'user_agent', fallback=None)
+        
+        return cls(cookie, user_agent)
+
+
+def create_connector(cookie: str) -> QuarkConnector:
+    """创建夸克连接器"""
+    return QuarkConnector(cookie)
+
+
+__all__ = [
+    'QuarkConnector',
+    'QuarkAuth',
+    'QuarkUploader',
+    'QuarkFileManager',
+    'upload_to_quark',
+    'calculate_file_hashes',
+]

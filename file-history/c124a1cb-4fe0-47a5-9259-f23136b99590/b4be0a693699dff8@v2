@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+最小化去AI化处理脚本
+仅处理：
+1. 去除过度使用的破折号 (—)
+2. 替换AI特征词汇
+不改变文章结构、图表、表格等
+"""
+
+import re
+from docx import Document
+from docx.shared import Pt, RGBColor
+import copy
+
+def remove_excessive_em_dashes(text):
+    """去除过度使用的破折号"""
+    if not text:
+        return text
+    
+    # 统计破折号数量
+    em_dash_count = text.count('—')
+    
+    # 如果破折号使用过度（超过2个），全部移除或替换
+    if em_dash_count > 2:
+        # 将破折号替换为逗号或句号
+        text = text.replace('—', '，')
+    
+    return text
+
+def replace_ai_vocabulary(text):
+    """替换AI特征词汇为更自然的表达"""
+    if not text:
+        return text
+    
+    # AI特征词汇替换映射（保守版本）
+    ai_vocab_map = {
+        # 过度正式的词汇
+        '旨在': '为了',
+        '确保': '保证',
+        '显著': '明显',
+        '致力于': '专注',
+        '优化': '改进',
+        '此外': '另外',
+        '综上所述': '总结一下',
+        '总之': '总的来说',
+        '值得注意的是': '要注意的是',
+        '尤为重要': '特别重要',
+        '至关重要': '很关键',
+        '有机结合': '有效结合',
+        '践行': '实行',
+        '依托': '依靠',
+        '秉持': '坚持',
+        '赋能': '提升',
+        '抓手': '手段',
+        '痛点': '问题',
+        '维度': '方面',
+        '数智化': '数字化',
+        '闭环': '循环',
+        '沉淀': '积累',
+        '赋能': '使...能够',
+        '打通': '连接',
+        '对齐': '一致',
+        '颗粒度': '精细度',
+        '链路': '环节',
+        '迭代': '改进',
+        '打磨': '完善',
+        '复盘': '总结',
+        '落地': '实施',
+        '沉淀': '积累',
+        '倒逼': '促使',
+        '壁垒': '障碍',
+        '赛道': '领域',
+        '卡脖子': '制约',
+        '内生': '内在',
+        '外延': '扩展',
+        '范式': '模式',
+        '蓝本': '范本',
+        '股': '股份',
+        '加持': '支持',
+        '护城河': '竞争优势',
+    }
+    
+    # 替换词汇
+    for ai_word, natural_word in ai_vocab_map.items():
+        if ai_word in text:
+            text = text.replace(ai_word, natural_word)
+    
+    return text
+
+def humanize_paragraph(paragraph):
+    """对单个段落进行去AI化处理"""
+    if not paragraph.text.strip():
+        return
+    
+    # 获取段落文本
+    original_text = paragraph.text
+    
+    # 应用去AI化处理
+    processed_text = remove_excessive_em_dashes(original_text)
+    processed_text = replace_ai_vocabulary(processed_text)
+    
+    # 如果文本有变化，更新段落
+    if processed_text != original_text:
+        # 保存段落格式
+        paragraph_format = paragraph.paragraph_format
+        
+        # 清空段落内容
+        for run in paragraph.runs:
+            run.text = ''
+        
+        # 设置新文本（保持第一个run的格式）
+        if paragraph.runs:
+            paragraph.runs[0].text = processed_text
+        else:
+            # 如果没有run，添加文本
+            paragraph.add_run(processed_text)
+
+def humanize_table(table):
+    """对表格进行去AI化处理"""
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                humanize_paragraph(paragraph)
+
+def process_document(input_path, output_path):
+    """处理单个文档"""
+    print(f'正在处理: {input_path}')
+    
+    # 打开文档
+    doc = Document(input_path)
+    
+    # 处理所有段落
+    for paragraph in doc.paragraphs:
+        humanize_paragraph(paragraph)
+    
+    # 处理所有表格
+    for table in doc.tables:
+        humanize_table(table)
+    
+    # 保存文档
+    doc.save(output_path)
+    print(f'✓ 已保存至: {output_path}')
+
+def main():
+    # 定义输入输出文件
+    files = [
+        (
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（加强版）.docx',
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（最小去AI化版）.docx'
+        ),
+        (
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（加强版）.docx',
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（最小去AI化版）.docx'
+        )
+    ]
+    
+    # 处理每个文件
+    for input_path, output_path in files:
+        try:
+            process_document(input_path, output_path)
+        except Exception as e:
+            print(f'处理 {input_path} 时出错: {e}')
+            import traceback
+            traceback.print_exc()
+
+if __name__ == '__main__':
+    main()

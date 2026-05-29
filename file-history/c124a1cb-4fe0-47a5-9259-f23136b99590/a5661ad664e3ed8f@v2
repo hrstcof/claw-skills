@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+文字去AI化处理脚本
+去除AI生成文本的特征，使文字更自然人性化
+"""
+
+import re
+from docx import Document
+from docx.shared import Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+def humanize_text(text):
+    """
+    去除AI写作特征，使文本更自然
+    """
+    if not text or text.strip() == '':
+        return text
+    
+    original = text
+    
+    # 1. 去除过度使用的破折号（em dash）
+    # 将"—"替换为逗号或句号，视语境而定
+    text = re.sub(r'\s*—\s*', '，', text)
+    
+    # 2. 去除AI特征词汇
+    ai_phrases = [
+        (' serves as a testament to ', ' demonstrates '),
+        (' stands as a ', ' is a '),
+        (' pivotal role ', ' important role '),
+        (' crucial role ', ' important role '),
+        (' significant role ', ' important role '),
+        (' vibrant ', ''),
+        (' profound ', ''),
+        (' breathtaking ', ''),
+        (' stunning ', ''),
+        (' Additionally, ', ' Also, '),
+        (' Moreover, ', ' Also, '),
+        (' Furthermore, ', ' Also, '),
+        (' In conclusion, ', ' Finally, '),
+        (' It is worth noting that ', ''),
+        (' It should be noted that ', ''),
+        (' industry experts believe ', ' experts say '),
+        (' Industry reports indicate ', ' Reports show '),
+    ]
+    
+    for old, new in ai_phrases:
+        text = text.replace(old, new)
+        text = text.replace(old.capitalize(), new.capitalize())
+    
+    # 3. 简化规则三的列举
+    # 将"X、Y和Z"的三重列举简化为双重或直接陈述
+    text = re.sub(r'(\w+)、(\w+)和(\w+)', r'\1和\2', text)
+    
+    # 4. 去除过度使用的粗体格式标记（在文本层面标记为普通文本）
+    # 这里我们只处理文本内容，格式将在Document对象中处理
+    
+    # 5. 将被动语态改为主动语态（简化版）
+    passive_patterns = [
+        (r'被广泛应用于', '广泛应用于'),
+        (r'被认定为', '认定为'),
+        (r'被授予', '获得'),
+        (r'被评选为', '评选为'),
+    ]
+    
+    for pattern, replacement in passive_patterns:
+        text = re.sub(pattern, replacement, text)
+    
+    # 6. 去除空洞的填充短语
+    filler_phrases = [
+        ' 在当今社会 ',
+        ' 随着科技的不断发展 ',
+        ' 在当今时代背景下 ',
+        ' 众所周知 ',
+        ' 不可否认的是 ',
+        ' 显而易见 ',
+        ' 总而言之 ',
+    ]
+    
+    for phrase in filler_phrases:
+        text = text.replace(phrase, ' ')
+    
+    # 7. 规范化标题格式（去除Title Case，改为普通格式）
+    # 这里简单处理，实际可能需要更复杂的逻辑
+    
+    return text
+
+def process_document(input_path, output_path):
+    """
+    处理单个文档，去除AI特征
+    """
+    print(f"正在处理文档: {input_path}")
+    
+    # 读取原文档
+    doc = Document(input_path)
+    
+    # 创建新文档
+    new_doc = Document()
+    
+    # 复制并处理段落
+    for para in doc.paragraphs:
+        original_text = para.text
+        
+        # 跳过空段落
+        if not original_text or original_text.strip() == '':
+            continue
+        
+        # 去除AI特征
+        humanized_text = humanize_text(original_text)
+        
+        # 添加段落到新文档
+        new_para = new_doc.add_paragraph(humanized_text)
+        
+        # 尝试保留基本格式
+        if para.style and 'Heading' in para.style.name:
+            # 保留标题样式
+            if 'Heading 1' in para.style.name:
+                new_para.style = 'Heading 1'
+            elif 'Heading 2' in para.style.name:
+                new_para.style = 'Heading 2'
+            elif 'Heading 3' in para.style.name:
+                new_para.style = 'Heading 3'
+    
+    # 复制表格
+    for table in doc.tables:
+        new_table = new_doc.add_table(rows=len(table.rows), cols=len(table.columns))
+        new_table.style = table.style
+        
+        for i, row in enumerate(table.rows):
+            for j, cell in enumerate(row.cells):
+                if i < len(new_table.rows) and j < len(new_table.columns):
+                    new_table.rows[i].cells[j].text = humanize_text(cell.text)
+    
+    # 保存新文档
+    new_doc.save(output_path)
+    print(f"已保存去AI化文档至: {output_path}")
+
+def main():
+    # 定义文件路径
+    files = [
+        {
+            'input': r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（加强版）.docx',
+            'output': r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（去AI化版）.docx'
+        },
+        {
+            'input': r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（加强版）.docx',
+            'output': r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（去AI化版）.docx'
+        }
+    ]
+    
+    # 处理每个文件
+    for file_info in files:
+        try:
+            process_document(file_info['input'], file_info['output'])
+        except Exception as e:
+            print(f"处理文件时出错: {e}")
+            import traceback
+            traceback.print_exc()
+
+if __name__ == '__main__':
+    main()

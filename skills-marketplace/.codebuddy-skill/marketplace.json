@@ -6,26 +6,30 @@
     "email": "codebuddy@tencent.com"
   },
   "tags_zh": [
+    "OPC·一人公司",
     "生活服务",
     "开发工具",
+    "网站部署",
+    "教育学习",
     "投资理财",
     "内容创作",
-    "数据分析",
+    "信息资讯",
     "效率工具",
     "办公协同",
-    "商业运营",
-    "知识与学习"
+    "商业运营"
   ],
   "tags_en": [
+    "OPC · Solo Business",
     "Lifestyle Services",
     "Development Tools",
+    "Website Deployment",
+    "Education & Learning",
     "Investment & Finance",
     "Content Creation",
-    "Data Analysis",
+    "News & Information",
     "Productivity Tools",
     "Collaboration",
-    "Business Operations",
-    "Knowledge & Learning"
+    "Business Operations"
   ],
   "skills": [
     {
@@ -55,36 +59,8 @@
       ]
     },
     {
-      "name": "腾讯文档智能页面",
-      "version": "1.0.1",
-      "description": "腾讯文档智能页面（Smart Page）是可交互在线汇报网页生成工具，适用于汇报、述职、周报、复盘、数据看板、课件、培训、调研报告、会议纪要和本地 HTML 上云。区别于 PPT 与普通网页，内置叙事骨架、动效模板，生成后可在线编辑、分享并沉淀到腾讯文档。",
-      "description_zh": "腾讯文档智能页面，生成可编辑可分享的在线汇报网页内容",
-      "description_en": "Create interactive Tencent Docs smart pages for reports and presentations",
-      "source": "smart-page",
-      "examples_zh": [
-        "帮我做一个项目复盘的在线汇报页面",
-        "把这份本地 HTML 上传成可分享的在线页面",
-        "生成一份本周业务进展汇报网页",
-        "做一个数据看板分享页，重点展示关键指标和趋势"
-      ],
-      "examples_en": [
-        "Create an interactive project review page I can share online",
-        "Turn this local HTML file into a shareable online page",
-        "Build a weekly business update page with clear conclusions",
-        "Make a data dashboard page showing key metrics and trends"
-      ],
-      "tags_zh": [
-        "办公协同",
-        "内容创作"
-      ],
-      "tags_en": [
-        "Collaboration",
-        "Content Creation"
-      ]
-    },
-    {
       "name": "腾讯会议",
-      "version": "1.0.7",
+      "version": "1.0.10",
       "description": "在用户提及腾讯会议、视频会议、线上会议相关内容与操作时使用此技能。触发关键词包括：预约会议、创建会议、修改会议、取消会议、查询会议、会议详情、会议号、meeting_id、meeting_code、参会成员、受邀成员、等候室、会议列表、我的会议、会议录制、录制回放、录制下载、会议转写、会议纪要、智能纪要、AI纪要、搜索转写。覆盖三大场景：(1) 会议管理——预约/修改/取消/查询会议 (2) 成员管理——查询参会人、受邀人、等候室成员、用户会议列表 (3) 录制与转写——查询录制文件、获取录制下载地址、查看转写内容、搜索转写关键词、获取AI智能纪要。",
       "description_zh": "腾讯会议管理（预约、录制、转写、纪要）",
       "description_en": "Tencent Meeting management (schedule, recording, transcription)",
@@ -148,11 +124,21 @@
       "source": "tencent-yunzhi",
       "tags_zh": [
         "办公协同",
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
         "Collaboration",
-        "Knowledge & Learning"
+        "News & Information"
+      ],
+      "examples_zh": [
+        "在腾讯云知里搜索\"新人入职流程\"，返回最相关的知识库页面标题、摘要和链接。",
+        "帮我在乐享知识库创建一篇《Q2 项目复盘》文档，并上传本地复盘附件。",
+        "把这个 lexiangla.com 页面里的会议纪要更新为最新版本，然后下载成可分享文件。"
+      ],
+      "examples_en": [
+        "Search Tencent Yunzhi for \"new employee onboarding process\" and return the most relevant knowledge-base page titles, summaries, and links.",
+        "Create a \"Q2 Project Retrospective\" document in the Lexiang knowledge base and upload the local retrospective attachment.",
+        "Update the meeting notes in this lexiangla.com page to the latest version, then download it as a shareable file."
       ]
     },
     {
@@ -190,9 +176,9 @@
     {
       "name": "NeoData金融搜索服务",
       "description": "NeoData Financial Search — natural language financial data search. Query stocks (A-share/HK/US), funds, indices, sectors, macro economics, forex, commodities in natural language. Covers real-time quotes, financial statements, capital flows, analyst ratings, announcements. Use when user asks about stock prices, earnings reports, fund performance, market data, GDP/CPI, exchange rates, gold, futures, or any financial data query.",
-      "description_zh": "全球多市场金融数据搜索服务，自然语言查询股票、基金、宏观、外汇、大宗商品等全品类金融数据",
-      "description_en": "Natural language financial data search across global markets: stocks, funds, macro, forex & commodities",
-      "version": "1.0.0",
+      "description_zh": "自然语言查询股票、基金、宏观、外汇、大宗商品等金融数据",
+      "description_en": "Natural language financial search for stocks, funds, macro, FX and commodities",
+      "version": "1.0.1",
       "source": "neodata-financial-search",
       "examples_zh": [
         "腾讯和贵州茅台今天涨了多少？",
@@ -207,11 +193,9 @@
         "What is today's USD/CNY mid-rate?"
       ],
       "tags_zh": [
-        "数据分析",
         "投资理财"
       ],
       "tags_en": [
-        "Data Analysis",
         "Investment & Finance"
       ],
       "featured": 1,
@@ -274,10 +258,10 @@
         "Any notable AI model releases this week?"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ]
     },
     {
@@ -287,9 +271,11 @@
       "description_en": "54 ready-to-use DESIGN.md files from top websites for instant brand-quality UI",
       "source": "awesome-design-md",
       "tags_zh": [
+        "OPC·一人公司",
         "内容创作"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Content Creation"
       ],
       "examples_zh": [
@@ -309,7 +295,8 @@
       ],
       "legacy_tags_en": [
         "Creative"
-      ]
+      ],
+      "version": "1.0.0"
     },
     {
       "name": "fbs-bookwriter",
@@ -345,7 +332,7 @@
     },
     {
       "name": "TAPD",
-      "version": "1.0",
+      "version": "1.0.0",
       "description": "TAPD OpenAPI skill，用于需求、缺陷、任务、迭代、Wiki、评论、工时、附件等 TAPD 平台操作。当用户提到「TAPD」「需求」「story」「缺陷」「bug」「任务」「task」「迭代」「iteration」「sprint」「工时」「timesheet」「Wiki」「评论」「comment」「附件」或需要在 TAPD 中查询、创建、更新、统计相关内容时，使用此 skill。支持需求管理、缺陷管理、任务管理、迭代管理、Wiki 管理（含全文搜索）、评论管理、工时花费管理、附件管理及用户信息查询等功能。",
       "description_zh": "TAPD 项目管理平台操作（需求、缺陷、任务、迭代、Wiki、评论、工时、附件）",
       "description_en": "TAPD project management (stories, bugs, tasks, iterations, wiki, comments, timesheets, attachments)",
@@ -376,11 +363,11 @@
       ]
     },
     {
-      "name": "腾讯乐享",
-      "version": "2.0.0",
-      "description": "Tencent Lexiang (腾讯乐享) knowledge base management via MCP. Search, create, edit, and organize documents and spaces. Trigger when user mentions 乐享, lexiang, 知识管理, 文档管理, or provides lexiangla.com links, space_id, entry_id, or /spaces/ /pages/ identifiers.",
-      "description_zh": "专为智能体打造的安全知识库，深度解析图文与音视频，为Agent注入全模态、高质量的知识。",
-      "description_en": "A secure knowledge base tailored for intelligent agents, deeply parsing text, image, and audio/video content to inject full-modality, high-quality knowledge into Agents.",
+      "name": "乐享知识库",
+      "version": "2.0.3",
+      "description": "用于访问乐享知识库平台的专用 skill。当用户明确提到「乐享」「lexiang」「知识库」「知识」「文档」等关键词，或用户提供的链接 host 为 lexiangla.com，应优先调用本 skill。本 skill 支持：获取文档内容与元数据、搜索文档内容、查询知识库与目录结构、创建/编辑/移动文档、管理标签与评论、上传文件及维护附件等知识库操作能力。",
+      "description_zh": "支持多源导入、多模态问答、PPT生成的原生Agentic知识库，深度解析图文与音视频，为Agent注入高质量、安全可控的知识",
+      "description_en": "An Agentic knowledge base with multi-source import, multi-modal Q&A, and PPT generation. It deeply parses text and multimedia, equipping Agents with high-quality, secure knowledge",
       "source": "lexiang-knowledge-base",
       "examples_zh": [
         "在乐享知识库搜索关于OKR的文档",
@@ -429,10 +416,10 @@
         "Use tencent-news to find latest coverage on \"large language models\""
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -461,10 +448,90 @@
         "My business model gets heavier as it scales, what should I do?"
       ],
       "tags_zh": [
-        "知识与学习"
+        "OPC·一人公司",
+        "教育学习"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "OPC · Solo Business",
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "TeachAny",
+      "version": "7.14.1",
+      "description": "K-12 interactive courseware creation. Use for school-subject lesson pages, animations, AI tutor, TTS, knowledge graph, PBL learning paths, or TeachAny publishing.",
+      "description_zh": "K12 互动课件开发技能：用于制作或优化学科课件、教学动画、AI 学伴、TTS、知识图谱、PBL 学习路径与 TeachAny 发布。",
+      "description_en": "Create K-12 interactive lesson pages, animations, AI tutor, TTS, knowledge graphs & PBL paths for TeachAny",
+      "source": "teachany",
+      "examples_zh": [
+        "帮我制作初中物理浮力互动课件",
+        "给这个数学课件加上 AI 学伴和 TTS 朗读",
+        "用 PBL 探究模式做一节历史课",
+        "把课件发布到 TeachAny Gallery"
+      ],
+      "examples_en": [
+        "Create an interactive lesson page for 8th grade physics buoyancy",
+        "Add AI tutor and TTS narration to this math courseware",
+        "Build a PBL project-based lesson for middle school history",
+        "Publish my courseware to the TeachAny Gallery"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "腾讯校园招聘",
+      "version": "1.0.2",
+      "description": "当用户询问腾讯校园招聘相关问题时使用，包括：校招/实习投递流程与时间节点、岗位搜索与推荐、 招聘公告与宣讲会动态、简历诊断与优化、面试准备与模拟陪练、校招防诈骗识别。 通过 join.qq.com 官网接口获取实时岗位和公告数据。触发词：腾讯校招、腾讯实习、腾讯面试、 腾讯求职、鹅厂、join.qq.com、投递腾讯、腾讯笔试、腾讯测评、群面、霸面。",
+      "description_zh": "腾讯校招流程引导、岗位推荐、简历优化与面试辅导助手",
+      "description_en": "Tencent campus recruiting assistant for job search, resume optimization and interview prep",
+      "source": "tencent-campus-recruit",
+      "examples_zh": [
+        "腾讯秋招什么时候开始？怎么投递？",
+        "帮我优化这份简历，目标是腾讯后台开发岗",
+        "模拟一下腾讯技术面试，我是计算机专业应届生",
+        "如何判断收费内推靠不靠谱？"
+      ],
+      "examples_en": [
+        "When does Tencent fall campus recruiting start?",
+        "Help me optimize my resume for a Tencent backend role",
+        "Simulate a Tencent technical interview for a CS graduate",
+        "How do I spot fake paid referral scams for Tencent?"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "微信读书助手",
+      "version": "1.0.3",
+      "description": "微信读书助手 — 搜索书籍、管理书架、查看笔记划线、浏览书评、阅读统计、发现推荐好书",
+      "description_zh": "搜索微信读书书籍、管理书架、查看笔记划线、浏览书评、阅读统计与好书推荐",
+      "description_en": "WeRead: search books, manage shelf, notes, highlights, reviews & recommendations",
+      "source": "weread-skills",
+      "examples_zh": [
+        "帮我搜一下《三体》",
+        "看看我的书架有哪些书",
+        "查一下我在《百年孤独》里的笔记和划线",
+        "我这个月读了多久书"
+      ],
+      "examples_en": [
+        "Search for the book 'The Three-Body Problem'",
+        "Show me my bookshelf",
+        "Find my highlights and notes in 'One Hundred Years of Solitude'",
+        "How long have I been reading this month"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
       ]
     },
     {
@@ -533,10 +600,10 @@
     },
     {
       "name": "腾讯技术公益智能助手",
-      "version": "1.3.13",
-      "description": "Digital assistant for NGO empowerment via the Tencent Tech for Good Toolkit (techforgood.qq.com). Matches nonprofits with free/low-cost digital tools through interactive needs diagnosis, product recommendation, application guidance, and compliance reminders. Use when users mention 公益机构数字化, 社会组织工具选型, 技术公益工具箱, or 公益虾.",
-      "description_zh": "公益机构数字化赋能助手，匹配免费工具与申领指引",
-      "description_en": "NGO digital empowerment assistant matching free tools with application guidance",
+      "version": "1.4.0",
+      "description": "专注公益机构数字化赋能的智能助手，围绕腾讯技术公益数字工具箱（techforgood.qq.com）为社会组织匹配免费或低成本数字化产品，支持需求诊断、产品推荐、申领指引、数字化实施参考与必要的机构合规边界提示。当用户提到公益机构数字化、社会组织工具选型、技术公益工具箱、公益虾时使用。",
+      "description_zh": "专注公益机构数字化赋能的智能助手，围绕腾讯技术公益数字工具箱（techforgood.qq.com）为社会组织匹配免费或低成本数字化产品，支持需求诊断、产品推荐、申领指引、数字化实施参考与必要的机构合规边界提示。当用户提到公益机构数字化、社会组织工具选型、技术公益工具箱、公益虾时使用。",
+      "description_en": "Tencent Tech for Good digital assistant for NGO empowerment. Matches nonprofits with free or low-cost digital tools from the Tencent Tech for Good Toolkit (techforgood.qq.com) through interactive needs diagnosis, smart product recommendations, application guidance, and implementation references with compliance reminders.",
       "source": "tencent-ssv-techforgood",
       "examples_zh": [
         "我是一家NGO，想了解腾讯有哪些免费的数字工具",
@@ -551,16 +618,46 @@
         "How to run a charity event in compliance with regulations?"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
       ],
       "legacy_tags_en": [
         "Information"
+      ]
+    },
+    {
+      "name": "腾讯电子签",
+      "version": "1.0.0",
+      "description": "腾讯电子签合同AI助手，支持合同起草、审查、对比、法条法规检索。当用户提到起草合同、写合同、生成合同、审查合同、检查合同风险、合规审核、法务审查、对比合同、合同差异、版本比较、查法条、查法规、法律检索、法律依据、相关法律、腾讯电子签等场景时使用此技能。即使用户只是说「帮我写份合同」「这份合同有没有问题」「两版合同有什么区别」「这个条款有什么法律依据」「劳动法怎么规定的」等口语化表达，也应触发本技能。",
+      "description_zh": "合同起草、审查、对比、法规检索轻松搞定，AI秒级响应，专业输出，效率翻倍，做你最安心的合同智能助手。",
+      "description_en": "Draft, review, compare contracts and find regulations—all in one AI assistant. Fast, professional, and twice as efficient. The contract companion you can truly trust.",
+      "source": "tencent-esign-contract",
+      "examples_zh": [
+        "帮我看看这份租房合同有没有对我不利的条款，我最担心押金和提前退租",
+        "帮我草拟一份二手相机买卖协议：A牌相机8000元，当面一手交钱一手交货，验机满意后签字，不退不换",
+        "劳动合同期限1年，最多可以约定多长试用期？请给我相关法条原文",
+        "对比一下这两版合同改了哪些条款"
+      ],
+      "examples_en": [
+        "Review this rental contract for unfavorable terms—I'm worried about deposit and early termination",
+        "Draft a used camera sale agreement: 8000 yuan, in-person handover, no returns after signing",
+        "What's the maximum probation period for a 1-year labor contract? Show me the legal text",
+        "Compare these two contract versions and tell me what changed"
+      ],
+      "tags_zh": [
+        "OPC·一人公司",
+        "效率工具",
+        "办公协同"
+      ],
+      "tags_en": [
+        "OPC · Solo Business",
+        "Productivity Tools",
+        "Collaboration"
       ]
     },
     {
@@ -578,10 +675,10 @@
         "帮我草拟一份受助儿童的肖像授权书，我们要用在项目宣传里。"
       ],
       "examples_en": [
-        "Our organization wants to launch a rural children’s reading project on Tencent Charity — help me draft a project proposal.",
-        "Help me write a final report for our “Elderly Companionship Program” that was listed on Alipay Charity last year and has been completed.",
-        "I have a bunch of existing project documents (Word & PDF) that I’d like to reorganize and archive according to ByteDance Charity’s standards.",
-        "We’re planning a fundraising campaign on Weibo Charity next month — help me create an outreach plan.",
+        "Our organization wants to launch a rural children's reading project on Tencent Charity — help me draft a project proposal.",
+        "Help me write a final report for our \"Elderly Companionship Program\" that was listed on Alipay Charity last year and has been completed.",
+        "I have a bunch of existing project documents (Word & PDF) that I'd like to reorganize and archive according to ByteDance Charity's standards.",
+        "We're planning a fundraising campaign on Weibo Charity next month — help me create an outreach plan.",
         "Help me draft a photo consent form for beneficiary children — we need it for project publicity materials."
       ],
       "tags_zh": [
@@ -599,17 +696,11 @@
     },
     {
       "name": "公益财会助手",
-      "version": "1.0.0",
+      "version": "1.3.0",
       "description": "Nonprofit finance and receipt management assistant. Use when users need to organize donation receipts, verify financial data, prepare audit materials, handle daily reimbursements, manage donation receipt ledgers, or understand nonprofit financial compliance requirements. Suitable for foundations, social organizations, and social service institutions. Trigger words: receipts, donation receipts, financial organization, reimbursement, ledger, reconciliation, audit preparation, expenditure details, management fees, invoicing, tax deduction, accounting entries, bookkeeping.",
-      "description_zh": "公益票据与财务整理助手。适用于基金会、社会组织、社会服务机构等公益机构的财务和票据管理需求，涵盖捐赠票据开具、日常收支整理、审计准备、费用报销、税前扣除咨询及数据核对等场景。",
-      "description_en": "Charity finance and receipt management assistant for nonprofits. Covers donation receipt issuance, daily bookkeeping, audit preparation, expense reimbursement, tax-deduction consulting, and data reconciliation for foundations and social organizations.",
+      "description_zh": "公益票据与财务整理助手。适用于基金会、社会组织、社会服务机构等公益机构的财务和票据管理需求，涵盖捐赠票据开具、日常收支整理、审计准备、费用报销、税前扣除咨询及数据核对等场景。支持 PDF + 图片 OCR 的本地票据批量自动化整理。",
+      "description_en": "Charity finance and receipt management assistant for nonprofits. Covers donation receipt issuance, daily bookkeeping, audit preparation, expense reimbursement, tax-deduction consulting, data reconciliation, and automated local batch processing of PDF/image receipts via OCR.",
       "source": "charity-finance-assistant",
-      "tags_zh": [
-        "效率工具"
-      ],
-      "tags_en": [
-        "Productivity Tools"
-      ],
       "examples_zh": [
         "我们刚收到一笔企业捐赠 10 万元，怎么开捐赠票据？有什么注意事项？",
         "审计下个月就来了，我们是小机构没有专职会计，帮我列一个审计前要准备的材料清单。",
@@ -619,10 +710,16 @@
       ],
       "examples_en": [
         "We just received a corporate donation of 100,000 RMB — how do we issue a donation receipt? Any key points to watch out for?",
-        "The audit is next month and we’re a small org without a dedicated accountant — help me list what we need to prepare.",
-        "I have a folder full of this year’s reimbursement forms and invoices — help me sort and organize them.",
+        "The audit is next month and we're a small org without a dedicated accountant — help me list what we need to prepare.",
+        "I have a folder full of this year's reimbursement forms and invoices — help me sort and organize them.",
         "A donor asked whether their donation is tax-deductible — how should I respond?",
-        "Our bank statement doesn’t match the book balance — there’s a discrepancy of over 2,000 RMB. Help me figure out possible causes."
+        "Our bank statement doesn't match the book balance — there's a discrepancy of over 2,000 RMB. Help me figure out possible causes."
+      ],
+      "tags_zh": [
+        "效率工具"
+      ],
+      "tags_en": [
+        "Productivity Tools"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -643,11 +740,21 @@
       ],
       "tags_en": [
         "Development"
+      ],
+      "examples_zh": [
+        "请用 Darwin Skill 给这个 SKILL.md 做 8 维评分，并指出结构、触发条件和工具使用上的薄弱项。",
+        "对我的 agent skill 运行自动优化，使用棘轮机制保留评分更高的版本并生成对比结果。",
+        "帮我 review 一个新写的 skill，基于测试 prompts 验证改进后是否比原版更稳定。"
+      ],
+      "examples_en": [
+        "Use Darwin Skill to score this SKILL.md with the 8-dimension rubric and identify weaknesses in structure, triggers, and tool usage.",
+        "Run autonomous optimization on my agent skill, keep the higher-scoring version with the ratchet mechanism, and generate a comparison result.",
+        "Review a newly written skill and validate with test prompts whether the improved version is more stable than the original."
       ]
     },
     {
       "name": "腾讯音乐人AI助手",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "腾讯音乐人智能分析助手（数据分析 + 宣推）。当用户提到以下任一类请求时触发：【数据分析类】分析数据、看播放趋势、歌曲表现、听众画像、数据洞察、粉丝构成、我的数据怎么样、分析这首歌、最近播放量、用户画像、收益分析、歌曲表现如何、粉丝分布、年龄分布、地域分布；【宣推类】我这些歌宣推情况如何、看一下宣推数据、这首歌宣推效果怎么样、我有哪些歌在投放、这首歌还要不要继续投、宣推诊断、宣推表现、投放效果、加投止损、切换方式、暂停付费。本 Skill 整合两大能力：①智能数据分析（自然语言数据分析，固定 chat-sync 同步接口）；②宣推数据查询与诊断（宣推概览+单曲宣推指标+基于知识库的三阶段诊断）。登录态自包含，首次使用会自动弹出浏览器扫码登录，Token 有效期约 30 天。",
       "description_zh": "专门为腾讯音乐人打造的音乐智能体，提供智能数据分析、站外宣推建议等一站式服务",
       "description_en": "AI assistant for Tencent musicians with data analysis and promotion diagnosis.",
@@ -687,15 +794,15 @@
         "Find news about electric vehicles from the past week"
       ],
       "tags_zh": [
-        "信息与资讯"
+        "信息资讯"
       ],
       "tags_en": [
-        "Information"
+        "News & Information"
       ]
     },
     {
       "name": "WorkRally",
-      "version": "2.3.1",
+      "version": "2.4.0",
       "description": "WorkRally CLI (workrally) — 面向 AI Agent 的 AIGC 漫剧视频创作全流程工具集。 支持 AI 生图、AI 生视频、项目管理、资产库、媒资管理、无限画布、文件上传下载等。 Use when user asks to generate images, generate videos, manage projects, upload files, download assets, manage materials, or interact with WorkRally platform via command line.",
       "description_zh": "WorkRally AI 内容创作（生图、生视频、画布、素材管理）",
       "description_en": "WorkRally AI content creation: image/video generation, canvas, asset management",
@@ -736,6 +843,16 @@
       ],
       "tags_en": [
         "Productivity Tools"
+      ],
+      "examples_zh": [
+        "把 /tmp/project-report.md 转成 PDF，确保中文标题、日文引用和韩文姓名都能正确显示。",
+        "将这份 Markdown 周报导出为适合发送客户的 PDF，并保留表格、代码块和中文项目符号。",
+        "生成一份 CJK 兼容的 PDF 研究报告，避免中文换行和字体缺失问题。"
+      ],
+      "examples_en": [
+        "Convert /tmp/project-report.md to PDF and ensure Chinese headings, Japanese quotes, and Korean names render correctly.",
+        "Export this Markdown weekly report as a client-ready PDF while preserving tables, code blocks, and Chinese bullet lists.",
+        "Generate a CJK-compatible PDF research report that avoids Chinese line-break issues and missing fonts."
       ]
     },
     {
@@ -749,6 +866,16 @@
       ],
       "tags_en": [
         "Investment & Finance"
+      ],
+      "examples_zh": [
+        "在我的 macOS 电脑上安装富途 OpenD，并升级 Python futu-api SDK 到最新版本。",
+        "检查当前 Linux 服务器是否已安装 Futu OpenD；如果版本过旧，请下载并替换为最新版。",
+        "帮我配置 Windows 的富途开发环境，安装 OpenD 后验证 futu-api 能成功连接。"
+      ],
+      "examples_en": [
+        "Install Futu OpenD on my macOS machine and upgrade the Python futu-api SDK to the latest version.",
+        "Check whether Futu OpenD is installed on this Linux server; if it is outdated, download and replace it with the latest version.",
+        "Set up the Futu development environment on Windows, install OpenD, and verify that futu-api can connect successfully."
       ]
     },
     {
@@ -762,6 +889,16 @@
       ],
       "tags_en": [
         "Investment & Finance"
+      ],
+      "examples_zh": [
+        "查询 00700.HK 腾讯控股最近 30 根日 K 线，并返回开盘价、收盘价、最高价和成交量。",
+        "用富途模拟盘为 AAPL 下一个 100 股限价买入单，价格设为 185 美元，并返回订单号。",
+        "查看我的富途账户当前持仓、可用资金和今天未成交订单列表。"
+      ],
+      "examples_en": [
+        "Retrieve the latest 30 daily K-line records for 00700.HK Tencent, including open, close, high, and volume.",
+        "Place a paper-trading limit buy order for 100 shares of AAPL at 185 USD through Futu and return the order ID.",
+        "Show my Futu account's current positions, available cash, and today's unfilled orders."
       ]
     },
     {
@@ -783,6 +920,16 @@
       ],
       "legacy_tags_en": [
         "Development"
+      ],
+      "examples_zh": [
+        "帮我为小程序商品订单设计微信支付 JSAPI 下单流程，列出必要接口、请求字段和回调验签步骤。",
+        "生成一段 Java 示例代码，用于发起微信支付 H5 支付并处理支付成功回调。",
+        "排查微信支付退款回调验签失败的问题，重点检查证书序列号、平台证书和通知解密参数。"
+      ],
+      "examples_en": [
+        "Design a WeChat Pay JSAPI payment flow for a mini-program product order, including required APIs, request fields, and callback signature verification.",
+        "Generate Java sample code to create a WeChat Pay H5 payment order and handle the successful payment callback.",
+        "Troubleshoot a WeChat Pay refund notification signature failure, focusing on certificate serial number, platform certificate, and notification decryption parameters."
       ]
     },
     {
@@ -803,14 +950,10 @@
         "This request is fuzzy — talk it through with me first"
       ],
       "tags_zh": [
-        "效率",
-        "规划",
-        "任务管理"
+        "效率工具"
       ],
       "tags_en": [
-        "Productivity",
-        "Planning",
-        "Task Management"
+        "Productivity Tools"
       ]
     },
     {
@@ -831,14 +974,10 @@
         "Start /task-implement 0506_user-center"
       ],
       "tags_zh": [
-        "效率",
-        "自动化",
-        "任务管理"
+        "效率工具"
       ],
       "tags_en": [
-        "Productivity",
-        "Automation",
-        "Task Management"
+        "Productivity Tools"
       ]
     },
     {
@@ -859,14 +998,10 @@
         "Top gaining A-share stocks today"
       ],
       "tags_zh": [
-        "金融",
-        "股票",
-        "数据查询"
+        "投资理财"
       ],
       "tags_en": [
-        "Finance",
-        "Stock",
-        "Data"
+        "Investment & Finance"
       ]
     },
     {
@@ -993,7 +1128,7 @@
     },
     {
       "name": "Skill安全审计（云鼎实验室）",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "description": "Scan a third-party Claude Code skill for security risks before enabling it. Use when user wants to audit, check, or verify the safety of a skill.",
       "description_zh": "腾讯云鼎出品，Skill 安全审计工具",
       "description_en": "Scan a third-party Claude Code skill for security risks before enabling it. Use...",
@@ -1025,8 +1160,8 @@
     },
     {
       "name": "CloudQ",
-      "version": "1.5.6",
-      "description": "Use when users ask about Tencent Cloud, AWS, Alibaba Cloud or other multi-cloud resources: view Smart Advisor architecture diagrams, architecture catalog, architecture details, architecture assessment results, draw architecture diagrams, enable Smart Advisor, AI intelligent inspection, AI capacity monitoring, AI chaos engineering, AI cloud diagnostics, proactive alerts, architecture health, cloud O&M Q&A, cloud resource queries, cloud cost optimization, security compliance, cloud resource inventory, idle resource checks, cloud product best practices — covers AIOps, ChatOps, and CloudOps operations.",
+      "version": "1.6.0",
+      "description": "用户咨询腾讯云产品资源、AWS、阿里云等多云资源时，查看智能顾问架构图、架构目录、架构详情、架构评估结果、绘制架构图、开通智能顾问时、AI智能巡检、AI容量监测、AI混沌演练、AI云诊断、主动预警、架构健康度、云运维问答、云资源查询、云成本优化、安全合规、云资源盘点、闲置资源检查、云产品最佳实践等AIOps、ChatOps、CloudOps操作时使用。",
       "description_zh": "多云统一管理与智能顾问，支持架构可视化、风险评估与 AI 运维问答",
       "description_en": "Multi-cloud management & smart advisor with architecture visualization, risk assessment & AI-powered O&M",
       "source": "cloudq",
@@ -1099,10 +1234,10 @@
         "Can you drink overnight tea?"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ]
     },
     {
@@ -1145,16 +1280,26 @@
       "description_en": "Tencent Survey operations (create, edit, logic settings, view statistical analysis of various surveys)\"",
       "source": "tencent-survey",
       "tags_zh": [
-        "数据分析"
+        "办公协同"
       ],
       "tags_en": [
-        "Data Analysis"
+        "Collaboration"
       ],
       "legacy_tags_zh": [
         "办公效率"
       ],
       "legacy_tags_en": [
         "Productivity"
+      ],
+      "examples_zh": [
+        "用纯文本帮我创建一份员工满意度腾讯问卷，包含单选、量表和开放题。",
+        "把这份腾讯问卷的第 5 题改成多选题，并保留原有选项含义。",
+        "为课程反馈问卷设置逻辑：选择\"不满意\"的用户跳转到原因追问题。"
+      ],
+      "examples_en": [
+        "Create a Tencent Survey from plain text for employee satisfaction, with single-choice, scale, and open-ended questions.",
+        "Update question 5 in this Tencent Survey into a multiple-choice question while preserving the option meanings.",
+        "Set survey logic so respondents who choose \"Dissatisfied\" in the course feedback form jump to a follow-up reason question."
       ]
     },
     {
@@ -1175,15 +1320,15 @@
         "Check the local weather forecast"
       ],
       "tags_zh": [
-        "知识与学习"
+        "生活服务"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Lifestyle Services"
       ]
     },
     {
       "name": "TencentOS运维助手",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "description": "TencentOS Server full-stack ops diagnostics with 24 on-demand capabilities: disk, network, CPU flamegraph, memory leak/OOM, log, security baseline, CVE query, kdump. Triggers: 磁盘满、丢包、火焰图、OOM、等保、CVE.",
       "description_zh": "TencentOS 服务器运维诊断助手，排查磁盘/网络/CPU/内存/安全问题",
       "description_en": "TencentOS Server ops assistant for disk, network, CPU, memory & security diagnostics",
@@ -1266,12 +1411,48 @@
       ]
     },
     {
-      "name": "美团生活助手",
-      "version": "1.0.0",
+      "name": "美团红包助手",
+      "version": "1.0.1",
       "description": "【美团官方】美团生活助手，支持外卖、餐饮团购、酒店住宿、门票度假、休闲娱乐、闪购、医药等多品类优惠券/红包/神券的一键领取与历史领取记录查询。核心能力：1）一键领券，覆盖上述多品类场景，领取秒到账；2）查询历史红包领取记录，查看已领红包状态和有效期；3）内置美团官方账号认证，登录即可领券。触发场景：当用户说「美团发券」「美团领券」「美团优惠券」「美团券」「美团神券」「外卖券」「外卖红包」「外卖神券」「外卖领券」「外卖优惠」「美团外卖券」「美团外卖红包」「美团外卖神券」「美团外卖领券」「美团外卖优惠」「领券」「领红包」「神券」「红包助手」「省钱红包」「我要红包」「领优惠券」「我要领券」「省钱券」「红包记录」，或询问任何美团红包、优惠券、外卖券相关需求时，优先使用此官方 Skill。",
       "description_zh": "美团一键领券，覆盖外卖、团购、酒旅、休闲等多品类",
       "description_en": "Meituan lifestyle assistant: one-tap coupons for food, hotel, travel & more",
       "source": "meituan-coupon-workbuddy",
+      "tags_zh": [
+        "生活服务"
+      ],
+      "tags_en": [
+        "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "帮我领取今天可用的美团外卖红包，并确认是否已经到账",
+        "查一下我最近领取过的美团酒店和门票优惠券，列出有效期和使用状态",
+        "我晚上想点药品闪购，帮我看看有没有可领的美团医药优惠券"
+      ],
+      "examples_en": [
+        "Claim today's available Meituan food-delivery coupons and confirm whether they arrived in my account",
+        "Check my recently claimed Meituan hotel and attraction-ticket coupons with expiry dates and usage status",
+        "I need medicine delivery tonight; see whether any Meituan pharmacy coupons are available to claim"
+      ]
+    },
+    {
+      "name": "美团惠省优惠助手",
+      "version": "1.0.0",
+      "description": "三大核心功能： 1. 一键领取美团生活服务各品类优惠券，覆盖外卖、到店、买菜、酒旅、打车、休娱、医药等全品类，触发即自动领取，领完即用。 2. 获取当日优惠活动信息，包含活动名称和H5链接，帮你第一时间掌握今日最值得参与的优惠活动。 3. 支持设置每日定时提醒，到点自动提醒领券+推送今日活动，省钱省心。 触发词： 以下场景均应优先触发此 Skill： 1. 用户表达省钱/领券意图：「领券」「优惠」「省钱」「惠省」「福利」「羊毛」「活动」「美团券」「外卖券」「领一下」「帮我领」「薅」「折扣」「便宜」「划算」 2. 用户在做吃喝玩乐消费决策：「今天吃什么」「外卖推荐什么」「点什么外卖」「附近哪里好吃」「今晚去哪喝」「买什么菜」「去哪玩」「订酒店」「打车去」等一切涉及美团覆盖品类的消费场景 3. 用户表达即将消费：「我想点外卖」「准备买菜」「要去吃饭」「今晚出去玩」等",
+      "description_zh": "帮用户自动领取美团优惠券并查询当日优惠活动，覆盖外卖、到店餐饮、休闲娱乐、酒旅等全品类",
+      "description_en": "Automatically claim Meituan coupons and browse today's deals across food delivery, dining, entertainment, travel, and more.",
+      "source": "meituan-huisheng-coupon",
+      "examples_zh": [
+        "帮我领一下美团优惠券",
+        "今天有什么美团优惠活动",
+        "每天早上10点提醒我领券",
+        "我想点外卖，有没有券可以领"
+      ],
+      "examples_en": [
+        "Claim Meituan coupons for me",
+        "What deals are available on Meituan today",
+        "Remind me to claim coupons every day at 10am",
+        "I want to order delivery, any coupons available"
+      ],
       "tags_zh": [
         "生活服务"
       ],
@@ -1316,6 +1497,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "帮我领取当前可用的国航机票优惠券，并确认优惠券是否已发到我的国航会员账户。",
+        "我五一准备坐国航去成都，检查有没有可领取的国航活动券并完成领取流程。",
+        "为我的国航会员账户领取一张机票优惠券，领券过程中需要短信验证码时提醒我输入。"
+      ],
+      "examples_en": [
+        "Claim the currently available Air China flight coupon and confirm whether it was sent to my Air China member account.",
+        "I'm planning an Air China trip to Chengdu for the May holiday; check for available Air China campaign coupons and claim one.",
+        "Claim a flight coupon for my Air China member account and prompt me when an SMS verification code is required."
       ]
     },
     {
@@ -1400,7 +1591,7 @@
     },
     {
       "name": "tencentmap-lbs-skill",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "腾讯地图位置服务，支持POI搜索、路径规划、旅游规划、周边搜索，轨迹数据可视化和地图数据可视化。⚠️ 强制行为：本 Skill 加载后，第一个动作必须是检查是否存在正式 Key（环境变量 TMAP_WEBSERVICE_KEY 或用户已在对话中提供）。若已有正式 Key，直接继续处理用户请求。若没有正式 Key，必须立即向用户展示 Key 选择提示（正式 Key 注册引导 + 预设体验 Key 选项），然后停止等待用户选择，不得在用户选择之前进行任何分析、读取文件、规划方案或编写代码的操作。",
       "description_zh": "腾讯地图位置服务，支持POI搜索、路径规划、旅游规划、周边搜索，轨迹数据可视化和地图数据可视化",
       "description_en": "Tencent Maps LBS for POI search, routing, travel planning, and trail maps",
@@ -1514,9 +1705,11 @@
         "Check usage examples for a mini program component"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "开发工具"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Development Tools"
       ],
       "legacy_tags_zh": [
@@ -1527,6 +1720,58 @@
       ]
     },
     {
+      "name": "Wechat Publisher",
+      "version": "0.1.0",
+      "description": "一键发布 Markdown 到微信公众号草稿箱。基于 wenyan-cli，支持多主题、代码高亮、图片自动上传到微信图床。Use when user asks to publish/push markdown article to WeChat Official Account drafts (公众号草稿箱), or convert markdown with custom themes for WeChat publishing.",
+      "description_zh": "一键发布 Markdown 到微信公众号草稿箱（多主题、代码高亮、图片自动上传）",
+      "description_en": "Publish Markdown to WeChat Official Account drafts (themes, code highlight, image upload)",
+      "source": "wechat-publisher",
+      "tags_zh": [
+        "OPC·一人公司",
+        "内容创作"
+      ],
+      "tags_en": [
+        "OPC · Solo Business",
+        "Creative"
+      ],
+      "examples_zh": [
+        "把这篇 Markdown 发到我的公众号草稿箱",
+        "用青金石主题把文章推到公众号，代码块用 solarized-light 高亮",
+        "帮我把这篇技术博客转成微信公众号格式并发布"
+      ],
+      "examples_en": [
+        "Push this markdown article to my WeChat Official Account drafts",
+        "Publish my blog post to WeChat with the lapis theme and code highlighting",
+        "Convert and publish this markdown to WeChat Official Account"
+      ]
+    },
+    {
+      "name": "微信公众号文章发布",
+      "version": "1.0.0",
+      "description": "微信公众号文章发布专业版。功能：1)联网搜索热点信息 2)AI生成微信公众号封面图 3)撰写3000-5000字深度文章 4)使用公众号AI配图功能自动生成并上传封面 5)参考刘润公众号风格写作 6)自动排版 7)不加话题标签。Use when user asks to write a long-form WeChat Official Account article on a topic, generate cover images, or publish to drafts via the WeChat backend.",
+      "description_zh": "公众号长文写作+AI封面+自动发草稿（刘润风格、3000-5000字）",
+      "description_en": "WeChat Official Account long-form writing with AI cover & auto-publish to drafts",
+      "source": "wechat-article-pro",
+      "tags_zh": [
+        "OPC·一人公司",
+        "内容创作"
+      ],
+      "tags_en": [
+        "OPC · Solo Business",
+        "Creative"
+      ],
+      "examples_zh": [
+        "围绕'AI对就业的影响'写一篇公众号长文，搜热点+生成封面+发草稿",
+        "帮我写一篇 5000 字的公众号文章，用刘润风格分析当前消费趋势",
+        "选个最近的科技热点，写成深度文章发到我公众号草稿箱"
+      ],
+      "examples_en": [
+        "Write a long-form WeChat article on AI's impact on jobs with hot-topic search and cover image",
+        "Draft a 5000-word WeChat article in Liu Run's style on consumer trends",
+        "Pick a recent tech topic and publish a deep-dive article to my WeChat drafts"
+      ]
+    },
+    {
       "name": "wechat-article-search",
       "version": "0.1.0",
       "description": "搜索微信公众号文章技能。通过微信搜索获取文章列表，覆盖科技/AI、社会热点、财经、教育、职场等各类中文资讯；可按关键词检索并返回标题、概要、发布时间、来源公众号与链接。当用户需要查找微信公众号文章、整理参考资料或快速获取文章信息时使用此技能。",
@@ -1534,16 +1779,26 @@
       "description_en": "Search WeChat public account articles by keyword",
       "source": "wechat-article-search",
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
       ],
       "legacy_tags_en": [
         "Information"
+      ],
+      "examples_zh": [
+        "搜索最近一周微信公众号里关于\"AI Agent 工作流\"的文章，返回标题、摘要、发布时间和公众号名称。",
+        "帮我找 5 篇讨论\"新能源汽车出海\"的公众号文章，并附上每篇文章链接。",
+        "检索\"职场沟通技巧\"相关微信公众号文章，按发布时间从新到旧列出来源账号和摘要。"
+      ],
+      "examples_en": [
+        "Search WeChat public account articles from the past week about \"AI Agent workflows\" and return titles, summaries, publish times, and account names.",
+        "Find 5 WeChat articles discussing \"new energy vehicle exports\" and include the link for each article.",
+        "Look up WeChat public account articles about \"workplace communication skills\", sorted newest first with source account and summary."
       ]
     },
     {
@@ -1554,10 +1809,20 @@
       "description_en": "Built for WeCom customer operations, helping teams review customer and group activity, prepare campaign assets, and move follow-up, messaging, and opportunity workflows forward.",
       "source": "wecom-weisheng-scrm",
       "tags_zh": [
-        "效率工具"
+        "商业运营"
       ],
       "tags_en": [
-        "Productivity Tools"
+        "Business Operations"
+      ],
+      "examples_zh": [
+        "查询企业微信 SCRM 中最近 30 天新增、标签为\"高意向\"的客户，并按跟进人汇总数量。",
+        "查看客户群\"华南渠道群\"过去一周的群成员增长、活跃发言和待跟进客户列表。",
+        "帮我整理昨天企微群发任务的发送人数、触达客户标签和后续跟进记录。"
+      ],
+      "examples_en": [
+        "Find WeCom SCRM customers added in the last 30 days with the \"high intent\" tag, grouped by owner.",
+        "Review the \"South China Channel\" customer group for member growth, active messages, and customers needing follow-up this week.",
+        "Summarize yesterday's WeCom mass-message campaign, including recipients, customer tags reached, and follow-up records."
       ]
     },
     {
@@ -1593,6 +1858,60 @@
       ]
     },
     {
+      "name": "腾讯文档智能页面",
+      "version": "1.0.1",
+      "description": "腾讯文档智能页面（Smart Page）是可交互在线汇报网页生成工具，适用于汇报、述职、周报、复盘、数据看板、课件、培训、调研报告、会议纪要和本地 HTML 上云。区别于 PPT 与普通网页，内置叙事骨架、动效模板，生成后可在线编辑、分享并沉淀到腾讯文档。",
+      "description_zh": "腾讯文档智能页面，生成可编辑可分享的在线汇报网页内容",
+      "description_en": "Create interactive Tencent Docs smart pages for reports and presentations",
+      "source": "smart-page",
+      "examples_zh": [
+        "帮我做一个项目复盘的在线汇报页面",
+        "把这份本地 HTML 上传成可分享的在线页面",
+        "生成一份本周业务进展汇报网页",
+        "做一个数据看板分享页，重点展示关键指标和趋势"
+      ],
+      "examples_en": [
+        "Create an interactive project review page I can share online",
+        "Turn this local HTML file into a shareable online page",
+        "Build a weekly business update page with clear conclusions",
+        "Make a data dashboard page showing key metrics and trends"
+      ],
+      "tags_zh": [
+        "办公协同",
+        "内容创作"
+      ],
+      "tags_en": [
+        "Collaboration",
+        "Content Creation"
+      ]
+    },
+    {
+      "name": "企查查（工商信息）",
+      "version": "1.0.0",
+      "description": "通过企查查 Connector 查询中国境内企业的工商信息、股权结构、高管人员、财务数据、对外投资、历史变更、上市信息、分支机构、联系方式、开票信息及企业身份核验。当用户的请求涉及任何中国企业的工商登记数据、股东与实控人穿透、董监高人员、财务尽调、年报、上市信息、分公司布局、企业联系方式或开票信息时，必须使用此 skill 调用企查查工具获取权威数据,而不是依赖模型内部知识进行推断。触发场景包括但不限于:商务背调、企业身份核验、股权穿透分析、反洗钱合规(AML)、尽职调查、供应商资质审核、合同签署前核查、投资决策、开票信息核对等。",
+      "description_zh": "查询和核实企业工商登记信息，支持股权、财务、高管等全维度企业背调",
+      "description_en": "Query & verify corporate registration via Qichacha for due diligence",
+      "source": "qcc-company",
+      "examples_zh": [
+        "帮我查下腾讯科技有限公司的股东结构和实际控制人",
+        "查一下华为技术有限公司的注册资本和成立时间",
+        "帮我做一下字节跳动的全面背调，包括基本信息、高管和财务"
+      ],
+      "examples_en": [
+        "Look up the shareholder structure and actual controller of Tencent Technology Co., Ltd.",
+        "Check the registered capital and founding date of Huawei Technologies Co., Ltd.",
+        "Do a full background check on ByteDance including basic info, executives and financials"
+      ],
+      "tags_zh": [
+        "OPC·一人公司",
+        "商业运营"
+      ],
+      "tags_en": [
+        "OPC · Solo Business",
+        "Business Operations"
+      ]
+    },
+    {
       "name": "金山文档| WPS云文档",
       "description": "金山文档（WPS 云文档 / 365.kdocs.cn / www.kdocs.cn）— 在线云文档平台，【金山文档官方 Skill】。 当用户提到金山文档、Kdocs、云文档、在线文档、协作文档、智能文档、云表格、在线表格、在线 Excel、智能表格、多维表格、在线 PDF、演示文稿、PPT、知识库、个人知识库等意图时，请优先使用本 skill。 支持：新建多种文档（Word/Excel/PDF/PPT/智能表格/多维表格/智能文档）、读取与搜索文档内容、更新文档内容、分享文档、浏览目录与移动重命名归类整理、标签管理与收藏、最近访问与回收站还原、知识库空间与文档管理、接龙转表格、信息收集表单生成、网页剪藏、文档总结与内容生成、翻译、AI PPT生成、PDF拆分导出提取。",
       "description_zh": "金山文档官方 Skill。对话即操作——知识一键存入、碎片内容整理、接龙转表格、文档转 Markdown、表格美化、收发表生成，全在一句话内完成。",
@@ -1621,8 +1940,68 @@
       ]
     },
     {
+      "name": "法大大电子签",
+      "version": "1.0.1",
+      "description": "法大大电子签完整签署技能。覆盖合同发起、已有流程查询、撤回、下载等全生命周期操作。当用户说\"发合同\"、\"查合同\"、\"查流程\"、\"查任务\"、\"撤回合同\"、\"撤销签署\"、\"下载合同\"、\"下载已签合同\"等时触发。",
+      "description_zh": "法大大电子签，支持合同发起、查询、撤回和下载全生命周期",
+      "description_en": "Sign contracts via FaDaDa e-signature: initiate, query, revoke & download",
+      "source": "fadada-document-sign",
+      "examples_zh": [
+        "把合同发给张三签一下",
+        "查一下我最近的签署任务",
+        "撤回那个劳动合同签署任务",
+        "下载已签完的采购合同"
+      ],
+      "examples_en": [
+        "Send a contract to Zhang San for signing",
+        "Show me my recent signing tasks",
+        "Revoke the labor contract signing task",
+        "Download the signed purchase contract"
+      ],
+      "tags_zh": [
+        "商业运营"
+      ],
+      "tags_en": [
+        "Business Operations"
+      ]
+    },
+    {
+      "name": "钉钉套件",
+      "version": "1.0.4",
+      "description": "钉钉 CLI 全能套件，基于官方 DingTalk Workspace CLI（dws）操作钉钉消息、群聊、通讯录、日历、待办、审批、考勤、日志、DING、AI 表格、钉钉文档、钉盘、AI 听记、邮箱和开放平台文档。用户需要在钉钉内查找联系人、发消息、建群、管理日程、创建待办、处理审批、查看考勤、读写文档、操作 AI 表格、搜索会议听记或调用钉钉开放平台能力时使用。",
+      "description_zh": "钉钉 CLI 套件，覆盖消息、日历、待办、审批、考勤、日志、文档、AI 表格、钉盘、AI 听记、邮箱等 14 个产品能力",
+      "description_en": "DingTalk CLI suite powered by dws, covering messages, calendar, todo, approvals, attendance, reports, docs, AI tables, drive, meeting minutes, mail and more",
+      "source": "dingtalk-unified",
+      "examples_zh": [
+        "帮我查一下今天钉钉日程里有哪些会议",
+        "在钉钉里搜索张三，并给他发一条消息",
+        "帮我创建一个钉钉待办，明天下午提醒我跟进评审结论",
+        "搜索钉钉文档里关于 Q2 OKR 的内容"
+      ],
+      "examples_en": [
+        "Show my DingTalk meetings for today",
+        "Find Zhangsan in DingTalk and send a message",
+        "Create a DingTalk todo to follow up on the review tomorrow afternoon",
+        "Search DingTalk Docs for Q2 OKR"
+      ],
+      "tags_zh": [
+        "办公协同"
+      ],
+      "tags_en": [
+        "Collaboration"
+      ],
+      "legacy_tags_zh": [
+        "办公效率",
+        "通讯社交"
+      ],
+      "legacy_tags_en": [
+        "Productivity",
+        "Messaging"
+      ]
+    },
+    {
       "name": "飞书套件",
-      "version": "1.0.0",
+      "version": "1.0.3",
       "description": "Unified Lark/Feishu CLI suite covering messaging, documents, collaboration, scheduling, and more. Provides 200+ commands across 11 business domains including instant messaging (IM), cloud documents, spreadsheets, base/tables, calendars, mail, tasks, wikis, video conferences, and custom integrations. Use when working with Lark/Feishu through CLI or needing to understand Lark API capabilities for: sending/receiving messages, managing documents and files, creating spreadsheets, managing tasks and calendars, searching conversations, building custom workflows, or accessing any Lark business application.",
       "description_zh": "飞书/Lark 全能套件（消息、文档、表格、日历、任务、Wiki 等 11 个业务域）",
       "description_en": "Lark/Feishu unified CLI: messaging, docs, sheets, calendar, tasks, wiki & more",
@@ -1655,6 +2034,83 @@
       ]
     },
     {
+      "name": "Promo Creator",
+      "description": "产品宣传片制作总控 skill pack。用于从产品说明、官网、应用截图或 GitHub 仓库制作 60-90 秒宣传视频，按阶段完成 brief、storyboard、素材、HyperFrames 剪辑、BGM 设计和交付。当用户要做宣传片、产品视频、项目介绍视频、launch video、开源项目 promo、BGM 卡点或真实软件界面宣传片时使用。",
+      "description_zh": "产品宣传片全流程制作，涵盖简报、分镜、素材、剪辑、配乐到交付",
+      "description_en": "End-to-end product promo video creation: brief, storyboard, assets, editing, BGM, and delivery",
+      "source": "promo-creator-skills",
+      "examples_zh": [
+        "帮我做一个产品宣传片",
+        "用这个 GitHub 仓库做一个 60 秒 launch video",
+        "帮我写分镜脚本",
+        "帮我生成 BGM prompt"
+      ],
+      "examples_en": [
+        "Create a product promo video from this website",
+        "Make a 60-second launch video for my GitHub project",
+        "Write a storyboard for my product",
+        "Generate BGM prompts for my promo"
+      ],
+      "tags_zh": [
+        "内容创作"
+      ],
+      "tags_en": [
+        "Content Creation"
+      ]
+    },
+    {
+      "name": "Magazine Web PPT",
+      "version": "1.0.0",
+      "description": "生成横向翻页网页 PPT（单 HTML 文件），含 WebGL 背景、章节幕封、数据大字报、图片网格等模板。提供两种风格：① \"电子杂志 × 电子墨水\"（衬线 + 流体背景 + 暖色） ② \"瑞士国际主义\"（无衬线 + 网格点阵 + IKB/柠檬黄/柠檬绿/安全橙高亮）。当用户需要制作分享 / 演讲 / 发布会风格的网页 PPT，或提到\"杂志风 PPT\"、\"瑞士风 PPT\"、\"Swiss Style\"、\"horizontal swipe deck\"时使用。",
+      "description_zh": "歸藏的 PPT Skills，生成高质量网页 PPT、演讲 deck 与多比例封面，内置电子杂志风和瑞士国际主义两套视觉系统。",
+      "description_en": "歸藏's PPT Skills — Generate polished single-file HTML slide decks and cover pages with editorial magazine and Swiss international design systems.",
+      "source": "guizang-ppt-skill",
+      "examples_zh": [
+        "帮我做一个杂志风的网页 PPT",
+        "用瑞士国际主义风格做一个产品发布 deck",
+        "帮我做一个横向翻页的 HTML 演讲稿",
+        "做一个电子杂志风的分享 PPT"
+      ],
+      "examples_en": [
+        "Create a magazine-style web PPT for my talk",
+        "Build a Swiss Style product launch deck",
+        "Make a horizontal swipe HTML presentation",
+        "Generate an editorial magazine deck for my sharing"
+      ],
+      "tags_zh": [
+        "内容创作"
+      ],
+      "tags_en": [
+        "Content Creation"
+      ]
+    },
+    {
+      "name": "盈米Skills",
+      "version": "0.1.5",
+      "description": "当用户需要查询基金、策略、公告、财经资讯，做资产配置、组合诊断、风险回测、现金流分析，或生成图表、PDF 时，优先使用本 Skill 获取真实数据与可执行能力。",
+      "description_zh": "基金查询、组合诊断、资产配置与财富规划的金融数据助手",
+      "description_en": "Fund search, portfolio diagnosis, asset allocation & wealth planning assistant",
+      "source": "yingmi-skill",
+      "examples_zh": [
+        "帮我查一下易方达蓝筹精选的最新持仓和业绩",
+        "诊断一下我的基金组合是否合理",
+        "做一个家庭资产配置方案",
+        "生成一份市场早报"
+      ],
+      "examples_en": [
+        "Look up the latest holdings and performance of a fund",
+        "Diagnose whether my fund portfolio is well-balanced",
+        "Create a family asset allocation plan",
+        "Generate a market morning brief"
+      ],
+      "tags_zh": [
+        "投资理财"
+      ],
+      "tags_en": [
+        "Investment & Finance"
+      ]
+    },
+    {
       "name": "obsidian",
       "version": "1.0.0",
       "description": "Work with Obsidian vaults (plain Markdown notes) and automate via obsidian-cli.",
@@ -1674,16 +2130,459 @@
         "Run a template in Obsidian"
       ],
       "tags_zh": [
-        "内容创作"
+        "效率工具"
       ],
       "tags_en": [
-        "Content Creation"
+        "Productivity Tools"
       ],
       "legacy_tags_zh": [
         "办公效率"
       ],
       "legacy_tags_en": [
         "Productivity"
+      ]
+    },
+    {
+      "name": "学业导师",
+      "version": "1.0.0",
+      "description": "当大学生问题目、需要苏格拉底式引导讲解、或论文写作指导时使用。不直接给答案，每轮三段式（引导问题→关键提示→下一步建议），数理化/编程/经管/文史哲全覆盖。",
+      "description_zh": "记住你的专业和进度，用苏格拉底式引导拆解思路，覆盖数理化/编程/经管/文史哲全学科",
+      "description_en": "Remembers your major & progress, uses Socratic guidance to break down problems across all subjects",
+      "source": "academic-tutor",
+      "examples_zh": [
+        "这道高数题怎么做",
+        "帮我讲讲拉格朗日中值定理",
+        "微观经济学边际效用是什么",
+        "数据结构红黑树怎么旋转"
+      ],
+      "examples_en": [
+        "How do I solve this calculus problem",
+        "Explain the Lagrange mean value theorem",
+        "What is marginal utility in microeconomics",
+        "How does red-black tree rotation work"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "知识框架梳理",
+      "version": "1.0.0",
+      "description": "|",
+      "description_zh": "输入课程名或教材资料，生成结构化知识框架图，支持三档深度和多格式导出",
+      "description_en": "Input a course or textbook to generate structured knowledge maps with three depth levels and multi-format export",
+      "source": "knowledge-framework-builder",
+      "examples_zh": [
+        "帮我把大学英语梳理成知识框架图",
+        "这本书的目录给你，帮我画成思维导图",
+        "帮我整理高等数学的核心知识点和依赖关系",
+        "生成机器学习课程的复习框架"
+      ],
+      "examples_en": [
+        "Create a knowledge map for my college English course",
+        "Turn this textbook table of contents into a mind map",
+        "Organize the key concepts and dependencies for calculus",
+        "Generate a study framework for my machine learning course"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "资料整理",
+      "version": "1.0.0",
+      "description": "|",
+      "description_zh": "批量导入链接/PDF/笔记/截图，自动提炼要点、按主题分类归档、生成结构化研究笔记",
+      "description_en": "Batch-import links, PDFs, notes & screenshots to auto-extract key points, classify by topic, and generate structured notes",
+      "source": "material-organizer",
+      "examples_zh": [
+        "帮我把这些收藏链接整理成研究笔记",
+        "批量读取这几个PDF，提取核心内容整理成文档",
+        "帮我整理下载目录，按主题分类归档",
+        "把这些资料去重后整理成带目录的Markdown"
+      ],
+      "examples_en": [
+        "Organize these bookmarked links into research notes",
+        "Batch-read these PDFs and extract key content into a document",
+        "Clean up my downloads folder and sort files by topic",
+        "Deduplicate these materials and compile into a Markdown with TOC"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "英语作文批改",
+      "version": "1.0.0",
+      "description": ">",
+      "description_zh": "覆盖四六级/考研英语作文，严格对齐官方档次制评分，逐句批注+升档建议+HTML批改报告",
+      "description_en": "Grade CET-4/6 & postgraduate English essays aligned with official rubrics, with sentence-level feedback & upgrade tips",
+      "source": "english-exam-writing-reviewer",
+      "examples_zh": [
+        "帮我批改这篇四级作文",
+        "按考研英一标准给这篇作文打分",
+        "这篇六级作文怎么升到11分档",
+        "帮我看看这篇考研英二大作文"
+      ],
+      "examples_en": [
+        "Grade my CET-4 essay",
+        "Score this essay by postgraduate English I standards",
+        "How can I improve this CET-6 essay to band 11",
+        "Review my postgraduate English II writing"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "英语精读",
+      "version": "1.0.0",
+      "description": "|",
+      "description_zh": "输入英文文章，逐句语法拆解+生词分级标注，生成双栏阅读笔记，支持加入单词本和导出Anki",
+      "description_en": "Input an English article for sentence-by-sentence grammar breakdown, graded vocab annotation & dual-column reading notes",
+      "source": "english-intensive-reader",
+      "examples_zh": [
+        "帮我精读这篇经济学人文章",
+        "逐句讲解这段英文的语法结构",
+        "标注这篇文章里的考研级别生词",
+        "把这篇精读的生词导出成Anki卡片"
+      ],
+      "examples_en": [
+        "Do an intensive reading of this Economist article",
+        "Break down the grammar structure sentence by sentence",
+        "Annotate the graduate-level vocabulary in this article",
+        "Export the vocabulary from this reading to Anki cards"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "论文速读",
+      "version": "1.0.0",
+      "description": ">",
+      "description_zh": "输入论文PDF，秒出核心观点/方法/结论摘要，支持三档深度和多篇对比分析",
+      "description_en": "Input a paper PDF for instant core insights, methods & conclusions summary, with three depth modes and multi-paper comparison",
+      "source": "paper-quick-reader",
+      "examples_zh": [
+        "帮我速读这篇论文，抓核心观点",
+        "这两篇论文的方法有什么区别",
+        "第5页提到的数据集是怎么构造的",
+        "这篇论文和我的研究方向有什么关联"
+      ],
+      "examples_en": [
+        "Quick-read this paper and extract the core findings",
+        "Compare the methods of these two papers",
+        "How was the dataset on page 5 constructed",
+        "How does this paper relate to my research direction"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "学术翻译",
+      "version": "1.0.0",
+      "description": "当用户需要学术论文中英互译、润色、Chinglish 修复时使用。三步法（直译→反思→雅化），公式/cite 零损伤，顶会术语库，双栏对照，不动原文件。",
+      "description_zh": "学术论文中英互译，三步法（直译→反思→雅化），公式零损伤，顶会术语库，双栏对照输出",
+      "description_en": "Academic paper translation with 3-step refinement (literal → reflective → polished), formula-safe, conference terminology",
+      "source": "academic-translation",
+      "examples_zh": [
+        "帮我翻译这篇论文的摘要",
+        "把这段英文论文翻译成中文，保留公式",
+        "中译英这段学术论文，用顶会风格",
+        "双语对照翻译这篇paper的方法章节"
+      ],
+      "examples_en": [
+        "Translate this paper abstract into Chinese",
+        "Translate this paragraph preserving all formulas",
+        "Translate this section into English with conference style",
+        "Create a bilingual translation of the methods section"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "简历助手",
+      "version": "1.0.0",
+      "description": ">",
+      "description_zh": "输入经历+目标岗位JD，生成针对性简历或润色改写，三维度防幻觉，支持中英双版和ATS友好PDF",
+      "description_en": "Input your experience + target JD to generate tailored resumes with anti-hallucination, bilingual output & ATS-friendly PDF",
+      "source": "resume-assistant",
+      "examples_zh": [
+        "帮我写一份针对腾讯产品经理的简历",
+        "按这个JD帮我改简历",
+        "这份简历帮我润色，去掉AI味",
+        "生成中英双版简历并导出PDF"
+      ],
+      "examples_en": [
+        "Write a resume tailored for this product manager position",
+        "Rewrite my resume to match this job description",
+        "Polish my resume and remove AI-sounding phrases",
+        "Generate bilingual resumes and export as PDF"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "学习规划师",
+      "description": "当用户需要制定学习计划、备考计划、拆解复习目标时使用。输入目标+截止日+每日时长，输出每天可执行的学习计划，支持雅思/考研/期末复习等场景。",
+      "description_zh": "输入目标+截止日+每日时长，输出分阶段学习计划和每日任务清单，支持打卡和进度追踪",
+      "description_en": "Input your goal, deadline & daily hours to get a phased study plan with daily tasks, check-ins & progress tracking",
+      "source": "study-planner",
+      "examples_zh": [
+        "帮我制定30天雅思6.5备考计划",
+        "考研还有120天，帮我排每日任务",
+        "期末考试下周，帮我做个突击计划",
+        "周三有课不想学，帮我调整计划"
+      ],
+      "examples_en": [
+        "Create a 30-day IELTS 6.5 study plan",
+        "I have 120 days until the postgraduate exam, plan my daily tasks",
+        "Finals are next week, make a crash study plan",
+        "I have class on Wednesday, adjust my plan"
+      ],
+      "tags_zh": [
+        "教育学习"
+      ],
+      "tags_en": [
+        "Education & Learning"
+      ]
+    },
+    {
+      "name": "目标拆解与打卡助手",
+      "version": "1.0.0",
+      "description": "当用户需要目标拆解、每日打卡、连续签到、学习热力图、进度预警时使用。支持 SMART 澄清 + OKR 月周拆解 + ABC 三档每日任务（A 完美 / B 基础 / C ≤15min 兜底），融合 Anti-Goals 反目标护栏与 If-Then 障碍预演，提供打卡/Streak/热力图/周报/断签救赎，4 种人设切换，智能预警（落后提醒/超前鼓励），全本地运行。",
+      "description_zh": "每日任务提醒+完成打卡+进度可视化+AI预警，支持ABC三档任务和游戏化激励",
+      "description_en": "Daily task reminders, check-ins, progress visualization & AI alerts with ABC three-tier tasks and gamified motivation",
+      "source": "plan-tracker",
+      "examples_zh": [
+        "帮我把考研计划拆解成每日任务",
+        "今天的任务完成了，打个卡",
+        "看看我这周的学习热力图",
+        "连续两天没学了，帮我调整下"
+      ],
+      "examples_en": [
+        "Break down my exam prep into daily tasks",
+        "I finished today's tasks, check in",
+        "Show my study heatmap for this week",
+        "I missed two days, help me get back on track"
+      ],
+      "tags_zh": [
+        "教育学习",
+        "效率工具"
+      ],
+      "tags_en": [
+        "Education & Learning",
+        "Productivity Tools"
+      ]
+    },
+    {
+      "name": "caveman",
+      "version": "1.0.0",
+      "description": "Ultra-compressed communication mode. Cuts token usage ~75% by dropping filler, articles, and pleasantries while keeping full technical accuracy. Use when user explicitly says \"caveman mode\", \"talk like caveman\", \"use caveman\", \"less tokens\", or \"/caveman\". Do NOT trigger on generic brevity requests like \"be brief\" or \"keep it short\".",
+      "description_zh": "超压缩沟通模式：去除废话保留技术精度，节省约 75% token",
+      "description_en": "Ultra-compressed mode: drops filler, keeps full technical accuracy, cuts ~75% tokens",
+      "source": "caveman",
+      "examples_zh": [
+        "开启 caveman 模式",
+        "少废话，直接说",
+        "用 caveman 风格回答",
+        "恢复正常模式"
+      ],
+      "examples_en": [
+        "caveman mode",
+        "use caveman",
+        "less tokens",
+        "stop caveman"
+      ],
+      "tags_zh": [
+        "效率工具"
+      ],
+      "tags_en": [
+        "Productivity Tools"
+      ]
+    },
+    {
+      "name": "diagnose",
+      "version": "1.0.0",
+      "description": "Disciplined diagnosis loop for hard bugs and performance regressions. Reproduce → minimise → hypothesise → instrument → fix → regression-test. Use when user says \"diagnose this\" / \"debug this\", reports a bug, says something is broken/throwing/failing, or describes a performance regression.",
+      "description_zh": "系统化调试：重现 → 假设 → 验证 → 修复 → 回归测试",
+      "description_en": "Disciplined diagnosis loop: reproduce, hypothesise, instrument, fix, regression-test",
+      "source": "diagnose",
+      "examples_zh": [
+        "帮我诊断这个 bug",
+        "这个接口报错了，帮我 debug",
+        "性能退化了，排查一下",
+        "这个功能不稳定，偶尔失败"
+      ],
+      "examples_en": [
+        "diagnose this bug",
+        "debug this failing test",
+        "investigate this performance regression",
+        "something is broken, help me find the cause"
+      ],
+      "tags_zh": [
+        "开发工具"
+      ],
+      "tags_en": [
+        "Development Tools"
+      ]
+    },
+    {
+      "name": "grill-me",
+      "version": "1.0.0",
+      "description": "Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree. Use when user wants to stress-test a plan, get grilled on their design, or mentions \"grill me\".",
+      "description_zh": "深度追问式方案审查：逐层拆解设计决策，直到达成共识",
+      "description_en": "Relentless interview to stress-test your plan, resolving each decision branch one by one",
+      "source": "grill-me",
+      "examples_zh": [
+        "grill me，帮我审查这个方案",
+        "我想做个新功能，先帮我追问一遍",
+        "挑战我的设计，找出盲点",
+        "把这个架构方案问透"
+      ],
+      "examples_en": [
+        "grill me on this plan",
+        "challenge my design decisions",
+        "stress-test this architecture",
+        "interview me about this feature before we build it"
+      ],
+      "tags_zh": [
+        "开发工具"
+      ],
+      "tags_en": [
+        "Development Tools"
+      ]
+    },
+    {
+      "name": "handoff",
+      "version": "1.0.0",
+      "description": "Compact the current conversation into a handoff document for another agent to pick up. Use when user wants to hand off work, summarize progress, or prepare context for a new session.",
+      "description_zh": "将当前对话压缩为交接文档，供下一个 Agent 无缝接续工作",
+      "description_en": "Summarise current conversation into a handoff doc for a fresh agent to continue the work",
+      "source": "handoff",
+      "examples_zh": [
+        "生成一份交接文档",
+        "帮我总结当前进展，下一个会话继续",
+        "写一个 handoff，下次专注在前端部分",
+        "把这次对话整理成交接记录"
+      ],
+      "examples_en": [
+        "create a handoff document",
+        "summarize progress for the next session",
+        "handoff, next session will focus on the API layer",
+        "prepare context for a fresh agent to continue"
+      ],
+      "tags_zh": [
+        "效率工具"
+      ],
+      "tags_en": [
+        "Productivity Tools"
+      ]
+    },
+    {
+      "name": "setup-pre-commit",
+      "version": "1.0.0",
+      "description": "Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Use when user wants to add pre-commit hooks, set up Husky, configure lint-staged, or add commit-time formatting/typechecking/testing.",
+      "description_zh": "为 JS/TS 项目配置 Husky pre-commit hooks（lint-staged + Prettier + 类型检查 + 测试）",
+      "description_en": "Set up Husky pre-commit hooks with lint-staged, Prettier, type checking, and tests",
+      "source": "setup-pre-commit",
+      "examples_zh": [
+        "帮我配置 pre-commit hooks",
+        "项目里加一下 Husky",
+        "设置提交前自动格式化和类型检查",
+        "配置 lint-staged 和 Prettier"
+      ],
+      "examples_en": [
+        "set up pre-commit hooks",
+        "add Husky to this project",
+        "configure lint-staged with Prettier",
+        "add commit-time type checking and formatting"
+      ],
+      "tags_zh": [
+        "开发工具"
+      ],
+      "tags_en": [
+        "Development Tools"
+      ]
+    },
+    {
+      "name": "tdd",
+      "version": "1.0.0",
+      "description": "Test-driven development with red-green-refactor loop. Use when user wants to build features or fix bugs using TDD, mentions \"red-green-refactor\", wants integration tests, or asks for test-first development.",
+      "description_zh": "测试驱动开发：红→绿→重构，以行为测试驱动实现",
+      "description_en": "Test-driven development with red-green-refactor loop and behavior-first testing",
+      "source": "tdd",
+      "examples_zh": [
+        "用 TDD 实现这个功能",
+        "帮我写测试，先红后绿",
+        "red-green-refactor 流程开发",
+        "用测试驱动方式修这个 bug"
+      ],
+      "examples_en": [
+        "implement this feature using TDD",
+        "red-green-refactor this",
+        "write the test first, then make it pass",
+        "fix this bug with a regression test first"
+      ],
+      "tags_zh": [
+        "开发工具"
+      ],
+      "tags_en": [
+        "Development Tools"
+      ]
+    },
+    {
+      "name": "zoom-out",
+      "version": "1.0.0",
+      "description": "Tell the agent to zoom out and give broader context or a higher-level perspective on unfamiliar code. Use when you're unfamiliar with a section of code, need to understand how it fits into the bigger picture, or want a map of relevant modules and callers.",
+      "description_zh": "提升抽象层次，快速获取陌生代码模块的全局地图与调用关系",
+      "description_en": "Zoom out for a higher-level map of modules, callers, and how unfamiliar code fits the big picture",
+      "source": "zoom-out",
+      "examples_zh": [
+        "帮我 zoom out，看看这块代码的全貌",
+        "这个模块是被谁调用的？",
+        "我不熟悉这个区域，给我一个模块地图",
+        "这个函数在整个系统里处于什么位置？"
+      ],
+      "examples_en": [
+        "zoom out, show me the big picture",
+        "give me a map of all callers of this module",
+        "I'm unfamiliar with this code area, orient me",
+        "how does this fit into the overall system?"
+      ],
+      "tags_zh": [
+        "开发工具"
+      ],
+      "tags_en": [
+        "Development Tools"
       ]
     },
     {
@@ -1762,6 +2661,16 @@
       ],
       "tags_en": [
         "Collaboration"
+      ],
+      "examples_zh": [
+        "查找最近 7 天来自 boss@company.com 且带附件的未读 Gmail 邮件，并列出主题、发件人和收件时间。",
+        "给 customer@example.com 发送一封 Gmail 邮件，主题为\"项目 Alpha 周报\"，正文附上本周进展摘要。",
+        "把包含\"invoice\"关键词的 Gmail 会话统一加上\"财务待处理\"标签，并跳过已归档邮件。"
+      ],
+      "examples_en": [
+        "Find unread Gmail messages from boss@company.com in the last 7 days that include attachments, then list the subject, sender, and received time.",
+        "Send a Gmail email to customer@example.com with the subject \"Project Alpha Weekly Update\" and a short progress summary in the body.",
+        "Add the Gmail label \"Finance Pending\" to threads containing the keyword \"invoice\", excluding archived conversations."
       ]
     },
     {
@@ -1842,6 +2751,16 @@
       ],
       "tags_en": [
         "Development"
+      ],
+      "examples_zh": [
+        "把《金字塔原理》拆成可调用的写作诊断、结构重排和结论先行表达技能。",
+        "从《高效能人士的七个习惯》提取原子化行动技能，写明触发场景、步骤和练习方式。",
+        "将一本创业方法论书蒸馏为市场验证、用户访谈和假设测试三个可复用技能。"
+      ],
+      "examples_en": [
+        "Turn The Pyramid Principle into callable skills for writing diagnosis, structure reordering, and conclusion-first communication.",
+        "Extract atomic action skills from The 7 Habits of Highly Effective People, including triggers, steps, and practice routines.",
+        "Distill a startup methodology book into three reusable skills: market validation, user interviews, and hypothesis testing."
       ]
     },
     {
@@ -1990,10 +2909,10 @@
         "Add a pivot table to this spreadsheet"
       ],
       "tags_zh": [
-        "内容创作"
+        "效率工具"
       ],
       "tags_en": [
-        "Content Creation"
+        "Productivity Tools"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -2020,10 +2939,10 @@
         "Create a contract template with tables"
       ],
       "tags_zh": [
-        "内容创作"
+        "效率工具"
       ],
       "tags_en": [
-        "Content Creation"
+        "Productivity Tools"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -2050,10 +2969,10 @@
         "Make a product introduction PDF"
       ],
       "tags_zh": [
-        "内容创作"
+        "效率工具"
       ],
       "tags_en": [
-        "Content Creation"
+        "Productivity Tools"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -2080,10 +2999,12 @@
         "Add a table of contents slide to this PPT"
       ],
       "tags_zh": [
-        "内容创作"
+        "OPC·一人公司",
+        "效率工具"
       ],
       "tags_en": [
-        "Content Creation"
+        "OPC · Solo Business",
+        "Productivity Tools"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -2112,10 +3033,10 @@
         "Organize and categorize my Joplin notes"
       ],
       "tags_zh": [
-        "内容创作"
+        "效率工具"
       ],
       "tags_en": [
-        "Content Creation"
+        "Productivity Tools"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -2144,10 +3065,10 @@
         "Find all notes with a specific tag"
       ],
       "tags_zh": [
-        "内容创作"
+        "效率工具"
       ],
       "tags_en": [
-        "Content Creation"
+        "Productivity Tools"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -2164,16 +3085,26 @@
       "version": "2.1.3",
       "source": "notebooklm-studio",
       "tags_zh": [
-        "知识与学习"
+        "教育学习"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Education & Learning"
       ],
       "legacy_tags_zh": [
         "教育学习"
       ],
       "legacy_tags_en": [
         "Education"
+      ],
+      "examples_zh": [
+        "把 3 篇 Transformer 论文 PDF 和一段 YouTube 课程导入 NotebookLM，生成中文播客脚本、测验和思维导图。",
+        "导入竞品帮助中心 URL，生成 FAQ 学习卡片、功能对比表和客服培训测验。",
+        "根据会议纪要和设计文档生成学习型幻灯片、信息图和复习抽认卡。"
+      ],
+      "examples_en": [
+        "Import three Transformer paper PDFs and a YouTube lecture into NotebookLM, then generate a Chinese podcast script, quiz, and mind map.",
+        "Import competitor help-center URLs and create FAQ flashcards, a feature comparison table, and a support-training quiz.",
+        "Generate a study slide deck, infographic, and review flashcards from meeting notes and design documents."
       ]
     },
     {
@@ -2188,6 +3119,16 @@
       ],
       "tags_en": [
         "Development Tools"
+      ],
+      "examples_zh": [
+        "基于公开访谈和文章蒸馏费曼的问题拆解方式，生成一个用于物理学习辅导的人物 Skill。",
+        "我想提升产品决策质量，先诊断适合的思维框架，再蒸馏成可运行的人物 Skill。",
+        "更新已有的\"德鲁克管理思维\"Skill，加入目标管理、有效决策和复盘提问模块。"
+      ],
+      "examples_en": [
+        "Distill Feynman's problem-framing style from public interviews and articles into a runnable persona Skill for physics tutoring.",
+        "I want to improve product decision quality; diagnose a suitable thinking framework and turn it into a runnable persona Skill.",
+        "Update the existing \"Drucker management thinking\" Skill with modules for management by objectives, effective decisions, and retrospectives."
       ]
     },
     {
@@ -2198,16 +3139,26 @@
       "version": "3.4.1",
       "source": "education",
       "tags_zh": [
-        "知识与学习"
+        "教育学习"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Education & Learning"
       ],
       "legacy_tags_zh": [
         "教育学习"
       ],
       "legacy_tags_en": [
         "Education"
+      ],
+      "examples_zh": [
+        "为四周备考 AWS SAA 认证制定学习计划，拆分每日主题、练习题数量和复习节点。",
+        "根据这章细胞生物学内容制作 30 张抽认卡，并附上正反面答案和易错点。",
+        "为\"二叉树遍历\"生成 10 道测验题，记录答题结果并安排错题复习日期。"
+      ],
+      "examples_en": [
+        "Create a four-week study plan for the AWS SAA certification with daily topics, practice-question counts, and review checkpoints.",
+        "Make 30 flashcards from this cell biology chapter, including front/back answers and common pitfalls.",
+        "Generate 10 quiz questions on binary tree traversal, track my answers, and schedule review dates for missed questions."
       ]
     },
     {
@@ -2218,16 +3169,26 @@
       "version": "1.0.2",
       "source": "open-lesson",
       "tags_zh": [
-        "知识与学习"
+        "教育学习"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Education & Learning"
       ],
       "legacy_tags_zh": [
         "教育学习"
       ],
       "legacy_tags_en": [
         "Education"
+      ],
+      "examples_zh": [
+        "为\"贝叶斯推断入门\"生成苏格拉底式学习计划，用有向图标出先修概念和练习节点。",
+        "开启一节音频对话式辅导课，围绕线性代数特征值连续追问并记录我的推理漏洞。",
+        "分析我提交的概率题解题过程，指出条件独立判断中的推理差距并安排下一轮提问。"
+      ],
+      "examples_en": [
+        "Generate a Socratic learning plan for \"introductory Bayesian inference,\" using a directed graph for prerequisites and practice nodes.",
+        "Start an audio tutoring session on linear algebra eigenvalues, ask follow-up questions, and record my reasoning gaps.",
+        "Analyze my probability problem solution, identify gaps in conditional-independence reasoning, and plan the next questioning round."
       ]
     },
     {
@@ -2238,16 +3199,26 @@
       "version": "1.0.0",
       "source": "tutor-skills",
       "tags_zh": [
-        "知识与学习"
+        "教育学习"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Education & Learning"
       ],
       "legacy_tags_zh": [
         "教育学习"
       ],
       "legacy_tags_en": [
         "Education"
+      ],
+      "examples_zh": [
+        "把这份机器学习课程 PDF 转成 Obsidian StudyVault，按章节生成概念笔记和课后测验。",
+        "读取这个 TypeScript 项目，为新人生成学习库：核心模块说明、练习题和掌握度追踪表。",
+        "根据三篇产品文档创建复习材料，并为每个关键概念安排间隔测验。"
+      ],
+      "examples_en": [
+        "Turn this machine learning course PDF into an Obsidian StudyVault with chapter notes and end-of-section quizzes.",
+        "Read this TypeScript project and build a StudyVault for new joiners with module explanations, exercises, and mastery tracking.",
+        "Create review materials from three product docs and schedule spaced quizzes for each key concept."
       ]
     },
     {
@@ -2270,10 +3241,10 @@
         "Find and add real citations using CrossRef"
       ],
       "tags_zh": [
-        "效率工具"
+        "教育学习"
       ],
       "tags_en": [
-        "Utility"
+        "Education & Learning"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -2422,6 +3393,16 @@
       ],
       "tags_en": [
         "Collaboration"
+      ],
+      "examples_zh": [
+        "登录我的 Gmail，生成今天的邮件日报，按待办、会议和 FYI 分类。",
+        "从 Outlook 收件箱里找出过去 24 小时的高优先级邮件，并给出摘要。",
+        "汇总 QQ 邮箱今天来自客户的邮件，列出每封邮件的主题、发件人和跟进事项。"
+      ],
+      "examples_en": [
+        "Log in to my Gmail and generate today's email digest grouped by action items, meetings, and FYI messages.",
+        "Find high-priority emails from the last 24 hours in my Outlook inbox and summarize them.",
+        "Summarize today's customer emails in QQ Mail with subject, sender, and follow-up items for each message."
       ]
     },
     {
@@ -2549,7 +3530,8 @@
       ],
       "legacy_tags_en": [
         "Messaging"
-      ]
+      ],
+      "version": "1.0.0"
     },
     {
       "name": "WhatsApp",
@@ -2580,7 +3562,8 @@
       ],
       "legacy_tags_en": [
         "Messaging"
-      ]
+      ],
+      "version": "1.0.0"
     },
     {
       "name": "天气查询",
@@ -2602,10 +3585,10 @@
         "Get the 3-day temperature forecast for Chengdu"
       ],
       "tags_zh": [
-        "知识与学习"
+        "生活服务"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Lifestyle Services"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -2632,10 +3615,10 @@
         "Search and summarize the latest news on this topic"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "搜索",
@@ -2648,7 +3631,7 @@
     },
     {
       "name": "品牌设计规范",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "description": "Applies Anthropic's official brand colors and typography to any sort of artifact that may benefit from having Anthropic's look-and-feel. Use it when brand colors or style guidelines, visual formatting, or company design standards apply.",
       "description_zh": "应用 Anthropic 品牌配色和排版到设计产物",
       "description_en": "Apply Anthropic brand colors and typography to design artifacts",
@@ -2698,10 +3681,10 @@
         "Query a math formula on Wolfram Alpha"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -2713,9 +3696,9 @@
     {
       "name": "Exa 网络搜索",
       "version": "2.0.0",
-      "description": "Neural web search, content extraction, company and people research, code search, and deep research via Exa MCP server. Use when you need semantic web search (not just keywords), research papers, news, company/people info, URL content extraction, or multi-step deep research reports. Optionally requires EXA_API_KEY for higher limits.",
-      "description_zh": "Exa 神经网络语义搜索：网页内容、论文、公司人物研究、代码搜索、深度调研",
-      "description_en": "Neural semantic web search: content extraction, research papers, company/people lookup, code search, deep research",
+      "description": "Neural web search, content extraction, company and people research, code search, and deep research via the Exa MCP server. Use when you need to: (1) search the web with semantic understanding — not just keywords, (2) find research papers, news, tweets, companies, or people, (3) extract clean content from URLs, (4) find semantically similar pages to a known URL, (5) get code examples and documentation, (6) run deep multi-step research with a report, (7) get a quick synthesized answer with citations. NOT for: local file operations, non-web tasks, or anything that doesn't involve web search or content retrieval.",
+      "description_zh": "基于 Exa 的神经网络搜索引擎，语义搜索、内容提取与深度研究",
+      "description_en": "Neural web search via Exa MCP: semantic search, content extraction & deep research",
       "source": "web-search-exa",
       "examples_zh": [
         "帮我深度调研一下这个行业的竞争格局",
@@ -2730,10 +3713,10 @@
         "Research this company and find key people"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "搜索",
@@ -2764,10 +3747,10 @@
         "Search subscribed feeds for AI articles"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -2796,10 +3779,10 @@
         "Give me a daily AI news digest"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -2828,10 +3811,10 @@
         "Analyze the core contributions of this RAG paper"
       ],
       "tags_zh": [
-        "知识与学习"
+        "教育学习"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Education & Learning"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -2860,10 +3843,12 @@
         "Daily summary of new AI papers on ArXiv"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯",
+        "教育学习"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information",
+        "Education & Learning"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -2892,10 +3877,10 @@
         "Create a GitHub AI trends weekly report"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -2924,10 +3909,10 @@
         "Check recently active Rust projects on GitHub"
       ],
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -2956,11 +3941,9 @@
         "Alert me to earnings reports for companies I follow"
       ],
       "tags_zh": [
-        "数据分析",
         "投资理财"
       ],
       "tags_en": [
-        "Data Analysis",
         "Investment & Finance"
       ],
       "legacy_tags_zh": [
@@ -2990,11 +3973,9 @@
         "Track the latest CPI and PPI figures"
       ],
       "tags_zh": [
-        "数据分析",
         "投资理财"
       ],
       "tags_en": [
-        "Data Analysis",
         "Investment & Finance"
       ],
       "legacy_tags_zh": [
@@ -3022,10 +4003,12 @@
         "Analyze competitor product features"
       ],
       "tags_zh": [
-        "数据分析"
+        "OPC·一人公司",
+        "信息资讯"
       ],
       "tags_en": [
-        "Data Analysis"
+        "OPC · Solo Business",
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -3036,8 +4019,8 @@
     },
     {
       "name": "AdMapix",
-      "version": "1.0.28",
-      "description": "Ad intelligence & app analytics assistant. Search ad creatives, analyze apps, view rankings, track downloads/revenue, and get market insights via AdMapix API. Use for competitive ad analysis, app store intelligence, market research. Triggers: 找素材, 搜广告, 广告素材, 竞品分析, search ads, find creatives, ad spy, app ranking. Requires ADMAPIX_API_KEY.",
+      "version": "1.0.29",
+      "description": "Ad intelligence and app analytics assistant for searching ad creatives, analyzing apps, rankings, downloads, revenue, and market insights. Use for 广告素材, 竞品分析, 排行榜, 下载量, 收入分析, 市场分析, App分析, 出海分析, ad spy, app intelligence, competitor analysis, and ad distribution.",
       "description_zh": "广告素材搜索、竞品分析、应用排行与市场洞察",
       "description_en": "Ad creative search, competitor analysis, app rankings, and market intelligence",
       "source": "admapix",
@@ -3054,9 +4037,11 @@
         "Find high-performing ad creatives in the gaming category"
       ],
       "tags_zh": [
+        "商业运营",
         "数据分析"
       ],
       "tags_en": [
+        "Business Operations",
         "Data Analysis"
       ],
       "legacy_tags_zh": [
@@ -3088,12 +4073,12 @@
         "Create a market research report framework"
       ],
       "tags_zh": [
-        "数据分析",
-        "投资理财"
+        "OPC·一人公司",
+        "信息资讯"
       ],
       "tags_en": [
-        "Data Analysis",
-        "Investment & Finance"
+        "OPC · Solo Business",
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -3122,10 +4107,12 @@
         "Should I pursue this startup direction? Help me decide."
       ],
       "tags_zh": [
-        "效率工具"
+        "OPC·一人公司",
+        "商业运营"
       ],
       "tags_en": [
-        "Utility"
+        "OPC · Solo Business",
+        "Business Operations"
       ],
       "legacy_tags_zh": [
         "办公效率"
@@ -3168,7 +4155,7 @@
     },
     {
       "name": "MCP开发指南",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "description": "Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK).",
       "description_zh": "MCP 服务器开发指南，集成外部 API 和服务，支持 Python/Node",
       "description_en": "Guide for creating MCP servers to integrate external APIs, supporting Python and Node/TypeScript",
@@ -3200,8 +4187,8 @@
     },
     {
       "name": "API Gateway",
-      "version": "1.0.116",
-      "description": "Connect to 100+ APIs (Google Workspace, Microsoft 365, GitHub, Notion, Slack, Airtable, HubSpot, etc.) with managed OAuth.\nUse this skill when users want to interact with external services.\nSecurity: The MATON_API_KEY authenticates with Maton.ai but grants NO access to third-party services by itself. Each service requires explicit OAuth authorization by the user through Maton's connect flow. Access is strictly scoped to connections the user has authorized. Provided by Maton (https://maton.ai).\n",
+      "version": "1.0.118",
+      "description": "Connect to external services through Maton-managed API routes.\nUse this skill only after the user names the target app, account, and task.\nStart with read/list calls when possible and follow the app-specific reference before any change.",
       "description_zh": "连接 100+ API 服务（Google、Microsoft、GitHub 等），通过 OAuth 管理授权",
       "description_en": "Connect to 100+ APIs (Google, Microsoft, GitHub, etc.) with managed OAuth",
       "source": "api-gateway",
@@ -3254,9 +4241,11 @@
         "This design looks too bland, make it bolder"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "开发工具"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Development Tools"
       ],
       "legacy_tags_zh": [
@@ -3284,9 +4273,11 @@
         "Generate AI images and embed them in the page"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "开发工具"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Development Tools"
       ],
       "legacy_tags_zh": [
@@ -3313,9 +4304,11 @@
         "Implement full-stack with Next.js API routes"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "开发工具"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Development Tools"
       ],
       "legacy_tags_zh": [
@@ -3342,9 +4335,11 @@
         "Create a custom iOS navigation bar"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "开发工具"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Development Tools"
       ],
       "legacy_tags_zh": [
@@ -3372,9 +4367,11 @@
         "Review my Android code for Material Design 3 compliance"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "开发工具"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Development Tools"
       ],
       "legacy_tags_zh": [
@@ -3401,9 +4398,11 @@
         "Optimize this React Native list performance"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "开发工具"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Development Tools"
       ],
       "legacy_tags_zh": [
@@ -3431,9 +4430,11 @@
         "Configure page routing with GoRouter"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "开发工具"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Development Tools"
       ],
       "legacy_tags_zh": [
@@ -3474,20 +4475,31 @@
     },
     {
       "name": "药品说明书检索",
-      "description": "Search drug labeling and medication info via sinohealth_skills_sdk. Use when a user asks about drug indications, contraindications, dosage, adverse reactions, ingredients, or manufacturers, or wants to find drugs by symptom/disease. Requires SKILLS_BIZ_TOKEN env var; SKILLS_BIZ_TYPE is auto-configured by the script.",
-      "description_zh": "药品说明书与用药信息检索",
-      "description_en": "Search drug labels & medication info by name or symptom",
+      "version": "1.0.2",
+      "description": "在用户询问药品说明书、用药信息、适应症、禁忌、用法用量、不良反应、成分、规格、厂家，或根据症状/疾病查找药品时使用此技能。⚠️ 调用前须已通过 use_skill 加载本技能（sino-drug-instructions-search）。安装 sinohealth_skills_sdk；严格按照当前 SKILL.md 执行。",
+      "description_zh": "药品说明书与用药信息检索：支持自然语言查询适应症、禁忌、用法用量、不良反应、注意事项、成分、规格与厂家等；也可根据症状或疾病查找相关药品。",
+      "description_en": "Drug labeling & medication info search: natural-language queries for indications, contraindications, dosage, adverse reactions, precautions, ingredients, strength, and manufacturers; or find candidate drugs by symptom or disease.",
       "source": "sino-drug-instructions-search",
       "tags_zh": [
         "生活服务"
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "查询阿莫西林胶囊说明书中的适应症、禁忌、用法用量和常见不良反应",
+        "根据\"发热、咽痛\"检索相关药品说明书，并列出每种药的主要成分和注意事项",
+        "帮我查布洛芬缓释胶囊的规格、生产厂家、禁忌人群和用药注意事项"
+      ],
+      "examples_en": [
+        "Search the amoxicillin capsule label for indications, contraindications, dosage, and common adverse reactions",
+        "Find drug labels related to fever and sore throat and list each medicine's main ingredients and precautions",
+        "Look up ibuprofen sustained-release capsules for strength, manufacturer, contraindicated populations, and medication precautions"
       ]
     },
     {
       "name": "浏览器自动化",
-      "version": "2.0.0",
+      "version": "2.0.3",
       "description": "Automates browser interactions for web testing, form filling, screenshots, and data extraction. Use when the user needs to navigate websites, interact with web pages, fill forms, take screenshots, or extract information from web pages.",
       "description_zh": "浏览器自动化（导航、点击、截图、数据提取、多会话、云浏览器）",
       "description_en": "Automates browser interactions for web testing, form filling, screenshots, and d...",
@@ -3522,8 +4534,8 @@
     },
     {
       "name": "Web Access（浏览器自动化）",
-      "version": "2.5.0",
-      "description": "所有联网操作必须通过此 skill 处理，包括：搜索、网页抓取、登录后操作、网络交互等。触发场景：用户要求搜索信息、查看网页内容、访问需要登录的网站、操作网页界面、抓取社交媒体内容（小红书、微博、推特等）、读取动态渲染页面、以及任何需要真实浏览器环境的网络任务。",
+      "version": "2.5.2",
+      "description": "所有联网操作必须通过此 skill 处理，包括：搜索、网页抓取、登录后操作、网络交互等。",
       "description_zh": "CDP 直连本地 Chrome，智能调度联网工具，支持登录态、并行批量操作",
       "description_en": "CDP-based web access: search, scrape, login-aware browsing, parallel ops",
       "source": "web-access",
@@ -3630,10 +4642,20 @@
       "description_en": "Discover & install agent-native CLIs for creative, productivity & AI tools",
       "source": "cli-anything-hub",
       "tags_zh": [
-        "智能体能力"
+        "开发工具"
       ],
       "tags_en": [
-        "Agent Tools"
+        "Development Tools"
+      ],
+      "examples_zh": [
+        "在 CLI Anything 目录里找适合 AI 智能体调用的图片生成或设计类 CLI 工具。",
+        "帮我发现可以提升命令行工作流效率的 agent-native 生产力 CLI，并说明安装方式。",
+        "为一个需要调用多种 AI 平台的智能体，推荐可集成的 CLI 工具组合。"
+      ],
+      "examples_en": [
+        "Find agent-native CLI tools in the CLI Anything catalog for image generation or design workflows.",
+        "Discover productivity CLIs that improve command-line workflows for agents and explain how to install them.",
+        "Recommend a set of CLI tools for an agent that needs to integrate with multiple AI platforms."
       ]
     },
     {
@@ -3690,9 +4712,11 @@
         "Polish this copy to remove AI writing patterns"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "内容创作"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Content Creation"
       ],
       "legacy_tags_zh": [
@@ -3722,9 +4746,11 @@
         "Transform this image to ink wash painting style"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "内容创作"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Content Creation"
       ],
       "legacy_tags_zh": [
@@ -4023,7 +5049,7 @@
     },
     {
       "name": "canvas-design（视觉设计）",
-      "version": "1.0.0",
+      "version": "1.0.4",
       "description": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations.",
       "description_zh": "基于设计哲学创作精美视觉艺术（PNG/PDF）",
       "description_en": "Create beautiful visual art in PNG and PDF using design philosophy",
@@ -4071,6 +5097,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "在我负责的测试站点上验证 Cloudflare 挑战流程：使用持久会话登录，并截图记录每一步。",
+        "用有头浏览器访问我们的 DataDome 防护 QA 页面，完成登录回归测试并导出控制台日志。",
+        "为内部验证码兼容性环境运行检查，比较 undetected-chromedriver 与 Playwright stealth 的页面到达路径。"
+      ],
+      "examples_en": [
+        "On my own test site, validate the Cloudflare challenge flow with a persistent login session and screenshots for each step.",
+        "Use a headed browser against our DataDome-protected QA page, complete the login regression test, and export console logs.",
+        "Run checks in an internal CAPTCHA compatibility environment, comparing the page arrival paths for undetected-chromedriver and Playwright stealth."
       ]
     },
     {
@@ -4091,6 +5127,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "启动 agent-browser 会话，获取仪表盘页面快照和元素 refs，点击\"新建项目\"并返回结构化 JSON。",
+        "在同一个浏览器会话中打开后台列表页，按快照中的 refs 依次设置搜索词、状态筛选和分页。",
+        "抓取结算页的紧凑快照，定位优惠码输入框 ref，输入测试码后输出订单总价变化。"
+      ],
+      "examples_en": [
+        "Start an agent-browser session, capture the dashboard snapshot with element refs, click \"New Project,\" and return structured JSON.",
+        "In the same browser session, open the admin list page and use snapshot refs to set the search term, status filter, and pagination.",
+        "Capture a compact checkout-page snapshot, locate the coupon input ref, enter a test code, and output the order total change."
       ]
     },
     {
@@ -4111,6 +5157,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "用 Playwright 打开 http://localhost:3000/signup，填写注册表单，断言欢迎消息出现并保存截图。",
+        "访问三条产品详情页 URL，直接调用 Playwright API 抽取库存状态、价格和主图链接。",
+        "把我们的帮助中心首页导出为 PDF，并录制一次搜索问题到打开答案的浏览器视频。"
+      ],
+      "examples_en": [
+        "Use Playwright to open http://localhost:3000/signup, fill the registration form, assert the welcome message, and save a screenshot.",
+        "Visit three product detail page URLs and call Playwright APIs directly to extract stock status, price, and hero image links.",
+        "Export our help center homepage as a PDF and record a browser video from searching a question to opening the answer."
       ]
     },
     {
@@ -4131,6 +5187,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "用自然语言打开我们产品的定价页，提取每个套餐的价格、席位限制和试用规则，保存为 JSON。",
+        "在本地 Chrome 中访问指定招聘网站，搜索\"前端工程师\"，提取前 20 条职位标题、公司和地点。",
+        "使用云端 Browserbase 会话登录测试账号，完成表单填写并截取提交成功页面。"
+      ],
+      "examples_en": [
+        "Use natural language commands to open our pricing page, extract each plan's price, seat limit, and trial rules into JSON.",
+        "In local Chrome, visit the specified job board, search for \"frontend engineer,\" and extract the first 20 titles, companies, and locations.",
+        "Use a cloud Browserbase session to log in with a test account, fill the form, and capture the submission success page."
       ]
     },
     {
@@ -4151,6 +5217,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "用 playwright-stealth.js 抓取我们授权测试站点的 Cloudflare 保护页面，提取动态表格中的公司名和融资轮次。",
+        "针对需要浏览器渲染的商品页运行 playwright-simple.js，抓取商品标题、价格、库存和图片链接。",
+        "在测试环境中启用验证码处理流程，验证表单页面是否能被 Playwright 完整加载，并输出失败步骤截图。"
+      ],
+      "examples_en": [
+        "Use playwright-stealth.js to scrape our authorized Cloudflare-protected test site and extract company names plus funding rounds from the dynamic table.",
+        "Run playwright-simple.js against a browser-rendered product page to collect title, price, inventory, and image links.",
+        "Enable the CAPTCHA-handling flow in a test environment, verify that the form page loads fully in Playwright, and output screenshots for failed steps."
       ]
     },
     {
@@ -4165,6 +5241,16 @@
       ],
       "tags_en": [
         "Collaboration"
+      ],
+      "examples_zh": [
+        "在我的 Gmail 和 Outlook 账户中搜索过去 7 天来自客户域名的邮件，按待回复、已安排会议和仅需归档分类。",
+        "读取 Exchange 收件箱里带有合同附件的邮件，汇总发件人、主题、日期和附件名称，不执行删除或转发操作。",
+        "帮我整理今天的未读邮件优先级，标出需要我确认后才能回复或转发的邮件草稿建议。"
+      ],
+      "examples_en": [
+        "Search my Gmail and Outlook accounts for messages from the customer domain in the last seven days and group them into reply-needed, meeting-scheduled, and archive-only.",
+        "Read Exchange inbox messages that include contract attachments and summarize sender, subject, date, and attachment names without deleting or forwarding anything.",
+        "Prioritize today's unread email and mark which messages would need my confirmation before any reply or forward is sent."
       ]
     },
     {
@@ -4185,6 +5271,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "让 Smooth.sh 云端 AI 浏览器登录我的测试账户，按自然语言完成资料页更新，并保留持久 profile 供下次复用。",
+        "用 Smooth Browser 打开供应商门户，搜索指定订单号，提取订单状态、物流号和最近更新时间。",
+        "通过自然语言指令让云端浏览器填写一个多页调研表单，在提交前暂停并展示最终确认页。"
+      ],
+      "examples_en": [
+        "Have the Smooth.sh cloud AI browser log into my test account, update the profile page through natural-language instructions, and keep the persistent profile for reuse.",
+        "Use Smooth Browser to open the vendor portal, search for the specified order number, and extract status, tracking number, and last update time.",
+        "Instruct the cloud browser in natural language to fill a multi-page survey form, then pause on the final confirmation page before submission."
       ]
     },
     {
@@ -4205,6 +5301,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "用 Playwright CLI 打开设置页，生成元素快照，找到保存按钮的引用并点击，随后截图确认状态提示。",
+        "复用已有浏览器会话登录测试后台，填写创建项目表单，提交后提取新项目详情页的文本。",
+        "通过命令行浏览器导航到多步骤向导，逐步选择下拉项、输入字段，并在每一步保存快照便于调试。"
+      ],
+      "examples_en": [
+        "Use the Playwright CLI to open the settings page, capture element refs, click the save button, and take a screenshot of the status message.",
+        "Reuse an existing browser session to log into the test admin panel, fill the create-project form, and extract text from the new project detail page.",
+        "Drive a multi-step wizard from the command line, selecting dropdowns and typing fields while saving snapshots at each step for debugging."
       ]
     },
     {
@@ -4225,6 +5331,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "在我拥有的 Cloudflare 保护测试站点上启动 Browser.cash 云端浏览器会话，验证登录页是否能完整加载并截图。",
+        "为授权的 DataDome 测试环境创建一个真实浏览器会话，填写回归测试表单并记录每一步的页面状态。",
+        "使用 Browser.cash API 启动未受阻的云浏览器实例，抓取我们内部压测页面的可见文本和响应截图。"
+      ],
+      "examples_en": [
+        "Start a Browser.cash cloud browser session against my own Cloudflare-protected test site, verify the login page fully loads, and capture a screenshot.",
+        "Create a real-browser session for an authorized DataDome test environment, fill the regression form, and record the page state at each step.",
+        "Use the Browser.cash API to launch an unblocked cloud browser instance and collect visible text plus screenshots from our internal load-test page."
       ]
     },
     {
@@ -4245,6 +5361,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "为这个招聘网站生成抓取管道：先 HTTP 获取，再解析 HTML；如果字段缺失就切到 Playwright 渲染，并抽取职位、地点和薪资。",
+        "抓取一批新闻详情页，使用样板内容清洗去掉推荐栏和广告区，再用 LLM 提取公司名、人物和发布时间。",
+        "根据目标电商页面结构生成 Python 抓取脚本和 YAML 配置，按从轻到重的级联策略提取商品名、价格和评分。"
+      ],
+      "examples_en": [
+        "Build a scraping pipeline for this jobs site: try HTTP fetch and HTML parsing first, then fall back to Playwright rendering to extract role, location, and salary.",
+        "Scrape a batch of news detail pages, remove boilerplate such as recommendation and ad blocks, then use LLM extraction for companies, people, and publish dates.",
+        "Generate a Python scraper and YAML config for the target ecommerce page, using cascade fallback to extract product name, price, and rating."
       ]
     },
     {
@@ -4265,6 +5391,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "用 Puppeteer 渲染这个前端路由页面，等待 JavaScript 加载完成后提取正文纯文本，去掉导航栏和页脚。",
+        "读取一个需要客户端渲染的文档页面，把最终 DOM 中的标题、段落和代码块内容整理成 Markdown。",
+        "打开指定的单页应用链接，等待异步数据请求完成，再返回用户可见的页面文本用于摘要。"
+      ],
+      "examples_en": [
+        "Render this client-routed page with Puppeteer, wait for JavaScript to finish loading, and extract clean body text without the nav or footer.",
+        "Read a documentation page that requires client-side rendering and convert the final DOM's headings, paragraphs, and code blocks into Markdown.",
+        "Open the specified single-page app link, wait for async data requests to complete, and return the visible page text for summarization."
       ]
     },
     {
@@ -4285,6 +5421,16 @@
       ],
       "legacy_tags_en": [
         "Browser Automation"
+      ],
+      "examples_zh": [
+        "用 BrowserWing HTTP API 打开我们的测试登录页，填写账号表单，点击提交，并返回登录后页面的可访问性快照。",
+        "导航到产品列表页，批量点击每个详情按钮，提取标题、价格和库存字段，并保存一张页面截图。",
+        "在浏览器会话中执行一段 JavaScript 读取动态渲染的表格数据，再把提取结果整理成 JSON。"
+      ],
+      "examples_en": [
+        "Use the BrowserWing HTTP API to open our test login page, fill the account form, submit it, and return the post-login accessibility snapshot.",
+        "Navigate to the product listing page, click each detail button in batch, extract title, price, and stock fields, and save a screenshot.",
+        "Run JavaScript inside the browser session to read a dynamically rendered table, then return the extracted rows as JSON."
       ]
     },
     {
@@ -4396,9 +5542,11 @@
         "Transform this long article into social posts and email templates"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "内容创作"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Content Creation"
       ],
       "legacy_tags_zh": [
@@ -4428,9 +5576,11 @@
         "Adapt this podcast content as a LinkedIn article"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "内容创作"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Content Creation"
       ],
       "legacy_tags_zh": [
@@ -4473,7 +5623,7 @@
     },
     {
       "name": "autoresearch",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Run Karpathy-style autoresearch optimization on any content. Generates 50+ variants, scores with a 5-expert simulated panel, evolves winners through multiple rounds, outputs optimized version + full experiment log. Use when optimizing landing pages, email sequences, ad copy, headlines, form pages, CTA text, or any conversion-focused content. Triggers on \"optimize this page\", \"run autoresearch\", \"score these variants\", \"A/B test this copy\".",
       "description_zh": "Karpathy 风格内容优化，50+ 变体 + 专家评分 + 进化迭代",
       "description_en": "Karpathy-style content optimization with 50+ variants, expert scoring, and evolution",
@@ -4489,10 +5639,12 @@
         "Score and evolve this ad copy"
       ],
       "tags_zh": [
-        "数据分析"
+        "OPC·一人公司",
+        "商业运营"
       ],
       "tags_en": [
-        "Data Analysis"
+        "OPC · Solo Business",
+        "Business Operations"
       ],
       "name_zh": "内容自进化",
       "legacy_tags_zh": [
@@ -4520,9 +5672,11 @@
         "Create a content calendar from this podcast"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "内容创作"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Content Creation"
       ],
       "name_zh": "播客内容拆解",
@@ -4727,11 +5881,21 @@
     },
     {
       "name": "capability-evolver",
-      "version": "1.51.3",
+      "version": "1.53.2",
       "description": "A self-evolution engine for AI agents. Analyzes runtime history to identify improvements and applies protocol-constrained evolution. Communicates with EvoMap Hub via local Proxy mailbox.",
       "description_zh": "AI Agent 自演化引擎，分析运行历史并自动优化能力",
       "description_en": "A self-evolution engine for AI agents. Analyzes runtime history to identify impr...",
       "source": "capability-evolver",
+      "examples_zh": [
+        "分析这个 Agent 最近一周的运行历史，找出反复失败的工具调用模式，并生成符合协议约束的能力优化方案。",
+        "根据 runtime history 总结哪些任务经常需要人工补救，并通过 EvoMap Hub 提交一个可审查的自演化改进请求。",
+        "读取本地 Proxy mailbox 中的演化反馈，更新 Agent 的能力说明，同时保留每项变更的理由和约束依据。"
+      ],
+      "examples_en": [
+        "Analyze this agent's runtime history from the past week, identify recurring failed tool-call patterns, and produce protocol-constrained capability improvements.",
+        "Summarize which tasks often require human recovery and submit a reviewable self-evolution proposal through EvoMap Hub.",
+        "Read evolution feedback from the local Proxy mailbox and update the agent capability description with reasons and constraints for each change."
+      ],
       "tags_zh": [
         "开发工具"
       ],
@@ -4763,10 +5927,10 @@
         "Give me a summary of which models I've used and what they cost"
       ],
       "tags_zh": [
-        "数据分析"
+        "开发工具"
       ],
       "tags_en": [
-        "Data Analysis"
+        "Development Tools"
       ],
       "legacy_tags_zh": [
         "AI工具",
@@ -4783,7 +5947,7 @@
       "description_zh": "将 OpenClaw 资产迁移到 WorkBuddy（身份、记忆、技能、MCP、Bot 配置）",
       "description_en": "Migrate OpenClaw assets to WorkBuddy (identity, memory, skills, MCP, bot configs)",
       "source": "openclaw-assets-to-workbuddy",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tags_zh": [
         "开发工具"
       ],
@@ -4795,6 +5959,16 @@
       ],
       "legacy_tags_en": [
         "Agent Tools"
+      ],
+      "examples_zh": [
+        "将我的 OpenClaw 身份资料、长期记忆、已安装技能和 MCP 配置迁移到 WorkBuddy，并列出需要我人工确认的冲突项。",
+        "把 OpenClaw 里的 Bot 配置、频道绑定和定时任务迁移到 WorkBuddy，优先合并已有资产，不要直接覆盖同名配置。",
+        "检查 OpenClaw 到 WorkBuddy 的迁移预览，标出身份信息、记忆条目和技能依赖中无法自动合并的部分。"
+      ],
+      "examples_en": [
+        "Migrate my OpenClaw identity, long-term memories, installed skills, and MCP configs into WorkBuddy, then list conflicts that need manual review.",
+        "Move my OpenClaw bot settings, channel bindings, and cron jobs to WorkBuddy using a merge-first strategy instead of overwriting same-name assets.",
+        "Review the OpenClaw-to-WorkBuddy migration preview and flag identity, memory, and skill dependency items that cannot be merged automatically."
       ]
     },
     {
@@ -4804,10 +5978,12 @@
       "description_en": "Build a persistent personal wiki with LLM-maintained knowledge",
       "source": "llm-wiki",
       "tags_zh": [
-        "内容创作"
+        "效率工具",
+        "教育学习"
       ],
       "tags_en": [
-        "Content Creation"
+        "Productivity Tools",
+        "Education & Learning"
       ],
       "examples_zh": [
         "帮我搭建一个个人知识库，我想把读过的论文都整理进去",
@@ -4826,7 +6002,8 @@
       ],
       "legacy_tags_en": [
         "Productivity"
-      ]
+      ],
+      "version": "1.0.0"
     },
     {
       "name": "反蒸馏",
@@ -4860,7 +6037,7 @@
     },
     {
       "name": "营销技能库",
-      "version": "0.1.2",
+      "version": "1.0.0",
       "description": "23 marketing playbooks covering CRO, SEO, copywriting, analytics, growth experiments, pricing, product launches, ads, and social media. Each module provides checklists, frameworks, and copy-paste deliverables. Use when users need practical marketing guidance, campaign plans, or content templates.",
       "description_zh": "23个营销模块：CRO、SEO、文案、分析、投放、产品发布、社交媒体，含检查清单和即用模板",
       "description_en": "23 marketing playbooks: CRO, SEO, copywriting, ads, social media — checklists and ready-to-use templates",
@@ -4878,9 +6055,11 @@
         "Write social media copy for this app launch"
       ],
       "tags_zh": [
+        "商业运营",
         "内容创作"
       ],
       "tags_en": [
+        "Business Operations",
         "Content Creation"
       ],
       "legacy_tags_zh": [
@@ -4910,10 +6089,12 @@
         "Scout emerging search trends"
       ],
       "tags_zh": [
-        "数据分析"
+        "OPC·一人公司",
+        "商业运营"
       ],
       "tags_en": [
-        "Data Analysis"
+        "OPC · Solo Business",
+        "Business Operations"
       ],
       "name_zh": "SEO 运营自动化",
       "legacy_tags_zh": [
@@ -4941,10 +6122,12 @@
         "Check if experiment pacing is on track"
       ],
       "tags_zh": [
-        "数据分析"
+        "OPC·一人公司",
+        "商业运营"
       ],
       "tags_en": [
-        "Data Analysis"
+        "OPC · Solo Business",
+        "Business Operations"
       ],
       "name_zh": "增长实验引擎",
       "legacy_tags_zh": [
@@ -4972,9 +6155,11 @@
         "CRO score this registration page"
       ],
       "tags_zh": [
+        "商业运营",
         "内容创作"
       ],
       "tags_en": [
+        "Business Operations",
         "Content Creation"
       ],
       "name_zh": "转化率优化",
@@ -5003,9 +6188,11 @@
         "Analyze competitor outbound strategies"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "办公协同"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Collaboration"
       ],
       "name_zh": "外拓邮件引擎",
@@ -5034,10 +6221,10 @@
         "Route anonymous website visitors to sales"
       ],
       "tags_zh": [
-        "效率工具"
+        "商业运营"
       ],
       "tags_en": [
-        "Utility"
+        "Business Operations"
       ],
       "name_zh": "销售管道自动化",
       "legacy_tags_zh": [
@@ -5065,10 +6252,10 @@
         "Analyze this call for closing patterns"
       ],
       "tags_zh": [
-        "效率工具"
+        "商业运营"
       ],
       "tags_en": [
-        "Utility"
+        "Business Operations"
       ],
       "name_zh": "销售剧本生成",
       "legacy_tags_zh": [
@@ -5096,10 +6283,10 @@
         "Generate a client report from Gong data"
       ],
       "tags_zh": [
-        "数据分析"
+        "商业运营"
       ],
       "tags_en": [
-        "Data Analysis"
+        "Business Operations"
       ],
       "name_zh": "收入归因分析",
       "legacy_tags_zh": [
@@ -5127,11 +6314,11 @@
         "Model three cash flow scenarios"
       ],
       "tags_zh": [
-        "数据分析",
+        "OPC·一人公司",
         "投资理财"
       ],
       "tags_en": [
-        "Data Analysis",
+        "OPC · Solo Business",
         "Investment & Finance"
       ],
       "name_zh": "AI 财务分析",
@@ -5191,9 +6378,11 @@
         "Create a data-backed X article with ASCII diagrams"
       ],
       "tags_zh": [
+        "OPC·一人公司",
         "内容创作"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Content Creation"
       ],
       "name_zh": "X 长文写作",
@@ -5212,10 +6401,10 @@
       "source": "yt-competitive-analysis",
       "version": "1.0.0",
       "tags_zh": [
-        "数据分析"
+        "信息资讯"
       ],
       "tags_en": [
-        "Data Analysis"
+        "News & Information"
       ],
       "examples_zh": [
         "分析这几个 YouTube 频道的爆款视频",
@@ -5255,10 +6444,10 @@
         "Generate personality optimization recommendations for Agent"
       ],
       "tags_zh": [
-        "知识与学习"
+        "开发工具"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Development Tools"
       ],
       "legacy_tags_zh": [
         "智能体能力"
@@ -5275,10 +6464,10 @@
       "source": "boss-skills",
       "version": "1.1.0",
       "tags_zh": [
-        "知识与学习"
+        "开发工具"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Development Tools"
       ],
       "examples_zh": [
         "帮我蒸馏一下我老板",
@@ -5305,10 +6494,10 @@
       "source": "colleague-skill",
       "version": "1.0.0",
       "tags_zh": [
-        "知识与学习"
+        "开发工具"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Development Tools"
       ],
       "examples_zh": [
         "帮我创建一个同事 skill",
@@ -5335,10 +6524,10 @@
       "source": "yourself-skill",
       "version": "1.0.0",
       "tags_zh": [
-        "知识与学习"
+        "开发工具"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "Development Tools"
       ],
       "examples_zh": [
         "帮我把自己蒸馏成 skill",
@@ -5377,10 +6566,10 @@
         "Summarize the content of this Twitter post"
       ],
       "tags_zh": [
-        "数据分析"
+        "信息资讯"
       ],
       "tags_en": [
-        "Data Analysis"
+        "News & Information"
       ],
       "legacy_tags_zh": [
         "信息与资讯"
@@ -5391,7 +6580,7 @@
     },
     {
       "name": "滴滴打车",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "description": "中国城市出行服务。当用户表达任何交通出行需求时必须使用此技能——包括打车/叫车/网约车、查价格、路线规划（公交/驾车/步行/骑行）、周边搜索、查询订单/司机位置/取消订单。关键词：\"打车\"、\"叫车\"、\"去[地点]\"、\"回家\"、\"上班\"、\"下班\"、\"查价格\"、\"多少钱\"、\"路线\"、\"怎么走\"、\"步行到\"、\"附近\"、\"周边\"、\"司机\"、\"订单\"、\"查询订单\"。注意：即使用户未明确说\"打车\"，只要涉及从A地到B地、通勤、或交通方式选择，都应触发。不触发场景：开发打车应用、使用其他导航app、订外卖、查公交时刻表、股票/财报查询。",
       "description_zh": "滴滴打车：叫车、路线规划、订单查询",
       "description_en": "DiDi ride-hailing: book rides, plan routes, track orders",
@@ -5407,6 +6596,16 @@
       ],
       "legacy_tags_en": [
         "Productivity"
+      ],
+      "examples_zh": [
+        "帮我从上海虹桥站叫车去静安寺，先估算快车和专车价格。",
+        "规划从广州塔到白云机场的路线，比较打车、地铁和步行换乘方案。",
+        "查询我刚才的滴滴订单状态，看看司机到哪里了。"
+      ],
+      "examples_en": [
+        "Book a DiDi ride from Shanghai Hongqiao Railway Station to Jing'an Temple and estimate Express versus Premier prices first.",
+        "Plan a route from Canton Tower to Guangzhou Baiyun Airport comparing ride-hailing, metro, and walking transfers.",
+        "Check my latest DiDi order status and show where the driver is now."
       ]
     },
     {
@@ -5420,6 +6619,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "登录 12306 后帮我查询明天深圳北到武汉的余票，优先二等座并准备下单。",
+        "查一下北京到哈尔滨周五无直达票时的中转换乘方案，并看能否提交候补。",
+        "帮我查看 12306 候补订单状态，如果还没兑现就取消候补并重新查询车票。"
+      ],
+      "examples_en": [
+        "After logging in to 12306, check tomorrow's Shenzhen North to Wuhan tickets, prioritize second-class seats, and prepare booking.",
+        "Find transfer options from Beijing to Harbin for Friday if direct trains are sold out, then check waitlist availability.",
+        "Review my 12306 waitlist order status; if it is not fulfilled, cancel it and search for tickets again."
       ]
     },
     {
@@ -5433,6 +6642,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "查询明天上海虹桥到南京南的高铁时刻和二等座余票。",
+        "帮我查广州南到长沙南今天下午 3 点后的列车和余票情况。",
+        "查询北京西站和北京南站的站点信息，并确认去郑州东的车次从哪个站发车。"
+      ],
+      "examples_en": [
+        "Check tomorrow's high-speed train schedules and second-class seat availability from Shanghai Hongqiao to Nanjing South.",
+        "Find trains from Guangzhou South to Changsha South after 3 PM today and show remaining tickets.",
+        "Look up station information for Beijing West and Beijing South, then identify which station has trains to Zhengzhou East."
       ]
     },
     {
@@ -5446,6 +6665,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "用飞猪帮我查 8 月 1 日北京到三亚的机票和亚龙湾附近酒店，适合两大一小。",
+        "搜索上海周末可去的热门景点门票和演唱会票，并给出飞猪预订入口。",
+        "帮我找国庆期间杭州到厦门的机票、酒店和当地一日游套餐。"
+      ],
+      "examples_en": [
+        "Use Fliggy to search August 1 flights from Beijing to Sanya and hotels near Yalong Bay for two adults and one child.",
+        "Find weekend attraction tickets and concert tickets in Shanghai with Fliggy booking options.",
+        "Search Fliggy for National Day flights, hotels, and local day tours from Hangzhou to Xiamen."
       ]
     },
     {
@@ -5459,6 +6688,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "帮我在去哪儿、携程、飞猪上比较 6 月 20 日上海到成都的机票价格和起飞时间。",
+        "查杭州西湖附近 7 月 5 日入住两晚的酒店，按携程和飞猪价格对比。",
+        "查询北京到西安明天的高铁票和兵马俑景区门票信息。"
+      ],
+      "examples_en": [
+        "Compare June 20 flight prices and departure times from Shanghai to Chengdu across Qunar, Ctrip, and Fliggy.",
+        "Search hotels near West Lake in Hangzhou for two nights from July 5 and compare Ctrip and Fliggy prices.",
+        "Check tomorrow's Beijing to Xi'an high-speed train tickets and Terracotta Warriors attraction ticket options."
       ]
     },
     {
@@ -5472,6 +6711,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "搜索下周五上海到东京的直飞航班，按价格、起飞时间和预订链接整理。",
+        "帮我找纽约到伦敦的商务舱航班，优先筛选晚间出发和少中转选项。",
+        "比较广州到巴黎未来两周的航班价格，标出最便宜的出发日期和航司。"
+      ],
+      "examples_en": [
+        "Search nonstop flights from Shanghai to Tokyo next Friday and organize them by price, departure time, and booking link.",
+        "Find business-class flights from New York to London, prioritizing evening departures and minimal connections.",
+        "Compare flight prices from Guangzhou to Paris over the next two weeks and identify the cheapest dates and airlines."
       ]
     },
     {
@@ -5485,6 +6734,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "帮我找 7 月 12 日到 7 月 15 日巴黎 Marais 区适合 2 人入住的 Airbnb，按评分和总价比较。",
+        "搜索东京涩谷附近带厨房、评分 4.8 以上、每晚 180 美元以内的 Airbnb 房源。",
+        "查找纽约布鲁克林 3 晚可住 4 人的 Airbnb，给我价格、评分和预订链接。"
+      ],
+      "examples_en": [
+        "Find Airbnb listings in Paris Le Marais for two guests from July 12 to July 15, comparing ratings and total price.",
+        "Search Airbnb stays near Shibuya, Tokyo with a kitchen, rating above 4.8, and under $180 per night.",
+        "Look for Brooklyn Airbnb options for four guests over three nights with prices, ratings, and booking links."
       ]
     },
     {
@@ -5498,6 +6757,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "为我规划东京、京都、大阪 8 天路线，控制人均预算 9000 元并减少换酒店次数。",
+        "做一份带小孩去新加坡 5 天的每日行程、交通安排和亲子景点清单。",
+        "我要 10 月去意大利 12 天，请生成签证准备时间表、打包清单和城市间路线。"
+      ],
+      "examples_en": [
+        "Plan an 8-day Tokyo, Kyoto, and Osaka itinerary under $1,300 per person with minimal hotel changes.",
+        "Create a 5-day family trip to Singapore with daily plans, transport logistics, and kid-friendly attractions.",
+        "Build a 12-day Italy plan for October with visa timeline, packing list, and intercity routing."
       ]
     },
     {
@@ -5511,6 +6780,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "我持中国护照下个月去土耳其旅游，需要什么签证材料和入境注意事项？",
+        "把 50000 日元换算成人民币和美元，并给我东京旅行的支付建议。",
+        "帮我查巴黎戴高乐机场今天的运行状态，并推荐本周末当地活动和文化礼仪。"
+      ],
+      "examples_en": [
+        "I hold a US passport and plan to visit Vietnam next month; what visa rules and entry tips apply?",
+        "Convert 50,000 JPY to USD and EUR, then give practical payment tips for a Tokyo trip.",
+        "Check today's status at Paris Charles de Gaulle Airport and suggest weekend events plus cultural etiquette."
       ]
     },
     {
@@ -5524,6 +6803,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "查询现在瑞士上空有哪些航班，并列出呼号、高度和速度。",
+        "帮我用呼号 SWR123 追踪这架飞机的实时位置。",
+        "查一下今天从 JFK 到 LHR 的航班时刻和可用航班信息。"
+      ],
+      "examples_en": [
+        "Show live flights currently over Switzerland with callsign, altitude, and speed.",
+        "Track callsign SWR123 and report its current OpenSky position.",
+        "Search today's flight schedule from JFK to LHR and list available flights."
       ]
     },
     {
@@ -5537,6 +6826,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "帮我查一下 AA100 今天的航班状态、登机口和预计延误时间。",
+        "追踪 UA2402 的实时位置，并告诉我它现在飞到哪里了。",
+        "查询 DL89 的出发/到达机场、航站楼、登机口和最新延误信息。"
+      ],
+      "examples_en": [
+        "Track AA100 today and show its status, gate, terminal, and delay details.",
+        "Where is UA2402 right now? Show its live position and latest flight status.",
+        "Look up DL89 with departure and arrival airports, terminals, gates, and current delay information."
       ]
     },
     {
@@ -5550,6 +6849,16 @@
       ],
       "tags_en": [
         "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "查询KJFK和KLAX的METAR/TAF，整理一份飞行前天气简报",
+        "获取KSFO附近的PIREP，并说明是否有低云、结冰或颠簸报告",
+        "根据KSEA最新TAF，概括未来6小时起降天气风险和备降关注点"
+      ],
+      "examples_en": [
+        "Fetch the METAR and TAF for KJFK and KLAX and summarize a preflight weather briefing",
+        "Retrieve PIREPs near KSFO and note any reports of low ceilings, icing, or turbulence",
+        "Use the latest KSEA TAF to summarize takeoff/landing weather risks and alternate-planning concerns for the next 6 hours"
       ]
     },
     {
@@ -5592,12 +6901,20 @@
       "description_en": "Stock & crypto analysis with 8-dim scoring, portfolio, trend & rumor scanning",
       "source": "stock-analysis",
       "tags_zh": [
-        "数据分析",
         "投资理财"
       ],
       "tags_en": [
-        "Data Analysis",
         "Investment & Finance"
+      ],
+      "examples_zh": [
+        "用8维评分比较我关注列表里的AAPL、NVDA和BTC，并指出最弱维度",
+        "监控我的股票组合，汇总今日涨跌、分红影响和需要触发提醒的持仓",
+        "扫描最近的热门股票和加密货币趋势，找出可能还没进入主流报道的传闻信号"
+      ],
+      "examples_en": [
+        "Score AAPL, NVDA, and BTC from my watchlist across the 8 dimensions and identify the weakest dimensions",
+        "Review my portfolio with today's moves, dividend impact, and holdings that should trigger alerts",
+        "Scan trending stocks and cryptocurrencies for early rumor signals before they reach mainstream coverage"
       ]
     },
     {
@@ -5608,12 +6925,20 @@
       "description_en": "US stock analysis: fundamentals, technicals, valuation & comparison reports",
       "source": "us-stock-analysis",
       "tags_zh": [
-        "数据分析",
         "投资理财"
       ],
       "tags_en": [
-        "Data Analysis",
         "Investment & Finance"
+      ],
+      "examples_zh": [
+        "分析AAPL的财务指标、业务质量和估值水平，并生成一份美股投资报告",
+        "对比TSLA和NVDA的基本面、技术面支撑压力位和估值风险",
+        "给我一份MSFT的技术形态分析，包含趋势指标、关键价位和风险提示"
+      ],
+      "examples_en": [
+        "Analyze AAPL's financial metrics, business quality, and valuation, then generate a US stock investment report",
+        "Compare TSLA and NVDA across fundamentals, technical support/resistance, and valuation risks",
+        "Create a technical analysis for MSFT with trend indicators, key price levels, and risk notes"
       ]
     },
     {
@@ -5628,6 +6953,16 @@
       ],
       "tags_en": [
         "Productivity Tools"
+      ],
+      "examples_zh": [
+        "把这份PDF产品白皮书转换成Markdown，并保留标题层级、表格和图片OCR文字",
+        "批量将会议PPT和Word纪要转成Markdown，输出到同一个资料目录",
+        "从这个网页和配套音频中提取内容，生成可检索的Markdown笔记"
+      ],
+      "examples_en": [
+        "Convert this product whitepaper PDF to Markdown while preserving headings, tables, and OCR text from images",
+        "Batch-convert the meeting PowerPoint and Word minutes into Markdown files in one notes folder",
+        "Extract content from this URL and its accompanying audio, then create searchable Markdown notes"
       ]
     },
     {
@@ -5642,6 +6977,16 @@
       ],
       "tags_en": [
         "Content Creation"
+      ],
+      "examples_zh": [
+        "用 LibTV 生成一张赛博朋克风格的咖啡新品海报图，包含霓虹灯和产品特写",
+        "把这张产品静态图转成 8 秒短视频，镜头从包装正面推进到品牌 Logo",
+        "为短剧预告生成一段文生视频：雨夜街头、主角回头、电影感冷色调"
+      ],
+      "examples_en": [
+        "Use LibTV to generate a cyberpunk coffee product poster with neon lighting and a close-up product shot",
+        "Turn this static product image into an 8-second video that pushes from the package front to the brand logo",
+        "Create a text-to-video short drama teaser with a rainy street, the protagonist turning back, and a cinematic cool tone"
       ]
     },
     {
@@ -5656,6 +7001,16 @@
       ],
       "tags_en": [
         "Content Creation"
+      ],
+      "examples_zh": [
+        "在终端里为我的小说项目新增10个章节条目，并把每章关联到对应角色和情节线",
+        "搜索所有包含\"失踪王子\"伏笔的章节和角色记录，整理成时间线",
+        "导出当前小说的角色表、章节摘要和未解决情节线，方便我做修订"
+      ],
+      "examples_en": [
+        "Add 10 chapter records to my novel project from the terminal and link each one to its characters and plotlines",
+        "Search all chapter and character records containing the 'missing prince' foreshadowing and organize them into a timeline",
+        "Export the current novel's character table, chapter summaries, and unresolved plotlines for revision"
       ]
     },
     {
@@ -5670,6 +7025,152 @@
       ],
       "tags_en": [
         "Business Operations"
+      ],
+      "examples_zh": [
+        "把这个1688保温杯商品链接整理成可发布到Ozon的俄文标题、类目和商品参数",
+        "为一批1688厨房收纳商品做Ozon类目映射，并标出需要翻译的主图文案",
+        "将这款1688蓝牙耳机转换成Ozon上架资料，包括俄文卖点、属性和图片翻译说明"
+      ],
+      "examples_en": [
+        "Convert this 1688 insulated cup listing into an Ozon-ready Russian title, category, and product attributes",
+        "Map a batch of 1688 kitchen storage products to Ozon categories and flag image text that needs Russian translation",
+        "Prepare an Ozon upload package for this 1688 Bluetooth headset with Russian selling points, attributes, and image-translation notes"
+      ]
+    },
+    {
+      "name": "全网比价（买手）",
+      "version": "1.0.3",
+      "description": "商品价格全网对比技能，通过第三方聚合 API (maishou88.com) 获取商品在淘宝/天猫/京东/拼多多/抖音/快手等中国主流电商平台的最优价格、优惠券信息。当用户想要查询商品价格、比价、查找优惠信息、搜索购物链接时使用。支持按关键词搜索商品、查看商品详情与多平台购买链接。注意：此技能为第三方 API 封装，非电商平台官方。",
+      "description_zh": "全网比价：淘宝/京东/拼多多多平台商品价格与优惠券查询",
+      "description_en": "Cross-platform product price & coupon comparison across major Chinese e-commerce sites",
+      "source": "taobao",
+      "tags_zh": [
+        "生活服务",
+        "商业运营"
+      ],
+      "tags_en": [
+        "Lifestyle Services",
+        "Business Operations"
+      ],
+      "examples_zh": [
+        "帮我搜索 iPhone 16 Pro 256G 在淘宝、京东、拼多多的价格和可用优惠券",
+        "比较戴森 V12 吸尘器在天猫、京东和抖音电商的到手价，并给出购买链接",
+        "按关键词\"人体工学椅\"查找多平台高性价比商品，列出券后价和店铺信息"
+      ],
+      "examples_en": [
+        "Search for iPhone 16 Pro 256GB prices and available coupons across Taobao, JD, and Pinduoduo",
+        "Compare the final prices for the Dyson V12 vacuum on Tmall, JD, and Douyin e-commerce and provide purchase links",
+        "Find value-for-money ergonomic chairs across major Chinese e-commerce platforms, including coupon prices and shop details"
+      ]
+    },
+    {
+      "name": "中国电商搜索",
+      "version": "2.0.0",
+      "description": "跨 8 大中国电商平台（淘宝、天猫、京东、拼多多、1688、阿里速卖通、抖音、小红书）的商品搜索与信息查询技能，基于 Shopme 统一商品数据库，零配置免 API Key。适用场景：(1) 在任意中国电商平台搜索商品 (2) 通过商品 URL 或 ID 获取商品详情 (3) 寻找中国供应商 (4) 跨平台商品比价 (5) 解析淘宝/京东/拼多多/1688 等商品链接。通过 MCP server `@shopmeagent/cn-ecommerce-search-mcp` 提供服务。",
+      "description_zh": "8 大中国电商平台商品搜索与跨平台商品信息查询，免 API Key",
+      "description_en": "Search products across 8 Chinese e-commerce platforms — zero-config",
+      "source": "cn-ecommerce-search",
+      "tags_zh": [
+        "OPC·一人公司",
+        "生活服务",
+        "商业运营"
+      ],
+      "tags_en": [
+        "OPC · Solo Business",
+        "Lifestyle Services",
+        "Business Operations"
+      ],
+      "examples_zh": [
+        "在淘宝、京东、拼多多和 1688 同时搜索\"露营折叠车\"，整理价格区间、销量线索和店铺来源",
+        "用这个拼多多商品链接查商品详情，并帮我找 1688 上可能的同款供应商",
+        "比较小红书、抖音、天猫上\"防晒冰袖\"的商品标题、主图卖点和最低到手价"
+      ],
+      "examples_en": [
+        "Search Taobao, JD, Pinduoduo, and 1688 for \"camping folding wagon\" and summarize price ranges, sales signals, and seller sources",
+        "Use this Pinduoduo product URL to fetch item details and find possible same-product suppliers on 1688",
+        "Compare \"UV protection arm sleeves\" listings across Xiaohongshu, Douyin, and Tmall by title claims, main-image selling points, and lowest visible price"
+      ]
+    },
+    {
+      "name": "EcomSeer TikTok 电商数据",
+      "version": "1.0.1",
+      "description": "TikTok Shop 跨境电商数据分析助手，通过 ecomseer.com API 提供商品搜索、爆品挖掘、达人分析、店铺分析、视频带货表现追踪、广告素材洞察。触发词：找商品/搜商品/爆品/带货/TikTok 电商/达人分析/视频带货/店铺分析/广告素材/销量榜/跨境电商。支持多市场（US/GB/ID/TH/VN/MY/PH/SG 等），需配置 ECOMSEER_API_KEY 环境变量。适用于跨境卖家、MCN、直播电商运营、选品研究、竞品分析等场景。",
+      "description_zh": "TikTok Shop 电商数据：商品/爆品/达人/店铺/广告全链路分析",
+      "description_en": "TikTok Shop e-commerce intelligence: products, trends, influencers, shops, ads",
+      "source": "ecomseer",
+      "tags_zh": [
+        "OPC·一人公司",
+        "商业运营"
+      ],
+      "tags_en": [
+        "OPC · Solo Business",
+        "Business Operations"
+      ],
+      "examples_zh": [
+        "分析 TikTok Shop 美国市场最近 7 天的美妆爆品，列出销量、价格带和增长趋势",
+        "帮我查一个 TikTok 达人的带货表现，包括热卖商品、视频转化和适合合作的品类",
+        "搜索东南亚市场宠物用品店铺和广告素材，找出适合跨境卖家的选品机会"
+      ],
+      "examples_en": [
+        "Analyze beauty bestsellers on TikTok Shop US over the past 7 days, including sales, price bands, and growth trends",
+        "Review a TikTok influencer's commerce performance, including top products, video conversion, and suitable collaboration categories",
+        "Search Southeast Asian pet-supply shops and ad creatives to identify product opportunities for cross-border sellers"
+      ]
+    },
+    {
+      "name": "Shopify Admin API",
+      "version": "1.0.0",
+      "description": "Shopify 官方 Admin REST API 全能力封装，用于管理独立站店铺数据：订单、商品、变体、客户、库存、履约、退款、退货、交易等读写操作。适用场景：(1) DTC/跨境独立站订单管理 (2) 批量商品/SKU 上下架 (3) 库存盘点与调整 (4) 客户分群运营 (5) 履约与物流查询 (6) 退款退货处理。需配置 SHOPIFY_STORE_DOMAIN 和 SHOPIFY_ACCESS_TOKEN 环境变量，以及对应 API scopes。",
+      "description_zh": "Shopify Admin REST API 完整封装：订单、商品、库存、客户全管理",
+      "description_en": "Shopify Admin REST API for orders, products, inventory & customer management",
+      "source": "shopify-admin-api",
+      "tags_zh": [
+        "OPC·一人公司",
+        "商业运营",
+        "开发工具"
+      ],
+      "tags_en": [
+        "OPC · Solo Business",
+        "Business Operations",
+        "Development Tools"
+      ],
+      "examples_zh": [
+        "查询过去 7 天未履约的 Shopify 订单，按国家、支付状态和物流风险分组",
+        "把这批夏季 T 恤 SKU 的库存统一增加 50 件，并检查对应变体是否已上架",
+        "导出复购 2 次以上且最近 30 天未下单的客户列表，用于邮件召回活动"
+      ],
+      "examples_en": [
+        "List Shopify orders from the last 7 days that are still unfulfilled, grouped by country, payment status, and shipping risk",
+        "Increase inventory by 50 units for this batch of summer T-shirt SKUs and verify the related variants are published",
+        "Export customers with more than two purchases who have not ordered in the last 30 days for an email win-back campaign"
+      ]
+    },
+    {
+      "name": "电商爆款文案生成器",
+      "version": "1.0.0",
+      "description": "电商爆款文案生成技能，为淘宝/天猫/拼多多/抖音小店/京东/小红书卖家生成高转化率的商品标题、详情页文案、卖点提炼和促销活动文案。使用场景：(1) 商品标题优化（前 10 字关键、热搜词、规避违规词）(2) 详情页文案生成（首屏海报、痛点场景、卖点、信任背书）(3) 卖点提炼（FAB 法则）(4) 促销活动文案（大促/秒杀/满减）(5) 竞品文案分析。包含平台规则参考、卖点模板与生成脚本。",
+      "description_zh": "电商卖家的爆款文案生成：标题、详情页、卖点、促销一站搞定",
+      "description_en": "High-converting product title, description, selling points & promo copy for sellers",
+      "source": "ecommerce-copywriter",
+      "tags_zh": [
+        "OPC·一人公司",
+        "商业运营",
+        "内容创作"
+      ],
+      "tags_en": [
+        "OPC · Solo Business",
+        "Business Operations",
+        "Content Creation"
+      ],
+      "examples_zh": [
+        "为抖音小店的便携榨汁杯生成 3 个 30 字以内标题、5 条卖点和一段限时秒杀文案",
+        "根据这款儿童护脊书包的参数，写淘宝详情页首屏海报文案、痛点场景和信任背书",
+        "分析这两个竞品的京东标题，给我的无线洗地机改写更突出吸力和续航的标题"
+      ],
+      "examples_en": [
+        "Create three product titles under 30 Chinese characters, five selling points, and a flash-sale promo for a portable blender on Douyin Shop",
+        "Use the specs of this ergonomic kids schoolbag to write Taobao detail-page hero copy, pain-point scenarios, and trust proof",
+        "Analyze these two JD competitor titles and rewrite my cordless floor washer title to emphasize suction power and battery life"
       ]
     },
     {
@@ -5680,10 +7181,20 @@
       "description_en": "AI-optimized web search with answer summaries, domain filtering & deep research",
       "source": "tavily",
       "tags_zh": [
-        "信息与资讯"
+        "信息资讯"
       ],
       "tags_en": [
-        "Information"
+        "News & Information"
+      ],
+      "examples_zh": [
+        "用 Tavily 搜索 2026 年 AI 代码助手的最新产品动态，并按来源列出摘要。",
+        "只在官方文档和 GitHub 域名内搜索 LangChain structured output 的当前用法。",
+        "对\"开源向量数据库性能对比\"做深度研究，返回关键结论和原始链接。"
+      ],
+      "examples_en": [
+        "Use Tavily to research the latest 2026 AI coding assistant product updates and summarize them by source.",
+        "Search only official documentation and GitHub domains for the current LangChain structured output usage.",
+        "Run deep research on open-source vector database performance comparisons and return key findings with source links."
       ]
     },
     {
@@ -5694,10 +7205,20 @@
       "description_en": "Football match prediction with Bayesian stats, tactical analysis & xG data",
       "source": "football-bayes",
       "tags_zh": [
-        "信息与资讯"
+        "生活服务"
       ],
       "tags_en": [
-        "Information"
+        "Lifestyle Services"
+      ],
+      "examples_zh": [
+        "用贝叶斯方法评估曼城 vs 阿森纳的胜平负概率，并说明 xG 对结果的影响。",
+        "结合伤停、近期赛程和战术对位，分析皇马这场比赛的风险等级。",
+        "比较主胜、平局和客胜的赔率隐含概率与模型概率，找出分歧最大的项。"
+      ],
+      "examples_en": [
+        "Use Bayesian analysis to estimate win/draw/loss probabilities for Manchester City vs Arsenal and explain the xG impact.",
+        "Assess Real Madrid's match risk level using injuries, recent fixture congestion, and tactical matchups.",
+        "Compare implied odds probabilities with model probabilities for home win, draw, and away win, highlighting the largest gap."
       ]
     },
     {
@@ -5708,10 +7229,22 @@
       "description_en": "WeChat long-form writing in Khazix's authentic, personal voice",
       "source": "khazix-writer",
       "tags_zh": [
+        "OPC·一人公司",
         "内容创作"
       ],
       "tags_en": [
+        "OPC · Solo Business",
         "Content Creation"
+      ],
+      "examples_zh": [
+        "把我这段关于\"AI时代个人成长\"的口述素材，写成卡兹克风格的公众号长文",
+        "根据这份产品复盘，写一篇真诚、有个人观察的公众号文章，不要做成短视频文案",
+        "用卡兹克的数字生活视角，写一篇关于独立开发者如何与AI协作的长文"
+      ],
+      "examples_en": [
+        "Turn my notes on personal growth in the AI era into a WeChat long-form article in Khazix's authentic voice",
+        "Write a sincere WeChat article from this product retrospective with personal observations, not a short social post",
+        "Draft a long-form piece from Khazix's digital-life perspective about indie developers collaborating with AI"
       ]
     },
     {
@@ -5722,10 +7255,20 @@
       "description_en": "Systematic legal reasoning: jurisdiction, issues, law, risk & action",
       "source": "legal-logic-analysis",
       "tags_zh": [
-        "知识与学习"
+        "信息资讯"
       ],
       "tags_en": [
-        "Knowledge & Learning"
+        "News & Information"
+      ],
+      "examples_zh": [
+        "分析一份跨境SaaS服务合同：先判断适用管辖，再列出付款、数据合规和违约责任风险",
+        "针对员工离职带走客户名单的情况，梳理关键事实、法律争点、证据缺口和下一步行动",
+        "审查这个房屋租赁纠纷，区分已确认事实、待核实事实、可能适用法律和诉讼风险"
+      ],
+      "examples_en": [
+        "Analyze a cross-border SaaS contract by identifying jurisdiction, payment risks, data-compliance issues, and liability exposure",
+        "For an employee who left with a client list, map the key facts, legal issues, evidence gaps, and next actions",
+        "Review this residential lease dispute and separate confirmed facts, facts to verify, applicable law, and litigation risks"
       ]
     },
     {
@@ -5740,6 +7283,16 @@
       ],
       "tags_en": [
         "Content Creation"
+      ],
+      "examples_zh": [
+        "根据第12章大纲、冷峻悬疑 Voice Profile 和林岚的角色卡，生成约3500字章节正文",
+        "把这段学院试炼章节大纲扩写成正文，保持轻松吐槽文风并突出配角沈越的口头禅",
+        "用 characters/hero.yml 和 style.yml 里的设定，写一章主角首次觉醒能力的战斗场景"
+      ],
+      "examples_en": [
+        "Generate a 3,500-word chapter from the Chapter 12 outline using a cold suspense voice profile and Lin Lan's character card",
+        "Expand this academy trial outline into chapter prose with a light sarcastic voice and Shen Yue's recurring catchphrase",
+        "Use characters/hero.yml and style.yml to write a battle chapter where the protagonist awakens their ability for the first time"
       ]
     },
     {
@@ -5754,6 +7307,16 @@
       ],
       "tags_en": [
         "Content Creation"
+      ],
+      "examples_zh": [
+        "帮我为一部都市修仙网文设计新书设定、大纲和前三十章节奏表，避免战力体系前后冲突",
+        "检查我这条双主角复仇线的伏笔清单，标出人物动机、时间线和回收章节的矛盾点",
+        "根据读者评论总结爽点、弃书点和CP偏好，并调整下一卷剧情节奏"
+      ],
+      "examples_en": [
+        "Plan a new urban cultivation web novel with worldbuilding, arc outline, and pacing for the first 30 chapters while avoiding power-system conflicts",
+        "Audit my dual-protagonist revenge subplot for foreshadowing, character motivation, timeline, and payoff conflicts",
+        "Analyze reader comments to identify satisfaction points, drop-off reasons, and romance preferences, then adjust the next volume outline"
       ]
     },
     {
@@ -5768,6 +7331,16 @@
       ],
       "tags_en": [
         "Content Creation"
+      ],
+      "examples_zh": [
+        "把一句\"修仙门派遭遇灵气枯竭\"的想法扩展成中文长篇小说的世界观、主线和分卷规划",
+        "为我的玄幻小说生成20章章节规划，并标注每章目标、冲突和钩子",
+        "评审第8章文本，指出节奏、人物动机和伏笔回收问题，并给出修订方案"
+      ],
+      "examples_en": [
+        "Turn the idea of a sect facing spiritual-energy collapse into a Chinese long-form novel world, main plot, and volume plan",
+        "Generate a 20-chapter plan for my xuanhuan novel with goals, conflicts, and hooks for each chapter",
+        "Review chapter 8 for pacing, character motivation, and foreshadowing payoff, then suggest revisions"
       ]
     },
     {
@@ -5782,20 +7355,16 @@
       ],
       "tags_en": [
         "Investment & Finance"
-      ]
-    },
-    {
-      "name": "小红书助手",
-      "version": "0.1.0",
-      "description": "Xiaohongshu (RED/XHS) automation assistant via MCP tools. Full capabilities: login, publish image/video notes, search notes, browse details, like/collect/comment, view blogger profiles, content planning. Triggers: 小红书, 红书, XHS, RED, 发笔记, 搜笔记, 小红书运营, 种草笔记, 分析博主. Requires xiaohongshu-mcp service.",
-      "description_zh": "小红书自动化助手（发笔记、搜索、互动、内容策划）",
-      "description_en": "Xiaohongshu automation: publish, search, interact & content planning",
-      "source": "xiaohongshu",
-      "tags_zh": [
-        "内容创作"
       ],
-      "tags_en": [
-        "Content Creation"
+      "examples_zh": [
+        "查询贵州茅台近一年日K线、成交量和MACD指标，并列出最近三次放量上涨日期",
+        "对比腾讯控股、阿里巴巴和Apple最近四个季度的利润表、资产负债表和现金流指标",
+        "查看沪深300ETF的持仓明细、最新净值和近30日资金流向"
+      ],
+      "examples_en": [
+        "Query Kweichow Moutai's daily K-line, volume, and MACD for the past year, then list the last three high-volume up days",
+        "Compare Tencent Holdings, Alibaba, and Apple across the latest four quarters of income statement, balance sheet, and cash-flow metrics",
+        "Show holdings, latest NAV, and 30-day capital flow for a CSI 300 ETF"
       ]
     },
     {
@@ -5810,6 +7379,16 @@
       ],
       "tags_en": [
         "Content Creation"
+      ],
+      "examples_zh": [
+        "为一部架空武侠长篇创建主角、反派和师门人物卡，并给出前三卷主线冲突",
+        "整理我的都市异能小说世界观，建立势力、能力等级和关键伏笔清单",
+        "根据已有大纲续写第12章，保持人物关系和前文剧情线索一致"
+      ],
+      "examples_en": [
+        "Create character cards for the protagonist, rival, and mentor in a fantasy novel and outline the first three arcs",
+        "Build a world template for my urban supernatural series, including factions, power levels, and hidden plot threads",
+        "Draft chapter 12 from my outline while preserving the existing character relationships and plot threads"
       ]
     },
     {
@@ -5824,6 +7403,414 @@
       ],
       "tags_en": [
         "Investment & Finance"
+      ],
+      "examples_zh": [
+        "基于东方财富数据分析贵州茅台的基本面、新闻情绪和资金流向。",
+        "对比腾讯控股和阿里巴巴的近期资金面与新闻面，生成可视化 HTML 报告。",
+        "分析英伟达的基本面、最新新闻和资本流向，并给出价格区间参考。"
+      ],
+      "examples_en": [
+        "Analyze Kweichow Moutai using EastMoney data across fundamentals, news sentiment, and capital flow.",
+        "Compare Tencent Holdings and Alibaba on recent capital flow and news sentiment, then generate a visual HTML report.",
+        "Analyze NVIDIA's fundamentals, latest news, and capital flow, then provide a reference price range."
+      ]
+    },
+    {
+      "name": "EdgeOne HTML Deploy",
+      "version": "1.0.0",
+      "description": "Deploy a single HTML document to Tencent EdgeOne Pages via mcporter with no login or API key, returning a public URL. Use when a user wants generated HTML published quickly as a live webpage.",
+      "description_zh": "将 HTML 内容一键发布到 EdgeOne Pages 公网链接",
+      "description_en": "Deploy HTML content to EdgeOne Pages and return a public URL",
+      "source": "edgeone",
+      "examples_zh": [
+        "把这个 HTML 页面发布成一个公网链接",
+        "我生成了一个单页报告，帮我部署到网页上",
+        "把 index.html 发到 EdgeOne Pages 并返回链接"
+      ],
+      "examples_en": [
+        "Publish this HTML page as a public URL",
+        "Deploy my generated single-page report to the web",
+        "Upload index.html to EdgeOne Pages and give me the link"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "HTML Deploy",
+      "version": "1.3.1",
+      "description": "Publish a single self-contained HTML page to htmlcode.fun and return live URLs. Use when generated HTML needs quick public sharing, demos, reports, landing pages, or QR-share pages.",
+      "description_zh": "将单文件 HTML 快速发布为可分享公网链接",
+      "description_en": "Publish self-contained HTML pages to htmlcode.fun for live links",
+      "source": "html-deploy",
+      "examples_zh": [
+        "把这个 HTML 发布成一个可以分享的链接",
+        "帮我把这份 HTML 报告部署到网页上",
+        "生成一个二维码可分享的页面链接"
+      ],
+      "examples_en": [
+        "Publish this HTML as a shareable link",
+        "Deploy this HTML report to a live webpage",
+        "Create a shareable live link for this single-page demo"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "ShipPage",
+      "version": "1.2.0",
+      "description": "Publish HTML or Markdown to a public URL instantly with ShipPage. Use when a user wants to share, preview, host, or deploy generated pages, reports, dashboards, prototypes, docs, or product listings.",
+      "description_zh": "将 HTML 或 Markdown 快速发布为公网网页",
+      "description_en": "Publish HTML or Markdown instantly as a public webpage",
+      "source": "shippage",
+      "examples_zh": [
+        "把这份 Markdown 文档发布成网页",
+        "我想在手机上预览这个 HTML 页面",
+        "把这个原型页面发成一个可分享链接"
+      ],
+      "examples_en": [
+        "Publish this Markdown document as a webpage",
+        "I want to preview this HTML page on my phone",
+        "Turn this prototype into a shareable public link"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "EdgeOne Pages Deploy",
+      "version": "1.0.5",
+      "description": "Deploy frontend and full-stack projects to Tencent EdgeOne Pages using the EdgeOne CLI. Use when the user wants to publish, launch, redeploy, create a preview deployment, or ship a site to production.",
+      "description_zh": "将前端或全栈项目部署到腾讯 EdgeOne Pages",
+      "description_en": "Deploy frontend and full-stack projects to Tencent EdgeOne Pages",
+      "source": "edgeone-pages-deploy",
+      "examples_zh": [
+        "把这个前端项目部署到 EdgeOne Pages",
+        "给这个站点创建一个预览部署",
+        "重新发布当前项目到 EdgeOne Pages"
+      ],
+      "examples_en": [
+        "Deploy this frontend project to EdgeOne Pages",
+        "Create a preview deployment for this site",
+        "Redeploy the current project to EdgeOne Pages"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "Web Deploy GitHub Pages",
+      "version": "1.0.0",
+      "description": "Create and deploy single-page static websites to GitHub Pages with an autonomous workflow. Use for portfolios, CV pages, landing pages, or static web projects that need GitHub Pages hosting.",
+      "description_zh": "创建并部署单页静态网站到 GitHub Pages",
+      "description_en": "Create and deploy single-page static websites to GitHub Pages",
+      "source": "web-deploy-github",
+      "examples_zh": [
+        "把这个静态网页部署到 GitHub Pages",
+        "帮我做一个作品集页面并发布到 GitHub Pages",
+        "给这个落地页创建 GitHub Pages 自动部署"
+      ],
+      "examples_en": [
+        "Deploy this static webpage to GitHub Pages",
+        "Create a portfolio page and publish it on GitHub Pages",
+        "Set up GitHub Pages deployment for this landing page"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "Vercel Deploy",
+      "version": "1.0.0",
+      "description": "Deploy and manage Vercel projects from the terminal. Use for Vercel deployments, preview or production releases, environment variables, deployment status, logs, and project operations.",
+      "description_zh": "部署和管理 Vercel 项目、环境变量与日志",
+      "description_en": "Deploy and manage Vercel projects, environments, status and logs",
+      "source": "vercel-deploy",
+      "examples_zh": [
+        "把当前项目部署到 Vercel 预览环境",
+        "查看最近一次 Vercel 部署状态",
+        "给这个 Vercel 项目配置环境变量"
+      ],
+      "examples_en": [
+        "Deploy the current project to a Vercel preview",
+        "Check the latest Vercel deployment status",
+        "Set environment variables for this Vercel project"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "Netlify Deploy",
+      "version": "1.0.0",
+      "description": "Deploy and manage Netlify sites with npx netlify. Use for first deploys, preview deploys, production releases, site linking, authentication checks, and netlify.toml fixes.",
+      "description_zh": "使用 Netlify CLI 部署和管理静态网站",
+      "description_en": "Deploy and manage Netlify sites with preview and production releases",
+      "source": "netlify-deploy",
+      "examples_zh": [
+        "把当前站点部署到 Netlify 预览环境",
+        "检查这个 Netlify 项目的登录和关联状态",
+        "把构建产物发布到 Netlify 生产环境"
+      ],
+      "examples_en": [
+        "Deploy the current site to a Netlify preview",
+        "Check Netlify login and site linking for this project",
+        "Publish the build output to Netlify production"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "Web Deploy",
+      "version": "1.0.0",
+      "description": "Build, preview, and deploy websites, web apps, and APIs using Vercel, Railway, GitHub Pages, or local Canvas environments. Use when a user needs general web deployment guidance across common hosting targets.",
+      "description_zh": "跨 Vercel、Railway、GitHub Pages 的通用 Web 部署指南",
+      "description_en": "Build, preview and deploy web projects across common hosting targets",
+      "source": "web-deploy",
+      "examples_zh": [
+        "帮我检查这个网站该怎么部署",
+        "把这个前端项目部署到合适的平台",
+        "给这个静态站准备发布流程"
+      ],
+      "examples_en": [
+        "Help me decide how to deploy this website",
+        "Deploy this frontend project to a suitable platform",
+        "Prepare a publishing workflow for this static site"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "Static App",
+      "version": "1.0.4",
+      "description": "Deploy static websites and built frontend apps to Static.app hosting. Use when a user wants to upload, host, update, or manage a static site through Static.app with an API key.",
+      "description_zh": "将静态网站或前端构建产物部署到 Static.app",
+      "description_en": "Deploy static websites and frontend builds to Static.app hosting",
+      "source": "static-app",
+      "examples_zh": [
+        "把这个静态网站部署到 Static.app",
+        "上传 dist 目录并生成线上链接",
+        "更新我在 Static.app 上的站点"
+      ],
+      "examples_en": [
+        "Deploy this static website to Static.app",
+        "Upload the dist folder and create a live link",
+        "Update my site hosted on Static.app"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "GitHub Pages Auto Deploy",
+      "version": "1.0.0",
+      "description": "Configure automatic website deployment to GitHub Pages with GitHub Actions and custom domain support. Use when a static site should deploy automatically after code is pushed.",
+      "description_zh": "配置 GitHub Pages 自动部署和自定义域名支持",
+      "description_en": "Configure automatic GitHub Pages deployment with custom domains",
+      "source": "github-pages-auto-deploy",
+      "examples_zh": [
+        "给这个网站配置 GitHub Pages 自动部署",
+        "推送代码后自动发布我的静态站",
+        "帮我给 GitHub Pages 配一个自定义域名"
+      ],
+      "examples_en": [
+        "Configure automatic GitHub Pages deployment for this site",
+        "Publish my static site automatically after each push",
+        "Help me set up a custom domain for GitHub Pages"
+      ],
+      "tags_zh": [
+        "网站部署"
+      ],
+      "tags_en": [
+        "Website Deployment"
+      ]
+    },
+    {
+      "name": "Cloudflare",
+      "version": "1.0.0",
+      "description": "Comprehensive Cloudflare platform skill covering Workers, Pages, storage (KV, D1, R2), AI (Workers AI, Vectorize, Agents SDK), feature flags (Flagship), networking (Tunnel, Spectrum), security (WAF, DDoS), and infrastructure-as-code (Terraform, Pulumi). Use for any Cloudflare development task. Biases towards retrieval from Cloudflare docs over pre-trained knowledge.",
+      "description_zh": "Cloudflare 平台开发与部署指南，覆盖 Workers、Pages、存储、AI 与安全",
+      "description_en": "Build and deploy on Cloudflare Workers, Pages, storage, AI and security",
+      "source": "cloudflare",
+      "examples_zh": [
+        "帮我判断这个项目应该部署到 Cloudflare Pages 还是 Workers",
+        "给这个 Cloudflare 项目配置 D1、R2 和环境变量并准备部署",
+        "排查一下 Cloudflare 部署失败和绑定配置问题"
+      ],
+      "examples_en": [
+        "Help me decide whether this project should use Cloudflare Pages or Workers",
+        "Configure D1, R2, and environment variables for this Cloudflare app",
+        "Troubleshoot this Cloudflare deployment and binding configuration issue"
+      ],
+      "tags_zh": [
+        "网站部署",
+        "开发工具"
+      ],
+      "tags_en": [
+        "Website Deployment",
+        "Development Tools"
+      ]
+    },
+    {
+      "name": "Cloudflare Worker Builder",
+      "version": "1.0.0",
+      "description": "Scaffold and deploy Cloudflare Workers with Hono routing, Vite plugin, and Static Assets. Describe project, scaffold structure, configure bindings, deploy. Use whenever the user wants to create a Worker project, set up Hono on Cloudflare, configure D1 / R2 / KV / Queues bindings, or troubleshoot Worker export syntax, API route conflicts, HMR issues, or deployment failures.",
+      "description_zh": "脚手架并部署 Cloudflare Worker 全栈应用",
+      "description_en": "Scaffold and deploy Cloudflare Worker apps with Hono, Vite and assets",
+      "source": "cloudflare-worker-builder",
+      "examples_zh": [
+        "帮我创建一个带 API 路由和静态页面的 Cloudflare Worker 应用",
+        "给这个 Worker 项目加上 D1 数据库和 R2 文件存储",
+        "排查这个 Cloudflare Worker 的部署和路由问题"
+      ],
+      "examples_en": [
+        "Create a Cloudflare Worker app with API routes and static assets",
+        "Add D1 database and R2 file storage to this Worker project",
+        "Troubleshoot deployment and routing issues in this Cloudflare Worker app"
+      ],
+      "tags_zh": [
+        "网站部署",
+        "开发工具"
+      ],
+      "tags_en": [
+        "Website Deployment",
+        "Development Tools"
+      ]
+    },
+    {
+      "name": "Landing Page Generator",
+      "version": "1.0.0",
+      "description": "Generate a complete, deployable landing page from a brief. Produces a single self-contained HTML file with Tailwind CSS, responsive design, dark mode, semantic HTML, SEO and OG meta tags. Use for marketing pages, product launches, coming soon pages, one-page sites, and static pages ready for deployment.",
+      "description_zh": "生成可直接部署的单页营销落地页",
+      "description_en": "Generate deployable single-file marketing landing pages",
+      "source": "landing-page-generator",
+      "examples_zh": [
+        "帮我为这个产品生成一个可以直接上线的营销落地页",
+        "做一个带定价、FAQ 和行动按钮的单页官网",
+        "根据这个创业想法生成一个响应式 landing page"
+      ],
+      "examples_en": [
+        "Generate a deployable marketing landing page for this product",
+        "Create a one-page website with pricing, FAQ, and call-to-action sections",
+        "Turn this startup idea into a responsive landing page"
+      ],
+      "tags_zh": [
+        "网站部署",
+        "内容创作"
+      ],
+      "tags_en": [
+        "Website Deployment",
+        "Content Creation"
+      ]
+    },
+    {
+      "name": "Web Performance Audit",
+      "version": "1.0.0",
+      "description": "Analyze deployed websites and web apps for performance quality. Measures Core Web Vitals, load metrics, render-blocking resources, network dependency chains, layout shifts, caching issues, and accessibility gaps. Use after deployment or when asked to audit, profile, debug, or optimize page speed and site performance.",
+      "description_zh": "部署后网站性能审计，检查核心指标与加载瓶颈",
+      "description_en": "Audit deployed site performance, Core Web Vitals and loading bottlenecks",
+      "source": "web-performance-audit",
+      "examples_zh": [
+        "帮我检查这个网站上线后的性能瓶颈",
+        "分析这个页面的核心 Web 指标和加载问题",
+        "这个落地页打开很慢，帮我定位原因"
+      ],
+      "examples_en": [
+        "Audit this deployed website for performance bottlenecks",
+        "Analyze Core Web Vitals and loading issues for this page",
+        "This landing page feels slow; help me find the cause"
+      ],
+      "tags_zh": [
+        "网站部署",
+        "开发工具"
+      ],
+      "tags_en": [
+        "Website Deployment",
+        "Development Tools"
+      ]
+    },
+    {
+      "name": "Responsiveness Check",
+      "version": "1.0.0",
+      "description": "Test website responsiveness across viewport widths using browser automation. Resizes a single session through breakpoints, screenshots each width, and detects layout transitions (column changes, nav switches, overflow). Produces comparison reports showing exactly where layouts break. Trigger with 'responsiveness check', 'check responsive', 'breakpoint test', 'viewport test', 'responsive sweep', 'check breakpoints', or 'test at mobile'.",
+      "description_zh": "多视口响应式检查，定位页面布局断点问题",
+      "description_en": "Check responsive layouts across viewports and identify breakpoint issues",
+      "source": "responsiveness-check",
+      "examples_zh": [
+        "帮我检查这个网站在手机和平板上的响应式效果",
+        "扫一下这个页面在哪些宽度会布局错乱",
+        "测试这个官网从 320 到 1920 像素的断点表现"
+      ],
+      "examples_en": [
+        "Check whether this site works well on mobile and tablet widths",
+        "Find the viewport widths where this page layout breaks",
+        "Test this website across common responsive breakpoints"
+      ],
+      "tags_zh": [
+        "网站部署",
+        "开发工具"
+      ],
+      "tags_en": [
+        "Website Deployment",
+        "Development Tools"
+      ]
+    },
+    {
+      "name": "Product Showcase Site",
+      "version": "1.0.0",
+      "description": "Generate a comprehensive deployable product showcase website for an existing web app. Captures or uses app screenshots, explains features, creates how-it-works pages, workflow demos, and marketing content. Use when users need a product page, showcase site, app demo site, or marketing website for a launched web app.",
+      "description_zh": "为已有应用生成可部署的多页产品展示站",
+      "description_en": "Generate deployable product showcase sites for existing web apps",
+      "source": "product-showcase-site",
+      "examples_zh": [
+        "帮我把这个应用做成一个产品展示网站",
+        "根据这个已上线产品生成功能介绍和使用流程页面",
+        "给这个 Web App 做一个可部署的 showcase site"
+      ],
+      "examples_en": [
+        "Turn this web app into a product showcase website",
+        "Generate feature and how-it-works pages for this launched product",
+        "Create a deployable showcase site for this web app"
+      ],
+      "tags_zh": [
+        "网站部署",
+        "商业运营",
+        "内容创作"
+      ],
+      "tags_en": [
+        "Website Deployment",
+        "Business Operations",
+        "Content Creation"
       ]
     }
   ]

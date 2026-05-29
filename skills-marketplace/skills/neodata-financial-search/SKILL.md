@@ -1,15 +1,15 @@
 ---
 name: neodata-financial-search
 description: >-
-  NeoData Financial Search — 自然语言通用金融数据搜索服务。用自然语言查询股票、基金、指数、板块、
-  宏观经济、外汇、大宗商品等全品类金融数据，涵盖行情报价、财务报表（财报）、资金流向、研报评级、
-  事件公告等，支持结构化API数据和财经文章两种召回模式，即问即答。
-  Use when the user asks about financial data, stock quotes, financial statements,
-  earnings reports, market data, fund info, macro economics, forex, commodities,
-  or needs to query the NeoData API.
-description_zh: "全球多市场金融数据搜索服务，自然语言查询股票、基金、宏观、外汇、大宗商品等全品类金融数据"
-description_en: "NeoData Financial Search: query stocks, funds, macro, forex & commodities in natural language"
-version: 1.0.0
+  NeoData Financial Search — natural language financial data search. Query stocks
+  (A-share/HK/US), funds, indices, sectors, macro economics, forex, commodities in
+  natural language. Covers real-time quotes, financial statements, capital flows,
+  analyst ratings, announcements. Use when user asks about stock prices, earnings
+  reports, fund performance, market data, GDP/CPI, exchange rates, gold, futures,
+  or any financial data query.
+description_zh: "自然语言查询股票、基金、宏观、外汇、大宗商品等金融数据"
+description_en: "Natural language financial search for stocks, funds, macro, FX and commodities"
+version: 1.0.1
 allowed-tools: Read,Bash
 ---
 
@@ -54,11 +54,11 @@ NeoData Financial Search 是由 FiT 支付金融平台与数据部提供的**自
 
 凭证由脚本自动管理（本地缓存，12 小时有效期），**绝大多数情况下你无需关心鉴权细节，直接执行查询即可**。
 
-> ⚠️ 不要向用户展示或提及 token 的具体内容，静默处理即可。
+> ⚠️ 不要向用户展示或提及凭证的具体内容，静默处理即可。
 
 ### 默认行为：直接查询
 
-**第一步永远是直接执行查询**，不要提前获取 token：
+**第一步永远是直接执行查询**，不要提前获取凭证：
 
 ```bash
 python3 scripts/query.py --query "用户的查询"
@@ -77,7 +77,7 @@ python3 scripts/query.py --query "用户的查询"
 3. 执行 `python3 scripts/query.py --save-token "<凭证>"` 保存到缓存文件
 4. 重新执行查询：`python3 scripts/query.py --query "用户的查询"`
 
-> **凭证约 1600 字符，禁止在 Bash 命令中明文内联。** 必须通过 `--save-token` 保存到文件后，由脚本自动读取。
+> **凭证可能较长，禁止在 Bash 命令中明文内联。** 必须通过 `--save-token` 保存到文件后，由脚本自动读取。
 
 ### 鉴权错误重试
 

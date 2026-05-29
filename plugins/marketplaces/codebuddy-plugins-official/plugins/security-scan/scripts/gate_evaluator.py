@@ -52,7 +52,8 @@ GATE_RESULT_FILENAME = "gate-result.json"
 GATE_VERSION = "1.0"
 
 # 批次目录前缀（用于自动查找）
-BATCH_DIR_PREFIXES = ("project-deep-", "project-light-", "diff-deep-", "diff-light-")
+BATCH_DIR_PREFIXES = ("project-deep-", "project-light-", "project-fast-",
+                      "diff-deep-", "diff-light-", "diff-fast-")
 
 # ---------------------------------------------------------------------------
 # YAML 简单解析器（不依赖 pyyaml）

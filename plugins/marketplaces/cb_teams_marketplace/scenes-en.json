@@ -65,11 +65,6 @@
         "id": 7,
         "name": "finance-data",
         "marketplaceName": "cb_teams_marketplace"
-      },
-      {
-        "id": 8,
-        "name": "trading-agent",
-        "marketplaceName": "cb_teams_marketplace"
       }
     ],
     "prompts": [
@@ -387,7 +382,7 @@
     "prompts": [
         "Design a fitness App. Create a complete user registration flow and a workout data dashboard page for a fitness tracking App, with charts that display daily exercise data.",
         "Referencing Xiaohongshu's (Little Red Book) design style, help me design a discovery page for a content community App, featuring a waterfall card layout and search/filter functionality.",
-        "Referencing Instagram's style, design a home page mockup for a social App, including friend feeds, personal profile, and message notifications."
+        "Referencing Instagram's style, design a login page mockup for a social App."
     ],
     "target": "all"
   },
@@ -412,7 +407,7 @@
   },
   {
     "id": 33,
-    "name": "WebApp",
+    "name": "Web App",
     "icon": "tools",
     "mode": "design",
     "plugins": [
@@ -423,15 +418,15 @@
         }
     ],
     "prompts": [
-        "",
-        "",
-        ""
+        "Design a complete interface for a project management WebApp, including a dashboard overview, task kanban, team member management, and project settings pages. Style inspired by Linear—clean and efficient.",
+        "Design an online collaborative whiteboard WebApp, including a canvas editing area, toolbar, layers panel, and multi-user collaboration status indicators. Supports light and dark themes with a modern minimalist style.",
+        "Design a SaaS data analytics platform WebApp interface, including data source connections, a visualization chart editor, report generation, and permission management modules. Professional business color scheme."
     ],
     "target": "all"
   },
   {
     "id": 34,
-    "name": "Slides",
+    "name": "PPT Design",
     "icon": "slide",
     "mode": "design",
     "plugins": [
@@ -464,6 +459,63 @@
         "Help me design an interactive prototype for a task management tool, including switching between board view and list view, as well as task drag-and-drop reordering.",
         "Design an interactive prototype for an online collaborative document, focusing on multi-user real-time editing cursors, comments/annotations, and version history rollback.",
         "Design an interactive prototype for a data visualization large-screen display, supporting time-range filtering, chart drill-down, and full-screen display mode switching."
+    ],
+    "target": "all"
+},
+  {
+    "id": 36,
+    "name": "Brand Design",
+    "icon": "mouse",
+    "mode": "design",
+    "plugins": [
+        {
+            "id": 0,
+            "name": "ardot-design-generator",
+            "marketplaceName": "cb_teams_marketplace"
+        }
+    ],
+    "prompts": [
+        "Design a tech-style brand Logo with deep blue as the primary color, suitable for an AI product. It should be simple and recognizable, and also provide standard color values and usage guidelines.",
+        "Design a complete visual identity system for my coffee brand, including Logo, color palette, typography guidelines, and business card style, with a warm and artistic style.",
+        "Referencing the design styles of Apple and Stripe, design the brand identity for my SaaS product, including the main Logo, icon variations, and brand color palette."
+    ],
+    "target": "all"
+  },
+  {
+    "id": 37,
+    "name": "Icons & Illustrations",
+    "icon": "mouse",
+    "mode": "design",
+    "plugins": [
+        {
+            "id": 0,
+            "name": "ardot-design-generator",
+            "marketplaceName": "cb_teams_marketplace"
+        }
+    ],
+    "prompts": [
+        "Help me design a set of 24 linear-style general-purpose icons suitable for a backend management system, covering common scenarios such as Home, Users, Settings, and Data.",
+        "Design a set of cute-style illustrated icons for a children's education App, covering 12 scenes across the themes of reading, math, music, and science.",
+        "Design a set of flat-style financial icons covering 16 scenarios such as payment, billing, wallet, transfer, and wealth management, with a unified color scheme."
+    ],
+    "target": "all"
+  },
+  {
+    "id": 38,
+    "name": "Visual Posters",
+    "icon": "mouse",
+    "mode": "design",
+    "plugins": [
+        {
+            "id": 0,
+            "name": "ardot-design-generator",
+            "marketplaceName": "cb_teams_marketplace"
+        }
+    ],
+    "prompts": [
+        "Help me design a promotional poster for a product launch event with the theme of AI innovation, size 1080x1920, highlighting the launch date and product highlights.",
+        "Design a set of e-commerce Banners for the Double 11 sales event, 3 banners in different sizes with a unified style, emphasizing discount information and a limited-time flash sale atmosphere.",
+        "Design an event poster for a tech summit, highlighting the headshots of three speakers, the event time and location, and the registration QR code."
     ],
     "target": "all"
   }

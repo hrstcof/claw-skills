@@ -1,0 +1,144 @@
+# WorkBuddy 配置迁移清单
+
+> 当你在新电脑上重装 WorkBuddy 后，按此清单恢复配置。
+> 目标：将 `~/.workbuddy/` 目录克隆/恢复到新电脑的同一位置。
+
+---
+
+## ✅ 必须迁移（核心配置）
+
+这些是必须恢复的内容，没有它们 WorkBuddy 就是"出厂状态"。
+
+| 文件/目录 | 说明 | 敏感度 |
+|-----------|------|--------|
+| `IDENTITY.md` | 身份配置（名字、Emoji、行事风格） | 无 |
+| `SOUL.md` | 灵魂配置（核心原则、沟通风格） | 无 |
+| `USER.md` | 用户档案（工作背景、工具偏好、兴趣爱好） | 低 |
+| `settings.json` | 应用设置 | 无 |
+| `mcp.json` / `.mcp.json` | MCP 服务器配置 | 中 |
+| `skills/` | 所有自定义 skills（你安装的 kdocs、腾讯ima 等） | 无 |
+| `skills-marketplace/` | skills 市场元数据 | 无 |
+| `workspace-state.json` | 工作区状态 | 无 |
+| `user-state.json` | 用户状态 | 无 |
+| `argv.json` | 启动参数 | 无 |
+
+**迁移方式：**
+```bash
+git clone https://gitee.com/hrstcof/claw-skills.git ~/.workbuddy
+```
+
+---
+
+## ⚠️ 可选迁移（看个人需求）
+
+这些可以迁移，但大多数情况下不迁移也没关系，新电脑重新配置也不费事。
+
+### 数据类（会话/任务/记忆）
+
+| 文件/目录 | 说明 | 建议 |
+|-----------|------|------|
+| `sessions/` | 会话历史（聊天记录） | ✅ 迁移，保留对话上下文 |
+| `memory/` | 工作记忆（每日记录、MEMORY.md） | ✅ 迁移，历史上下文 |
+| `memery/` | 另一个记忆存储 | ✅ 迁移 |
+| `tasks/` | 任务管理记录 | ✅ 迁移 |
+| `plans/` | 计划文件 | ✅ 迁移 |
+| `teams/` | 团队协作数据 | ⚠️ 按需 |
+| `traces/` | 追踪日志 | ❌ 不迁移，太大且价值低 |
+
+### 工作内容类
+
+| 文件/目录 | 说明 | 建议 |
+|-----------|------|------|
+| `projects/` | 工作空间目录 | ✅ 迁移（包含你的项目） |
+| `artifact-index/` | 产物索引 | ⚠️ 可选 |
+| `blobs/` | 产物 blob 数据 | ⚠️ 可选 |
+| `file-history/` | 文件操作历史 | ❌ 不迁移 |
+
+### 工具配置类
+
+| 文件/目录 | 说明 | 建议 |
+|-----------|------|------|
+| `connectors/` | 连接器配置（腾讯乐享、QQ邮箱等） | ⚠️ 单独迁移（见下方） |
+| `connectors-marketplace/` | 连接器市场元数据 | ✅ 迁移 |
+| `plugins/` | 已安装插件 | ✅ 迁移 |
+| `plugin` marketplace `known_marketplaces.json` | 插件市场数据 | ✅ 迁移 |
+
+### 其他
+
+| 文件/目录 | 说明 | 建议 |
+|-----------|------|------|
+| `workbuddy.db` | SQLite 数据库（自动化任务、schedules） | ⚠️ 可选 |
+| `inspiration/` | 灵感数据 | ❌ 不迁移 |
+| `local_storage/` | 本地存储 | ❌ 不迁移 |
+| `binaries/` | 内置二进制文件 | ❌ 不迁移（新安装会自带） |
+| `logs/` | 日志文件 | ❌ 不迁移 |
+| `shell-snapshots/` | Shell 快照 | ❌ 不迁移 |
+| `.migration-history/` | 迁移历史 | ✅ 迁移 |
+
+---
+
+## ❌ 禁止迁移
+
+以下内容包含机器-specific（机器相关）或敏感信息，**禁止放入云端**：
+
+| 文件/目录 | 原因 |
+|-----------|------|
+| `app/` | 浏览器会话数据，包含 Cookies、认证 Token、Local Storage |
+| `app/session/Network/Cookies` | **高危**：登录凭证、Session Token |
+| `app/session/Network/Trust Tokens` | **高危**：认证令牌 |
+| `connectors/*/.credentials.json` | **极高危**：连接器账号密码/Token |
+| `workbuddy.db-wal` | 临时 WAL 文件，机器相关 |
+| `workbuddy.db-shm` | 临时共享内存文件，机器相关 |
+
+---
+
+## ⚠️ 连接器迁移注意事项
+
+`connectors/` 目录包含两类子目录：
+
+```
+connectors/
+├── default/          # 系统默认配置 ✅ 可迁移
+└── <uuid>/
+    └── .credentials.json   # ⚠️ 敏感凭证，单独处理
+```
+
+**正确做法：**
+1. 先迁移 `connectors/` 结构（`mcp.json`、`connector-states.json`）
+2. `.credentials.json` **不要上传 Gitee**，在新电脑上重新授权连接器
+3. 或者用密码管理器单独存储 `.credentials.json` 的内容
+
+---
+
+## 迁移脚本（推荐方式）
+
+在新电脑上执行：
+
+```bash
+# 1. 安装 WorkBuddy
+
+# 2. 克隆你的配置仓库
+git clone https://gitee.com/hrstcof/claw-skills.git ~/.workbuddy
+
+# 3. 进入目录并检查
+cd ~/.workbuddy
+git status
+
+# 4. 恢复后重启 WorkBuddy
+```
+
+---
+
+## 验证清单
+
+恢复后检查以下内容是否正常：
+
+- [ ] `IDENTITY.md`、`SOUL.md`、`USER.md` 正确加载
+- [ ] Skills 列表完整（kdocs、腾讯ima、金山文档等）
+- [ ] 连接器需要重新授权（不要复用旧 Token）
+- [ ] `memory/` 历史记忆正常读取
+- [ ] 工作空间 `projects/` 内容完整
+
+---
+
+_最后更新：2026-04-29_

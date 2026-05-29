@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "lastUpdated": 1778466454403,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-09-task-16/video_download/%E4%B8%8D%E6%98%AF%EF%BC%8C%E3%80%8A%E5%AF%92%E6%88%981994%E3%80%8B%E8%BF%9E%E8%BF%99%E4%B9%9F%E6%95%A2%E6%8B%8D%EF%BC%9F%E5%BF%AB%E6%9D%A5%E6%9F%A5%E6%94%B6%E8%A7%82%E5%BD%B1%E5%89%8D%E7%9A%84%E5%BF%85%E5%A4%87%E5%8A%9F%E8%AF%BE%7E.mp3",
+      "name": "不是，《寒战1994》连这也敢拍？快来查收观影前的必备功课~.mp3",
+      "title": "不是，《寒战1994》连这也敢拍？快来查收观影前的必备功课~.mp3",
+      "mimeType": "audio/mpeg",
+      "contentType": "audio",
+      "size": 262144,
+      "createdAt": 1778308403054,
+      "updatedAt": 1778308403268
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-09-task-16/video_download/%E5%86%85%E5%AE%B9%E6%80%BB%E7%BB%93_%E5%AF%92%E6%88%981994%E8%A7%82%E5%BD%B1%E5%89%8D%E5%BF%85%E5%A4%87%E5%8A%9F%E8%AF%BE.md",
+      "name": "内容总结_寒战1994观影前必备功课.md",
+      "title": "内容总结_寒战1994观影前必备功课.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 10198,
+      "createdAt": 1778308562672,
+      "updatedAt": 1778308562673
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-09-task-16/video_download/%E4%B8%8D%E6%98%AF%EF%BC%8C%E3%80%8A%E5%AF%92%E6%88%981994%E3%80%8B%E8%BF%9E%E8%BF%99%E4%B9%9F%E6%95%A2%E6%8B%8D%EF%BC%9F%E5%BF%AB%E6%9D%A5%E6%9F%A5%E6%94%B6%E8%A7%82%E5%BD%B1%E5%89%8D%E7%9A%84%E5%BF%85%E5%A4%87%E5%8A%9F%E8%AF%BE%7E_v2.mp3",
+      "name": "不是，《寒战1994》连这也敢拍？快来查收观影前的必备功课~_v2.mp3",
+      "title": "不是，《寒战1994》连这也敢拍？快来查收观影前的必备功课~_v2.mp3",
+      "mimeType": "audio/mpeg",
+      "contentType": "audio",
+      "size": 262144,
+      "createdAt": 1778309398380,
+      "updatedAt": 1778309398564
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-09-task-16/video_download/%E5%AF%92%E6%88%981994%E9%9A%90%E5%96%BB%E5%85%A8%E6%8B%86%E8%A7%A3.mp3",
+      "name": "寒战1994隐喻全拆解.mp3",
+      "title": "寒战1994隐喻全拆解.mp3",
+      "mimeType": "audio/mpeg",
+      "contentType": "audio",
+      "size": 262144,
+      "createdAt": 1778310526648,
+      "updatedAt": 1778310526820
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-09-task-16/video_download/%E5%86%85%E5%AE%B9%E6%80%BB%E7%BB%93_%E5%AF%92%E6%88%981994%E9%9A%90%E5%96%BB%E5%85%A8%E6%8B%86%E8%A7%A3.md",
+      "name": "内容总结_寒战1994隐喻全拆解.md",
+      "title": "内容总结_寒战1994隐喻全拆解.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 19140,
+      "createdAt": 1778310737035,
+      "updatedAt": 1778310737039
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///887b3632-cd28-4050-ba58-78ff16ce7596/tasks/887b3632-cd28-4050-ba58-78ff16ce7596",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "下载B站视频字幕和音频",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "撰写视频内容详细总结",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

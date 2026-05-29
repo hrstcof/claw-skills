@@ -1,0 +1,9 @@
+{
+  "subject": "下载、解压并安装 kdocs skill",
+  "description": "从 https://wpsai.wpscdn.cn/skillhub/pro/v2.5.6/kdocs.zip 下载 zip 包，解压后安装为 skill，然后运行认证命令。",
+  "activeForm": "下载并安装 kdocs skill",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1780019672415,
+  "updatedAt": 1780019818036
+}

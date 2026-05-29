@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+超保守去AI化处理脚本
+只进行最安全的处理：
+1. 移除过度使用的破折号（直接移除，不替换为逗号）
+2. 替换最明显的AI特征词汇（每个词只替换一次）
+3. 绝对保持文档结构、表格、图表不变
+"""
+
+from docx import Document
+
+def safe_em_dash_removal(text):
+    """安全移除破折号 - 直接移除，不替换为逗号"""
+    if not text:
+        return text
+    
+    # 统计破折号数量
+    em_dash_count = text.count('—')
+    
+    # 如果破折号使用过度（超过2个），直接全部移除
+    if em_dash_count > 2:
+        text = text.replace('—', '')
+        
+        # 清理可能产生的多余标点
+        # 将多个逗号合并为一个
+        while '，，' in text:
+            text = text.replace('，，', '，')
+        # 将逗号+句号合并为句号
+        text = text.replace('，。', '。')
+        # 将句号+逗号合并为句号
+        text = text.replace('。，', '。')
+    
+    return text
+
+def safe_ai_vocab_replacement(text):
+    """安全替换AI特征词汇 - 只替换最明显的"""
+    if not text:
+        return text
+    
+    # 最保守的替换映射（只替换最不自然的）
+    safe_replacements = {
+        '旨在': '为了',
+        '确保': '保证',
+        '此外': '另外',
+    }
+    
+    # 每个词只替换一次，避免过度替换
+    for ai_word, natural_word in safe_replacements.items():
+        if ai_word in text:
+            # 只替换第一次出现
+            text = text.replace(ai_word, natural_word, 1)
+    
+    return text
+
+def process_paragraph_safely(paragraph):
+    """安全处理段落 - 只修改文本内容，完全保持格式"""
+    if not paragraph.text.strip():
+        return False
+    
+    original_text = paragraph.text
+    
+    # 应用安全处理
+    processed_text = safe_em_dash_removal(original_text)
+    processed_text = safe_ai_vocab_replacement(processed_text)
+    
+    # 如果文本有变化
+    if processed_text != original_text:
+        # 方法：直接设置整个段落的文本
+        # 保持段落的基本格式
+        paragraph.text = processed_text
+        return True
+    
+    return False
+
+def process_table_safely(table):
+    """安全处理表格 - 只处理文本内容"""
+    modified = False
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                if process_paragraph_safely(paragraph):
+                    modified = True
+    return modified
+
+def process_document_safely(input_path, output_path):
+    """安全处理单个文档"""
+    print(f'正在处理: {input_path}')
+    
+    # 打开文档
+    doc = Document(input_path)
+    
+    modified_count = 0
+    
+    # 处理所有段落
+    for paragraph in doc.paragraphs:
+        if process_paragraph_safely(paragraph):
+            modified_count += 1
+    
+    # 处理所有表格
+    for table in doc.tables:
+        process_table_safely(table)
+    
+    # 保存文档
+    doc.save(output_path)
+    print(f'✓ 已保存至: {output_path}')
+    print(f'  修改段落数: {modified_count}')
+    print(f'  总段落数: {len(doc.paragraphs)}')
+    print(f'  表格数: {len(doc.tables)}')
+
+def main():
+    """主函数"""
+    # 定义输入输出文件
+    files = [
+        (
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（加强版）.docx',
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（超保守去AI化版）.docx'
+        ),
+        (
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（加强版）.docx',
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（超保守去AI化版）.docx'
+        )
+    ]
+    
+    # 处理每个文件
+    for input_path, output_path in files:
+        try:
+            process_document_safely(input_path, output_path)
+        except Exception as e:
+            print(f'处理 {input_path} 时出错: {e}')
+            import traceback
+            traceback.print_exc()
+
+if __name__ == '__main__':
+    main()

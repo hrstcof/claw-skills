@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "lastUpdated": 1779072750151,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/quark-upload/README.md",
+      "name": "README.md",
+      "title": "README.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 3126,
+      "createdAt": 1778831378088,
+      "updatedAt": 1778831378090
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///0eb8bb8e-f18a-4f35-bbc3-20b9d7d25962/tasks/0eb8bb8e-f18a-4f35-bbc3-20b9d7d25962",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "安装 quarkpan 库",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "创建夸克上传脚本",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "创建 WorkBuddy 自动化任务",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/quark-mcp/GET_COOKIE.md",
+      "name": "GET_COOKIE.md",
+      "title": "GET_COOKIE.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1515,
+      "createdAt": 1778835053143,
+      "updatedAt": 1778835053148
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/quark-mcp/README.md",
+      "name": "README.md",
+      "title": "README.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2369,
+      "createdAt": 1778835070761,
+      "updatedAt": 1778835070762
+    }
+  ]
+}

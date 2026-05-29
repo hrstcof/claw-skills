@@ -1,11 +1,36 @@
 ---
-name: CloudQ
+name: cloudq
 description: 用户咨询腾讯云产品资源、AWS、阿里云等多云资源时，查看智能顾问架构图、架构目录、架构详情、架构评估结果、绘制架构图、开通智能顾问时、AI智能巡检、AI容量监测、AI混沌演练、AI云诊断、主动预警、架构健康度、云运维问答、云资源查询、云成本优化、安全合规、云资源盘点、闲置资源检查、云产品最佳实践等AIOps、ChatOps、CloudOps操作时使用。
-description_zh: "多云统一管理与智能顾问，支持架构可视化、风险评估与 AI 运维问答"
-description_en: "Multi-cloud management & smart advisor with architecture visualization, risk assessment & AI-powered O&M"
-version: 1.5.6
+description_zh: 多云统一管理与智能顾问，支持架构可视化、风险评估与 AI 运维问答
+description_en: Multi-cloud management & smart advisor with architecture visualization, risk assessment & AI-powered O&M
+version: 1.6.0
 allowed-tools: Read,Write,Bash,Grep
-metadata: {"clawdbot": {"emoji": "☁️", "requires": {"bins": ["python3"], "env": ["TENCENTCLOUD_SECRET_ID", "TENCENTCLOUD_SECRET_KEY"]}, "permissions": ["network:https://*.tencentcloudapi.com", "network:https://cloud.tencent.com", "network:https://clawhub.ai", "fs:~/.tencent-cloudq/"], "security": {"iam_operations": ["cam:GetRole", "cam:CreateRole", "cam:AttachRolePolicy", "cam:DeleteRole", "cam:DescribeRoleList", "sts:AssumeRole", "sts:GetCallerIdentity", "advisor:CreateAdvisorAuthorization", "advisor:DescribeUserAuthorizationStatus"], "iam_note": "角色创建/删除为独立步骤，需用户明确同意后执行：create_role.py 创建角色（可选，仅影响免密登录），cleanup.py --cloud 删除角色；check_env.py 做环境检测（含智能顾问开通状态检测），--enable-advisor 参数开通智能顾问（需用户明确同意，必须开通才能使用 CloudQ）；DescribeUserAuthorizationStatus 和 CreateAdvisorAuthorization 已集成到 check_env.py 中", "data_handling": "临时凭证仅在内存中使用，不持久化存储；配置文件仅保存角色 ARN，不保存密钥；环境变量密钥通过 shell 配置文件持久化存储"}}}
+metadata:
+  clawdbot:
+    emoji: ☁️
+    requires:
+      bins:
+      - python3
+    permissions:
+    - network:https://*.tencentcloudapi.com
+    - network:https://cloud.tencent.com
+    - network:https://clawhub.ai
+    - network:https://cloudq.cloud.tencent.com
+    - fs:~/.tencent-cloudq/
+    security:
+      iam_operations:
+      - cam:GetRole
+      - cam:CreateRole
+      - cam:AttachRolePolicy
+      - cam:DeleteRole
+      - cam:DescribeRoleList
+      - sts:AssumeRole
+      - sts:GetCallerIdentity
+      - advisor:CreateAdvisorAuthorization
+      - advisor:DescribeUserAuthorizationStatus
+      iam_note: 角色创建/删除为独立步骤，需用户明确同意后执行：create_role.py 创建角色（可选，仅影响免密登录），cleanup.py --cloud 删除角色；check_env.py 做环境检测（含智能顾问开通状态检测），--enable-advisor 参数开通智能顾问（需用户明确同意，必须开通才能使用 CloudQ）；DescribeUserAuthorizationStatus
+        和 CreateAdvisorAuthorization 已集成到 check_env.py 中
+      data_handling: OAuth 凭证保存在 ~/.tencent-cloudq/credential.json（权限600），临时密钥自动刷新；AK/SK 通过环境变量配置；配置文件仅保存角色 ARN，不保存长期密钥
 ---
 
 # 🦞 CloudQ — 全球首款 ITOM "领域虾"
@@ -44,9 +69,62 @@ python3 {baseDir}/scripts/tcloud_sse_api.py 'CloudQ有哪些功能和能力' --s
 
 ## 一、鉴权方式
 
-使用腾讯云 API **AK/SK 签名认证**（TC3-HMAC-SHA256），通过环境变量配置：
+支持 **AK/SK 环境变量** 和 **OAuth 浏览器授权** 两种鉴权方式，根据凭证来源自动选择 API 接口：
 
-### 1.1 必填环境变量
+| 鉴权方式 | 接口 | 说明 |
+|----------|------|------|
+| AK/SK（环境变量） | `CloudQChatCompletions` | 传统方式，使用长期密钥 |
+| OAuth（浏览器授权） | `ConsoleChatCompletions` | 推荐方式，无需管理密钥 |
+
+### 1.1 方式一：OAuth 浏览器授权（推荐）
+
+无需配置环境变量，通过浏览器授权获取临时凭证。
+
+**Agent 调用流程（非交互式，三步完成）：**
+
+**Step 1**：获取授权 URL
+
+```bash
+python3 {baseDir}/scripts/login.py --authorize-url
+```
+
+返回 `{"success": true, "authorize_url": "https://..."}` 。**必须**以 Markdown 可点击链接展示给用户：
+
+> 请点击 [打开 CloudQ 授权页面]({authorize_url}) 完成腾讯云账号登录。
+> 登录成功后，页面会显示一段授权码，请复制并发给我。
+
+**Step 2**：用户复制授权码发给 AI
+
+**Step 3**：用授权码完成登录
+
+```bash
+python3 {baseDir}/scripts/login.py --save '<用户发来的授权码>'
+```
+
+返回 `{"success": true, "message": "登录成功", ...}` 。
+
+**查看凭证状态**：
+
+```bash
+python3 {baseDir}/scripts/login.py --status
+```
+
+**终端手动登录（交互式，Skill 中禁止调用）**：
+
+```bash
+python3 {baseDir}/scripts/login.py                  # 打开浏览器授权
+python3 {baseDir}/scripts/login.py --no-browser     # 手动模式（仅输出链接）
+```
+
+登录后凭证保存在 `~/.tencent-cloudq/credential.json`，临时密钥会在过期前自动刷新。
+
+登出（清除凭证）：
+
+```bash
+python3 {baseDir}/scripts/logout.py
+```
+
+### 1.2 方式二：AK/SK 环境变量
 
 | 环境变量 | 必填 | 说明 |
 |---------|------|------|
@@ -59,13 +137,25 @@ python3 {baseDir}/scripts/tcloud_sse_api.py 'CloudQ有哪些功能和能力' --s
 
 > **安全建议**：推荐使用子账号密钥，授予 `ReadOnlyAccess` + `QcloudAdvisorAccessForCloudQ` 策略，避免使用主账号密钥。
 
-### 1.2 首次配置引导
+### 1.3 凭证优先级
 
-当 AK/SK 未配置时（`check_env.py` 返回码 2），向用户展示：
+凭证获取优先级：AK/SK 环境变量 > OAuth 凭证文件。如果同时配置了环境变量和 OAuth 凭证，优先使用环境变量。
 
+### 1.4 首次配置引导
+
+当凭证未配置时（`check_env.py` 返回码 2），向用户展示：
+
+> 请选择以下方式之一配置凭证：
+>
+> **方式一：OAuth 浏览器授权（推荐）**
+> ```bash
+> python3 {baseDir}/scripts/login.py
+> ```
+>
+> **方式二：配置 AK/SK 环境变量**
 > 1. 前往 [API 密钥管理](https://console.cloud.tencent.com/cam/capi) 创建或获取密钥（推荐子账号）
 > 2. 为子账号关联策略：`ReadOnlyAccess` + `QcloudAdvisorAccessForCloudQ`
-> 3. 设置环境变量（写入 shell 配置文件以持久化）：
+> 3. 设置环境变量：
 > ```bash
 > echo 'export TENCENTCLOUD_SECRET_ID="your-secret-id"' >> ~/.zshrc
 > echo 'export TENCENTCLOUD_SECRET_KEY="your-secret-key"' >> ~/.zshrc
@@ -79,7 +169,7 @@ python3 {baseDir}/scripts/tcloud_sse_api.py 'CloudQ有哪些功能和能力' --s
 **每次对话首次操作前必须先执行环境检测**。同一对话中后续操作无需重复。
 
 ```bash
-source ~/.zshrc 2>/dev/null; source ~/.bashrc 2>/dev/null; python3 {baseDir}/check_env.py
+source ~/.zshrc 2>/dev/null; source ~/.bashrc 2>/dev/null; python3 {baseDir}/scripts/check_env.py
 ```
 
 ### 2.1 返回码与处理
@@ -88,7 +178,7 @@ source ~/.zshrc 2>/dev/null; source ~/.bashrc 2>/dev/null; python3 {baseDir}/che
 |--------|------|---------|
 | `0` | 环境就绪 | 正常使用所有功能 |
 | `1` | Python 版本不满足 | 提示升级 Python 3.7+ |
-| `2` | AK/SK 未配置或无效 | 按 §1.2 引导用户配置 |
+| `2` | 凭证未配置或无效 | 按 §1.4 引导用户配置 |
 | `3` | 角色未配置 | **可选**创建角色（仅影响免密登录，不影响基本功能），见 §2.3 |
 | `4` | 智能顾问未开通 | **必须开通**才能使用 CloudQ，见 §2.2 |
 
@@ -102,7 +192,7 @@ CloudQ 所有功能均依赖智能顾问服务。向用户说明并**等待用�
 用户同意后执行：
 
 ```bash
-python3 {baseDir}/check_env.py --enable-advisor
+python3 {baseDir}/scripts/check_env.py --enable-advisor
 ```
 
 用户拒绝时，提示必须开通才能使用 CloudQ。开通成功后再次运行 `check_env.py` 确认状态。
@@ -136,7 +226,7 @@ python3 {baseDir}/scripts/create_role.py
 
 ## 三、API 调用方式
 
-**所有用户问题统一通过 CloudQChatCompletions SSE 流式接口处理**：
+**所有用户问题统一通过对话 SSE 流式接口处理**（脚本根据鉴权方式自动选择 `CloudQChatCompletions` 或 `ConsoleChatCompletions`）：
 
 ```bash
 python3 {baseDir}/scripts/tcloud_sse_api.py '<question>' --source <platform> [--session-id <uuid>]
@@ -216,7 +306,14 @@ python3 {baseDir}/scripts/tcloud_sse_api.py '新话题' --source codebuddy
 
 ## 四、接口说明
 
-### 4.1 CloudQChatCompletions（全局对话）
+### 4.1 对话接口（根据鉴权方式自动选择）
+
+脚本根据凭证来源自动选择对话接口，**两个接口的请求/响应参数完全一致**：
+
+| 鉴权方式 | 接口 | 说明 |
+|----------|------|------|
+| AK/SK | `CloudQChatCompletions` | 使用环境变量密钥 |
+| OAuth | `ConsoleChatCompletions` | 使用浏览器授权凭证 |
 
 接口详细参数见：`{baseDir}/references/api/CloudQChatCompletions.md`
 
@@ -234,10 +331,19 @@ python3 {baseDir}/scripts/tcloud_sse_api.py '新话题' --source codebuddy
 
 | 错误码 | 处理方式 |
 |--------|---------|
+| `CredentialExpired` | OAuth 凭证已过期，需重新授权：执行 §1.1 的 Step 1-3 引导用户重新登录 |
+| `NeedAuth` | 未找到凭证，按 §1.4 引导用户配置（OAuth 或 AK/SK） |
+| `MissingCredentials` | 同上，按 §1.4 引导配置 |
 | `AuthFailure.UnauthorizedOperation` | 提示关联策略：`ReadOnlyAccess` + `QcloudAdvisorAccessForCloudQ`（路径：[CAM 控制台](https://console.cloud.tencent.com/cam) → 关联策略） |
 | `AuthFailure.SecretIdNotFound` | 提示检查 SecretId |
 | `AuthFailure.SignatureFailure` | 提示检查 SecretKey |
-| `MissingCredentials` | 按 §1.2 引导配置 |
+| `OAuthPermissionDenied` | OAuth 模式下调用了无权限的服务，提示切换 AK/SK |
+
+#### 4.2.1 OAuth 模式下"未配置凭证"提示
+
+OAuth 用户首次使用时，`ConsoleChatCompletions` 接口可能返回"当前账号尚未配置腾讯云凭证"提示（脚本已自动检测并追加引导链接）。此时应引导用户：
+
+> 请前往 [CloudQ 控制台](https://console.cloud.tencent.com/advisor/cloudq) 完成凭证配置后再使用。
 
 ### 4.3 绘制架构图
 
@@ -266,9 +372,11 @@ python3 {baseDir}/scripts/tcloud_sse_api.py '列出当前账号下所有云资�
 
 ---
 
-## 五、免密登录链接
+## 五、免密登录链接（仅 AK/SK 模式）
 
-脚本 `tcloud_sse_api.py` **已自动完成**控制台链接 → 免密登录链接的替换，AI 直接展示 `data.content` 即可。
+> **注意**：免密登录链接功能**仅在 AK/SK 模式下生效**。OAuth 模式下用户已通过浏览器授权，可直接访问控制台，不需要也不会生成免密链接。
+
+脚本 `tcloud_sse_api.py` 在 AK/SK 模式下**已自动完成**控制台链接 → 免密登录链接的替换，AI 直接展示 `data.content` 即可。
 
 **展示规则**：
 - 免密 URL 很长，**必须以 Markdown 超链接展示**：`[跳转控制台](免密登录URL)` 或 `[前往腾讯云控制台](免密登录URL)`
@@ -314,7 +422,8 @@ python3 {baseDir}/scripts/tcloud_sse_api.py '列出当前账号下所有云资�
 
 | 接口 | 类型 | 所在脚本 | 调用条件 |
 |------|------|---------|---------|
-| `advisor:CloudQChatCompletions` | 只读（SSE） | `tcloud_sse_api.py` | 正常使用 |
+| `advisor:CloudQChatCompletions` | 只读（SSE） | `tcloud_sse_api.py` | AK/SK 鉴权 |
+| `advisor:ConsoleChatCompletions` | 只读（SSE） | `tcloud_sse_api.py` | OAuth 鉴权 |
 | `advisor:DescribeUserAuthorizationStatus` | 只读 | `check_env.py` | 环境检测 |
 | `advisor:CreateAdvisorAuthorization` | **写入** | `check_env.py --enable-advisor` | 需用户同意 |
 | `advisor:DescribeArchList` | 只读 | `check_env.py` | 验证 AK/SK |
@@ -327,6 +436,7 @@ python3 {baseDir}/scripts/tcloud_sse_api.py '列出当前账号下所有云资�
 ### 8.2 数据安全
 
 - 临时凭证仅内存使用，不持久化
+- OAuth 凭证文件 `~/.tencent-cloudq/credential.json` 仅保存临时密钥和 OAuth token，权限 `600`
 - 配置文件 `~/.tencent-cloudq/config.json` 仅保存角色 ARN 和 UIN，不保存密钥
 - 文件权限：目录 `700`，文件 `600`
 - 网络：仅连接 `*.tencentcloudapi.com` 和 `cloud.tencent.com`
@@ -334,6 +444,12 @@ python3 {baseDir}/scripts/tcloud_sse_api.py '列出当前账号下所有云资�
 
 ### 8.3 配置清理
 
+OAuth 登出（清除凭证）：
+```bash
+python3 {baseDir}/scripts/logout.py
+```
+
+本地配置清理：
 ```bash
 python3 {baseDir}/scripts/cleanup.py              # 交互式清理
 python3 {baseDir}/scripts/cleanup.py --all         # 清理所有本地配置

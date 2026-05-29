@@ -1,0 +1,14 @@
+{
+  "subject": "解读全部8份市长质量奖资料",
+  "description": "读取并分析用户提供的8份文件（6个PDF + 1个DOC + 1个PDF通知），提取关键信息用于撰写企业奖和个人奖申报指导",
+  "activeForm": "解读市长质量奖申报资料中",
+  "status": "in_progress",
+  "id": "1",
+  "createdAt": 1779172859893,
+  "updatedAt": 1779175118389,
+  "metadata": {
+    "cancelled": true,
+    "cancelReason": "cancelled",
+    "cancelledAt": 1779175118384
+  }
+}

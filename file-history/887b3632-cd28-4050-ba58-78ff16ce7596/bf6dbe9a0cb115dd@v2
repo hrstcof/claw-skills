@@ -1,0 +1,14 @@
+# 2026-05-09 工作日志
+
+## B站视频下载与内容总结
+
+- **任务**：下载 B站视频 https://b23.tv/1k2kJSL 的字幕和音频，并生成详细内容总结
+- **视频**：《不是，《寒战1994》连这也敢拍？快来查收观影前的必备功课~》，UP主光影食堂
+- **工具**：yt-dlp（已安装于 C:\Users\hrstc\.local\bin\yt-dlp）
+- **产出文件**（路径：C:\Users\hrstc\WorkBuddy\2026-05-09-task-16\video_download\）：
+  - `.mp3`：约44.6MB 音频
+  - `.danmaku.xml`：3063条弹幕（B站正片字幕需登录才能下载，以弹幕代替）
+  - `.description`：视频描述文本
+  - `.info.json`：完整元数据
+  - `内容总结_寒战1994观影前必备功课.md`：详细总结
+- **注意**：B站字幕下载需要登录（--cookies-from-browser 或 --cookies），未登录只能下载弹幕（danmaku.xml）

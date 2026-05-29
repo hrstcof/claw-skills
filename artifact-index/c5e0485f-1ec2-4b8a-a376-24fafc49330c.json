@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "lastUpdated": 1780033434528,
+  "artifacts": [
+    {
+      "type": "tasks",
+      "uri": "agent:///c5e0485f-1ec2-4b8a-a376-24fafc49330c/tasks/c5e0485f-1ec2-4b8a-a376-24fafc49330c",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "下载、解压并安装 kdocs skill",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

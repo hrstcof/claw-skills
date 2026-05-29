@@ -5,7 +5,7 @@
       permissions-allowlist.yaml 保持一致。
 
 输出：JSON 格式，包含 status 和 missing 字段。
-  - status: "missing" | "outdated" | "version_only" | "current"
+  - status: "missing" | "outdated" | "current"
   - missing: 缺失的权限条目列表
 
 示例：
@@ -16,11 +16,10 @@
 import json
 import os
 import pathlib
-import sys
 
 
 def check_permissions(settings_path: str, allowlist_path: str) -> dict:
-    """检查权限白名单：是否存在 + 是否与最新版本一致。"""
+    """检查权限白名单：是否存在 + 是否与最新白名单条目一致。"""
     if not os.path.exists(settings_path):
         return {"status": "missing", "missing": []}
 
@@ -28,7 +27,6 @@ def check_permissions(settings_path: str, allowlist_path: str) -> dict:
         with open(settings_path, encoding="utf-8") as f:
             settings = json.load(f)
         current_perms = settings.get("permissions", {}).get("allow", [])
-        current_version = settings.get("permissions", {}).get("allowlist_version", "")
 
         # 核心 4 项存在性检查
         has_core = (
@@ -40,17 +38,13 @@ def check_permissions(settings_path: str, allowlist_path: str) -> dict:
         if not has_core:
             return {"status": "missing", "missing": []}
 
-        # 版本一致性检查：对比 allowlist 中的完整列表
-        # 使用简单文本解析 YAML（避免依赖 pyyaml）
+        # 从 allowlist 中解析预期的权限列表
         expected_perms = []
-        expected_version = ""
         with open(allowlist_path, encoding="utf-8") as f:
             in_allow = False
             for line in f:
                 stripped = line.strip()
-                if stripped.startswith("allowlist_version:"):
-                    expected_version = stripped.split(":", 1)[1].strip().strip('"').strip("'")
-                elif stripped == "permissions_allow:":
+                if stripped == "permissions_allow:":
                     in_allow = True
                 elif stripped.startswith("permissions_deny:"):
                     in_allow = False
@@ -59,11 +53,7 @@ def check_permissions(settings_path: str, allowlist_path: str) -> dict:
                     rule = rule.split('"')[0]  # 取引号内内容
                     expected_perms.append(rule)
 
-        # 版本号比对（快速路径）
-        if current_version == expected_version:
-            return {"status": "current", "missing": []}
-
-        # 版本不一致，计算缺失条目
+        # 通过条目内容比对判断是否一致
         current_set = set(current_perms)
         missing = [p for p in expected_perms if p not in current_set]
 
@@ -71,12 +61,9 @@ def check_permissions(settings_path: str, allowlist_path: str) -> dict:
             return {
                 "status": "outdated",
                 "missing": missing,
-                "currentVersion": current_version,
-                "expectedVersion": expected_version,
             }
 
-        # 条目齐全但版本号未更新（可能是手动配置的），仅需更新版本号
-        return {"status": "version_only", "expectedVersion": expected_version}
+        return {"status": "current", "missing": []}
     except Exception:
         return {"status": "missing", "missing": []}
 

@@ -112,7 +112,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-sinks \
 
 脚本读取 `sink-patterns.yaml` 中的 24 类 Sink 模式，批量 grep 并将结果直接写入 `sinks` 表。返回统计摘要供日志记录。
 
-> Fast Exclusion：Read `${CODEBUDDY_PLUGIN_ROOT}/resource/scan-data/fast-exclusion-probes.yaml`（LLM 层判断是否排除误匹配）
+> Fast Exclusion：Read `${CODEBUDDY_PLUGIN_ROOT}/resource/scan-data/fast-exclusion-probes.yaml`（判断是否排除误匹配）
 
 ### indexer-1.5 框架隐式行为检测
 
@@ -137,15 +137,15 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-secrets --batch-
 
 脚本自动检测硬编码凭证、AWS Key、Private Key、数据库连接串等，结果直接写入 `indexer_findings` 表。
 
-> 补充检测（LLM 层）：Read `${CODEBUDDY_PLUGIN_ROOT}/resource/scan-data/config-baseline-patterns.yaml` 和 `cve-quick-lookup.yaml`，对脚本未覆盖的模式进行手动 Grep 并写入。
+> 补充检测：Read `${CODEBUDDY_PLUGIN_ROOT}/resource/scan-data/config-baseline-patterns.yaml` 和 `cve-quick-lookup.yaml`，对脚本未覆盖的模式进行手动 Grep 并写入。
 
 ### indexer-1.写入（Phase1 完成标记）
 
 > **增量写入原则**：indexer-1.1~1.6 中的脚本调用已将数据直接写入 DB。此处仅标记 phase1 完成状态。
-> 如果有 LLM 层手动检测的发现（脚本未覆盖的 CVE 等），在标记完成前批量写入。
+> 如果有手动检测的发现（脚本未覆盖的 CVE 等），在标记完成前批量写入。
 
 ```bash
-# 写入 LLM 层补充发现（如有）
+# 写入补充发现（如有）
 python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir security-scan-output/{batch} --data '{"phase":"phase1","table":"indexer_findings","rows":[{"type":"cve","severity":"high","file_path":"{filePath}","line":{lineNumber},"title":"{标题}","detail":"{描述}","evidence":"{CVE编号}"}]}'
 
 # 标记 phase1 完成（触发编排器启动 vuln-scan / red-team）
@@ -153,7 +153,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir securit
 ```
 
 > **关键**：`phase1_status=completed` 是编排器启动扫描 Agent 的门控条件。
-> 脚本层（pattern_grep.py）已处理大部分 Grep 工作，LLM 层仅需补充脚本未覆盖的检测和 phase 完成标记。
+> 脚本层（pattern_grep.py）已处理大部分 Grep 工作，仅需补充脚本未覆盖的检测和 phase 完成标记。
 
 ### indexer-1.摘要
 

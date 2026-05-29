@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "lastUpdated": 1780032725916,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96/%E8%8D%89%E7%A8%BF/%E5%AE%A1%E7%A8%BF%E6%8A%A5%E5%91%8A_%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%E5%8F%8C%E7%A8%BF.md",
+      "name": "审稿报告_龙鑫市长质量奖双稿.md",
+      "title": "审稿报告_龙鑫市长质量奖双稿.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 11707,
+      "createdAt": 1779244555975,
+      "updatedAt": 1779244555977
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///b289319c-c620-4434-b6c3-3aefee48ce32/tasks/b289319c-c620-4434-b6c3-3aefee48ce32",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "完成两份草稿的系统审稿",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

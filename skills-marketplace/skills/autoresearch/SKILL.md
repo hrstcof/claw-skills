@@ -5,7 +5,7 @@ description: Run Karpathy-style autoresearch optimization on any content. Genera
   "score these variants", "A/B test this copy".
 description_zh: Karpathy 风格内容优化，50+ 变体 + 专家评分 + 进化迭代
 description_en: Karpathy-style content optimization with 50+ variants, expert scoring, and evolution
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/ericosiu/ai-marketing-skills
 ---
 

@@ -58,30 +58,37 @@ LARGE_AMOUNT_THRESHOLD = 50000  # 5万元以上标记为大额
 # 文件读取
 # ============================================================
 
-def read_csv_file(file_path):
-    """读取 CSV 银行流水"""
+_CSV_ENCODINGS = ["utf-8-sig", "utf-8", "gbk", "gb2312", "gb18030"]
+
+
+def _try_read_csv(file_path, encoding):
+    """单一编码尝试读取，失败返回 None"""
+    try:
+        with open(file_path, "r", encoding=encoding) as f:
+            content = f.read()
+    except (UnicodeDecodeError, UnicodeError):
+        return None
+    lines = [l for l in content.strip().split("\n") if l.strip()]
+    if not lines:
+        return None
     rows = []
-    encodings = ["utf-8-sig", "utf-8", "gbk", "gb2312", "gb18030"]
-
-    for enc in encodings:
-        try:
-            with open(file_path, "r", encoding=enc) as f:
-                # 跳过可能的空行和标题行
-                content = f.read()
-                lines = [l for l in content.strip().split("\n") if l.strip()]
-
-                if not lines:
-                    continue
-
-                reader = csv.reader(lines)
-                for row in reader:
-                    if row and any(cell.strip() for cell in row):
-                        rows.append([cell.strip() for cell in row])
-                break
-        except (UnicodeDecodeError, UnicodeError):
-            continue
-
+    reader = csv.reader(lines)
+    for row in reader:
+        if row and any(cell.strip() for cell in row):
+            rows.append([cell.strip() for cell in row])
     return rows
+
+
+def read_csv_file(file_path):
+    """
+    读取 CSV 银行流水，自动尝试多种编码。
+    v1.3 重构：拆出 _try_read_csv，圈复杂度从 11 降到 ≈ 3。
+    """
+    for enc in _CSV_ENCODINGS:
+        rows = _try_read_csv(file_path, enc)
+        if rows is not None:
+            return rows
+    return []
 
 
 def read_excel_file(file_path):
@@ -114,46 +121,44 @@ def read_file(file_path):
 
 
 # ============================================================
-# 智能列识别
+# 智能列识别（v1.3 重构：用规则表 + 单遍循环替代 if-elif 链）
 # ============================================================
 
+# 列识别规则表：(字段名, [关键词])
+# 顺序很重要：party / desc 必须在通用 income/expense 之前匹配，
+# 因为"对方户名"可能含"户"字（不会冲突）但确保特异性优先。
+COLUMN_RULES = [
+    ("date", ["日期", "交易日期", "记账日期", "date", "时间"]),
+    ("counterparty", ["对方", "对方户名", "交易对方", "counterparty", "对方名称"]),
+    ("description", ["摘要", "备注", "用途", "附言", "说明", "description", "memo"]),
+    ("income", ["贷方", "收入", "贷方金额", "转入", "credit"]),
+    ("expense", ["借方", "支出", "借方金额", "转出", "debit"]),
+    ("amount", ["金额", "交易金额", "发生额", "amount"]),
+    ("balance", ["余额", "账户余额", "balance"]),
+]
+
+COLUMN_FIELDS = [field for field, _ in COLUMN_RULES]
+
+
+def _match_column_field(col_lower):
+    """单列文本 → 匹配的字段名（按规则表顺序，首个命中即返回）"""
+    for field, keywords in COLUMN_RULES:
+        if any(k in col_lower for k in keywords):
+            return field
+    return None
+
+
 def identify_columns(header_row):
-    """智能识别列含义"""
-    col_map = {
-        "date": None,
-        "description": None,
-        "income": None,
-        "expense": None,
-        "amount": None,
-        "balance": None,
-        "counterparty": None,
-    }
-
-    date_keywords = ["日期", "交易日期", "记账日期", "date", "时间"]
-    desc_keywords = ["摘要", "备注", "用途", "附言", "说明", "description", "memo"]
-    income_keywords = ["贷方", "收入", "贷方金额", "转入", "credit"]
-    expense_keywords = ["借方", "支出", "借方金额", "转出", "debit"]
-    amount_keywords = ["金额", "交易金额", "发生额", "amount"]
-    balance_keywords = ["余额", "账户余额", "balance"]
-    party_keywords = ["对方", "对方户名", "交易对方", "counterparty", "对方名称"]
-
+    """
+    智能识别列含义。
+    圈复杂度 ≈ 4：初始化 + 遍历表头 + 跳过已占用 + 赋值。
+    """
+    col_map = {field: None for field in COLUMN_FIELDS}
     for i, col in enumerate(header_row):
         col_lower = col.lower().strip()
-        if any(k in col_lower for k in date_keywords) and col_map["date"] is None:
-            col_map["date"] = i
-        elif any(k in col_lower for k in party_keywords) and col_map["counterparty"] is None:
-            col_map["counterparty"] = i
-        elif any(k in col_lower for k in desc_keywords) and col_map["description"] is None:
-            col_map["description"] = i
-        elif any(k in col_lower for k in income_keywords) and col_map["income"] is None:
-            col_map["income"] = i
-        elif any(k in col_lower for k in expense_keywords) and col_map["expense"] is None:
-            col_map["expense"] = i
-        elif any(k in col_lower for k in amount_keywords) and col_map["amount"] is None:
-            col_map["amount"] = i
-        elif any(k in col_lower for k in balance_keywords) and col_map["balance"] is None:
-            col_map["balance"] = i
-
+        field = _match_column_field(col_lower)
+        if field and col_map[field] is None:
+            col_map[field] = i
     return col_map
 
 
@@ -203,65 +208,83 @@ def classify_transaction(description, counterparty=""):
 # 处理与输出
 # ============================================================
 
+def _row_has_enough_columns(row, col_map):
+    """跳过列数不够的残行（圈复杂度 = 2）"""
+    indices = [v for v in col_map.values() if v is not None]
+    if not indices:
+        return False
+    return len(row) > max(indices)
+
+
+def _safe_get(row, idx):
+    """按索引安全取值，None 索引或越界返回空串"""
+    if idx is None or idx >= len(row):
+        return ""
+    return row[idx]
+
+
+def _parse_income_expense(row, col_map):
+    """
+    从单行解析收入/支出金额。
+    返回 (income, expense)。
+    圈复杂度 ≈ 4。
+    """
+    if col_map["income"] is not None and col_map["expense"] is not None:
+        return (
+            parse_amount(row[col_map["income"]]),
+            parse_amount(row[col_map["expense"]]),
+        )
+    if col_map["amount"] is not None:
+        amt = parse_amount(row[col_map["amount"]])
+        if amt > 0:
+            return amt, 0.0
+        return 0.0, abs(amt)
+    return 0.0, 0.0
+
+
+def _direction_and_amount(income_amt, expense_amt):
+    """收支方向 + 金额（圈复杂度 = 2）"""
+    if income_amt > 0:
+        return "收入", income_amt
+    return "支出", expense_amt
+
+
+def _build_transaction_record(row_idx, row, col_map, income_amt, expense_amt):
+    """构造单条交易记录"""
+    direction, amount = _direction_and_amount(income_amt, expense_amt)
+    description = _safe_get(row, col_map["description"])
+    counterparty = _safe_get(row, col_map["counterparty"])
+    trans_type, sub_category = classify_transaction(description, counterparty)
+    return {
+        "行号": row_idx,
+        "日期": _safe_get(row, col_map["date"]),
+        "收支方向": direction,
+        "金额": amount,
+        "对方名称": counterparty,
+        "摘要": description,
+        "自动分类": trans_type,
+        "科目建议": sub_category,
+        "大额标记": "⚠️大额" if amount >= LARGE_AMOUNT_THRESHOLD else "",
+        "状态": "待确认",
+    }
+
+
 def process_transactions(rows, col_map):
-    """处理所有交易记录"""
+    """
+    处理所有交易记录。
+    v1.3 重构：拆出 _parse_income_expense / _build_transaction_record 等辅助函数，
+    圈复杂度从 16 降到 ≈ 5。
+    """
     results = []
-
-    # 从第二行开始（跳过表头）
     for row_idx, row in enumerate(rows[1:], start=2):
-        if len(row) <= max(v for v in col_map.values() if v is not None):
+        if not _row_has_enough_columns(row, col_map):
             continue
-
-        # 提取各字段
-        date_str = row[col_map["date"]] if col_map["date"] is not None else ""
-        description = row[col_map["description"]] if col_map["description"] is not None else ""
-        counterparty = row[col_map["counterparty"]] if col_map["counterparty"] is not None else ""
-
-        # 解析金额
-        income_amt = 0.0
-        expense_amt = 0.0
-
-        if col_map["income"] is not None and col_map["expense"] is not None:
-            income_amt = parse_amount(row[col_map["income"]])
-            expense_amt = parse_amount(row[col_map["expense"]])
-        elif col_map["amount"] is not None:
-            amt = parse_amount(row[col_map["amount"]])
-            if amt > 0:
-                income_amt = amt
-            else:
-                expense_amt = abs(amt)
-
-        # 跳过金额为0的行
+        income_amt, expense_amt = _parse_income_expense(row, col_map)
         if income_amt == 0 and expense_amt == 0:
             continue
-
-        # 判断收支方向
-        if income_amt > 0:
-            direction = "收入"
-            amount = income_amt
-        else:
-            direction = "支出"
-            amount = expense_amt
-
-        # 自动分类
-        trans_type, sub_category = classify_transaction(description, counterparty)
-
-        # 标记大额
-        is_large = amount >= LARGE_AMOUNT_THRESHOLD
-
-        results.append({
-            "行号": row_idx,
-            "日期": date_str,
-            "收支方向": direction,
-            "金额": amount,
-            "对方名称": counterparty,
-            "摘要": description,
-            "自动分类": trans_type,
-            "科目建议": sub_category,
-            "大额标记": "⚠️大额" if is_large else "",
-            "状态": "待确认",
-        })
-
+        results.append(
+            _build_transaction_record(row_idx, row, col_map, income_amt, expense_amt)
+        )
     return results
 
 
@@ -278,40 +301,68 @@ def generate_output(results, output_path):
             writer.writerow(r)
 
 
-def print_summary(results):
-    """打印汇总统计"""
-    total_income = sum(r["金额"] for r in results if r["收支方向"] == "收入")
-    total_expense = sum(r["金额"] for r in results if r["收支方向"] == "支出")
-    income_count = sum(1 for r in results if r["收支方向"] == "收入")
-    expense_count = sum(1 for r in results if r["收支方向"] == "支出")
-    large_count = sum(1 for r in results if r["大额标记"])
-    unclassified = sum(1 for r in results if r["自动分类"] == "待分类")
+def _compute_summary_stats(results):
+    """汇总统计（v1.3 用累加循环替代多个 sum-generator，圈复杂度 ≈ 6）"""
+    stats = {
+        "total_income": 0.0, "total_expense": 0.0,
+        "income_count": 0, "expense_count": 0,
+        "large_count": 0, "unclassified": 0,
+    }
+    for r in results:
+        if r["收支方向"] == "收入":
+            stats["income_count"] += 1
+            stats["total_income"] += r["金额"]
+        elif r["收支方向"] == "支出":
+            stats["expense_count"] += 1
+            stats["total_expense"] += r["金额"]
+        if r["大额标记"]:
+            stats["large_count"] += 1
+        if r["自动分类"] == "待分类":
+            stats["unclassified"] += 1
+    return stats
 
-    # 按分类统计
-    by_category = defaultdict(lambda: {"count": 0, "amount": 0})
+
+def _group_by_subcategory(results):
+    """按 收支方向-分类 分组（圈复杂度 = 2）"""
+    by_cat = defaultdict(lambda: {"count": 0, "amount": 0})
     for r in results:
         key = f"{r['收支方向']}-{r['自动分类']}"
-        by_category[key]["count"] += 1
-        by_category[key]["amount"] += r["金额"]
+        by_cat[key]["count"] += 1
+        by_cat[key]["amount"] += r["金额"]
+    return by_cat
 
+
+def _print_donation_alert(results):
+    """打印疑似捐赠提示（圈复杂度 = 2）"""
+    donations = [r for r in results if r["自动分类"] == "捐赠收入"]
+    if not donations:
+        return
+    total = sum(d["金额"] for d in donations)
+    print()
+    print(f"   💰 疑似捐赠收入: {len(donations)} 笔, 合计 {total:,.2f} 元")
+    print("      请核对是否均已开具捐赠票据")
+
+
+def print_summary(results):
+    """
+    打印汇总统计。
+    v1.3 重构：拆出 _compute_summary_stats / _group_by_subcategory / _print_donation_alert，
+    圈复杂度从 19 降到 ≈ 2。
+    """
+    s = _compute_summary_stats(results)
     print()
     print("📊 流水分析汇总:")
-    print(f"   收入: {income_count} 笔, 合计 {total_income:,.2f} 元")
-    print(f"   支出: {expense_count} 笔, 合计 {total_expense:,.2f} 元")
-    print(f"   大额交易: {large_count} 笔 (≥{LARGE_AMOUNT_THRESHOLD:,}元)")
-    print(f"   待人工分类: {unclassified} 笔")
+    print(f"   收入: {s['income_count']} 笔, 合计 {s['total_income']:,.2f} 元")
+    print(f"   支出: {s['expense_count']} 笔, 合计 {s['total_expense']:,.2f} 元")
+    print(f"   大额交易: {s['large_count']} 笔 (≥{LARGE_AMOUNT_THRESHOLD:,}元)")
+    print(f"   待人工分类: {s['unclassified']} 笔")
     print()
     print("   分类明细:")
-    for key in sorted(by_category.keys()):
-        info = by_category[key]
+    by_cat = _group_by_subcategory(results)
+    for key in sorted(by_cat.keys()):
+        info = by_cat[key]
         print(f"     {key}: {info['count']}笔, {info['amount']:,.2f}元")
-
-    # 检测疑似捐赠
-    donations = [r for r in results if r["自动分类"] == "捐赠收入"]
-    if donations:
-        print()
-        print(f"   💰 疑似捐赠收入: {len(donations)} 笔, 合计 {sum(d['金额'] for d in donations):,.2f} 元")
-        print("      请核对是否均已开具捐赠票据")
+    _print_donation_alert(results)
 
 
 # ============================================================

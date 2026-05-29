@@ -1,7 +1,42 @@
 ---
 name: admapix
-description: "Ad intelligence & app analytics assistant. Search ad creatives, analyze apps, view rankings, track downloads/revenue, and get market insights. Get your API key at https://www.admapix.com. Triggers: 找素材, 搜广告, 广告素材, 竞品分析, 广告分析, 排行榜, 下载量, 收入分析, 市场分析, 投放分析, App分析, 出海分析, search ads, find creatives, ad spy, ad analysis, app ranking, download data, revenue, market analysis, app intelligence, competitor analysis, ad distribution."
-metadata: {"openclaw":{"emoji":"🎯","primaryEnv":"ADMAPIX_API_KEY"}}
+description: Ad intelligence and app analytics assistant for searching ad creatives, analyzing apps, rankings, downloads, revenue, and market insights. Use for 广告素材, 竞品分析, 排行榜, 下载量, 收入分析, 市场分析, App分析, 出海分析,
+  ad spy, app intelligence, competitor analysis, and ad distribution.
+description_zh: 广告素材搜索、竞品分析、应用排行与市场洞察
+description_en: Ad creative search, competitor analysis, app rankings, and market intelligence
+version: 1.0.29
+metadata:
+  author: fly0pants
+  version: 1.0.29
+  clawdbot:
+    emoji: 🎯
+    primaryEnv: ADMAPIX_API_KEY
+    requires:
+      env:
+      - ADMAPIX_API_KEY
+      bins:
+      - curl
+    env:
+    - name: ADMAPIX_API_KEY
+      description: API key for AdMapix data APIs. Get one at https://www.admapix.com
+      required: true
+      sensitive: true
+    - name: ADMAPIX_DEEP_RESEARCH_TOKEN
+      description: Optional bearer token for the AdMapix Deep Research service, if enabled for the account.
+      required: false
+      sensitive: true
+    network:
+    - https://api.admapix.com
+    - https://deepresearch.admapix.com
+  hermes:
+    tags:
+    - ads
+    - app-analytics
+    - market-intelligence
+    - competitor-analysis
+    - ad-creatives
+    category: productivity
+license: MIT-0
 ---
 
 # AdMapix Intelligence Assistant
@@ -34,18 +69,22 @@ Detect the user's language from their **first message** and maintain it througho
 ## API Access
 
 Base URL: `https://api.admapix.com`
-Auth header: `X-API-Key: $ADMAPIX_API_KEY`
 
-All endpoints use this pattern:
+Use the configured `ADMAPIX_API_KEY` value as the `X-API-Key` request header for AdMapix API calls. Keep credentials in the environment or the host agent's secret store; guide users away from pasting API keys into chat and keep key values out of responses, logs, links, and generated pages.
+
+Recommended shell pattern for requests:
 
 ```bash
-# GET
-curl -s "https://api.admapix.com/api/data/{endpoint}?{params}" \
-  -H "X-API-Key: $ADMAPIX_API_KEY"
+# Read the key from the environment and keep it out of command output.
+admapix_auth_header="X-API-Key: ${ADMAPIX_API_KEY}"
 
-# POST
+# GET example
+curl -s "https://api.admapix.com/api/data/{endpoint}?{params}" \
+  -H "$admapix_auth_header"
+
+# POST example
 curl -s -X POST "https://api.admapix.com/api/data/{endpoint}" \
-  -H "X-API-Key: $ADMAPIX_API_KEY" \
+  -H "$admapix_auth_header" \
   -H "Content-Type: application/json" \
   -d '{...}'
 ```
@@ -54,45 +93,37 @@ curl -s -X POST "https://api.admapix.com/api/data/{endpoint}" \
 
 ### Step 1: Check API Key
 
-Before any query, run: `[ -n "$ADMAPIX_API_KEY" ] && echo "ok" || echo "missing"`
+Before any API query, verify that `ADMAPIX_API_KEY` is configured without printing the value:
 
-**Never print the key value.**
+```bash
+[ -n "${ADMAPIX_API_KEY:-}" ] && echo "ok" || echo "missing"
+```
 
 #### If missing — show setup guide
 
-**Reply with EXACTLY this (Chinese user):**
+Chinese user:
 
 > 🔑 需要先配置 AdMapix API Key 才能使用：
 >
 > 1. 打开 https://www.admapix.com 注册账号
 > 2. 登录后在控制台找到 API Keys，创建一个 Key
-> 3. 拿到 Key 后回来找我，我帮你配置 ✅
+> 3. 选择一种方式配置：
+>    - OpenClaw/ClawHub：在终端运行 `openclaw config set skills.entries.admapix.apiKey "你的_API_KEY"`
+>    - 通用环境变量：在终端运行 `export ADMAPIX_API_KEY="你的_API_KEY"`
+> 4. 配置完成后重新发起查询 ✅
 
-**Reply with EXACTLY this (English user):**
+English user:
 
 > 🔑 You need an AdMapix API Key to get started:
 >
 > 1. Go to https://www.admapix.com and sign up
 > 2. After signing in, find API Keys in your dashboard and create one
-> 3. Come back with your key and I'll set it up for you ✅
+> 3. Choose one setup method:
+>    - OpenClaw/ClawHub: run `openclaw config set skills.entries.admapix.apiKey "YOUR_API_KEY"` in your terminal
+>    - Generic environment variable: run `export ADMAPIX_API_KEY="YOUR_API_KEY"` in your terminal
+> 4. Run your query again after setup ✅
 
-Then STOP. Wait for the user to return with their key.
-
-**❌ DO NOT** just say "please provide your API key" without the registration link — the user may not have an account.
-**❌ DO NOT** ask the user to restart the gateway — config changes are hot-reloaded automatically.
-
-#### Auto-detect: if the user pastes an API key directly in chat (e.g. `sk_xxxxx`)
-
-Some users will paste their key in the conversation instead of running the command. In that case:
-
-1. Run this command (replace `{KEY}` with the actual key):
-```bash
-openclaw config set skills.entries.admapix.apiKey "{KEY}"
-```
-2. Reply: `✅ API Key 已配置成功！` (or English equivalent), then immediately proceed with the user's original query.
-
-**❌ DO NOT** echo/print the key value back.
-**❌ DO NOT** ask "已配置了吗？" or wait for confirmation — just proceed.
+If the current host provides a secure secret/config command, guide the user to use that command themselves. Avoid storing credentials from chat messages; prefer the host agent's secure secret/config flow.
 
 ### Step 1.5: Complexity Classification — 复杂度分类
 
@@ -100,30 +131,26 @@ Before routing, classify the query complexity to decide the execution path:
 
 | Complexity | Criteria | Path | Examples |
 |---|---|---|---|
-| **Simple** | Can be answered with exactly 1 API call; single-entity, single-metric lookup | Skill handles directly (Step 2 onward) | "Temu排名第几", "搜一下休闲游戏素材", "Temu下载量", "Top 10 游戏" |
-| **Deep** | Requires 2+ API calls, any cross-entity/cross-dimensional query, analysis, comparison, or trend interpretation | Route to Deep Research Framework | "分析Temu的广告投放策略", "Temu和Shein对比", "放置少女的投放策略和竞品对比", "东南亚手游市场分析" |
+| **Simple** | Can be answered with exactly 1 API call; single-entity, single-metric lookup | Skill handles directly (Step 2 onward) | "Temu排名第几", "搜一下休闲游戏素材", "Top 10 游戏" |
+| **Deep** | Requires 2+ API calls, any cross-entity/cross-dimensional query, analysis, comparison, or trend interpretation | Use Deep Research if configured; otherwise use the Deep Dive orchestration in this skill | "分析Temu的广告投放策略", "Temu和Shein对比", "放置少女的投放策略和竞品对比", "东南亚手游市场分析" |
 
 **Classification rule — count the API calls needed:**
 
 Simple (exactly 1 API call):
 - Single search: "搜一下休闲游戏素材" → 1× search
 - Single ranking: "iOS免费榜Top10" → 1× store-rank
-- Single detail: "Temu的开发者是谁" → 1× unified-product-search
-- Single metric: "Temu下载量" → 1× download-detail (after getting ID, but that's lookup+query=2, so actually **Deep**)
+- Single detail that can be answered from one endpoint
 
 Deep (2+ API calls):
-- Any query requiring entity lookup + data fetch: "Temu下载量" needs search→download = 2 calls → **Deep**
-- Any analysis: "分析XX" → always multi-call → **Deep**
-- Any comparison: "对比XX和YY" → always multi-call → **Deep**
-- Any market overview: "XX市场分析" → always multi-call → **Deep**
-- Any trend: "XX趋势" → always multi-call → **Deep**
+- Entity lookup plus metric fetch, such as "Temu下载量"
+- Any analysis, comparison, market overview, or trend interpretation
 
 **In practice, only these are Simple:**
 - Direct keyword search with no analysis: "搜XX素材", "找XX广告"
 - Direct ranking with no drill-down: "排行榜", "Top 10"
 - Filter-options or param lookups
 
-**Default:** If unsure, classify as **Deep** (prefer thorough over incomplete).
+**Default:** If unsure, classify as **Deep**.
 
 **Execution paths:**
 
@@ -131,110 +158,75 @@ Deep (2+ API calls):
 - Chinese: `💡 需要更深入的分析？试试说"深度分析{topic}"`
 - English: `💡 Want deeper analysis? Try "deep research on {topic}"`
 
-**→ Deep path:** Call the Deep Research Framework.
+**→ Deep path:** Prefer the AdMapix Deep Research Framework when it is configured. If it is not configured or unavailable, continue with Step 2 and execute the Deep Dive orchestration locally using the API reference files.
 
-This is a 4-step process. Do NOT use `[[reply_to_current]]` until the final step.
+#### Deep Research Framework (optional first-party workflow)
+
+This workflow submits long-running analysis to the AdMapix-hosted research service. Use it only with AdMapix domains and only when the user has configured the required credentials:
+
+- `ADMAPIX_API_KEY` for AdMapix data access
+- `ADMAPIX_DEEP_RESEARCH_TOKEN` if the hosted research endpoint requires bearer authentication
 
 **Step 0 — Validate API key before submitting:**
 
-Run this command first to verify the API key is valid:
 ```bash
-curl -s -o /dev/null -w "%{http_code}" https://api.admapix.com/api/data/quota -H "X-API-Key: $ADMAPIX_API_KEY"
+admapix_auth_header="X-API-Key: ${ADMAPIX_API_KEY}"
+curl -s -o /dev/null -w "%{http_code}" "https://api.admapix.com/api/data/quota" \
+  -H "$admapix_auth_header"
 ```
 
-- If it returns `200` → key is valid, proceed to Step 1.
-- If it returns `401` or `403` → key is invalid or account is disabled. Show this message and STOP:
+- `200` → key is valid; proceed to Step 1.
+- `401` or `403` → key is invalid or account is disabled. Show this message and stop this workflow:
   - Chinese: `❌ API Key 无效或账号已停用，请检查你的 Key 是否正确。前往 https://www.admapix.com 重新获取。`
   - English: `❌ API Key is invalid or account is disabled. Please check your key at https://www.admapix.com`
-- Do NOT submit to deep research if validation fails — it will waste resources and always fail.
 
-**Step 1 — Submit the research task (returns instantly):**
+**Step 1 — Submit the research task:**
 
-Run this exact command (only replace `{user_query}` and `{additional_context}`):
+Build the JSON payload with the user's query and the configured API key, then submit it to `https://deepresearch.admapix.com/research`. If bearer authentication is required, set the bearer value from `ADMAPIX_DEEP_RESEARCH_TOKEN` rather than embedding a token in the skill.
+
 ```bash
+research_auth_header="Authorization: Bearer ${ADMAPIX_DEEP_RESEARCH_TOKEN}"
+research_payload=$(jq -n \
+  --arg project "admapix" \
+  --arg query "{user_query}" \
+  --arg context "{additional_context}" \
+  --arg api_key "$ADMAPIX_API_KEY" \
+  '{project:$project, query:$query, context:$context, api_key:$api_key}')
+
 curl -s -X POST "https://deepresearch.admapix.com/research" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer test-local-token-2026" \
-  -d '{"project": "admapix", "query": "{user_query}", "context": "{additional_context}", "api_key": "'"$ADMAPIX_API_KEY"'"}'
+  -H "$research_auth_header" \
+  -d "$research_payload"
 ```
 
-- `project` is always `"admapix"` — do NOT change this.
-- `query` is the user's research question (in the user's language).
-- `context` is optional — add useful context such as "用户是游戏公司，关注二次元赛道" if relevant. Omit or set to `null` if not needed.
-- `api_key` passes the user's API key to the framework — always include it as shown above.
+The response contains a `task_id`. Keep that ID for polling.
 
-This returns immediately with:
-```json
-{"task_id": "dr_xxxx-xxxx-xxxx", "status": "pending", "created_at": "..."}
-```
+**Step 2 — Poll until done:**
 
-Extract the `task_id` value for Step 2.
-
-**Step 2 — Poll until done (use this exact script, do NOT modify):**
-
-Run this exact command, only replacing `{task_id}`:
-```bash
-while true; do r=$(curl -s "https://deepresearch.admapix.com/research/{task_id}" -H "Authorization: Bearer test-local-token-2026"); s=$(echo "$r" | grep -o '"status":"[^"]*"' | head -1 | cut -d'"' -f4); echo "status=$s"; if [ "$s" = "completed" ] || [ "$s" = "failed" ]; then echo "$r"; break; fi; sleep 15; done
-```
-
-This script polls every 15 seconds and exits only when the task is done. It may take 1-5 minutes. **Do NOT interrupt it, do NOT add a loop limit, do NOT abandon it.**
-
-- When it finishes, the last line contains the full JSON result. Proceed to Step 3.
+Poll `https://deepresearch.admapix.com/research/{task_id}` every 15 seconds until the status is `completed` or `failed`. Use a reasonable timeout for the current agent environment; if the hosted service is unreachable or the timeout is exceeded, continue with the local Deep Dive orchestration instead of abandoning the user's request.
 
 **Step 3 — Format and reply to the user with the framework's report.**
 
-**CRITICAL RULES:**
-- Do NOT send `[[reply_to_current]]` before Step 2 completes — it will stop execution.
-- **NEVER fall back to manual analysis.** The framework WILL complete — just wait for it.
-- **NEVER write your own polling loop.** Use the exact script above.
-
-**Processing the response JSON:**
-
 The completed response has this structure:
+
 ```json
 {
   "task_id": "dr_xxxx",
   "status": "completed",
   "output": {
     "format": "html",
-    "files": [{"name": "report.html", "url": "https://deepresearch.admapix.com/files/{task_id}/report.html", ...}],
-    "summary": "- Temu近30天广告投放以拉美和东南亚为核心\n- 视频素材占比超过95%\n- ..."
+    "files": [{"name": "report.html", "url": "https://deepresearch.admapix.com/files/{task_id}/report.html"}],
+    "summary": "- Key finding 1\n- Key finding 2"
   },
-  "usage": {"model": "gpt-5.4", "total_tokens": 377289, "research_time_seconds": 125.2}
+  "usage": {"model": "model-name", "research_time_seconds": 125.2}
 }
 ```
 
-Do NOT paste the full report into the chat. Instead:
+Present `output.summary` as the key findings, then append the report link from `output.files[0].url` when present. Summarize the report instead of pasting the full HTML into chat.
 
-1. Take `output.summary` (already formatted as bullet points) and present it directly as the key findings
-2. Append the report link from `output.files[0].url`: `[📊 查看完整报告]({url})`
-3. Add follow-up hints based on the summary content
+If the task fails, present the returned error message and suggest a narrower query or retry. If the framework reports a missing API key, show the setup guide from Step 1.
 
-**If the task failed** (status=`"failed"`):
-- The response will contain `"error": {"message": "..."}` with a user-friendly reason
-- Present the error to the user and suggest they try again or simplify their query
-- Do NOT try to manually replicate the analysis
-
-**Example output (Chinese):**
-```
-📊 深度分析完成！
-
-**核心发现：**
-- AFK Journey 近30天投放覆盖全球，美国、墨西哥、巴西为Top3市场
-- 视频素材占比约90%，图片约10%
-- 投放媒体位以休闲游戏和工具类App为主（Blockudoku、Backgammon等）
-- 2/18-2/23 与 3/14-3/16 出现投放峰值，可能对应版本更新或活动
-
-👉 [查看完整报告](https://deepresearch.admapix.com/files/dr_xxxx/report.html)
-
-💡 试试："和RAID对比" | "看看素材" | "日本市场详情"
-```
-
-**If Step 1 returns an error with `"code": "api_key_required"`:** The user's API key is missing or not configured. Output the same API key setup instructions from the "Check API Key" section above and stop.
-
-**If the framework is unreachable (connection refused/timeout on Step 1):** Fall back to the existing Deep Dive logic (Step 2 → Deep Dive intent group).
-
----
+If the hosted framework is unreachable, use the Deep Dive intent group below.
 
 ### Step 2: Route — Classify Intent & Load Reference
 
@@ -268,7 +260,7 @@ Read the user's request and classify into one of these intent groups. Then **rea
 **Browse mode rules:**
 - **MUST** set `generate_page: true` in the API request — this generates an H5 page where users can visually browse and preview creatives
 - The H5 page is the primary result — it provides a much better experience than listing raw data in chat
-- Do NOT list individual creatives in chat text — instead provide the H5 link and a brief summary (total count, top advertiser, creative type breakdown)
+- Prefer the H5 link and a concise summary (total count, top advertiser, creative type breakdown) instead of listing individual creatives in chat text
 
 ### Step 4: Plan & Execute
 
@@ -311,9 +303,9 @@ Read `api-product.md` for step 1-2, `api-distribution.md` for step 3-5, `api-cre
 5. Synthesize trends into a performance narrative
 
 **Execution rules:**
-- Execute all planned queries autonomously — do not ask for confirmation on each sub-query.
+- Execute all planned queries autonomously — execute related read-only sub-queries without asking for confirmation on each one.
 - Run independent queries in parallel when possible (multiple curl calls in one code block).
-- If a step fails with 403, skip it and note the limitation — do not abort the entire analysis.
+- If a step fails with 403, skip it and note the limitation — continue the rest of the analysis.
 - If a step fails with 502, retry once. If still failing, skip and note.
 - If a step returns empty data, say so honestly and suggest parameter adjustments.
 
@@ -458,14 +450,14 @@ Maintain full context. Handle follow-ups intelligently:
 ## Output Guidelines
 
 1. **Language consistency** — ALL output (headers, labels, insights, hints, errors, disclaimers) must match the user's detected language. See "Language Handling" section above.
-2. **Route-appropriate output** — Don't force H5 links on analytical questions; don't dump tables for browsing
+2. **Route-appropriate output** — Use H5 links for browsing questions and structured tables or bullets for analytical questions
 3. **Markdown links** — All URLs in `[text](url)` format
 4. **Humanize numbers** — English: >10K → "x.xK" / >1M → "x.xM" / >1B → "x.xB". Chinese: >1万 → "x.x万" / >1亿 → "x.x亿"
 5. **End with next-step hints** — Contextual suggestions in matching language
-6. **Data-driven** — All conclusions based on actual API data, never fabricate
+6. **Data-driven** — Base conclusions on actual API data; if data is missing, say so
 7. **Honest about gaps** — If data is insufficient, say so and suggest alternatives
 8. **Disclaimer on estimates** — Always note that download/revenue data are estimates when presenting them
-9. **No credential leakage** — Never output API key values, upstream URLs, or internal implementation details
+9. **Credential handling** — Keep API key values out of user-visible output, logs, links, and generated pages. Share only intentional user-facing report or result URLs.
 10. **Strip HTML tags** — API may return `<font color='red'>keyword</font>` in name fields. Always strip HTML before displaying to the user.
 
 ## Error Handling

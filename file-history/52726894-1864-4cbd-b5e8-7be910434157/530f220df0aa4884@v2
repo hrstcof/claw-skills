@@ -1,0 +1,16 @@
+const cookies = [
+  {name: 'user', value: 'user%3A4894474618%7C4894474618', domain: '.smzdm.com', path: '/', expires: 1782459311.047291},
+  {name: 'r_sort_type', value: 'score', domain: '.smzdm.com', path: '/', expires: 1813131319.196227},
+  {name: '__ckguid', value: 'Jpe27k6kl8lKJuqyBWFEhl3', domain: '.smzdm.com', path: '/', expires: 1807774764.26296, httpOnly: true},
+  {name: 'device_id', value: '9870925061776238774904195dca5f16550b29ded80f8e177cf58ac0e', domain: '.smzdm.com', path: '/'},
+  {name: 'homepage_sug', value: 'c', domain: '.smzdm.com', path: '/'},
+  {name: 'sess', value: 'BA-050q88X0TnE7FhzocKK3eeJ3sfCmpNMxkIMOHSzlzOmUjrxWJ9UWwoev8A0pH2lN61t1xrH9aBxLdUja4hQ9%2F4c5LWJsV3fP2HW7quoptS0poBTwxHlZ%2FzY%3D', domain: '.smzdm.com', path: '/', httpOnly: true},
+  {name: 'smzdm_collection_changwen', value: '120556292', domain: '.smzdm.com', path: '/'},
+  {name: 'smzdm_id', value: '4894474618', domain: '.smzdm.com', path: '/'},
+  {name: 'smzdm_user_source', value: 'B1DE9B6F8003072E25D9F1ED9ECC31A2', domain: '.smzdm.com', path: '/'},
+  {name: 'smzdm_user_view', value: 'ACFD30D79D481749A25F1F9E55752908', domain: '.smzdm.com', path: '/'},
+  {name: 'w_tsfp', value: 'ltvuV0MF2utBvS0Q7qLsk0qqETkicDo4h0wpEaR0f5thQLErU5mC2YN9v8/wMnDb5Mxnvd7DsZoyJTLYCJI3dwMcF8rFdYgU3VySwdcniNpBCUVhGZvZDVJMdbpz6WRDLnhCNxS00jA8eIUd379yilkMsyN1zap3TO14fstJ019E6KDQmI5uDW3HlFWQRzaLbjcMcuqPr6g18L5a5Tfa4lryKgklArNC2U3H1iwZBy51tRK7Ju8PYRSld8uvSqA=', domain: 'zhiyou.smzdm.com', path: '/'},
+  {name: 'x-waf-captcha-referer', value: 'https%3A%2F%2Fwww.smzdm.com%2F', domain: 'zhiyou.smzdm.com', path: '/'}
+];
+
+module.exports = cookies;

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "lastUpdated": 1778026063403,
+  "artifacts": [
+    {
+      "type": "tasks",
+      "uri": "agent:///39f21a04-5c75-4879-84af-9aa3b9236bfd/tasks/39f21a04-5c75-4879-84af-9aa3b9236bfd",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "安装 Python 依赖（weasyprint, markdown, pygments）",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "编写 Markdown 转 PDF 的 Python 脚本",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "执行转换并生成最终 PDF",
+          "status": "completed"
+        },
+        {
+          "id": "4",
+          "content": "重写 md_to_pdf.py 中的谱系图处理逻辑",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

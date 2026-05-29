@@ -1,0 +1,16 @@
+{
+  "pid": 32008,
+  "lastHeartbeat": 1778808895965,
+  "sessionId": "8d967d20-061a-496d-b23f-5f013e6d6278",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\每日 AI 新闻推送",
+  "startedAt": 1778806823634,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:61676",
+  "endpoint": "http://127.0.0.1:61676",
+  "mode": "local",
+  "version": "2.94.2",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1778808895969
+}

@@ -1,8 +1,8 @@
 {
   "name": "Web Access（浏览器自动化）",
   "slug": "web-access",
-  "version": "2.5.0",
-  "installedAt": 1778305113859,
+  "version": "2.5.2",
+  "installedAt": 1779350717558,
   "source": "marketplace",
   "iconSource": "web-access",
   "preinstalledTemplate": true

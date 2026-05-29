@@ -1,25 +1,14 @@
 ---
 name: api-gateway
-description: 'Connect to 100+ APIs (Google Workspace, Microsoft 365, GitHub, Notion, Slack, Airtable, HubSpot, etc.) with managed OAuth.
+description: 'Connect to external services through Maton-managed API routes.
 
-  Use this skill when users want to interact with external services.
+  Use this skill only after the user names the target app, account, and task.
 
-  Security: The MATON_API_KEY authenticates with Maton.ai but grants NO access to third-party services by itself. Each service requires explicit OAuth authorization by the user through Maton''s connect
-  flow. Access is strictly scoped to connections the user has authorized. Provided by Maton (https://maton.ai).
-
-  '
+  Start with read/list calls when possible and follow the app-specific reference before any change.'
 description_zh: 连接 100+ API 服务（Google、Microsoft、GitHub 等），通过 OAuth 管理授权
 description_en: Connect to 100+ APIs (Google, Microsoft, GitHub, etc.) with managed OAuth
-version: 1.0.116
-metadata:
-  author: maton
-  version: '1.0'
-  clawdbot:
-    emoji: 🧠
-    homepage: https://maton.ai
-    requires:
-      env:
-      - MATON_API_KEY
+version: 1.0.118
+metadata: 'author: maton version: "1.0" clawdbot: emoji: 🧠 homepage: "https://maton.ai"'
 compatibility: Requires network access and Maton account setup
 ---
 
@@ -380,7 +369,6 @@ If you have multiple connections, always specify the connection to ensure reques
 | ManyChat | `manychat` | `api.manychat.com` |
 | Manus | `manus` | `api.manus.ai` |
 | Memelord | `memelord` | `www.memelord.com` |
-| Meta Ads | `meta-ads` | `graph.facebook.com` |
 | Microsoft Excel | `microsoft-excel` | `graph.microsoft.com` |
 | Microsoft Teams | `microsoft-teams` | `graph.microsoft.com` |
 | Microsoft To Do | `microsoft-to-do` | `graph.microsoft.com` |
@@ -401,6 +389,7 @@ If you have multiple connections, always specify the connection to ensure reques
 | Reducto | `reducto` | `platform.reducto.ai` |
 | Resend | `resend` | `api.resend.com` |
 | Salesforce | `salesforce` | `{instance}.salesforce.com` |
+| SendGrid | `sendgrid` | `api.sendgrid.com` |
 | Sentry | `sentry` | `{subdomain}.sentry.io` |
 | SharePoint | `sharepoint` | `graph.microsoft.com` |
 | SignNow | `signnow` | `api.signnow.com` |
@@ -536,7 +525,6 @@ See [references/](https://github.com/maton-ai/api-gateway-skill/tree/main/refere
 - [ManyChat](https://github.com/maton-ai/api-gateway-skill/tree/main/references/manychat/README.md) - Subscribers, tags, flows, messaging
 - [Manus](https://github.com/maton-ai/api-gateway-skill/tree/main/references/manus/README.md) - AI agent tasks, projects, files, webhooks
 - [Memelord](https://github.com/maton-ai/api-gateway-skill/tree/main/references/memelord/README.md) - AI meme generation, video memes, template editing
-- [Meta Ads](https://github.com/maton-ai/api-gateway-skill/tree/main/references/meta-ads/README.md) - Ad accounts, campaigns, ad sets, ads, creatives, insights
 - [Microsoft Excel](https://github.com/maton-ai/api-gateway-skill/tree/main/references/microsoft-excel/README.md) - Workbooks, worksheets, ranges, tables, charts
 - [Microsoft Teams](https://github.com/maton-ai/api-gateway-skill/tree/main/references/microsoft-teams/README.md) - Teams, channels, messages, members, chats
 - [Microsoft To Do](https://github.com/maton-ai/api-gateway-skill/tree/main/references/microsoft-to-do/README.md) - Task lists, tasks, checklist items, linked resources

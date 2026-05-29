@@ -1,0 +1,103 @@
+# 夸克网盘MCP连接器
+
+WorkBuddy 自动化工具，用于夸克网盘文件上传和管理。
+
+## 功能特性
+
+- ✅ 文件上传（支持秒传）
+- ✅ 文件列表查询
+- ✅ 文件搜索
+- ✅ 文件重命名
+- ✅ 文件删除
+- ✅ 分片上传（大文件支持）
+- ✅ OSS签名认证
+
+## 目录结构
+
+```
+quark-mcp/
+├── config/
+│   └── cookie.example.txt    # Cookie配置模板
+├── src/
+│   ├── __init__.py          # 主模块
+│   ├── auth.py              # 认证和签名
+│   ├── hash_utils.py        # 哈希计算
+│   ├── file_upload.py       # 文件上传
+│   └── file_manager.py      # 文件管理
+├── scripts/
+│   ├── upload_test.py       # 上传测试脚本
+│   ├── upload_artifact.py   # 产物上传脚本
+│   └── list_files.py        # 文件列表测试
+├── mcp.json                 # MCP配置文件
+├── GET_COOKIE.md            # Cookie获取指南
+└── README.md                # 本文件
+```
+
+## 快速开始
+
+### 1. 获取Cookie
+
+详见 [GET_COOKIE.md](GET_COOKIE.md)
+
+### 2. 配置Cookie
+
+创建 `config/cookie.txt` 文件：
+
+```
+cookie=你的夸克网盘Cookie值
+```
+
+### 3. 测试连接
+
+```bash
+cd C:\Users\hrstc\WorkBuddy\quark-mcp
+python scripts\list_files.py
+```
+
+### 4. 上传文件
+
+```bash
+# 上传单个文件
+python scripts\upload_test.py "C:\path\to\file.pdf"
+
+# 上传整个目录的产物
+python scripts\upload_artifact.py "C:\Users\hrstc\WorkBuddy"
+```
+
+## API接口
+
+### 认证
+
+所有API请求需要Cookie认证，从浏览器开发者工具获取。
+
+### 文件上传流程
+
+1. **预上传** - `POST /file/upload/pre`
+2. **秒传检查** - `POST /file/update/hash`
+3. **OSS分片上传** - `PUT /file/upload/auth`
+4. **完成上传** - `POST /file/upload/finish`
+
+## 依赖
+
+- Python 3.8+
+- requests
+
+## WorkBuddy集成
+
+在WorkBuddy中创建自动化任务：
+
+```json
+{
+  "name": "夸克网盘产物备份",
+  "prompt": "运行夸克网盘上传任务，上传WorkBuddy产物到夸克网盘",
+  "scheduleType": "recurring",
+  "rrule": "FREQ=WEEKLY;BYDAY=FR;BYHOUR=16;BYMINUTE=30"
+}
+```
+
+## 注意事项
+
+1. Cookie有效期较长，但建议定期检查
+2. 大文件使用分片上传，自动处理
+3. 秒传功能基于MD5/SHA1哈希，相同文件直接秒传
+4. OSS区域：`oss-cn-zhangjiakou`

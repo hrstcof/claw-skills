@@ -1,0 +1,9 @@
+{
+  "subject": "创建研究团队并恢复研究参数卡",
+  "description": "创建新团队 research-ai-agent-v3，恢复研究参数卡（含Phase 1摘要、来源池24条、5章大纲、Ch1已通过草稿）",
+  "activeForm": "创建团队并恢复研究参数卡",
+  "status": "in_progress",
+  "id": "1",
+  "createdAt": 1779091217527,
+  "updatedAt": 1779091234723
+}

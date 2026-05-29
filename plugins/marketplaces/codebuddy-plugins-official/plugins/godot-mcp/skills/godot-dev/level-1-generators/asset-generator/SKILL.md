@@ -391,3 +391,127 @@ async function batchGenerate(config: BatchConfig): Promise<BatchResult[]> {
 3. **统一风格**：在提示词中保持一致的风格描述词
 4. **资源复用**：相似资产使用变体而非重新生成
 5. **本地缓存**：避免重复生成相同资产
+
+---
+
+## AI 生图编排流程（需要后端服务支持）
+
+> 此流程依赖 `godot-plugin-backend` 后端服务和 4 个内部 MCP 工具。
+
+### 触发条件
+
+用户自然语言中包含以下意图之一：
+- 「生成 / 创建 / 做一个 图片 / 图标 / 贴图 / 背景 / 立绘 / 素材」
+- 「generate / create image / icon / texture / sprite / asset」
+- 明确提到尺寸、风格（像素 / 写实 / 动漫）+ 素材相关
+
+### 编排步骤
+
+#### 第 1 步：检查登录
+
+调用 `check_auth` MCP 工具：
+
+```
+check_auth({ action: "check" })
+```
+
+- 返回 `authenticated: true` → 继续
+- 返回 `authenticated: false` → 输出登录引导，告诉用户：
+  「需要登录才能使用 AI 生图服务。请在浏览器中访问 {loginUrl} 完成 GitHub 授权。
+   授权完成后，将页面显示的 Token 告诉我，我会帮你保存。」
+- 用户提供 Token 后，调用 `check_auth({ action: "save", token: "..." })` 保存
+
+#### 第 2 步：校验额度
+
+调用 `get_user_quota` MCP 工具：
+
+```
+get_user_quota({})
+```
+
+- 返回 `sufficient: true` → 继续，告知用户当前剩余额度
+- 返回 `sufficient: false` → 告诉用户「额度不足（剩余 0），请联系管理员申请更多额度」
+
+#### 第 3 步：优化提示词
+
+Skill 自身能力，根据游戏类型和 Godot 需求自动优化提示词：
+
+| 游戏类型 | 自动追加的提示词 |
+|----------|-----------------|
+| 像素游戏 | `pixel art, 16-bit color, no anti-aliasing, game sprite` |
+| 3D 游戏  | `PBR material, 4K resolution, seamless tiling` |
+| UI 元素  | `flat design, transparent background, clean edges` |
+| 通用     | `game asset, transparent background, no watermark` |
+
+还会根据用户指定的尺寸自动适配，如果没指定则用合理默认值。
+
+#### 第 4 步：请求生图
+
+调用 `generate_image` MCP 工具：
+
+```
+generate_image({
+  prompt: "用户原始提示词",
+  optimizedPrompt: "Skill 优化后的完整提示词",
+  width: 128,
+  height: 128,
+  style: "pixel",
+  outputDir: "${gameDir}/assets/generated"
+})
+```
+
+- 返回 `status: "SUCCESS"` → 获得 `localPath`，继续
+- 返回 `error` → 告诉用户「生成失败：{message}，已自动退还额度」
+
+#### 第 5 步：导入到 Godot 项目
+
+调用 `import_to_godot` MCP 工具：
+
+```
+import_to_godot({
+  sourcePath: "{generate_image 返回的 localPath}",
+  targetDir: "${gameDir}/assets/icons",
+  fileName: "coin.png"
+})
+```
+
+- 将图片从临时目录复制到用户指定的项目目录
+- 默认目录：`${gameDir}/assets/generated/`
+- 用户可以指定：「导入到 assets/icons/」
+
+#### 第 6 步：返回结果
+
+- 成功：「✓ 已生成 [描述] 并导入到 [resPath]，剩余额度：XX」
+- 失败：「✗ 生成失败：[错误原因]，已自动退还额度」
+
+### 完整调用示例
+
+用户说：「给我生成一个 128×128 的像素金币图标，放到 assets/icons/」
+
+```
+1. check_auth({ action: "check" })
+   → authenticated: true, userName: "alice"
+
+2. get_user_quota({})
+   → remainingQuota: 47, sufficient: true
+
+3. [Skill 优化提示词]
+   原始: "128×128像素金币图标"
+   优化: "128x128 pixel art gold coin icon, game asset, transparent background, no watermark, suitable for Godot engine, top-down view, 16-bit color"
+
+4. generate_image({
+     prompt: "128×128像素金币图标",
+     optimizedPrompt: "128x128 pixel art gold coin icon, ...",
+     width: 128, height: 128, style: "pixel"
+   })
+   → status: SUCCESS, localPath: "/tmp/generated_xxx.png", remainingQuota: 46
+
+5. import_to_godot({
+     sourcePath: "/tmp/generated_xxx.png",
+     targetDir: "${gameDir}/assets/icons",
+     fileName: "coin.png"
+   })
+   → success: true, resPath: "res://assets/icons/coin.png"
+
+6. 返回：「✓ 已生成像素金币图标并导入到 res://assets/icons/coin.png，剩余额度：46」
+```

@@ -29,8 +29,8 @@ use_skill("ardot-design-assistant")
 
 | Reference File                               | When to Load                                             |
 |----------------------------------------------|----------------------------------------------------------|
-| `references/style_guide.md`                  | **Always load** — provides bento grid, hero impact, and creative layouts. |
-| `references/design-rules.md`                 | Required reading before executing `batch_edit`.          |
+| `rules/style-guide.md`                       | **Always load** — provides bento grid, hero impact, and creative layouts. |
+| `rules/design-rules.md`                      | Required reading before executing `batch_edit`.          |
 | `references/ardot-workflow.md`               | Reference for Example A (Creating a New Landing Page) end-to-end workflow. |
 | `references/design-to-code-workflow.md`      | Enable only for "landing page to code / export as webpage" tasks. |
 | `references/extract-style-guide-from-web.md` | Enable only for "referencing competitors / extracting styles" tasks. |
@@ -47,7 +47,7 @@ fetch_guidelines(topic: "landing-page")
 **Core Tools**:
 - `fetch_editor_state`
 - `fetch_guidelines` (topic fixed to `landing-page`)
-- `fetch_style_guide_tags`
+- `fetch_style_guide_tags` (optional — prefer reading `../../rules/style-guide-tags.md` directly; the tag list is static)
 - `fetch_style_guide` (tags MUST include `landing-page` or `website` / `marketing`)
 - `fetch_variables`
 - `apply_variables` (if new landing-specific colors are required)

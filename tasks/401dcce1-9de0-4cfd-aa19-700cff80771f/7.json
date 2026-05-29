@@ -1,0 +1,14 @@
+{
+  "subject": "完成企业奖（组织奖）申报材料撰写指导文档",
+  "description": "基于已提取的PDF和DOCX资料，撰写一份完整的企业奖申报材料撰写指导文档，覆盖7大类目1000分制，包含评分标准解读、撰写要点、结构建议等。",
+  "activeForm": "撰写企业奖申报指导文档",
+  "status": "in_progress",
+  "id": "7",
+  "createdAt": 1779173445400,
+  "updatedAt": 1779175118421,
+  "metadata": {
+    "cancelled": true,
+    "cancelReason": "cancelled",
+    "cancelledAt": 1779175118384
+  }
+}

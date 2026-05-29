@@ -1,0 +1,379 @@
+# -*- coding: utf-8 -*-
+"""
+夸克网盘上传脚本 - WorkBuddy 自动化专用
+用于将本地文件/文件夹上传到夸克网盘
+
+使用方法:
+    python upload_to_quark.py <文件路径> [--folder-id <文件夹ID>] [--rename <新文件名>]
+    python upload_to_quark.py <目录路径> --batch [--folder-id <文件夹ID>]
+"""
+
+import sys
+import os
+import json
+import argparse
+from pathlib import Path
+from typing import Optional, List, Dict, Any
+
+# 添加 site-packages 到路径，确保能找到 quark_client
+sys.path.insert(0, r'C:\Users\hrstc\AppData\Local\Programs\Python\Python312\Lib\site-packages')
+
+try:
+    from quark_client import QuarkClient, QuarkClientError
+except ImportError:
+    print("错误: 无法导入 quark_client 库")
+    print("请先安装: pip install quarkpan")
+    sys.exit(1)
+
+# 配置路径
+CONFIG_DIR = Path(__file__).parent.parent / "config"
+COOKIE_FILE = CONFIG_DIR / "cookie.txt"
+
+
+def load_cookie() -> Optional[str]:
+    """从配置文件加载 Cookie"""
+    if not COOKIE_FILE.exists():
+        return None
+
+    with open(COOKIE_FILE, 'r', encoding='utf-8') as f:
+        return f.read().strip()
+
+
+def save_cookie(cookie: str) -> None:
+    """保存 Cookie 到配置文件"""
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    with open(COOKIE_FILE, 'w', encoding='utf-8') as f:
+        f.write(cookie)
+    print(f"Cookie 已保存到: {COOKIE_FILE}")
+
+
+def progress_callback(progress: int, message: str) -> None:
+    """进度回调函数"""
+    if isinstance(progress, int):
+        bar_length = 30
+        filled = int(bar_length * progress / 100)
+        bar = '█' * filled + '░' * (bar_length - filled)
+        print(f"\r[{bar}] {progress}% - {message}", end='', flush=True)
+    else:
+        print(f"\n{message}")
+
+
+def create_client() -> Optional[QuarkClient]:
+    """创建夸克客户端"""
+    cookie = load_cookie()
+
+    if not cookie:
+        print("错误: 未找到 Cookie 配置")
+        print("请先将 Cookie 保存到:", COOKIE_FILE)
+        print("\n获取 Cookie 方法:")
+        print("1. 打开 https://pan.quark.cn 并登录")
+        print("2. 按 F12 打开开发者工具")
+        print("3. 切换到 Network 标签，刷新页面")
+        print("4. 找到 sort? 开头的请求")
+        print("5. 复制 Request Headers 中的完整 Cookie 值")
+        return None
+
+    try:
+        client = QuarkClient(cookies=cookie, auto_login=False)
+        if client.is_logged_in():
+            print("✓ 夸克网盘登录成功")
+            return client
+        else:
+            print("✗ Cookie 已失效，请更新 Cookie")
+            return None
+    except Exception as e:
+        print(f"\n✗ 连接失败: {e}")
+        return None
+
+
+def upload_file(client: QuarkClient, file_path: str, folder_id: str = "0",
+                new_filename: Optional[str] = None) -> Dict[str, Any]:
+    """
+    上传单个文件到夸克网盘
+
+    Args:
+        client: 夸克客户端
+        file_path: 本地文件路径
+        folder_id: 目标文件夹 ID (默认根目录)
+        new_filename: 可选的新文件名
+
+    Returns:
+        上传结果字典
+    """
+    file_path_obj = Path(file_path)
+
+    if not file_path_obj.exists():
+        return {"success": False, "error": f"文件不存在: {file_path}"}
+
+    if not file_path_obj.is_file():
+        return {"success": False, "error": f"路径不是文件: {file_path}"}
+
+    filename = new_filename or file_path_obj.name
+    file_size = file_path_obj.stat().st_size
+    size_mb = file_size / (1024 * 1024)
+
+    print(f"\n开始上传: {filename}")
+    print(f"文件大小: {size_mb:.2f} MB")
+
+    try:
+        # 使用重命名上传
+        if new_filename:
+            # 先上传
+            result = client.upload_file(
+                file_path=str(file_path_obj),
+                parent_folder_id=folder_id,
+                progress_callback=progress_callback
+            )
+
+            # 如果需要重命名
+            if result.get('status') == 'success' and 'task_id' in result:
+                print(f"\n✓ 文件已上传，文件名保持原名")
+            return result
+        else:
+            result = client.upload_file(
+                file_path=str(file_path_obj),
+                parent_folder_id=folder_id,
+                progress_callback=progress_callback
+            )
+
+            print()  # 换行
+            return {"success": True, **result}
+
+    except QuarkClientError as e:
+        return {"success": False, "error": str(e)}
+    except Exception as e:
+        return {"success": False, "error": f"上传失败: {e}"}
+
+
+def batch_upload(client: QuarkClient, directory: str, folder_id: str = "0",
+                  extensions: Optional[List[str]] = None,
+                  recursive: bool = True) -> Dict[str, Any]:
+    """
+    批量上传目录中的文件
+
+    Args:
+        client: 夸克客户端
+        directory: 本地目录路径
+        folder_id: 目标文件夹 ID
+        extensions: 文件扩展名过滤（如 ['.pdf', '.html']）
+        recursive: 是否递归子目录
+
+    Returns:
+        上传结果统计
+    """
+    dir_path = Path(directory)
+
+    if not dir_path.exists() or not dir_path.is_dir():
+        return {"success": False, "error": f"目录不存在: {directory}"}
+
+    # 收集文件
+    files_to_upload = []
+    if recursive:
+        for ext in extensions or ['']:
+            files_to_upload.extend(dir_path.rglob(f"*{ext}" if ext else "*"))
+    else:
+        for ext in extensions or ['']:
+            files_to_upload.extend(dir_path.glob(f"*{ext}" if ext else "*"))
+
+    # 过滤只保留文件
+    files_to_upload = [f for f in files_to_upload if f.is_file()]
+
+    if not files_to_upload:
+        return {"success": False, "error": "没有找到需要上传的文件"}
+
+    print(f"\n找到 {len(files_to_upload)} 个文件待上传")
+    print(f"目标文件夹: {folder_id}")
+
+    if extensions:
+        print(f"文件类型过滤: {', '.join(extensions)}")
+
+    results = {
+        "total": len(files_to_upload),
+        "success": 0,
+        "failed": 0,
+        "files": []
+    }
+
+    for i, file_path in enumerate(files_to_upload, 1):
+        print(f"\n[{i}/{len(files_to_upload)}] ", end='')
+
+        result = upload_file(client, str(file_path), folder_id)
+
+        if result.get("success"):
+            results["success"] += 1
+            results["files"].append({
+                "path": str(file_path),
+                "status": "success"
+            })
+        else:
+            results["failed"] += 1
+            results["files"].append({
+                "path": str(file_path),
+                "status": "failed",
+                "error": result.get("error", "未知错误")
+            })
+            print(f"\n✗ 失败: {result.get('error', '未知错误')}")
+
+    return results
+
+
+def list_root_files(client: QuarkClient) -> None:
+    """列出网盘根目录文件"""
+    try:
+        result = client.list_files(folder_id="0", page_num=1, page_size=50)
+
+        if result.get('status') == 200 or result.get('code') == 0:
+            data = result.get('data', {})
+            files = data.get('list', [])
+
+            if not files:
+                print("\n根目录为空")
+                return
+
+            print(f"\n根目录文件列表 (共 {len(files)} 个):")
+            print("-" * 60)
+
+            for f in files:
+                name = f.get('name', '未知')
+                ftype = '📁 文件夹' if f.get('type') == 1 else '📄 文件'
+                size = f.get('size', 0)
+                if size > 1024 * 1024 * 1024:
+                    size_str = f"{size / (1024*1024*1024):.2f} GB"
+                elif size > 1024 * 1024:
+                    size_str = f"{size / (1024*1024):.2f} MB"
+                elif size > 1024:
+                    size_str = f"{size / 1024:.2f} KB"
+                else:
+                    size_str = f"{size} B"
+
+                file_id = f.get('fid', f.get('file_id', ''))
+                print(f"{ftype} {name} ({size_str}) [ID: {file_id}]")
+        else:
+            print(f"\n✗ 获取文件列表失败: {result.get('message', '未知错误')}")
+
+    except Exception as e:
+        print(f"\n✗ 获取文件列表失败: {e}")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="夸克网盘上传工具",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+示例:
+  # 上传单个文件到根目录
+  python upload_to_quark.py C:\\Users\\Test\\report.pdf
+
+  # 上传文件并重命名
+  python upload_to_quark.py C:\\Users\\Test\\report.pdf --rename "新报告.pdf"
+
+  # 上传到指定文件夹
+  python upload_to_quark.py C:\\Users\\Test\\report.pdf --folder-id 123456789
+
+  # 批量上传目录中的所有 PDF 文件
+  python upload_to_quark.py C:\\Users\\Test\\output --batch --extensions .pdf
+
+  # 批量上传所有文件（不递归子目录）
+  python upload_to_quark.py C:\\Users\\Test\\output --batch --no-recursive
+
+  # 列出网盘根目录文件
+  python upload_to_quark.py --list
+
+  # 首次使用需配置 Cookie
+  # 1. 打开 https://pan.quark.cn 登录
+  # 2. F12 -> Network -> 刷新页面
+  # 3. 找到 sort? 请求，复制 Cookie
+  # 4. 将 Cookie 保存到 config/cookie.txt
+        """
+    )
+
+    parser.add_argument('path', nargs='?', help='本地文件或目录路径')
+    parser.add_argument('--folder-id', '-f', default='0',
+                       help='夸克网盘目标文件夹ID (默认: 0 即根目录)')
+    parser.add_argument('--rename', '-r', help='上传后重命名')
+    parser.add_argument('--batch', '-b', action='store_true',
+                       help='批量上传模式（目录）')
+    parser.add_argument('--extensions', '-e', nargs='+',
+                       help='文件扩展名过滤 (如: .pdf .html)')
+    parser.add_argument('--no-recursive', action='store_true',
+                       help='批量上传时不递归子目录')
+    parser.add_argument('--list', '-l', action='store_true',
+                       help='列出网盘根目录文件')
+    parser.add_argument('--test', '-t', action='store_true',
+                       help='测试模式（不上传，只检查配置）')
+
+    args = parser.parse_args()
+
+    # 创建客户端
+    client = create_client()
+    if not client:
+        sys.exit(1)
+
+    # 列出文件模式
+    if args.list:
+        list_root_files(client)
+        return
+
+    # 测试模式
+    if args.test:
+        print("\n✓ 配置测试通过")
+        print(f"Cookie 配置: {COOKIE_FILE}")
+        return
+
+    # 无参数时显示帮助
+    if not args.path:
+        parser.print_help()
+        return
+
+    # 单文件上传
+    if not args.batch and os.path.isfile(args.path):
+        result = upload_file(client, args.path, args.folder_id, args.rename)
+
+        if result.get("success"):
+            print("\n✓ 上传成功!")
+            if 'task_id' in result:
+                print(f"  任务ID: {result.get('task_id')}")
+            if 'file_name' in result:
+                print(f"  文件名: {result.get('file_name')}")
+        else:
+            print(f"\n✗ 上传失败: {result.get('error', '未知错误')}")
+            sys.exit(1)
+
+    # 批量上传
+    elif args.batch and os.path.isdir(args.path):
+        extensions = args.extensions if args.extensions else None
+        result = batch_upload(
+            client, args.path, args.folder_id,
+            extensions=extensions,
+            recursive=not args.no_recursive
+        )
+
+        if result.get("success", True):
+            print(f"\n{'='*50}")
+            print(f"批量上传完成!")
+            print(f"总计: {result['total']} 个文件")
+            print(f"成功: {result['success']} 个")
+            print(f"失败: {result['failed']} 个")
+
+            if result['failed'] > 0:
+                sys.exit(1)
+        else:
+            print(f"\n✗ 批量上传失败: {result.get('error', '未知错误')}")
+            sys.exit(1)
+
+    else:
+        print(f"\n错误: 路径不存在或类型不匹配")
+        print(f"  路径: {args.path}")
+        print(f"  批量模式: {args.batch}")
+        sys.exit(1)
+
+    client.close()
+
+
+if __name__ == "__main__":
+    # Windows UTF-8 模式
+    if sys.platform == 'win32':
+        import io
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+
+    main()

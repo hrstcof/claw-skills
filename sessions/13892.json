@@ -1,0 +1,16 @@
+{
+  "pid": 13892,
+  "lastHeartbeat": 1779258381473,
+  "sessionId": "542f70ea-86e4-41b1-b49f-e8bc3f8e0d74",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\每日领券",
+  "startedAt": 1779256820632,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:60901",
+  "endpoint": "http://127.0.0.1:60901",
+  "mode": "local",
+  "version": "2.94.2",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1779258381477
+}

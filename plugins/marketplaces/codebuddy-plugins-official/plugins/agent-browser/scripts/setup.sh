@@ -1,56 +1,56 @@
 #!/bin/bash
 # agent-browser setup script
-# Checks if agent-browser is installed and installs it if needed
+# Detects OS and delegates to the proper installer under templates/.
+# Runs automatically when CodeBuddy loads this plugin for the first time.
 
 set -e
 
-INIT_FLAG="${CODEBUDDY_PLUGIN_ROOT}/.initialized"
+PLUGIN_ROOT="${CODEBUDDY_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+INIT_FLAG="${PLUGIN_ROOT}/.initialized"
 
-# Check if Windows (via MSYSTEM or OS env var)
-if [[ "$OSTYPE" == "msys" ]] || [[ "$OSTYPE" == "cygwin" ]] || [[ -n "$WINDIR" ]]; then
-    echo "⚠️ agent-browser 目前不支持 Windows 系统"
-    echo "请使用 macOS 或 Linux"
-    exit 0
-fi
-
-# Check if already initialized
+# Already initialized
 if [ -f "$INIT_FLAG" ]; then
     exit 0
 fi
 
-# Check if agent-browser is installed
-if command -v agent-browser &> /dev/null; then
-    echo "✅ agent-browser 已安装"
+# Already installed -> just mark initialized
+if command -v agent-browser >/dev/null 2>&1; then
+    echo "agent-browser is already installed"
     touch "$INIT_FLAG"
     exit 0
 fi
 
-# Check if npm is available
-if ! command -v npm &> /dev/null; then
-    echo "❌ 未找到 npm，请先安装 Node.js"
-    echo "安装地址: https://nodejs.org/"
-    exit 0
-fi
-
-echo "🔧 正在安装 agent-browser..."
-echo ""
-
-# Install agent-browser globally
-npm install -g agent-browser
-
-if [ $? -eq 0 ]; then
-    echo ""
-    echo "📦 正在下载 Chromium..."
-    agent-browser install
-    
-    if [ $? -eq 0 ]; then
-        echo ""
-        echo "✅ agent-browser 安装完成！"
-        touch "$INIT_FLAG"
-    else
-        echo "❌ Chromium 下载失败，请手动执行: agent-browser install"
+# Detect Windows (Git Bash / MSYS / Cygwin environments on Windows host)
+if [[ "$OSTYPE" == "msys" ]] || [[ "$OSTYPE" == "cygwin" ]] || [[ -n "$WINDIR" ]]; then
+    PS1_SCRIPT="${PLUGIN_ROOT}/templates/install-windows.ps1"
+    if [ ! -f "$PS1_SCRIPT" ]; then
+        echo "install-windows.ps1 not found at $PS1_SCRIPT"
+        exit 1
     fi
-else
-    echo "❌ agent-browser 安装失败"
-    echo "请手动执行: npm install -g agent-browser && agent-browser install"
+    echo "Detected Windows, running PowerShell installer..."
+    if command -v powershell.exe >/dev/null 2>&1; then
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PS1_SCRIPT"
+    else
+        powershell -NoProfile -ExecutionPolicy Bypass -File "$PS1_SCRIPT"
+    fi
+    RC=$?
+    if [ $RC -eq 0 ]; then
+        touch "$INIT_FLAG"
+    fi
+    exit $RC
 fi
+
+# Unix (macOS / Linux)
+UNIX_SCRIPT="${PLUGIN_ROOT}/templates/install-unix.sh"
+if [ ! -f "$UNIX_SCRIPT" ]; then
+    echo "install-unix.sh not found at $UNIX_SCRIPT"
+    exit 1
+fi
+
+echo "Detected Unix, running install-unix.sh..."
+bash "$UNIX_SCRIPT"
+RC=$?
+if [ $RC -eq 0 ]; then
+    touch "$INIT_FLAG"
+fi
+exit $RC

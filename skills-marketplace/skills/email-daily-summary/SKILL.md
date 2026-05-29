@@ -1,6 +1,7 @@
 ---
 name: email-daily-summary
 description: Automatically logs into email accounts (Gmail, Outlook, QQ Mail, etc.) and generates daily email summaries. Use when the user wants to get a summary of their emails, check important messages, or create daily email digests.
+version: 0.1.0
 allowed-tools: Bash(browser-use:*), Bash(echo:*), Bash(date:*)
 ---
 

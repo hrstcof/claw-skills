@@ -1,0 +1,7 @@
+{
+  "name": "sales-experts",
+  "version": "1.0.0",
+  "description": "Sales coaching, deal strategy, enterprise accounts, presales experts",
+  "agents": "./agents/",
+  "expertType": "agent"
+}

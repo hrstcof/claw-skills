@@ -4,7 +4,7 @@ description: Applies Anthropic's official brand colors and typography to any sor
   formatting, or company design standards apply.
 description_zh: 应用 Anthropic 品牌配色和排版到设计产物
 description_en: Apply Anthropic brand colors and typography to design artifacts
-version: 1.0.0
+version: 1.0.2
 license: Complete terms in LICENSE.txt
 ---
 

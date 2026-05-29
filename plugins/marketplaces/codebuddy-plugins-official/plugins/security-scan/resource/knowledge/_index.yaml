@@ -1,6 +1,19 @@
 # knowledge 索引文件
 # Agent 可一次 Read 此索引，根据技术栈和场景精准选择需要加载的知识文件。
 # load_strategy: always = 扫描流程总是加载 | conditional = 按需加载
+#
+# === 知识更新机制 ===
+# 工具: ${CODEBUDDY_PLUGIN_ROOT}/scripts/knowledge_updater.py
+# 用法:
+#   check-freshness  — 检查哪些知识文件已过期（距上次更新超过 threshold）
+#   suggest-updates  — 为过期文件生成候选更新建议（含 WebSearch 查询模板）
+#   apply-update     — 将审核通过的更新合并到知识文件（自动更新版本号）
+#   show-versions    — 显示所有知识文件的版本/更新日期
+#
+# update_strategy 类别:
+#   semi_auto = 脚本生成候选更新 + 人工审核后合并（推荐）
+#   manual    = 纯人工维护（不频繁变化的知识）
+#   static    = 不需要更新（稳定的参考数据）
 
 # ============================================================================
 # 安全漏洞知识（漏洞类型 + 检测模式 + 安全/不安全写法）
@@ -62,6 +75,21 @@ vulnerability_knowledge:
     description: 鉴权/越权基础检测模式
     lines: 64
     inline_candidate: false
+
+  - file: ghost-bits-truncation.yaml
+    load_strategy: conditional
+    tech_stack: ["java-*"]
+    description: Java Ghost Bits 类型截断漏洞检测（char→byte 高位截断导致 WAF 绕过，覆盖 4 种危险代码模式、12+ 受影响组件、攻击链推理规则、防御检查清单）
+    lines: 210
+    inline_candidate: false
+
+  - file: tencent-cloud-security.yaml
+    load_strategy: conditional
+    tech_stack: ["*"]  # 使用腾讯云服务时加载
+    description: 腾讯云安全检测模式（CAM 策略/COS 存储桶/IMDS 元数据/CVM 安全组/SCF 云函数/TKE 容器/CDB 数据库）
+    lines: 233
+    inline_candidate: false
+
 
 # ============================================================================
 # 框架专属知识（特定框架/技术栈的 Sink、防御、绕过技术）

@@ -1,9 +1,0 @@
-{
-  "name": "小红书助手",
-  "slug": "xiaohongshu",
-  "version": "0.1.0",
-  "installedAt": 1778305114028,
-  "source": "marketplace",
-  "iconSource": "xiaohongshu",
-  "preinstalledTemplate": true
-}

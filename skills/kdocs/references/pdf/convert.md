@@ -13,6 +13,9 @@
 - 页码参数为 1-based（第一页为 1）
 
 
+
+**幂等性**：否 — 若返回会员不足错误（VipLevelNotEnough），可将 is_free_convert 设为 true 重试一次
+
 > 默认 `is_free_convert=false`（付费额度），若返回 `code=400100` 或错误含 `VipLevelNotEnough` 等会员不足提示，使用相同 `file_id`、`to_format`、页码范围等参数，仅将 `is_free_convert` 设为 `true` 重试一次（免费额度最多处理前 5 页）
 > 转换完成后，结果文件存入金山文档云盘 `我的云文档/应用/PDF转换`，文件名为 `原文件名.docx/xlsx/pptx`
 > 若 `pdf.convert_query` 不可用（返回 404），可通过 `drive.search_files` 搜索转换后的文件名找到结果
@@ -40,8 +43,8 @@
 - `file_name` (string, 可选): 转换后文件的文件名（不含扩展名，如原文件为"报告.pdf"则默认输出"报告"）；默认值：`自动取原 PDF 文件名（去掉 .pdf 后缀）`
 - `page_range_from` (integer, 可选): 起始页码（1-based）；默认值：`1`
 - `page_range_to` (integer, 可选): 结束页码（1-based）；默认值：`1`
-- `open_password` (string, 可选): PDF 打开密码（有密码文件时填写）
-- `edit_password` (string, 可选): PDF 编辑密码（有密码文件时填写）
+- `open_password` (string, 可选): 打开密码（有密码文件时填写）
+- `edit_password` (string, 可选): 编辑密码（有密码文件时填写）
 - `messy_repair` (boolean, 可选): 是否开启乱码修复；默认值：`false`
 - `is_free_convert` (boolean, 可选): 是否使用免费转换额度（免费额度最多处理前 5 页）。默认 false，优先使用付费额度以获得完整转换。当返回会员/VIP 不足错误（code=400100 或含 VipLevelNotEnough 等提示）时，应使用相同参数、仅将此字段设为 true 重新发起转换；默认值：`false`
 
@@ -117,6 +120,7 @@
 - 当 `progress=100` 时可读取结果文件信息
 
 
+
 > `progress < 100` 时继续轮询
 > `progress = 100` 时从 `result_files` 读取目标文件 URL 与类型
 
@@ -135,7 +139,7 @@
 
 #### 参数说明
 
-- `jobid` (string, 必填): `pdf.convert` 返回的转换任务 ID
+- `jobid` (string, 必填): 转换任务 ID，来自 `pdf.convert` 返回值
 - `file_id` (string, 必填): 源 PDF 文件 ID
 - `fname` (string, 可选): 源 PDF 文件名（含 .pdf 后缀）；默认值：`document.pdf`
 

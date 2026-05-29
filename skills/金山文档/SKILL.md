@@ -1,16 +1,16 @@
 ---
 name: 金山文档
-description: 金山文档开放平台 API 集成，支持文档管理、在线表格、轻维表、格式转换、Webhook等操作。当用户提到金山文档、WPS云文档、云文档操作、文档API、在线表格API、轻维表、WPS协作，或需要实现文档的创建/读取/编辑/分享/转换等功能时使用此技能。
+description: 金山文档开放平台 API
+  集成，支持文档管理、在线表格、轻维表、格式转换、Webhook等操作。当用户提到金山文档、WPS云文档、云文档操作、文档API、在线表格API、轻维表、WPS协作，或需要实现文档的创建/读取/编辑/分享/转换等功能时使用此技能。
 metadata:
-  {
-    "openclaw":
-      {
-        "emoji": "📊",
-        "requires": { "env": ["KDOCS_APP_ID", "KDOCS_APP_SECRET"] },
-      },
-  }
-allowed-tools: 
-disable: true
+  openclaw:
+    emoji: 📊
+    requires:
+      env:
+        - KDOCS_APP_ID
+        - KDOCS_APP_SECRET
+allowed-tools: null
+disable: false
 ---
 
 # 金山文档开放平台

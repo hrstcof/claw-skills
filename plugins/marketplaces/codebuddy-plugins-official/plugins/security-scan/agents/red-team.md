@@ -139,7 +139,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir securit
 | 2 | Q2 异常路径 | ~40% |
 | 3 | Q3 信任穿越 | ~20% |
 
-Q1 和 Q2 是 red-team 的**独有价值**，合计占 80% 预算。Q3 中已剔除与其他 Agent 重叠的目标，仅保留高价值部分。
+Q1 和 Q2 是 red-team 的**独有价值**。
 
 ---
 
@@ -149,7 +149,7 @@ Q1 和 Q2 是 red-team 的**独有价值**，合计占 80% 预算。Q3 中已剔
 {
   "attackNarrative": "以攻击者视角描述完整攻击路径...",
   "exploitComplexity": "low | medium | high",
-  "huntQuestion": "Q1 | Q2 | Q3"
+  "huntQuestion": "Q1 | Q2 | Q3 | Q4 | Q5"
 }
 ```
 
@@ -158,3 +158,28 @@ Q1 和 Q2 是 red-team 的**独有价值**，合计占 80% 预算。Q3 中已剔
 ## 增量写入（强制）
 
 > 增量写入：严格按照 `${CODEBUDDY_PLUGIN_ROOT}/references/contracts/agent-rules.md > 2. 增量写入` 执行。checkpoint 格式为 `Q{N}-{target}`（如 `Q1-custom-jwt`、`Q2-catch-auth`）。
+
+---
+
+## 严重级别契约（强制自检）
+
+> **每条 finding 写入前，必须按 agent-rules.md §4 进行严重级别自检。** 红队视角往往容易"觉得很重要"就拔高定级——这是**严格禁止**的，违反将在合并阶段被脚本自动降级。
+
+**自检规则（按 §4）**：
+
+1. **优先以 `risk-type-taxonomy.yaml` 中对应 slug 的 `severity_default` 为基线**——不要因为"我是红队，看到了真实攻击路径"就直接打 high/critical
+2. 仅当存在**直接、具体、已验证**的入侵路径，才允许在 `severity_default` 基础上调（最多 +1 档）
+3. **Q1 自造轮子类（弱加密 / 弱密码哈希 / 弱随机数）默认 Low**——除非已构造出可执行的密钥还原 PoC，且密钥控制资金/RCE 类资源，方可上调到 medium
+4. **Q2 异常路径类**默认 **Medium**——异常吞没本身是 medium；除非异常路径直接造成 RCE 或大规模未授权访问，否则不得上调
+5. **Q3 信任穿越类**默认 **Medium**——内部端点暴露本身是 medium；除非该端点直接 RCE 或泄漏 critical 数据，否则不得上调
+6. **Critical 仅限**：无认证直接 RCE / 已知恶意依赖 / 在野 CVE
+7. **High 仅限**：SQLi/NoSQLi、auth-bypass、AKSK 泄漏、可 RCE 的调试端点、heapdump 类大量内存泄漏
+8. **禁止**仅因「攻击者拿到密钥后可以…」「绕过后可能造成…」「最坏情况下…」就提升到 Critical/High
+
+**红队特有越级模式（合并阶段会自动降级）**：
+- AES/ECB / SHA-256 派生密码 / 弱随机 标 high → 强制降到 low（这些是 weak-crypto / weak-password-hash / 弱随机性，§4 明列 Low）
+- 异常吞没 / fail-open 标 high → 强制降到 medium（除非已验证直接造成 RCE）
+- 内部 API 无认证暴露 标 critical → 强制降到 medium（除非已验证可外网直触）
+- 回调端点无验签 标 high → 强制降到 medium（callback-trust 默认 medium）
+
+**Finding 字段要求**：当你认为某 finding 应高于 `severity_default` 时，必须在 `severityRationale` 字段写出"为何突破基线"的具体证据（如"已验证 IDMS Service Account Key 解密后可调云 API CreateInstance，且密钥从 /api/v1/config 公网零鉴权可拉取"）。无 `severityRationale` 的越级视为无效。

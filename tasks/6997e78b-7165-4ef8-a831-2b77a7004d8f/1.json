@@ -1,0 +1,14 @@
+{
+  "subject": "搜集光环新网 (300383) 数据",
+  "description": "搜集光环新网(300383.SZ)的最新股价、市值、财务指标和机柜数据",
+  "activeForm": "搜集光环新网数据",
+  "status": "in_progress",
+  "id": "1",
+  "createdAt": 1778656948742,
+  "updatedAt": 1778657024904,
+  "metadata": {
+    "cancelled": true,
+    "cancelReason": "cancelled",
+    "cancelledAt": 1778657024898
+  }
+}

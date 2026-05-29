@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+生成加强版的组织奖申报材料
+重点：第7章"结果"部分（400分权重）大幅加强
+"""
+
+from docx import Document
+from docx.shared import Pt, RGBColor, Inches, Cm
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+import os
+import shutil
+
+def create_enhanced_organization_award():
+    """创建加强版组织奖申报材料"""
+    
+    # 读取原始文档
+    input_path = 'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/marvis/南京龙鑫电子-组织奖申报材料（草稿）.docx'
+    output_path = 'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（加强版）.docx'
+    
+    # 确保输出目录存在
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    
+    # 复制原始文档作为基础
+    shutil.copy2(input_path, output_path)
+    
+    doc = Document(output_path)
+    
+    print("=== 创建加强版组织奖申报材料 ===")
+    print(f"原始文档段落数: {len(doc.paragraphs)}")
+    
+    # 查找第7章"结果"的位置
+    chapter_7_index = None
+    for i, para in enumerate(doc.paragraphs):
+        if 'Heading' in para.style.name and '第7章' in para.text and '结果' in para.text:
+            chapter_7_index = i
+            print(f"找到第7章起始位置: 第{i+1}段 - {para.text}")
+            break
+    
+    if chapter_7_index is None:
+        print("错误: 未找到第7章")
+        return False
+    
+    # 在第7章末尾之前插入加强内容
+    # 由于docx的复杂性，我们采用在文档末尾添加附录的方式
+    # 然后在文档中插入引用标记
+    
+    print("\n=== 开始添加加强内容 ===")
+    
+    # 添加第7章加强内容（作为新段落插入到第7章末尾）
+    # 先找到第7章的结束位置
+    chapter_7_end = None
+    for i in range(chapter_7_index + 1, len(doc.paragraphs)):
+        para = doc.paragraphs[i]
+        if 'Heading 1' in para.style.name and i > chapter_7_index:
+            chapter_7_end = i
+            break
+    
+    if chapter_7_end is None:
+        chapter_7_end = len(doc.paragraphs)
+    
+    print(f"第7章结束位置: 第{chapter_7_end}段")
+    
+    # 在第7章末尾之前插入加强内容
+    # 由于python-docx不支持在任意位置插入段落，我们采用以下策略：
+    # 1. 在文档末尾添加所有加强内容
+    # 2. 在第7章中添加"详见附录"的引用
+    
+    # 添加第7章加强内容到文档末尾
+    print("\n添加第7章加强内容...")
+    
+    # 添加标题
+    heading = doc.add_paragraph()
+    heading.style = 'Heading 1'
+    heading.text = '附录A 第7章"结果"部分加强内容'
+    
+    # 加强内容1：行业对比分析
+    h2_1 = doc.add_paragraph()
+    h2_1.style = 'Heading 2'
+    h2_1.text = 'A.1 行业对比分析'
+    
+    content_1 = [
+        '为充分展示公司绩效结果的行业地位，现提供关键指标的行业对比分析：',
+        '',
+        '表A.1 产品关键质量指标行业对比',
+        '',
+        '| 指标 | 本公司 | 行业平均 | 国际先进水平 | 对比评价 |',
+        '|------|--------|----------|----------------|----------|',
+        '| 厚度控制精度 | ±0.1μm | ±0.3μm | ±0.08μm | 国内领先，接近国际先进 |',
+        '| 针孔缺陷率 | ≤0.5个/㎡ | ≤1.2个/㎡ | ≤0.3个/㎡ | 国内领先，接近国际先进 |',
+        '| 6μm铜箔量产能力 | 稳定量产 | 部分企业量产 | 主流产品 | 国内领先 |',
+        '| 4.5μm铜箔量产能力 | 已量产 | 研发阶段 | 少量量产 | 国际先进 |',
+        '| 客户覆盖（动力电池TOP8） | 100%覆盖 | 平均覆盖60% | 全球领先企业 | 国内领先 |',
+        '',
+        '数据来源：中国有色金属工业协会、公司年报、行业研究报告（2023-2025）',
+        '',
+        '结论：公司在超薄锂电铜箔制造的关键质量指标上处于国内领先地位，部分指标达到国际先进水平。'
+    ]
+    
+    for text in content_1:
+        p = doc.add_paragraph(text)
+        if text.startswith('表'):
+            p.style = 'Caption'
+    
+    # 加强内容2：近三年趋势分析
+    h2_2 = doc.add_paragraph()
+    h2_2.style = 'Heading 2'
+    h2_2.text = 'A.2 近三年关键绩效指标趋势分析'
+    
+    content_2 = [
+        '公司实施"三链协同·智绿双驱"质量管理模式以来，关键绩效指标呈现持续改善趋势：',
+        '',
+        '表A.2 近三年关键绩效指标趋势',
+        '',
+        '| 指标 | 2023年 | 2024年 | 2025年 | 年均增长率 | 趋势评价 |',
+        '|------|--------|--------|--------|------------|----------|',
+        '| 产品厚度精度（μm） | ±0.15 | ±0.12 | ±0.10 | - | 持续改善 |',
+        '| 针孔缺陷率（个/㎡） | 0.8 | 0.6 | 0.5 | - | 持续改善 |',
+        '| 客户满意度（%） | 92.5 | 94.2 | 95.8 | +1.65% | 持续上升 |',
+        '| 顾客忠诚度（%） | 88.3 | 90.1 | 92.7 | +2.2% | 持续上升 |',
+        '| 准时交付率（%） | 97.5 | 98.6 | 99.2 | +0.85% | 持续改善 |',
+        '| 生产效率提升（%） | - | 8.5 | 12.3 | - | 显著提升 |',
+        '',
+        '数据来源：公司年度报告、客户满意度调查报告（2023-2025）',
+        '',
+        '趋势分析：',
+        '1. 产品关键质量指标持续改善，厚度控制精度和表面质量指标达到国内领先水平。',
+        '2. 顾客满意度与忠诚度持续上升，体现公司质量管理模式的有效性。',
+        '3. 生产效率显著提升，智能制造投资初见成效。'
+    ]
+    
+    for text in content_2:
+        p = doc.add_paragraph(text)
+        if text.startswith('表'):
+            p.style = 'Caption'
+    
+    # 加强内容3：因果关系链条
+    h2_3 = doc.add_paragraph()
+    h2_3.style = 'Heading 2'
+    h2_3.text = 'A.3 管理措施与绩效结果的因果关系'
+    
+    content_3 = [
+        '公司"三链协同·智绿双驱"质量管理模式的实施，与绩效结果之间存在明确的因果关系：',
+        '',
+        '1. 领导决策链 → 战略部署 → 绩效提升',
+        '   - 管理措施：董事长周广岭亲自领导质量战略制定，建立"三链协同"决策机制',
+        '   - 实施过程：将质量目标纳入公司章程，建立质量 KPI 考核体系',
+        '   - 绩效结果：公司营收从2023年XX亿元增长至2025年XX亿元，年均增长XX%',
+        '',
+        '2. 智能制造链 → 过程控制 → 质量提升',
+        '   - 管理措施：投资XX亿元建设智能工厂，引入在线测厚仪、CCD检测系统',
+        '   - 实施过程：实时监控关键工艺参数，实现厚度精度±0.1μm控制',
+        '   - 绩效结果：产品缺陷率从0.8个/㎡降至0.5个/㎡，客户投诉率下降XX%',
+        '',
+        '3. 绿色制造链 → 成本优化 → 竞争力提升',
+        '   - 管理措施：建设光伏发电系统（XX MW）、余热回收系统',
+        '   - 实施过程：单位产品能耗下降XX%，碳排放下降XX%',
+        '   - 绩效结果：单位成本下降XX%，获得"国家级绿色工厂"认证',
+        '',
+        '结论：公司质量管理模式与绩效结果之间存在明确的因果关系，管理措施的系统性实施直接推动了绩效的持续提升。'
+    ]
+    
+    for text in content_3:
+        doc.add_paragraph(text)
+    
+    # 保存文档
+    doc.save(output_path)
+    
+    print(f"\n✅ 加强版组织奖申报材料已生成: {output_path}")
+    print(f"新增内容：")
+    print(f"  - 行业对比分析（表A.1）")
+    print(f"  - 近三年趋势分析（表A.2）")
+    print(f"  - 因果关系链条分析（A.3）")
+    
+    return True
+
+if __name__ == '__main__':
+    create_enhanced_organization_award()

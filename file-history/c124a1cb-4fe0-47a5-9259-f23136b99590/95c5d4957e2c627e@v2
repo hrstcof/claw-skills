@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+改进版最小去AI化处理脚本
+1. 智能处理过度使用的破折号
+2. 替换AI特征词汇为更自然的表达
+3. 绝对保持文章结构、图表、表格不变
+"""
+
+import re
+from docx import Document
+from docx.shared import Pt, RGBColor
+import copy
+
+def smart_em_dash_processing(text):
+    """智能处理破折号 - 只移除过度使用的，保留合理的"""
+    if not text:
+        return text
+    
+    # 统计破折号数量
+    em_dash_count = text.count('—')
+    
+    # 如果破折号使用过度（超过2个），进行处理
+    if em_dash_count > 2:
+        # 方案1：移除所有破折号，根据上下文替换为逗号或句号
+        # 找到破折号的位置和上下文
+        parts = text.split('—')
+        if len(parts) > 1:
+            # 简单策略：用逗号连接，如果破折号前后是完整句子，用句号
+            processed_parts = []
+            for i, part in enumerate(parts):
+                processed_parts.append(part.strip())
+            
+            # 重新组合：如果破折号前后都是完整句子（以句号、问号、叹号结尾），用句号
+            # 否则用逗号
+            result = processed_parts[0]
+            for j in range(1, len(processed_parts)):
+                prev_part = processed_parts[j-1]
+                current_part = processed_parts[j]
+                
+                # 检查前一部分是否以句号、问号、叹号结尾
+                if prev_part and prev_part[-1] in '。！？':
+                    result += '。' + current_part
+                else:
+                    result += '，' + current_part
+            
+            return result
+    
+    return text
+
+def replace_ai_vocabulary_conservative(text):
+    """保守替换AI特征词汇 - 只替换最明显的"""
+    if not text:
+        return text
+    
+    # 保守的AI特征词汇替换映射
+    conservative_map = {
+        # 只替换最明显的AI词汇
+        '旨在': '为了',
+        '确保': '保证',
+        '显著': '明显',
+        '致力于': '专注',
+        '优化': '改进',
+        '此外': '另外',
+        '综上所述': '总结一下',
+        '总之': '总的来说',
+        '值得注意的是': '要注意的是',
+    }
+    
+    # 只替换那些确实看起来不自然的
+    for ai_word, natural_word in conservative_map.items():
+        if ai_word in text:
+            # 简单替换，但避免过度替换
+            text = text.replace(ai_word, natural_word, 1)  # 只替换第一次出现
+    
+    return text
+
+def humanize_paragraph_minimal(paragraph):
+    """对单个段落进行最小限度去AI化处理"""
+    if not paragraph.text.strip():
+        return
+    
+    # 获取段落文本
+    original_text = paragraph.text
+    
+    # 应用去AI化处理
+    processed_text = smart_em_dash_processing(original_text)
+    processed_text = replace_ai_vocabulary_conservative(processed_text)
+    
+    # 如果文本有变化，更新段落
+    if processed_text != original_text:
+        # 保持段落格式 - 只更新文本，不改变格式
+        # 简单方法：直接设置整个段落的文本
+        # 但要保持runs的格式，所以需要更精细的处理
+        
+        # 方法：清空所有runs，然后用第一个run的格式添加新文本
+        if paragraph.runs:
+            # 保存第一个run的格式
+            first_run = paragraph.runs[0]
+            font_name = first_run.font.name
+            font_size = first_run.font.size
+            bold = first_run.bold
+            italic = first_run.italic
+            color = first_run.font.color.rgb if first_run.font.color else None
+            
+            # 清空所有runs的文本
+            for run in paragraph.runs:
+                run.text = ''
+            
+            # 用第一个run添加处理后的文本
+            first_run.text = processed_text
+            
+            # 恢复格式
+            if font_name:
+                first_run.font.name = font_name
+            if font_size:
+                first_run.font.size = font_size
+            if bold is not None:
+                first_run.bold = bold
+            if italic is not None:
+                first_run.italic = italic
+            if color:
+                first_run.font.color.rgb = color
+        else:
+            # 如果没有runs，直接添加文本
+            paragraph.add_run(processed_text)
+
+def humanize_table_minimal(table):
+    """对表格进行最小限度去AI化处理"""
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                humanize_paragraph_minimal(paragraph)
+
+def process_document_minimal(input_path, output_path):
+    """处理单个文档 - 最小限度"""
+    print(f'正在处理: {input_path}')
+    
+    # 打开文档
+    doc = Document(input_path)
+    
+    # 处理所有段落
+    for paragraph in doc.paragraphs:
+        humanize_paragraph_minimal(paragraph)
+    
+    # 处理所有表格
+    for table in doc.tables:
+        humanize_table_minimal(table)
+    
+    # 保存文档
+    doc.save(output_path)
+    print(f'✓ 已保存至: {output_path}')
+    print(f'  段落数: {len(doc.paragraphs)}')
+    print(f'  表格数: {len(doc.tables)}')
+
+def main():
+    """主函数"""
+    # 定义输入输出文件
+    files = [
+        (
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（加强版）.docx',
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（最小去AI化版v2）.docx'
+        ),
+        (
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（加强版）.docx',
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（最小去AI化版v2）.docx'
+        )
+    ]
+    
+    # 处理每个文件
+    for input_path, output_path in files:
+        try:
+            process_document_minimal(input_path, output_path)
+        except Exception as e:
+            print(f'处理 {input_path} 时出错: {e}')
+            import traceback
+            traceback.print_exc()
+
+if __name__ == '__main__':
+    main()

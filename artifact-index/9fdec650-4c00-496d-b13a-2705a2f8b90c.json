@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "lastUpdated": 1778312171465,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/20260430140552/%E5%9B%BD%E9%99%85%E9%BB%84%E9%87%91%E4%BB%B7%E6%A0%BC%E6%B7%B1%E5%BA%A6%E7%A0%94%E7%A9%B6%E6%8A%A5%E5%91%8A.md",
+      "name": "国际黄金价格深度研究报告.md",
+      "title": "国际黄金价格深度研究报告.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 9654,
+      "createdAt": 1777529460538,
+      "updatedAt": 1777529460549
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///9fdec650-4c00-496d-b13a-2705a2f8b90c/tasks/9fdec650-4c00-496d-b13a-2705a2f8b90c",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "深度研究：近十年国际金价走势分析",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

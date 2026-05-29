@@ -3,6 +3,7 @@ name: agentmail
 description: "Email inbox for AI agents. Check messages, send emails, and communicate via your own @agentmail.to address."
 description_zh: "AI 智能体专属邮箱，收发邮件"
 description_en: "Email inbox for AI agents"
+version: 1.0.0
 ---
 
 # AgentMail - Email for AI Agents 📧

@@ -1,0 +1,16 @@
+{
+  "pid": 28224,
+  "lastHeartbeat": 1779786232994,
+  "sessionId": "3d2e34f2-43dd-441f-a487-42c08c4c11ff",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐",
+  "startedAt": 1779786232981,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:64800",
+  "endpoint": "http://127.0.0.1:64800",
+  "mode": "local",
+  "version": "2.97.2",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1779786233311
+}

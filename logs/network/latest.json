@@ -1,0 +1,54 @@
+{
+  "isSupported": true,
+  "checkedAt": 1779697504800,
+  "overallStatus": "success",
+  "overallSummary": "overall-success",
+  "target": {
+    "endpoint": "https://copilot.tencent.com",
+    "baseEndpoint": "https://copilot.tencent.com",
+    "host": "copilot.tencent.com",
+    "port": 443,
+    "protocol": "https",
+    "prefixPath": "/plugin",
+    "platform": "workbuddy",
+    "proxyMode": "No Proxy",
+    "hostsFilePath": "C:\\Windows\\System32\\drivers\\etc\\hosts"
+  },
+  "proxy": {
+    "status": "success",
+    "summary": "proxy-env-none-configured",
+    "value": "No Proxy"
+  },
+  "hosts": {
+    "status": "success",
+    "summary": "no-hosts-dns-ok",
+    "detail": "Hosts: No explicit hosts entry\nResolved: 120.53.74.30",
+    "value": "No explicit hosts entry"
+  },
+  "service": {
+    "status": "success",
+    "summary": "service-reachable",
+    "detail": "Endpoint: https://copilot.tencent.com",
+    "value": "HTTP OK",
+    "durationMs": 303
+  },
+  "tcp": {
+    "status": "success",
+    "summary": "tcp-connected",
+    "value": "copilot.tencent.com:443",
+    "durationMs": 210
+  },
+  "packetLoss": {
+    "status": "success",
+    "summary": "packet-loss-none",
+    "detail": "Sent: 18 · Received: 18",
+    "value": "0% loss",
+    "durationMs": 17539
+  },
+  "report": {
+    "directory": "C:\\Users\\hrstc\\.workbuddy\\logs\\network",
+    "filePath": "C:\\Users\\hrstc\\.workbuddy\\logs\\network\\network-diagnostics-20260525-162504-800.txt",
+    "fileName": "network-diagnostics-20260525-162504-800.txt",
+    "content": "WorkBuddy Network Diagnostics Report\n==================================\nGenerated At: 2026/5/25 16:25:04\nReport Directory: C:\\Users\\hrstc\\.workbuddy\\logs\\network\nReport File: network-diagnostics-20260525-162504-800.txt\nReport File Path: C:\\Users\\hrstc\\.workbuddy\\logs\\network\\network-diagnostics-20260525-162504-800.txt\n\nOverall Status: success\nOverall Summary: overall-success\n\n[Target]\nEndpoint: https://copilot.tencent.com\nBase Endpoint: https://copilot.tencent.com\nTarget Host: copilot.tencent.com:443\nProtocol: https\nPrefix Path: /plugin\nPlatform: workbuddy\nProxy Mode: No Proxy\nProxy URL: N/A\nHosts File: C:\\Windows\\System32\\drivers\\etc\\hosts\n\n[Checks]\n- Proxy Detection\n  Status: success\n  Summary: proxy-env-none-configured\n  Value: No Proxy\n\n- Hosts Resolution\n  Status: success\n  Summary: no-hosts-dns-ok\n  Value: No explicit hosts entry\n  Detail: Hosts: No explicit hosts entry | Resolved: 120.53.74.30\n\n- Service Connectivity\n  Status: success\n  Summary: service-reachable\n  Value: HTTP OK\n  Duration: 303 ms\n  Detail: Endpoint: https://copilot.tencent.com\n\n- TCP Connection Latency\n  Status: success\n  Summary: tcp-connected\n  Value: copilot.tencent.com:443\n  Duration: 210 ms\n\n- Packet Loss\n  Status: success\n  Summary: packet-loss-none\n  Value: 0% loss\n  Duration: 17539 ms\n  Detail: Sent: 18 · Received: 18\n"
+  }
+}

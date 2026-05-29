@@ -1,0 +1,12 @@
+[
+  {
+    "id": "deepseek-v4-pro",
+    "name": "DeepSeek-V4 Pro",
+    "vendor": "DeepSeek",
+    "url": "https://api.deepseek.com/chat/completions",
+    "apiKey": "sk-5892f67aef564f69beda8d48b73774be",
+    "supportsToolCall": true,
+    "supportsImages": false,
+    "supportsReasoning": true
+  }
+]

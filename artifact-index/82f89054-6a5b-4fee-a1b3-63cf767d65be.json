@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "lastUpdated": 1779440788664,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/WorkBuddy%E4%BA%A7%E7%89%A9%E6%80%BB%E8%A7%88/WorkBuddy%E4%BA%A7%E7%89%A9%E6%80%BB%E8%A7%88_20260522_170628.html",
+      "name": "WorkBuddy产物总览_20260522_170628.html",
+      "title": "WorkBuddy产物总览_20260522_170628.html",
+      "mimeType": "text/html",
+      "contentType": "code",
+      "size": 438634,
+      "createdAt": 1779440788219,
+      "updatedAt": 1779440788223
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/WorkBuddy%E4%BA%A7%E7%89%A9%E6%80%BB%E8%A7%88/WorkBuddy%E4%BA%A7%E7%89%A9%E6%80%BB%E8%A7%88_%E6%9C%80%E6%96%B0.html",
+      "name": "WorkBuddy产物总览_最新.html",
+      "title": "WorkBuddy产物总览_最新.html",
+      "mimeType": "text/html",
+      "contentType": "code",
+      "size": 438634,
+      "createdAt": 1778661879378,
+      "updatedAt": 1779440788361
+    }
+  ]
+}

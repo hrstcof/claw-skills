@@ -1,0 +1,171 @@
+# SSE Email MCP Server 配置指南
+
+## 项目信息
+- **项目名称**: sse-email-mcp-server
+- **GitHub**: https://github.com/1018053166/sse-email-mcp-server
+- **安装方式**: `npm install -g sse-email-mcp-server`
+
+---
+
+## 安装步骤
+
+### 1. 全局安装
+```bash
+npm install -g sse-email-mcp-server
+```
+
+或使用 npx（无需安装）：
+```bash
+npx -y sse-email-mcp-server
+```
+
+---
+
+## 支持的邮箱服务
+
+| 服务商 | SMTP 服务器 | IMAP 服务器 | POP3 服务器 | 备注 |
+|--------|------------|------------|------------|------|
+| **Hotmail/Outlook** | smtp.office365.com:587 | outlook.office365.com:993 | outlook.office365.com:995 | 需要应用专用密码 |
+| **126 邮箱** | smtp.126.com:25 | imap.126.com:993 | pop.126.com:995 | 需要授权码 |
+| **163 邮箱** | smtp.163.com:25 | imap.163.com:993 | pop.163.com:995 | 需要授权码 |
+| **QQ 邮箱** | smtp.qq.com:587 | imap.qq.com:993 | pop.qq.com:995 | 需要授权码 |
+| **Gmail** | smtp.gmail.com:587 | imap.gmail.com:993 | pop.gmail.com:995 | 需要应用专用密码 |
+
+---
+
+## WorkBuddy MCP 配置
+
+配置文件位置：`C:\Users\hrstc\.workbuddy\mcp.json`
+
+### 当前配置
+
+```json
+{
+  "mcpServers": {
+    "sse-email-hotmail": {
+      "command": "npx",
+      "args": ["-y", "sse-email-mcp-server"],
+      "env": {
+        "EMAIL_USER": "YOUR_HOTMAIL_EMAIL@hotmail.com",
+        "EMAIL_PASS": "YOUR_HOTMAIL_APP_PASSWORD",
+        "EMAIL_PROVIDER": "outlook"
+      }
+    },
+    "sse-email-126": {
+      "command": "npx",
+      "args": ["-y", "sse-email-mcp-server"],
+      "env": {
+        "EMAIL_USER": "YOUR_126_EMAIL@126.com",
+        "EMAIL_PASS": "YOUR_126_PASSWORD_OR_AUTH_CODE",
+        "EMAIL_PROVIDER": "163"
+      }
+    }
+  }
+}
+```
+
+---
+
+## 如何获取邮箱密码/授权码
+
+### Hotmail/Outlook
+1. 登录 https://account.microsoft.com/
+2. 进入"安全" → "高级安全选项"
+3. 开启"双重验证"
+4. 生成"应用专用密码"
+5. 将此密码填入 `EMAIL_PASS`
+
+### 126 邮箱
+1. 登录 https://mail.126.com/
+2. 进入"设置" → "POP3/SMTP/IMAP"
+3. 开启 POP3/SMTP 服务
+4. 获取授权码（不是登录密码）
+5. 将授权码填入 `EMAIL_PASS`
+
+---
+
+## 提供的 MCP 工具
+
+### 1. send_email_smtp - 发送邮件
+
+**必需参数：**
+- `to` - 收件人地址数组
+- `subject` - 邮件主题
+- `text` 或 `html` - 邮件内容
+
+**可选参数：**
+- `auth` - 认证信息 `{ user, pass }`
+- `provider` - 邮箱服务商
+- `from` - 发件人地址
+- `cc`/`bcc` - 抄送/密送
+- `attachments` - 附件数组
+
+### 2. receive_email_imap - 接收邮件（IMAP）
+
+**可选参数：**
+- `auth` - 认证信息
+- `provider` - 邮箱服务商
+- `mailbox` - 邮箱文件夹（默认 INBOX）
+- `limit` - 返回数量（默认 10）
+- `unseenOnly` - 是否只返回未读邮件
+
+### 3. receive_email_pop3 - 接收邮件（POP3）
+
+**可选参数：**
+- `auth` - 认证信息
+- `provider` - 邮箱服务商
+- `limit` - 返回数量（默认 10）
+
+---
+
+## 使用示例
+
+### 发送邮件
+```json
+{
+  "to": ["recipient@example.com"],
+  "subject": "测试邮件",
+  "text": "这是一封测试邮件",
+  "provider": "outlook"
+}
+```
+
+### 接收邮件
+```json
+{
+  "provider": "outlook",
+  "limit": 5,
+  "unseenOnly": true
+}
+```
+
+---
+
+## 注意事项
+
+1. **安全性**：建议使用应用专用密码或授权码，而非主密码
+2. **动态认证**：支持在工具调用时传递 `auth` 参数，更加安全
+3. **多账户**：可以为不同邮箱创建多个 MCP 服务器配置
+4. **Windows SSL**：如果遇到 SSL 连接问题，可以配置 `tlsOptions`
+
+---
+
+## 故障排除
+
+### 认证失败
+- 确认使用的是授权码/应用专用密码，而非登录密码
+- 检查邮箱是否开启了 POP3/SMTP/IMAP 服务
+
+### 连接超时
+- 检查网络连接
+- 确认防火墙未阻止相关端口
+
+### SSL 错误
+- Windows 用户可能需要配置 `tlsOptions: { rejectUnauthorized: false }`
+
+---
+
+## 相关链接
+
+- 项目主页：https://github.com/1018053166/sse-email-mcp-server
+- MCP 协议文档：https://modelcontextprotocol.io/

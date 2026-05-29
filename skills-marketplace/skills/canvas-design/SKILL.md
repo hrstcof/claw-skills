@@ -4,7 +4,7 @@ description: Create beautiful visual art in .png and .pdf documents using design
   Create original visual designs, never copying existing artists' work to avoid copyright violations.
 description_zh: 基于设计哲学创作精美视觉艺术（PNG/PDF）
 description_en: Create beautiful visual art in PNG and PDF using design philosophy
-version: 1.0.0
+version: 1.0.4
 license: Complete terms in LICENSE.txt
 ---
 

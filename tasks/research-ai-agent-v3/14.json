@@ -1,0 +1,16 @@
+{
+  "subject": "Phase 4：撰写引言/结论/参考文献",
+  "description": "所有章节通过审稿后，调度程文成撰写引言、结论、目录和APA格式参考文献",
+  "activeForm": "撰写报告框架",
+  "status": "completed",
+  "id": "14",
+  "createdAt": 1779092470187,
+  "updatedAt": 1779094804842,
+  "blockedBy": [
+    "9",
+    "10",
+    "13",
+    "11",
+    "12"
+  ]
+}

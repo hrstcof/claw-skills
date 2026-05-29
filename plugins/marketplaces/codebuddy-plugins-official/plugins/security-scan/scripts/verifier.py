@@ -497,12 +497,15 @@ def _normalize_severity(sev):
 
 
 def _risk_type_to_slug(risk_type):
-    """简化版 risk_type -> slug 映射（复用 merge_findings 中的完整映射太重，此处仅用于评分）"""
+    """risk_type -> slug 映射，复用 merge_findings 的完整 RISK_TYPE_SLUG 映射"""
     if not risk_type:
         return 'unknown'
-    # 常见直接 slug
-    slug = risk_type.lower().strip().replace(' ', '-').replace('_', '-')
-    return slug
+    try:
+        from merge_findings import risk_type_to_slug
+        return risk_type_to_slug(risk_type)
+    except ImportError:
+        # fallback: 简单转换
+        return risk_type.lower().strip().replace(' ', '-').replace('_', '-')
 
 
 def score_attack_chain_reachability(finding):
@@ -673,12 +676,32 @@ def run_score(batch_dir):
             all_verified.extend(findings)
             log_info(f"加载 {vf_path.name}: {len(findings)} findings")
 
+    # 加载 merged-scan.json 作为回填源（兼容精简格式的 verifier 输出）
+    merged_data = load_json_file(batch_path / 'merged-scan.json')
+    merged_index = {}  # findingId -> finding
+    if merged_data:
+        for mf in merged_data.get('findings', []):
+            fid = mf.get('findingId', '')
+            if fid:
+                merged_index[fid] = mf
+        if merged_index:
+            log_info(f"加载 merged-scan.json 作为回填源: {len(merged_index)} findings")
+
     log_info(f"合计 {len(all_verified)} 个已验证 findings，开始确定性评分")
 
     scored = []
     high_conf = med_conf = low_conf = 0
 
     for f in all_verified:
+        # 精简格式回填：若 verifier 输出缺少核心字段，从 merged-scan 补充
+        fid = f.get('findingId', '')
+        if fid and fid in merged_index:
+            merged_f = merged_index[fid]
+            for key in ('riskType', 'RiskType', 'filePath', 'FilePath',
+                        'lineNumber', 'LineNumber', 'severity', 'RiskLevel',
+                        'attackChain', 'sourceAgent', 'traceMethod', 'codeSnippet'):
+                if not f.get(key) and merged_f.get(key):
+                    f[key] = merged_f[key]
         f = normalize_finding(f)
 
         # 三维度评分
@@ -1218,6 +1241,54 @@ def run_chain_verify(batch_dir):
 # challenge: 确定性对抗审查
 # ---------------------------------------------------------------------------
 
+def _load_taxonomy_severity_defaults():
+    """加载 risk-type-taxonomy.yaml 中的 severity_default 字段。
+
+    返回 {risk_slug: severity_default} 映射；找不到 / 解析失败时返回 {}。
+    用于强制对照 agent-rules.md §4 的严重级别契约。
+    """
+    plugin_root = os.environ.get('CODEBUDDY_PLUGIN_ROOT')
+    if not plugin_root:
+        # 回退：以脚本路径推断插件根目录
+        plugin_root = str(Path(__file__).resolve().parent.parent)
+    taxonomy_path = Path(plugin_root) / 'resource' / 'risk-type-taxonomy.yaml'
+    if not taxonomy_path.exists():
+        return {}
+
+    severity_map = {}
+    try:
+        # 不依赖 PyYAML：用简单文本解析提取 slug + severity_default
+        # 适配格式（缩进 2 空格）：
+        #   - slug: "weak-crypto"
+        #     name_en: "..."
+        #     aliases: [...]
+        #     severity_default: "low"  # agent-rules.md §4
+        current_slug = None
+        with taxonomy_path.open('r', encoding='utf-8') as fh:
+            for line in fh:
+                line_stripped = line.rstrip('\n')
+                m_slug = re.match(r'\s*-\s*slug:\s*["\']?([a-z0-9_\-]+)["\']?\s*$', line_stripped)
+                if m_slug:
+                    current_slug = m_slug.group(1).strip()
+                    continue
+                if current_slug:
+                    m_sev = re.match(r'\s*severity_default:\s*["\']?(critical|high|medium|low)["\']?', line_stripped, re.IGNORECASE)
+                    if m_sev:
+                        severity_map[current_slug] = m_sev.group(1).lower()
+    except Exception as exc:
+        log_warn(f"加载 taxonomy.severity_default 失败: {exc}")
+        return {}
+
+    return severity_map
+
+
+def _normalize_risk_slug(risk_type):
+    """将 finding.riskType 归一化为 taxonomy slug 形式（小写、下划线/空格转 -）。"""
+    if not risk_type:
+        return ''
+    return str(risk_type).strip().lower().replace(' ', '-').replace('_', '-')
+
+
 def _is_test_file(file_path):
     """判断文件是否为测试文件。"""
     return bool(TEST_PATH_PATTERNS.search(file_path or ''))
@@ -1228,6 +1299,13 @@ def _is_dead_code(conn, file_path, line_number, func_table):
     if not conn or not file_path:
         return False
     try:
+        # 防御: call_graph 表为空说明索引阶段未构建调用图，无法判断死代码
+        total_row = conn.execute(
+            "SELECT COUNT(*) as c FROM call_graph"
+        ).fetchone()
+        if total_row['c'] == 0:
+            return False  # 无调用图数据，跳过死代码检测
+
         # 查询是否有任何调用者
         row = conn.execute(
             "SELECT COUNT(*) as c FROM call_graph WHERE callee_file = ?",
@@ -1293,7 +1371,13 @@ def run_challenge(batch_dir):
         func_table = 'ast_functions' if 'ast_functions' in tables else ('functions' if 'functions' in tables else None)
 
     confirmed_count = dismissed_count = downgraded_count = 0
+    severity_corrected_count = 0
     results = []
+
+    # 加载 §4 契约：taxonomy.severity_default 映射
+    severity_defaults = _load_taxonomy_severity_defaults()
+    if severity_defaults:
+        log_info(f"已加载 {len(severity_defaults)} 个 riskType 的 severity_default（§4 契约源）")
 
     try:
         for f in findings:
@@ -1301,7 +1385,7 @@ def run_challenge(batch_dir):
             challenges = []
             file_path = f.get('filePath', '')
             line_number = f.get('lineNumber', 0)
-            risk_type_slug = f.get('riskType', '').lower().replace(' ', '-').replace('_', '-')
+            risk_type_slug = _normalize_risk_slug(f.get('riskType', ''))
 
             # 4.1 防御有效性挑战
             if conn and has_defenses and file_path:
@@ -1343,7 +1427,36 @@ def run_challenge(batch_dir):
                     'verdict': 'downgrade',
                 })
 
-            # 4.5 跨 finding 冲突检查
+            # 4.5 严重级别合规校验（agent-rules.md §4 + taxonomy.severity_default）
+            # 越级且无 severityRationale → 强制下调到 severity_default
+            severity_correction_record = None
+            if severity_defaults and risk_type_slug:
+                actual_sev = str(f.get('severity', '')).strip().lower()
+                default_sev = severity_defaults.get(risk_type_slug)
+                if default_sev and actual_sev:
+                    actual_rank = SEVERITY_ORDER.get(actual_sev, 0)
+                    default_rank = SEVERITY_ORDER.get(default_sev, 0)
+                    has_rationale = bool(str(f.get('severityRationale', '')).strip())
+                    if actual_rank > default_rank and not has_rationale:
+                        # 越级且无合理升级说明 → 强制下调
+                        severity_correction_record = {
+                            'from': actual_sev,
+                            'to': default_sev,
+                            'reason': 'agent-rules.md §4 + taxonomy.severity_default',
+                            'correctedBy': 'verifier.py:challenge',
+                        }
+                        f['severity'] = default_sev
+                        f['severityCorrection'] = severity_correction_record
+                        challenges.append({
+                            'type': 'severity_violation',
+                            'fromSeverity': actual_sev,
+                            'toSeverity': default_sev,
+                            'riskType': risk_type_slug,
+                            'verdict': 'downgrade',
+                        })
+                        severity_corrected_count += 1
+
+            # 4.6 跨 finding 冲突检查
             # （在后面的全局阶段处理，此处仅标记）
 
             # 综合判定
@@ -1365,12 +1478,14 @@ def run_challenge(batch_dir):
                 'filePath': file_path,
                 'lineNumber': line_number,
                 'riskType': f.get('riskType', ''),
+                'severity': f.get('severity', ''),
+                'severityCorrection': severity_correction_record,
                 'verificationStatus': f.get('verificationStatus', ''),
                 'challengeVerdict': f['challengeVerdict'],
                 'challenges': challenges,
             })
 
-        # 4.5 全局冲突检查：同一位置不同结论
+        # 4.6 全局冲突检查：同一位置不同结论
         location_map = {}
         for r in results:
             loc_key = (r['filePath'], r['lineNumber'])
@@ -1397,18 +1512,20 @@ def run_challenge(batch_dir):
         'confirmed': confirmed_count,
         'dismissed': dismissed_count,
         'downgraded': downgraded_count,
+        'severityCorrected': severity_corrected_count,
         'conflicts': conflict_count,
+        'taxonomySeverityDefaultsLoaded': len(severity_defaults),
         'results': results,
     }
     out_path = batch_path / 'challenge-results.json'
     write_json_file(out_path, out_data)
 
-    # 更新 filtered-findings.json（回写 challengeVerdict）
+    # 更新 filtered-findings.json（回写 challengeVerdict + severity 修正）
     write_json_file(batch_path / 'filtered-findings.json', filtered_data)
 
     log_ok(f"对抗审查完成: confirmed={confirmed_count}, "
            f"dismissed={dismissed_count}, downgraded={downgraded_count}, "
-           f"conflicts={conflict_count}")
+           f"severityCorrected={severity_corrected_count}, conflicts={conflict_count}")
 
     stdout_json({
         "status": "ok",
@@ -1416,6 +1533,7 @@ def run_challenge(batch_dir):
         "confirmed": confirmed_count,
         "dismissed": dismissed_count,
         "downgraded": downgraded_count,
+        "severityCorrected": severity_corrected_count,
         "conflicts": conflict_count,
         "outputFile": "challenge-results.json",
     })

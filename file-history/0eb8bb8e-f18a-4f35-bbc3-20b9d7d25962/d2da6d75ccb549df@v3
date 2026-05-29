@@ -1,0 +1,239 @@
+# -*- coding: utf-8 -*-
+"""
+夸克网盘 WorkBuddy 产物上传工具
+专门用于将 WorkBuddy 产物文件夹上传到夸克网盘
+
+使用方法（由 WorkBuddy 自动化调用）:
+    python upload_artifact.py <产物文件夹路径> [--date YYYY-MM-DD]
+"""
+
+import sys
+import os
+import json
+import argparse
+from datetime import datetime
+from pathlib import Path
+from typing import Optional, Dict, Any
+
+# 添加 site-packages 到路径
+sys.path.insert(0, r'C:\Users\hrstc\AppData\Local\Programs\Python\Python312\Lib\site-packages')
+
+try:
+    from quark_client import QuarkClient, QuarkClientError
+except ImportError:
+    print("ERROR: quark_client not found. Install: pip install quarkpan")
+    sys.exit(1)
+
+# 配置路径
+CONFIG_DIR = Path(__file__).parent.parent / "config"
+COOKIE_FILE = CONFIG_DIR / "cookie.txt"
+LOG_FILE = Path(__file__).parent.parent / "logs" / "upload_log.json"
+
+
+def load_cookie() -> Optional[str]:
+    """从配置文件加载 Cookie"""
+    if not COOKIE_FILE.exists():
+        return None
+    with open(COOKIE_FILE, 'r', encoding='utf-8') as f:
+        return f.read().strip()
+
+
+def log_message(message: str, level: str = "INFO") -> None:
+    """记录日志"""
+    log_entry = {
+        "timestamp": datetime.now().isoformat(),
+        "level": level,
+        "message": message
+    }
+
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    # 读取现有日志
+    logs = []
+    if LOG_FILE.exists():
+        try:
+            with open(LOG_FILE, 'r', encoding='utf-8') as f:
+                logs = json.load(f)
+        except:
+            logs = []
+
+    logs.append(log_entry)
+
+    # 只保留最近 100 条日志
+    logs = logs[-100:]
+
+    with open(LOG_FILE, 'w', encoding='utf-8') as f:
+        json.dump(logs, f, ensure_ascii=False, indent=2)
+
+    print(f"[{level}] {message}")
+
+
+def progress_callback(progress: int, message: str) -> None:
+    """进度回调"""
+    if isinstance(progress, int):
+        bar_length = 30
+        filled = int(bar_length * progress / 100)
+        bar = '█' * filled + '░' * (bar_length - filled)
+        print(f"\r    [{bar}] {progress}% {message}", end='', flush=True)
+    else:
+        print(f"\n    {message}")
+
+
+def create_client() -> Optional[QuarkClient]:
+    """创建夸克客户端"""
+    cookie = load_cookie()
+    if not cookie:
+        log_message("Cookie not found", "ERROR")
+        return None
+
+    try:
+        client = QuarkClient(cookies=cookie, auto_login=False)
+        if client.is_logged_in():
+            log_message("Quark login successful")
+            return client
+        else:
+            log_message("Cookie expired", "ERROR")
+            return None
+    except Exception as e:
+        log_message(f"Connection failed: {e}", "ERROR")
+        return None
+
+
+def upload_single_file(client: QuarkClient, file_path: str, folder_id: str = "0") -> Dict[str, Any]:
+    """上传单个文件"""
+    path_obj = Path(file_path)
+
+    if not path_obj.exists():
+        return {"success": False, "error": f"File not found: {file_path}"}
+
+    try:
+        result = client.upload_file(
+            file_path=str(path_obj),
+            parent_folder_id=folder_id,
+            progress_callback=progress_callback
+        )
+        return {"success": True, "file": str(path_obj), "result": result}
+    except Exception as e:
+        return {"success": False, "file": str(path_obj), "error": str(e)}
+
+
+def upload_artifact_folder(folder_path: str, folder_id: str = "0") -> Dict[str, Any]:
+    """
+    上传产物文件夹到夸克网盘
+
+    Args:
+        folder_path: 产物文件夹路径
+        folder_id: 夸克网盘目标文件夹ID
+
+    Returns:
+        上传结果统计
+    """
+    client = create_client()
+    if not client:
+        return {"success": False, "error": "Failed to create client"}
+
+    folder = Path(folder_path)
+    if not folder.exists() or not folder.is_dir():
+        return {"success": False, "error": f"Folder not found: {folder_path}"}
+
+    # 收集所有文件
+    files = list(folder.rglob("*"))
+    files = [f for f in files if f.is_file() and not f.name.startswith('.')]
+
+    log_message(f"Found {len(files)} files to upload in {folder_path}")
+
+    results = {
+        "total": len(files),
+        "success": 0,
+        "failed": 0,
+        "files": []
+    }
+
+    for i, file_path in enumerate(files, 1):
+        rel_path = file_path.relative_to(folder)
+        print(f"\n[{i}/{len(files)}] Uploading: {rel_path}")
+
+        result = upload_single_file(client, str(file_path), folder_id)
+
+        if result.get("success"):
+            results["success"] += 1
+            results["files"].append({
+                "path": str(rel_path),
+                "status": "success"
+            })
+            print(" ✓")
+        else:
+            results["failed"] += 1
+            error = result.get("error", "Unknown error")
+            results["files"].append({
+                "path": str(rel_path),
+                "status": "failed",
+                "error": error
+            })
+            print(f" ✗ ({error})")
+
+    client.close()
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description="WorkBuddy 产物上传到夸克网盘")
+    parser.add_argument('folder', help='产物文件夹路径')
+    parser.add_argument('--folder-id', '-f', default='0',
+                       help='夸克网盘文件夹ID (默认: 0)')
+    parser.add_argument('--dry-run', action='store_true',
+                       help='试运行模式，不实际上传')
+
+    args = parser.parse_args()
+
+    print("=" * 60)
+    print("WorkBuddy 产物夸克网盘上传")
+    print("=" * 60)
+    print(f"文件夹: {args.folder}")
+    print(f"目标: {args.folder_id}")
+    print("-" * 60)
+
+    if args.dry_run:
+        print("试运行模式，仅扫描文件...")
+        folder = Path(args.folder)
+        if folder.exists():
+            files = list(folder.rglob("*"))
+            files = [f for f in files if f.is_file()]
+            print(f"将上传 {len(files)} 个文件:")
+            for f in files[:10]:
+                print(f"  - {f.relative_to(folder)}")
+            if len(files) > 10:
+                print(f"  ... 还有 {len(files) - 10} 个文件")
+        return
+
+    start_time = datetime.now()
+    result = upload_artifact_folder(args.folder, args.folder_id)
+    if not result.get("success"):
+        print(f"\n连接失败: {result.get('error', 'Unknown error')}")
+        return
+
+    end_time = datetime.now()
+    print("\n" + "=" * 60)
+    print("上传完成")
+    print("=" * 60)
+    print(f"总计: {result.get('total', 0)} 个文件")
+    print(f"成功: {result.get('success', 0)} 个")
+    print(f"失败: {result.get('failed', 0)} 个")
+    print(f"耗时: {(end_time - start_time).total_seconds():.1f} 秒")
+
+    # 记录到日志
+    log_message(f"Upload completed: {result['success']}/{result['total']} succeeded")
+
+    if result['failed'] > 0:
+        print("\n失败文件:")
+        for f in result['files']:
+            if f['status'] == 'failed':
+                print(f"  - {f['path']}: {f['error']}")
+
+
+if __name__ == "__main__":
+    if sys.platform == 'win32':
+        import io
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+
+    main()

@@ -21,6 +21,7 @@ import { getConnectionManager } from './utils/connection_manager.js';
 import { getProjectRegistry } from './utils/project_registry.js';
 import { projectTools } from './tools/project/edit.js';
 import { debugTools } from './tools/debug/inspect.js';
+import { aiImageTools } from './tools/ai-image/index.js';
 
 // 资源（read-only 的编辑器/工程查询，本质也是单元操作，保留）
 import {
@@ -60,6 +61,11 @@ async function main() {
 
   // ── Debug 单元查询门面 ────────────────────────────────────────────────
   for (const tool of debugTools) {
+    server.addTool(tool);
+  }
+
+  // ── AI 生图工具（内部工具，仅供 Skill 编排调用） ──────────────────────
+  for (const tool of aiImageTools) {
     server.addTool(tool);
   }
 

@@ -1,0 +1,14 @@
+{
+  "subject": "解读关键PDF资料并提取评分细则",
+  "description": "重新提取文件4（市长质量奖评定标准细则解读与申报辅导）和文件1（卓越绩效管理概述）的核心内容，确认完整的评分标准体系",
+  "activeForm": "解读PDF评分标准",
+  "status": "in_progress",
+  "id": "3",
+  "createdAt": 1779173204965,
+  "updatedAt": 1779175118405,
+  "metadata": {
+    "cancelled": true,
+    "cancelReason": "cancelled",
+    "cancelledAt": 1779175118384
+  }
+}

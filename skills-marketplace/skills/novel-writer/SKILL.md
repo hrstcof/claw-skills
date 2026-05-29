@@ -1,6 +1,7 @@
 ---
 name: novel-writer
 description: 章节正文生成器 - 根据章节大纲、Voice Profile 和角色档案构建 LLM 提示词，用于生成章节正文。当需要根据大纲创作具体章节时使用。
+version: 1.0.1
 ---
 
 # Novel Writer - 章节正文生成器

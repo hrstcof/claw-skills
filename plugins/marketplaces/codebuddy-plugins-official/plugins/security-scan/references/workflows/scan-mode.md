@@ -2,7 +2,7 @@
 
 > 引用方：commands/project.md、commands/diff.md
 
-定义 Light（快速扫描）和 Deep（深度扫描）在各阶段的执行策略差异。
+定义 Fast（极速扫描）、Light（快速扫描）和 Deep（深度扫描）三种模式在各阶段的执行策略差异。
 
 ---
 
@@ -10,11 +10,57 @@
 
 > 完整交互流程：Ref `${CODEBUDDY_PLUGIN_ROOT}/references/workflows/initialization.md > init-步骤2: 模式选择`
 
-若用户通过 `--scan-level light` 或 `--scan-level deep` 指定了扫描模式，则**直接采用**该模式，跳过交互。否则弹出交互让用户选择"快速扫描（Light）"或"深度扫描（Deep）"。
+若用户通过 `--scan-level fast`、`--scan-level light` 或 `--scan-level deep` 指定了扫描模式，则**直接采用**该模式，跳过交互。否则弹出交互让用户选择"极速扫描（Fast）"、"快速扫描（Light）"或"深度扫描（Deep）"。
 
-> 模式选择在权限配置（init-步骤1）之后、环境准备（init-步骤3/4）之前执行。后续步骤按需准备：Light 跳过 LSP，Deep 才做 LSP 探活+安装。
+> 模式选择在权限配置（init-步骤1）之后、环境准备（init-步骤3/4）之前执行。后续步骤按需准备：Fast/Light 跳过 LSP，Deep 才做 LSP 探活+安装。
 
-记录 `scanMode = "light" | "deep"`。
+记录 `scanMode = "fast" | "light" | "deep"`。
+
+---
+
+## Fast 模式硬性约束（必读）
+
+> 此章节定义 Fast 模式相对于 Light 的执行纪律，基于对 Light 实际会话的耗时瓶颈分析（平均耗时 22 分钟 → Fast 目标 7 分钟）。
+
+Fast = **Light + 纪律**。检查逻辑与 Light 完全相同，但执行方式受以下约束：
+
+**A. 并行化（必须）**
+- 阶段 1 的 Grep/Glob（技术栈、Sink、凭证）必须同一 message 内并行发起，最多 4 个并行工具调用
+- 阶段 2 多文件 Read 必须同一 message 内并行发起，N 个文件 = 一批并行 Read
+
+**B. 禁用轮询等待（必须）**
+- ❌ 禁止 `sleep N && ls` 循环检查产物
+- ❌ 本期禁止启动任何后台 Agent（project 和 diff 均走编排器主窗口内联执行）
+- 未来若需后台 Agent，必须使用 `Task` 的 `run_in_background=true` + `TaskOutput` 机制
+
+**C. 扫描+验证合并（必须）**
+- 阶段 2 产 finding 时同时完成代码存在性校验，打标 `verificationStatus: "inline-verified"`
+- 阶段 3 完全跳过
+
+**D. 字段 schema 约束（必须）**
+- 规范字段：`riskType` / `filePath` / `lineNumber` / `severity` / `riskConfidence` / `verificationStatus`
+- `riskType` 必须使用 `risk-type-taxonomy.yaml` 中的标准中文 `name`（如 "SQL 注入"、"SSRF"），禁止复合描述（如 "A / B"）或括号补充（如 "X (Y)"）
+- 即使写错，`scripts/merge_findings.py` 的 `normalize_finding_schema` 会兜底映射常见漂移（finding_type / file_path / line / riskLevel / confidence 等）
+
+**E. POC 生成（默认跳过）**
+- 默认 skip。命令行传 `--with-poc` 才启用。
+
+**F. 裁剪范围**
+- 阶段 1 保留脚本化攻击面/入口预筛，但跳过 LLM 重复翻页扫描
+- 阶段 3 不启动 verifier Agent；`merge-verify` bypass 路径会前置跑 `run_pre_check`，并对 Critical/High 运行确定性 Fast+ 校验（`SECURITY_SCAN_FAST_V2=0` 可关闭）
+- 阶段 4 默认跳过 POC
+
+**G. 前置脚本化预筛（必须）**
+- 阶段 1 必须在 LLM 任何 Grep 之前运行 `pattern_grep.py grep-sinks / grep-defenses / grep-secrets / grep-entries / grep-attack-surface` 五条命令，把 Sink / 防御 / 凭证 / 入口 / 攻击面写入 `project-index.db`
+- 阶段 2 必须通过 `index_db.py query --preset sinks-top-per-file --limit 3`（+ `defenses-for-file` 为每个文件拉本地与全局防御）消费预筛产物；每文件 Top-K 裁剪，避免同文件同类型 Sink 触发 LLM 重复判定
+- diff 模式下脚本仍跑整仓；阶段 2 用 `changedCodeFiles` 列表过滤；project 模式直接使用整仓 Sink
+
+**H. Source 可达性三判（必须）**
+- LLM 在阶段 2 产出 finding 之前，必须对每个候选 Sink 回答三个判定题；任一判定不通过即 `verificationStatus: "inline-dismissed"`，不产出 finding：
+  1. **isReachableFromSource**：Sink 的关键参数是否可由外部输入（HTTP 参数、DTO 字段、路径变量、Cookie、Header、上传文件、MQ 消息、外部 API 返回）到达？
+  2. **isUndefended**：基于 `defenses-for-file` 查询 + Sink 前后 30 行上下文，是否缺少有效防御（参数化查询、白名单、强类型、Bean Validation、Spring Security 注解）？
+  3. **isAttackerReachable**：Sink 所在函数是否存在一条通往入口点（Controller / @RestController / HttpServlet / @MessageMapping / @KafkaListener / @Scheduled）的调用链？
+- **禁止只凭 Sink 关键字命中直接产出 finding**；三判完整 prompt 与决策表见 `阶段 2: 扫描差异 > Fast 模式`。
 
 ---
 
@@ -22,19 +68,63 @@
 
 > 完整初始化流程：Ref `${CODEBUDDY_PLUGIN_ROOT}/references/workflows/initialization.md`
 
-本节仅列出 Light/Deep 两种模式在初始化阶段的**策略差异**：
+本节仅列出三种模式在初始化阶段的**策略差异**：
 
-| 维度 | Light | Deep |
-|------|-------|------|
-| 权限检查与配置（init-步骤1） | 检查 + 自动修复 | 同 Light |
-| 模式选择（init-步骤2） | 交互选择 | 同 Light |
-| tree-sitter（init-步骤3） | **整体跳过** | 检测 + 自动安装 |
-| LSP 探活与安装（init-步骤4） | **整体跳过** | 探活 + 自动安装二进制 + 二次探活 |
-| 环境就绪确认（init-步骤5） | 直接输出就绪信息（无 pendingActions） | 可能包含 LSP / tree-sitter 降级提示 |
+| 维度 | Fast | Light | Deep |
+|------|------|-------|------|
+| 权限检查与配置（init-步骤1） | 检查 + 自动修复 | 同 Fast | 同 Fast |
+| 模式选择（init-步骤2） | 交互选择 | 同 Fast | 同 Fast |
+| tree-sitter（init-步骤3） | **整体跳过** | **整体跳过** | 检测 + 自动安装 |
+| LSP 探活与安装（init-步骤4） | **整体跳过** | **整体跳过** | 探活 + 自动安装二进制 + 二次探活 |
+| 环境就绪确认（init-步骤5） | 直接输出就绪信息（无 pendingActions） | 同 Fast | 可能包含 LSP / tree-sitter 降级提示 |
 
 ---
 
 ## 阶段1: 探索差异
+
+### Fast 模式
+
+编排器内快速完成基础探索，**严格遵守 Fast 硬性约束 A + G**：所有 Grep/Glob 并行发起，且 LLM Grep 之前必须先跑脚本预筛（五条 `pattern_grep.py`）。
+
+执行顺序：
+
+1. `index_db.py init`（初始化 DB）
+2. **脚本预筛（约束 G，不经过 LLM，串行跑完）**：
+   ```bash
+   python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-sinks \
+     --batch-dir security-scan-output/$audit_batch_id \
+     --patterns-file "${CODEBUDDY_PLUGIN_ROOT}/resource/scan-data/sink-patterns.yaml" \
+     --project-path .
+   python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-defenses \
+     --batch-dir security-scan-output/$audit_batch_id \
+     --project-path .
+   python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-secrets \
+     --batch-dir security-scan-output/$audit_batch_id \
+     --project-path .
+   python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-entries \
+     --batch-dir security-scan-output/$audit_batch_id \
+     --project-path .
+   python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-attack-surface \
+     --batch-dir security-scan-output/$audit_batch_id \
+     --project-path .
+   ```
+3. **LLM 并行补充（单 message 发起，约束 A）**：
+   - 文件枚举 + 技术栈识别（Glob + Grep）
+   - 凭证/密钥补充（脚本未覆盖的框架特定密钥）
+   - CVE 扫描（读 `indexer-findings` 表）
+
+跳过（瘦身）：
+- 攻击面/入口的 LLM 重复扫描（脚本 `grep-entries` / `grep-attack-surface` 已落 DB）
+- Sink / 凭证的 LLM 重复定位（脚本已完成）
+- 框架级防御基线 LLM 扫描（脚本 `grep-defenses` 已落 DB，阶段 2 按需拉取本地与全局防御）
+
+产物验收：
+```bash
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query \
+  --batch-dir security-scan-output/$audit_batch_id \
+  --preset sinks-by-severity --limit 100
+# 预期 rows.count > 0；若为 0，说明脚本未跑或项目无 Sink，停止并排查。
+```
 
 ### Light 模式
 
@@ -136,6 +226,141 @@ indexer Agent 启动后检测到 indexer-步骤1 已由编排器完成（`phases
 
 ## 阶段2: 扫描差异
 
+### Fast 模式: 编排器内联扫描 + 内联验证（纪律化）
+
+沿用 Light 的内联扫描逻辑（LLM 在主窗口读 Sink 上下文、判断防御、产出 finding），但增加以下约束：
+
+**1. Sink 清单驱动扫描**（约束 G 续）
+
+扫描开始前先拉 DB，使用 **每文件 Top-K** 裁剪策略避免同文件多 Sink 重复判定（默认 k=3）：
+
+```bash
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query \
+  --batch-dir security-scan-output/{audit_batch_id} \
+  --preset sinks-top-per-file --limit 3
+```
+
+得到 `{sinks: [...], count: N, k_per_file: 3}`。`sinks` 按 `severity_level` 全局排序、同文件连续，便于 LLM 按文件批量 Read + 批量判定。
+
+- diff 模式下与 `changedCodeFiles` 求交集
+- 按 `severity_level ASC`（S1 → S3）处理，前 k 个文件（建议 k 文件 ≤ 30）进入 LLM 判定队列
+- **回滚说明**：环境变量 `SECURITY_SCAN_FAST_V2=0` **仅关闭 `merge_findings.py` 的 pre-check 兜底**；Top-K 裁剪和批量三判由本文档定义，LLM 执行时感知不到环境变量。若需完全回退到 Fast P0 基线行为，请 `git revert` 本次 A+B 改动（恢复旧 prompt 和旧 preset 名）
+
+**2. Source 可达性三判**（约束 H，文件内批量）
+
+三判规则不变。**默认采用文件内批量模式**：LLM Read 一个文件后，对该文件**所有候选 Sink** 一次性输出 verdict 数组，避免同文件 N 个 Sink 触发 N 次 LLM 往返。
+
+**逐字** prompt（文件级批量）：
+
+```
+对以下同一文件内的 {N} 个 Sink，逐个执行三判再一次性输出 verdict 数组：
+  [文件] {file}
+  [Defenses-for-file] {defenses JSON from index_db query}
+  [Sinks]
+    1. line={L1} type={T1} snippet={S1}
+    2. line={L2} type={T2} snippet={S2}
+    ...
+
+判定 1 (isReachableFromSource)
+  Sink 关键参数是否可由外部输入（HTTP 参数、DTO 字段、路径变量、Cookie、Header、上传文件、MQ 消息、外部 API 返回）到达？
+    - 字面量 / 配置常量 / 枚举 → "no"
+    - 从 HTTP 参数 / DTO / Controller 透传 → "yes"
+    - 无法追溯 / 不确定 → "maybe"
+
+判定 2 (isUndefended)
+  基于 Defenses-for-file + Sink 前后 30 行上下文，是否缺少有效防御？
+    - PreparedStatement / 参数化查询 → "no（已防御）"
+    - 白名单 / 强类型 enum / @Pattern @Size / Bean Validation → "no（已防御）"
+    - 仅字符串替换（replaceAll(',', '')）/ 黑名单 → "yes（不充分）"
+    - 无任何防御 → "yes"
+
+判定 3 (isAttackerReachable)
+  Sink 所在函数是否存在一条通往入口点（Controller / @RestController / HttpServlet / @MessageMapping / @KafkaListener / @Scheduled）的调用链？
+    - private 工具 + 仅被单元测试调用 → "no"
+    - 从 Controller 透传到 Service/DAO → "yes"
+    - 未能判断 → "maybe"
+
+输出 JSON 数组（每个 Sink 一条，顺序与 Sinks 列表一致）：
+  {
+    "verdicts": [
+      {
+        "line": {L1},
+        "isReachableFromSource": "yes|maybe|no",
+        "isUndefended": "yes|no",
+        "isAttackerReachable": "yes|maybe|no",
+        "action": "report | downgrade | dismiss",
+        "reasonBrief": "<= 30 字中文原因"
+      },
+      ...
+    ]
+  }
+
+action 决策表：
+  三判全 yes         → report     → verificationStatus=inline-verified, riskConfidence ≤ 90
+  一个 maybe 其它 yes → downgrade  → verificationStatus=inline-verified, severity 降一级 或 riskConfidence -= 20
+  任一 no           → dismiss    → verificationStatus=inline-dismissed, 不入 light-inline.json（记日志备审）
+```
+
+**批量约束**：
+- 每个文件一次 prompt，对该文件 N 个 Sink 一并输出
+- 多个文件在同一 assistant message 内并行（约束 A，≤4 并发）
+- Read 与 verdict 输出合并到单一 message，避免往返开销
+- **严禁遗漏**：verdicts 数组长度必须等于 Sinks 列表 N；若 LLM 判断 dismiss 仍需输出 verdict 条目并记录 reason，仅在转写 `light-inline.json` 时过滤
+
+**注意**：本批量三判 prompt 是本文档的**硬性规范**，由 LLM 主动遵循，无环境变量可切换。`SECURITY_SCAN_FAST_V2=0` 仅关闭 pre-check 兜底，不影响此 prompt。若需完全回退到单 Sink 模式，请 `git revert` 本次改动。
+
+**3. 防御查询脚本化**
+
+为每个涉及文件执行：
+
+```bash
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query \
+  --batch-dir security-scan-output/{audit_batch_id} \
+  --preset defenses-for-file --filter-file <path>
+```
+
+结果注入判定 2 的 prompt，减少 LLM 自行 Grep 防御。
+
+**4. 并行 Read + 批量三判合并**（约束 A）
+
+同一 assistant message 内：Read 多个文件（≤ 4 并发）→ 对每个文件的所有 Sink 输出 verdict 数组（文件内批量，见约束 H）。Read 与 verdict 输出合并为单一 message，避免往返开销。仅对 `action=report` / `downgrade` 的 Sink 进入 `light-inline.json`；`dismiss` 的条目只出现在 verdict 日志中。
+
+**5. 字段 schema 规范**
+
+`riskType` / `filePath` / `lineNumber` / `severity` / `riskConfidence`（Fast 上限 90） / `verificationStatus`（即使写错，`merge_findings.py` 的 `normalize_finding_schema` 会兜底）。
+
+**产物**：`agents/light-inline.json`（`sourceAgent: "light-inline"`）
+
+**合并命令**：
+```bash
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-scan \
+  --batch-dir security-scan-output/{audit_batch_id} \
+  --extra-agents indexer-findings,light-inline
+
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-verify \
+  --batch-dir security-scan-output/{audit_batch_id}
+# Fast 模式 merge-verify 会：
+#   1) 检测 scan_mode == "fast" 且无 verifier 产出 → 走 bypass 路径
+#   2) bypass 路径前置执行 verifier.run_pre_check 兜底
+#      - 校验文件存在 / 行号范围 / 代码片段模糊匹配
+#      - 不通过的 finding 打 _removed，从 merged-verified.json 中剔除
+#      - 代码片段模糊匹配失败不删除，仅降级（扣置信度）
+#   3) SECURITY_SCAN_FAST_V2=0 可回滚关闭兜底
+```
+
+置信度上限 **90**。
+
+**Source 可达性三判 决策表**（速查）：
+
+| isReachableFromSource | isUndefended | isAttackerReachable | action | verificationStatus |
+|---|---|---|---|---|
+| yes | yes | yes | report | inline-verified |
+| maybe | yes | yes | downgrade | inline-verified |
+| yes | yes | maybe | downgrade | inline-verified |
+| no  | *   | *   | dismiss | inline-dismissed |
+| *   | no  | *   | dismiss | inline-dismissed |
+| *   | *   | no  | dismiss | inline-dismissed |
+
 ### Light 模式: 编排器内联扫描
 
 不启动独立 Agent，编排器在主窗口内执行：
@@ -162,6 +387,8 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir securit
 ```bash
 python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-scan --batch-dir security-scan-output/{audit_batch_id} --extra-agents indexer-findings,light-inline
 ```
+
+> **diff 模式 Light 扫描注意**：diff 命令的 Light 模式启动 `light-scan` Agent（而非 project 的 `light-inline` 内联），合并时必须指定 `--extra-agents light-scan`。merge-scan 脚本也有兼容兜底：即使编排器遗漏 `--extra-agents`，脚本会自动发现 `agents/light-scan.json` 并加载。
 
 ### Deep 模式: 三 Agent 并行扫描
 
@@ -328,8 +555,9 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-scan --batch-
 
 > 完整验证流程：Ref `${CODEBUDDY_PLUGIN_ROOT}/references/workflows/verification.md`
 
-本节仅列出 Light/Deep 两种模式在验证阶段的**策略差异**：
+本节仅列出三种模式在验证阶段的**策略差异**：
 
+- **Fast**：**不启动独立 verifier Agent**。阶段 2 已在产出 finding 时内联完成代码存在性校验（`verificationStatus: inline-verified`）。`merge_findings.py` 自动走 `scan_mode == "fast"` 的 bypass 分支，并在 `SECURITY_SCAN_FAST_V2 != 0` 时对 Critical/High 运行 `pre-check → chain-verify → challenge` 的确定性 Fast+ 校验；校验结果用于降置信度和标记人工审核。置信度上限 90。
 - **Light**：仅验证 Critical + High，编排器内联验证（代码存在性 + 基础防御检查），置信度上限 90
 - **Deep**：验证全部 findings，5 层混合验证（脚本 3 层 + verifier Agent + 脚本评分 2 层），置信度上限 100
 
@@ -337,15 +565,22 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-scan --batch-
 
 ## 阶段4: 修复差异
 
-| 维度 | Light | Deep |
-|------|-------|------|
-| 自动修复 | 受限（置信度上限 90，需满足门控条件） | 完整支持（confidence >= 90 可自动修复） |
-| 报告生成输入 | `merged-scan.json`（无 `finding-*.json`，`generate_report.py` 自动 fallback） | `finding-*.json` + `summary.json`（由 `merge-verify` 生成） |
-| 修复 finding 来源 | `merged-scan.json`（`confidence >= 90`，跳过 `challengeVerdict` 检查） | `score-results.json` 或 `agents/verifier-*.json`（完整资格检查） |
+| 维度 | Fast | Light | Deep |
+|------|------|-------|------|
+| 自动修复 | 同 Light | 受限（置信度上限 90，需满足门控条件） | 完整支持（confidence >= 90 可自动修复） |
+| POC 生成 | **默认跳过**，`--with-poc` 才启用 | 执行 | 执行 |
+| 报告生成输入 | `merged-scan.json`（fallback） | `merged-scan.json`（无 `finding-*.json`，`generate_report.py` 自动 fallback） | `finding-*.json` + `summary.json`（由 `merge-verify` 生成） |
+| 修复 finding 来源 | 同 Light | `merged-scan.json`（`confidence >= 90`，跳过 `challengeVerdict` 检查） | `score-results.json` 或 `agents/verifier-*.json`（完整资格检查） |
 
 ---
 
 ## 错误处理
+
+### Fast 模式
+
+1. 基础探索失败 → 终止审计，提示用户重试
+2. 编排器内联分析异常 → 基于已有 indexer findings 继续生成报告（同 Light 兜底）
+3. 字段漂移 → `normalize_finding_schema` 自动兜底，不阻断流程
 
 ### Light 模式
 
@@ -369,14 +604,19 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/checkpoint_verify.py" verify-artifacts
 
 ## 模式对比
 
-| 维度 | Light（快速扫描） | Deep（深度扫描） |
-|------|------------------|-----------------|
-| 探索 | 基础探索（Grep/Glob） | 基础探索 + 编排器写入索引 DB + indexer 语义索引（indexer-步骤2 AST + indexer-步骤3 LSP） |
-| tree-sitter 检测与安装 | 跳过 | 检测 + 自动安装 |
-| LSP | 跳过 | 探活 + 语义追踪 |
-| AST 精化 | 跳过 | indexer-步骤2 双引擎，结果持久化到 SQLite |
-| 扫描 | 编排器内联 | vuln-scan + logic-scan + red-team 并行 |
-| 验证 | 轻量验证 | 脚本验证（pre-check → chain-verify → challenge）+ verifier Agent + 脚本评分（score → quality） |
-| WebSearch 情报增强 | 无 | 有（CVE 实时验证 + 0day 情报感知） |
-| 置信度上限 | 90 | 100 |
-| 自动修复 | 受限 | 完整支持 |
+| 维度 | Fast（极速扫描） | Light（快速扫描） | Deep（深度扫描） |
+|------|-----------------|------------------|-----------------|
+| 定位 | Light + 执行纪律（并行 Read / 禁 sleep / 禁后台 Agent） | 标准轻量扫描 | 全语义索引深度扫描 |
+| 探索 | 基础探索（Grep/Glob 强制并行，瘦身版） | 基础探索（Grep/Glob） | 基础探索 + 编排器写入索引 DB + indexer 语义索引（indexer-步骤2 AST + indexer-步骤3 LSP） |
+| tree-sitter 检测与安装 | 跳过 | 跳过 | 检测 + 自动安装 |
+| LSP | 跳过 | 跳过 | 探活 + 语义追踪 |
+| AST 精化 | 跳过 | 跳过 | indexer-步骤2 双引擎，结果持久化到 SQLite |
+| 扫描 | 编排器内联 + 内联校验合并 | 编排器内联 | vuln-scan + logic-scan + red-team 并行 |
+| 验证 | 阶段 3 完全跳过（阶段 2 内联已完成） | 轻量验证 | 脚本验证（pre-check → chain-verify → challenge）+ verifier Agent + 脚本评分（score → quality） |
+| 后台 Agent | 本期禁用（避免 sleep 轮询） | 允许（diff 启 light-scan） | 必须（三 Agent 并行）|
+| WebSearch 情报增强 | 无 | 无 | 有（CVE 实时验证 + 0day 情报感知） |
+| 置信度上限 | 90 | 90 | 100 |
+| 自动修复 | 同 Light（受限） | 受限 | 完整支持 |
+| POC 生成 | 默认跳过（`--with-poc` 开启） | 执行 | 执行 |
+| 预期耗时 | 3-12 分钟 | 5-58 分钟（抖动大） | 15-60 分钟 |
+| 典型场景 | Git Hook / IDE 自动扫描 / CI 轻量门禁 | 日常快速自检 | 正式安全审计 / 发版前门禁 |

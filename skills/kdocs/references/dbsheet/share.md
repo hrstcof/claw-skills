@@ -11,7 +11,13 @@
 
 #### 操作约束
 
-- **后置验证**：可用 dbsheet.share_view_status 或 get_link_info 核对
+- **前置检查**：逐项核对 file_id、sheet_id、view_id、body.permission、body.share_to、body.view_type 均已齐备；缺任一须停止并向用户列出缺少的参数名
+- **禁止**：参数不齐时禁止调用，不得用默认值凑数或猜测缺失参数
+- **后置验证**：可用 dbsheet.share_view_status 或 share_get_link_info 核对
+
+**幂等性**：是
+
+> `view_type` 须与 `get_schema` 中该视图类型一致，避免传错导致失败；不确定时先用 get_schema 确认
 
 #### 调用示例
 
@@ -33,18 +39,21 @@
 
 #### 参数说明
 
-- `file_id` (string, 必填): 多维表格文件 ID
-- `sheet_id` (integer, 必填): 数据表 ID
-- `view_id` (string, 必填): 视图 ID
-- `body` (object, 必填): JSON 请求体，包含 permission、share_to、view_type
+- `file_id` (string, 必填): 多维表格文件 ID（必填；缺失时提示用户缺少 `多维表格文件 ID`）
+- `sheet_id` (integer, 必填): 数据表 ID（必填；缺失时提示用户缺少 `数据表 ID`）
+- `view_id` (string, 必填): 视图 ID（必填；缺失时提示用户缺少 `视图 ID`）
+- `body` (object, 必填): JSON 请求体；**须同时包含** `permission`、`share_to`、`view_type` 三个键，缺一则视为参数不齐
+  - `permission` (string, **必填**): `edit` 或 `read`；缺失时提示缺少 `分享权限（可编辑/可查看）`
+  - `share_to` (string, **必填**): `anyone`、`company` 或 `assigned`；缺失时提示缺少 `分享范围（所有人/企业内成员/指定人）`
+  - `view_type` (string, **必填**): `G0`、`F0` 或 `D0`；缺失时提示缺少 `视图类型（表格/表单/仪表盘）`
 
-**请求体（`body`）字段**
+**请求体（`body`）字段表**
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `permission` | string | 是 | 分享权限。可选值：`edit`（可编辑）、`read`（可查看） |
-| `share_to` | string | 是 | 分享范围。可选值：`anyone`（所有人）、`company`（企业内成员）、`assigned`（指定人） |
-| `view_type` | string | 是 | 视图类型。可选值：`G0`（表格）、`F0`（表单）、`D0`（仪表盘） |
+| `permission` | string | 是 | `edit`（可编辑）、`read`（可查看） |
+| `share_to` | string | 是 | `anyone`（所有人）、`company`（企业内成员）、`assigned`（指定人） |
+| `view_type` | string | 是 | `G0`（表格）、`F0`（表单）、`D0`（仪表盘） |
 
 
 #### 返回值说明
@@ -174,7 +183,10 @@
 
 #### 操作约束
 
+- **前置检查**：share_view_status 确认当前分享状态
 - **用户确认**：关闭后外部访问方将无法通过该链接访问
+
+**幂等性**：否 — 关闭后再次调用无效，先确认当前分享状态
 
 #### 调用示例
 
@@ -197,7 +209,7 @@
 - `sheet_id` (integer, 必填): 数据表 ID
 - `view_id` (string, 必填): 视图 ID
 - `share_id` (string, 必填): 分享链接 ID
-- `body` (object, 可选): 若接口要求关闭原因等字段则传入；否则可 {}
+- `body` (object, 可选): 可传入要求关闭原因等字段；无需附加则传空对象
 
 #### 返回值说明
 
@@ -280,6 +292,8 @@
 
 - **提示**：与官方 set-repeatable 文档保持一致
 
+**幂等性**：是
+
 #### 调用示例
 
 禁止重复提交：
@@ -303,7 +317,7 @@
 - `sheet_id` (integer, 必填): 数据表 ID
 - `view_id` (string, 必填): 表单视图 ID
 - `share_id` (string, 必填): 分享链接 ID
-- `body` (object, 必填): 须含 repeatable（boolean），可与顶层同名字段合并
+- `body` (object, 必填): JSON 请求体，须含 repeatable（boolean）字段，可与顶层同名字段合并
 
 **body 根级必填**
 
@@ -343,6 +357,8 @@
 
 - **后置验证**：可用 dbsheet.share_get_link_info 核对
 
+**幂等性**：是
+
 #### 调用示例
 
 更新权限：
@@ -367,7 +383,7 @@
 - `sheet_id` (integer, 必填): 数据表 ID
 - `view_id` (string, 必填): 视图 ID
 - `share_id` (string, 必填): 分享链接 ID
-- `body` (object, 必填): JSON 请求体，包含 permission、share_to
+- `body` (object, 必填): JSON 请求体，须含 permission、share_to 字段
 
 **请求体（`body`）字段**
 

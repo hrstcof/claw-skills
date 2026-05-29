@@ -1,0 +1,101 @@
+"""
+夸克网盘上传测试脚本
+用法:
+    python upload_test.py <file_path> [cookie_file]
+"""
+
+import sys
+import os
+
+# 添加项目路径 - 使用相对路径
+script_dir = os.path.dirname(os.path.abspath(__file__))
+project_dir = os.path.dirname(script_dir)
+sys.path.insert(0, project_dir)
+
+from src.quarkpan_upload import upload_to_quark
+
+
+def progress_callback(progress: int, message: str):
+    """进度回调"""
+    if progress < 100:
+        print(f"\r[{progress:3d}%] {message}", end="", flush=True)
+    else:
+        print(f"\r[100%] {message}")
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("用法: python upload_test.py <file_path> [cookie_file]")
+        print("\n示例:")
+        print("  python upload_test.py C:/test.txt")
+        print("  python upload_test.py C:/test.txt C:/quark_cookie.txt")
+        sys.exit(1)
+    
+    file_path = sys.argv[1]
+    
+    # 读取Cookie
+    if len(sys.argv) >= 3:
+        cookie_file = sys.argv[2]
+    else:
+        cookie_file = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "config", "cookie.txt"
+        )
+    
+    if not os.path.exists(cookie_file):
+        print(f"错误: Cookie文件不存在: {cookie_file}")
+        print("请创建 config/cookie.txt 文件，内容格式:")
+        print("cookie=你的Cookie值")
+        sys.exit(1)
+    
+    # 解析Cookie
+    with open(cookie_file, 'r', encoding='utf-8') as f:
+        cookie = None
+        for line in f:
+            if line.startswith('cookie='):
+                cookie = line.split('=', 1)[1].strip()
+                break
+    
+    if not cookie:
+        print("错误: 未在Cookie文件中找到cookie配置")
+        sys.exit(1)
+    
+    if not os.path.exists(file_path):
+        print(f"错误: 文件不存在: {file_path}")
+        sys.exit(1)
+    
+    print(f"准备上传: {file_path}")
+    print(f"文件大小: {os.path.getsize(file_path) / 1024:.2f} KB")
+    print()
+    
+    try:
+        result = upload_to_quark(
+            file_path=file_path,
+            cookie=cookie,
+            parent_folder_id="0",  # 上传到根目录
+            progress_callback=progress_callback
+        )
+        
+        print("\n" + "=" * 50)
+        print("上传结果:")
+        print(f"  状态: {result.get('status')}")
+        print(f"  方式: {result.get('method')}")
+        print(f"  文件: {result.get('file_name', 'N/A')}")
+        if result.get('file_size'):
+            print(f"  大小: {result['file_size'] / 1024:.2f} KB")
+        print(f"  Task ID: {result.get('task_id')}")
+        
+        if result.get('status') == 'success':
+            print("\n✅ 上传成功!")
+        else:
+            print(f"\n❌ 上传失败: {result.get('message', 'Unknown error')}")
+        
+    except Exception as e:
+        print(f"\n❌ 上传出错: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

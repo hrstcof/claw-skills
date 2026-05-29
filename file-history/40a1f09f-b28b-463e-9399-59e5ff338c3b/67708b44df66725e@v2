@@ -1,0 +1,29 @@
+# 2026-05-27 Work Log
+
+## Lightpanda Browser 研究与安装尝试
+
+### 研究完成
+- Lightpanda 是用 Zig 语言从零构建的无头浏览器，专为 AI/自动化设计
+- 非 Chromium 衍生，速度比 Chrome Headless 快 9 倍，内存省 16 倍
+- 兼容 CDP 协议，支持 Puppeteer / Playwright 通过 WebSocket 连接
+- 无原生 Windows 版本，仅支持 Linux (x86_64, aarch64) 和 macOS (x86_64, aarch64)
+- Windows 唯一使用路径：WSL2
+- 安装方式：curl 脚本 / npm @lightpanda-browser / Docker
+- 默认 CDP 监听：ws://127.0.0.1:9222
+
+### 安装进展
+1. 已启用 Windows 功能：Microsoft-Windows-Subsystem-Linux + VirtualMachinePlatform（状态：已启用）
+2. WSL Store 包（Microsoft.WSL）下载受阻：GitHub CDN 和 Microsoft CDN 网络超时，winget 也报 0x80072ee2
+3. 用户已重启电脑但 WSL 包未成功安装
+4. Docker 未安装，无法使用 Docker 方案
+
+### 用户决策
+- 用户要求浏览器自动化任务优先使用 Lightpanda Browser
+- 待 WSL2 完全就绪后继续安装 Lightpanda 并配置 Playwright/Puppeteer 连接
+
+### 待办（手动操作）
+用户需在网络条件较好时执行以下步骤之一：
+1. 打开 Microsoft Store 搜索 "Windows Subsystem for Linux" 安装
+2. 或在有 VPN/代理的情况下执行：winget install Microsoft.WSL
+3. WSL 安装后执行：wsl --install -d Ubuntu
+4. 在 WSL Ubuntu 中执行 Lightpanda 安装脚本

@@ -336,7 +336,8 @@
         "./plugins/financial-analysis/skills/ppt-template-creator",
         "./plugins/financial-analysis/skills/check-model",
         "./plugins/financial-analysis/skills/skill-creator"
-      ]
+      ],
+      "hooks": "./plugins/financial-analysis/hooks/hooks.json"
     },
     {
       "name": "investment-banking",
@@ -474,8 +475,8 @@
     },
     {
       "name": "finance-data",
-      "description": "金融数据检索插件，通过自然语言自动查找并调用 209 个金融数据 API 接口，涵盖股票、指数、期货、债券、基金、宏观经济等 15 大类数据。",
-      "description_en": "Financial data retrieval plugin that autonomously finds and calls 209 API endpoints from natural language, covering stocks, indices, futures, bonds, funds, macroeconomics, and more.",
+      "description": "金融数据检索插件，包含 neodata-financial-search 自然语言金融搜索和 westock-data 腾讯自选股结构化行情数据，覆盖股票、指数、期货、债券、基金、宏观经济等数据。",
+      "description_en": "Financial data retrieval plugin with neodata-financial-search for natural-language financial search and westock-data for structured Tencent stock market data, covering stocks, indices, futures, bonds, funds, macroeconomics, and more.",
       "source": "./plugins/finance-data",
       "version": "1.0.0",
       "category": "finance",
@@ -484,9 +485,14 @@
       },
       "homepage": "",
       "license": "",
+      "skills": [
+        "./plugins/finance-data/skills/neodata-financial-search",
+        "./plugins/finance-data/skills/westock-data"
+      ],
       "rules": [
         "./plugins/finance-data/rules/finance-data_rules.md"
-      ]
+      ],
+      "hooks": "./plugins/finance-data/hooks/hooks.json"
     },
     {
       "name": "trading-agent",
@@ -609,7 +615,7 @@
       "description": "Ardot设计工具：在Ardot中生成高质量设计稿，移动端UI，网站页面，web应用，幻灯片等设计稿",
       "description_en": "Ardot design tool: generate high-quality design drafts in Ardot, mobile UI, website pages, web applications, slides, etc.",
       "source": "./plugins/ardot-design-generator",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "design",
       "author": {
         "name": "Ardot Teams"
@@ -635,6 +641,10 @@
         "./plugins/ardot-design-generator/skills/ardot-design-assistant",
         "./plugins/ardot-design-generator/skills/image-to-ui",
         "./plugins/ardot-design-generator/skills/image-understanding-native"
+      ],
+      "rules": [
+        "./plugins/ardot-design-generator/rules/design-rules.md",
+        "./plugins/ardot-design-generator/rules/style-guide.md"
       ]
     }
   ]

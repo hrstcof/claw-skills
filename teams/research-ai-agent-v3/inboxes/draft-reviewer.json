@@ -1,0 +1,30 @@
+[
+  {
+    "from": "team-lead",
+    "text": "{\"type\":\"shutdown_request\",\"request_id\":\"shutdown-1779092102750\",\"reason\":\"你的审稿任务已完成，感谢。现在请关闭。\",\"from\":\"team-lead\",\"timestamp\":\"2026-05-18T08:15:02.750Z\"}",
+    "summary": "Shutdown request for draft-reviewer",
+    "timestamp": "2026-05-18T08:15:02.750Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "{\"type\":\"shutdown_request\",\"request_id\":\"shutdown-1779092813565\",\"reason\":\"All tasks complete, please shut down.\",\"from\":\"team-lead\",\"timestamp\":\"2026-05-18T08:26:53.565Z\"}",
+    "summary": "Shutdown request for draft-reviewer",
+    "timestamp": "2026-05-18T08:26:53.565Z",
+    "read": false
+  },
+  {
+    "from": "team-lead",
+    "text": "请审校以下第4章草稿，审校维度包括：\n1. **事实准确性**：所有数据、引用是否与来源一致\n2. **引用完整性**：所有事实性陈述是否都带有Markdown超链接引用\n3. **多元观点**：是否呈现了不同立场（事实与观点的区分是否清晰）\n4. **来源多样性**：是否覆盖至少5个不同来源、至少3种类型\n5. **结构完整性**：论点→论据→分析→小结的结构是否完整\n6. **字数合规**：800-1500字范围\n7. **逻辑连贯**：5个子主题之间的过渡是否自然\n\n草稿文件路径：c:/Users/hrstc/WorkBuddy/2026-05-18-task-38/chapter4_draft.md\n\n请逐项审校并给出修改建议，特别标注任何事实性错误或引用缺失。",
+    "summary": "审校第4章草稿的7个维度",
+    "timestamp": "2026-05-18T08:46:33.303Z",
+    "read": false
+  },
+  {
+    "from": "team-lead",
+    "text": "你是否保存了第1章和第2章的草稿来源列表？请将第1章（AI Agent技术架构的演进路径）和第2章（AI Agent全球市场格局与主要参与者竞争态势）的所有引用来源（标题+URL）发给我。",
+    "summary": "请求第1章第2章来源列表",
+    "timestamp": "2026-05-18T08:53:25.789Z",
+    "read": false
+  }
+]

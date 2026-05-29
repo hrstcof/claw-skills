@@ -1,0 +1,10 @@
+{
+  "name": "Tavily AI Search",
+  "slug": "tavily",
+  "version": "1.0.0",
+  "installedAt": 1778038703686,
+  "source": "marketplace",
+  "iconSource": "tavily",
+  "preinstalledTemplate": true,
+  "skillId": "skill_2053082852155592704"
+}

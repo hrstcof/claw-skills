@@ -1,0 +1,9 @@
+{
+  "subject": "分析组织奖材料薄弱章节并制定修改方案",
+  "description": "基于doc1_analysis.json的分析结果，识别组织奖申报材料中内容最薄弱的章节（特别是第7章\"结果\"部分），制定具体的修改和扩充方案",
+  "activeForm": "分析组织奖材料薄弱章节",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1780033234453,
+  "updatedAt": 1780033288756
+}

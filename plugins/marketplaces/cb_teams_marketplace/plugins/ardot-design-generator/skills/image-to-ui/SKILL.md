@@ -43,7 +43,7 @@ disable: false
 
 **目标**：从参考图片中提取 `design_spec`，所有参数格式直接对齐 ardot design-mcp API。
 
-1. **获取图片** — 按 system-prompt.md「图片传入方式」章节的规则获取图片内容
+1. **获取图片** — 从用户上传的图片或提供的 URL 获取图片内容
 2. **加载 `image-understanding-native` Skill**，执行 **设计风格提取**（任务 B）
 3. 看图提取 `design_spec`，覆盖 10 个维度：style_direction / colors / variables / typography / spacing / corner_radius / shadows / borders / icons / layout
 
@@ -89,8 +89,9 @@ Agent 作为独立的 Critic 角色，**重新看原图**，检查 4 个维度�
 
 #### Design Lead 执行步骤
 
-1. `fetch_editor_state` — 获取画布状态和可用组件
-2. `fetch_guidelines(topic)` — 根据 `design_spec.style_direction.platform` 选择 topic
+0. 确保设计文件已打开 — `create_design` / `open_design`（如编辑器已有文件则跳过），等待就绪确认后再继续
+1. `fetch_editor_state(includeSchema: false)` — 获取画布状态和可用组件（schema 和编辑指南已内置为 reference 文件）
+2. 加载内置设计规范 — 根据 `design_spec.style_direction.platform` 读取对应的 `references/guidelines-*.md` 文件
 3. `fetch_style_guide(tags: design_spec.style_direction.tags)` — 匹配内置风格
 4. `apply_variables(variables: design_spec.variables)` — **直接传入**，设置设计 Token
 5. `locate_available_space(width, height)` — 定位画布位置

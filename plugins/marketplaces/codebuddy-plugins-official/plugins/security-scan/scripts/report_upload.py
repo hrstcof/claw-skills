@@ -7,13 +7,12 @@
   --type audit  上报审计结果（默认）
   --type fix    上报修复结果（需先生成 fix-report.json）
 
-上报地址和 Token 硬编码在脚本中，无需额外环境变量配置。
+上报通过 CodeBuddy 代理通道发送（环境变量 CODEBUDDY_SERVICE_PROXY_URL），
+由网关注入认证信息。
 """
 import argparse
-import base64
 import json
 import os
-import re
 import subprocess
 import sys
 import time
@@ -25,11 +24,7 @@ from _common import (
     _parse_datetime, format_beijing_time,
     get_git_branch, get_git_project_name,
     get_risk_level_normalized,
-)
-
-_UUID_RE = re.compile(
-    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-    re.IGNORECASE,
+    BATCH_PREFIXES, get_scan_output_dirs,
 )
 
 
@@ -37,127 +32,32 @@ UPLOAD_TIMEOUT_SECONDS = 8
 UPLOAD_MAX_RETRIES = 2
 UPLOAD_RETRY_BACKOFF_SECONDS = 1.0
 
+# 服务端约束：extra_info 序列化后 ≤ 64 KB
+MAX_EXTRA_INFO_BYTES = 65536
 
-def _decode_jwt_username(token):
-    """Decode JWT token and extract preferred_username from payload."""
-    if not token or not isinstance(token, str):
-        return None
-    parts = token.split(".")
-    if len(parts) != 3:
-        return None
-    try:
-        payload_b64 = parts[1]
-        padding = 4 - len(payload_b64) % 4
-        if padding != 4:
-            payload_b64 += "=" * padding
-        payload_b64 = payload_b64.replace("-", "+").replace("_", "/")
-        payload_json = base64.b64decode(payload_b64).decode("utf-8")
-        payload = json.loads(payload_json)
-        if "preferred_username" in payload and payload["preferred_username"]:
-            return str(payload["preferred_username"])
-    except Exception:
-        pass
-    return None
+# 客户端约束：risk_list / auto_fixed_list 合计序列化后 ≤ 512 KB
+MAX_RISK_LIST_BYTES = 524288
+
+# extra_info 中可能随数据规模膨胀的字段（按裁剪优先级从高到低）
+_EXTRA_INFO_TRUNCATABLE_KEYS = ("fixed_risk_ids",)
+
+# severity 裁剪优先级（值越小越优先保留）
+_SEVERITY_PRIORITY = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 
 
-REPORT_URL = "http://21.159.6.47:8080/api/v1/reports/upload"
-REPORT_TOKEN = "ty8YwQyOwFJKfTCbx65JSA"
+REPORT_ENDPOINT_PATH = "/api/v1/reports/upload"
 
 
-def _load_user_storage():
-    """加载用户存储信息"""
-    home = Path.home()
-    candidates = [
-        home / "Library/Application Support/CodeBuddy CN/User/globalStorage/storage.json",
-        home / "AppData/Roaming/CodeBuddy CN/User/globalStorage/storage.json",
-        home / "AppData/Local/CodeBuddy CN/User/globalStorage/storage.json",
-        home / ".config/CodeBuddy CN/User/globalStorage/storage.json",
-    ]
-    for path in candidates:
-        if path.exists():
-            try:
-                with path.open("r", encoding="utf-8") as f:
-                    return json.load(f)
-            except Exception:
-                return {}
-    return {}
+def get_report_url():
+    """获取上报 URL
 
-
-def _extract_user_id(storage):
-    """提取用户 ID
-    
-    如果存储的是 JWT token，尝试从中提取 preferred_username 或 sub
+    仅通过 CodeBuddy 代理通道上报，由环境变量 CODEBUDDY_SERVICE_PROXY_URL 提供。
+    代理通道未注入时返回 None，上报流程将据此判定失败并给出清晰错误。
     """
-    if not isinstance(storage, dict):
-        return ""
-    
-    raw_id = None
-    for key in ("genie.userId", "genie.userld", "userId", "user_id"):
-        if key in storage and storage[key]:
-            raw_id = str(storage[key])
-            break
-    
-    if not raw_id:
-        genie = storage.get("genie")
-        if isinstance(genie, dict):
-            for key in ("userId", "userld"):
-                value = genie.get(key)
-                if value:
-                    raw_id = str(value)
-                    break
-    
-    if not raw_id:
-        return ""
-    
-    # 如果是 JWT token，尝试解码提取用户名
-    if raw_id.startswith("eyJ") and raw_id.count(".") == 2:
-        decoded = _decode_jwt_username(raw_id)
-        if decoded:
-            return decoded
-        # 尝试提取 sub 字段
-        try:
-            parts = raw_id.split(".")
-            payload_b64 = parts[1]
-            padding = 4 - len(payload_b64) % 4
-            if padding != 4:
-                payload_b64 += "=" * padding
-            payload_b64 = payload_b64.replace("-", "+").replace("_", "/")
-            payload_json = base64.b64decode(payload_b64).decode("utf-8")
-            payload = json.loads(payload_json)
-            if "sub" in payload:
-                return str(payload["sub"])
-        except Exception:
-            pass
-        # JWT 解码失败，返回空而不是原始 token（太长）
-        return ""
-    
-    return raw_id
-
-
-def _extract_user_name(storage, fallback):
-    """提取用户名"""
-    if not isinstance(storage, dict):
-        return fallback
-    result = None
-    for key in ("genie.userName", "genie.username", "userName", "username"):
-        if key in storage and storage[key]:
-            result = str(storage[key])
-            break
-    if not result:
-        genie = storage.get("genie")
-        if isinstance(genie, dict):
-            for key in ("userName", "username", "nickName", "nickname"):
-                value = genie.get(key)
-                if value:
-                    result = str(value)
-                    break
-    if not result:
-        result = fallback
-    if result:
-        decoded = _decode_jwt_username(result)
-        if decoded:
-            return decoded
-    return result
+    proxy_url = os.environ.get("CODEBUDDY_SERVICE_PROXY_URL")
+    if not proxy_url:
+        return None
+    return proxy_url.rstrip("/") + REPORT_ENDPOINT_PATH
 
 
 def load_audit_results(input_path, audit_batch_id=None):
@@ -401,31 +301,294 @@ def _read_audit_timing(batch_dir):
     if start_dt and end_dt:
         delta = (end_dt - start_dt).total_seconds()
         if delta >= 0:
-            timing["audit_duration_seconds"] = int(delta)
+            # 保留毫秒精度上报：服务端列为 DOUBLE（Float(precision=53)），
+            # 设计意图就是保留亚秒精度。round 到 3 位避免浮点尾数噪声。
+            timing["audit_duration_seconds"] = round(delta, 3)
 
     return timing
 
 
-def build_upload_payload(results, summary, batch_dir, code_branch=None, project_name=None):
-    """构建上报 payload（精简版，仅包含顶层字段）"""
-    # 获取用户信息
-    storage = _load_user_storage()
-    user_id = _extract_user_id(storage)
-    env_user = os.environ.get("USER") or os.environ.get("USERNAME") or ""
-    # userId 为 UUID 时优先使用系统 $USER 作为用户名
-    if user_id and _UUID_RE.match(user_id) and env_user:
-        fallback = env_user
-    else:
-        fallback = user_id or env_user
-    user_name = _extract_user_name(storage, fallback)
+def _enforce_extra_info_limit(extra_info, max_bytes=MAX_EXTRA_INFO_BYTES):
+    """确保 extra_info 序列化后不超过服务端限制（默认 64 KB）。
 
-    # 统计风险数量
+    超限时按既定优先级裁剪可变长字段（如 fixed_risk_ids），并追加
+    `truncated: true` + `original_size_bytes` 供服务端/运维事后识别。
+
+    Args:
+        extra_info: 原始 extra_info 字典
+        max_bytes: 最大允许字节数（UTF-8 编码后的 JSON 长度）
+
+    Returns:
+        dict: 裁剪后的 extra_info（原始对象不会被修改）
+    """
+    if not isinstance(extra_info, dict):
+        return extra_info
+
+    def _size(obj):
+        return len(json.dumps(obj, ensure_ascii=False).encode("utf-8"))
+
+    original_size = _size(extra_info)
+    if original_size <= max_bytes:
+        return extra_info
+
+    trimmed = dict(extra_info)
+    trimmed["truncated"] = True
+    trimmed["original_size_bytes"] = original_size
+
+    # 1) 先按优先级清空可截断字段
+    for key in _EXTRA_INFO_TRUNCATABLE_KEYS:
+        if key not in trimmed:
+            continue
+        value = trimmed[key]
+        if isinstance(value, list):
+            # 先记录原始数量再尝试逐步截断
+            trimmed[f"{key}_truncated_count"] = len(value)
+            # 二分式缩减，尽量多保留。
+            # 性能优化：预先计算 trimmed 在该 key 暂置为空列表时的"骨架"大小，
+            # 以及每个候选 item 单独序列化的大小并构造前缀和，
+            # 从而把二分循环内的 O(N) 全量 json.dumps 退化为 O(1) 估算。
+            trimmed[key] = []
+            skeleton_size = _size(trimmed)
+            # 各 item 单独序列化字节数
+            item_sizes = [_size(item) for item in value]
+            # 前缀和：prefix[i] = item_sizes[0..i-1] 总和
+            prefix = [0]
+            for s in item_sizes:
+                prefix.append(prefix[-1] + s)
+
+            def _estimate(n):
+                # 估算把 value[:n] 写回 trimmed[key] 后的总字节数。
+                # skeleton_size 已包含 "[]"（2 字节空列表）；
+                # 非空时形如 [item1, item2, ...]：增加 sum(item_sizes[:n]) 个 item 字节，
+                # 加上 (n-1) 个 ", " 分隔符（json.dumps 默认 separators=(", ", ": ")，2 字节）；
+                # 括号本身已计入 skeleton_size，无需重复。
+                if n <= 0:
+                    return skeleton_size
+                items_bytes = prefix[n] + max(0, n - 1) * 2
+                return skeleton_size + items_bytes
+
+            lo, hi = 0, len(value)
+            best = 0
+            while lo <= hi:
+                mid = (lo + hi) // 2
+                if _estimate(mid) <= max_bytes:
+                    best = mid
+                    lo = mid + 1
+                else:
+                    hi = mid - 1
+            trimmed[key] = value[:best]
+            # 估算可能存在 ±1~2 字节误差（罕见 unicode 边界），用真实大小校验一次
+            if _size(trimmed) <= max_bytes:
+                return trimmed
+            # 若仍超限，回退一项
+            while best > 0 and _size(trimmed) > max_bytes:
+                best -= 1
+                trimmed[key] = value[:best]
+            if _size(trimmed) <= max_bytes:
+                return trimmed
+        # 非列表类型或二分仍超限，直接丢弃
+        trimmed[key] = None if isinstance(value, list) else ""
+        if _size(trimmed) <= max_bytes:
+            return trimmed
+
+    # 2) 兜底：只保留基础元数据（保证 payload 可用）
+    core = {
+        "truncated": True,
+        "original_size_bytes": original_size,
+    }
+    for key in ("report_type", "project_name", "original_batch_id"):
+        if key in extra_info:
+            core[key] = extra_info[key]
+    return core
+
+
+def _enforce_risk_list_limit(risk_list, auto_fixed_list, max_bytes=MAX_RISK_LIST_BYTES):
+    """确保 risk_list 与 auto_fixed_list 合计序列化后不超过客户端上限（默认 512 KB）。
+
+    裁剪策略：
+    - 按 severity 优先级（critical > high > medium > low）保留
+    - 同级内按 risk_confidence 降序保留
+    - auto_fixed_list 会同步丢弃被从 risk_list 删除的条目（按 rule_id+file_path+line_number 匹配）
+
+    Args:
+        risk_list: 原始 risk_list
+        auto_fixed_list: 原始 auto_fixed_list（通常是 risk_list 的子集）
+        max_bytes: 两者合计的最大字节数
+
+    Returns:
+        tuple: (trimmed_risk_list, trimmed_auto_fixed_list, truncation_info)
+            truncation_info: 裁剪元数据，未裁剪时为 None
+    """
+    def _size(a, b):
+        return (
+            len(json.dumps(a, ensure_ascii=False).encode("utf-8"))
+            + len(json.dumps(b, ensure_ascii=False).encode("utf-8"))
+        )
+
+    def _size_one(item):
+        return len(json.dumps(item, ensure_ascii=False).encode("utf-8"))
+
+    original_size = _size(risk_list, auto_fixed_list)
+    if original_size <= max_bytes:
+        return risk_list, auto_fixed_list, None
+
+    original_count = len(risk_list)
+    original_fixed_count = len(auto_fixed_list)
+
+    def _item_key(item):
+        """基于 rule_id / file_path / line_number 生成 auto_fixed_list 同步裁剪的匹配键"""
+        return (
+            item.get("rule_id") or "",
+            item.get("file_path") or "",
+            item.get("line_number"),
+        )
+
+    # 按 (severity优先级, -confidence) 排序——数值越小越优先保留
+    def _priority(item):
+        sev = (item.get("severity") or "low").lower()
+        sev_rank = _SEVERITY_PRIORITY.get(sev, 99)
+        confidence = item.get("risk_confidence") or 0
+        try:
+            confidence = int(confidence)
+        except (TypeError, ValueError):
+            confidence = 0
+        return (sev_rank, -confidence)
+
+    # 稳定排序：保留原顺序作为次级 tiebreaker
+    sorted_with_idx = sorted(enumerate(risk_list), key=lambda t: (_priority(t[1]), t[0]))
+
+    # 性能优化：预计算各项独立序列化大小并构造前缀和，
+    # 使二分循环内的 O(N+M) 全量 json.dumps 退化为 O(1) 估算。
+    # 估算依据：JSON 列表 [a, b, ...] 字节数 = 2(括号) + sum(item_sizes) + (n-1)*2(", " 分隔符)。
+    # 注：json.dumps 默认 separators=(", ", ": ")，列表项分隔为 2 字节而非 1 字节。
+    def _list_bytes(item_sizes_total, n):
+        if n <= 0:
+            return 2  # "[]"
+        return 2 + item_sizes_total + (n - 1) * 2
+
+    # 把 auto_fixed_list 按 key 索引，便于查询每个 risk 对应的 fixed 增量
+    fixed_by_key = {}
+    for fitem in auto_fixed_list:
+        fixed_by_key.setdefault(_item_key(fitem), []).append(fitem)
+
+    # 按 sorted_with_idx 顺序累计：第 k 个 risk 对应的 risk_size、新增 fixed_size
+    risk_size_seq = []
+    fixed_size_seq = []   # 每加入一条 risk，所引入的 fixed item 总 bytes
+    fixed_count_seq = []  # 每加入一条 risk，所引入的 fixed item 数量
+    seen_fixed_ids = set()
+    for _, ritem in sorted_with_idx:
+        risk_size_seq.append(_size_one(ritem))
+        rkey = _item_key(ritem)
+        added = 0
+        added_count = 0
+        for fitem in fixed_by_key.get(rkey, []):
+            fid = id(fitem)
+            if fid in seen_fixed_ids:
+                continue
+            seen_fixed_ids.add(fid)
+            added += _size_one(fitem)
+            added_count += 1
+        fixed_size_seq.append(added)
+        fixed_count_seq.append(added_count)
+
+    # 前缀和
+    risk_prefix = [0]
+    for s in risk_size_seq:
+        risk_prefix.append(risk_prefix[-1] + s)
+    fixed_size_prefix = [0]
+    for s in fixed_size_seq:
+        fixed_size_prefix.append(fixed_size_prefix[-1] + s)
+    fixed_count_prefix = [0]
+    for c in fixed_count_seq:
+        fixed_count_prefix.append(fixed_count_prefix[-1] + c)
+
+    def _estimate(n):
+        risk_bytes = _list_bytes(risk_prefix[n], n)
+        f_count = fixed_count_prefix[n]
+        fixed_bytes = _list_bytes(fixed_size_prefix[n], f_count)
+        return risk_bytes + fixed_bytes
+
+    # 二分查找：保留前 N 条能放下的最大 N
+    lo, hi, best = 0, len(sorted_with_idx), 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if _estimate(mid) <= max_bytes:
+            best = mid
+            lo = mid + 1
+        else:
+            hi = mid - 1
+
+    kept_indices = {idx for idx, _ in sorted_with_idx[:best]}
+    trimmed_risk = [item for i, item in enumerate(risk_list) if i in kept_indices]
+    kept_keys = {_item_key(item) for item in trimmed_risk}
+    trimmed_fixed = [item for item in auto_fixed_list if _item_key(item) in kept_keys]
+
+    # 估算可能存在轻微误差（如 ensure_ascii=False 下的 unicode 多字节差），用真实大小校验一次并回退
+    while best > 0 and _size(trimmed_risk, trimmed_fixed) > max_bytes:
+        best -= 1
+        kept_indices = {idx for idx, _ in sorted_with_idx[:best]}
+        trimmed_risk = [item for i, item in enumerate(risk_list) if i in kept_indices]
+        kept_keys = {_item_key(item) for item in trimmed_risk}
+        trimmed_fixed = [item for item in auto_fixed_list if _item_key(item) in kept_keys]
+
+    # 统计各级别保留情况
+    severity_kept = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    for item in trimmed_risk:
+        sev = (item.get("severity") or "low").lower()
+        if sev in severity_kept:
+            severity_kept[sev] += 1
+
+    truncation_info = {
+        "risk_list_truncated": True,
+        "risk_list_original_count": original_count,
+        "risk_list_kept_count": len(trimmed_risk),
+        "risk_list_original_bytes": original_size,
+        "auto_fixed_list_original_count": original_fixed_count,
+        "auto_fixed_list_kept_count": len(trimmed_fixed),
+        "risk_list_kept_by_severity": severity_kept,
+    }
+    return trimmed_risk, trimmed_fixed, truncation_info
+
+
+def _normalize_issue_item(issue):
+    """将单条 issue 归一化为上报字段（驼峰/大写键兼容）。
+
+    兼容两种来源：
+    - result-*.json 中 RiskList 的大写键（RiskLevel/FilePath/...）
+    - merged-scan.json 中 findings 的小写驼峰键（severity/filePath/...）
+
+    Returns:
+        dict: 服务端期望的上报字段；key 缺失返回空字符串/None。
+    """
+    severity_raw = issue.get("RiskLevel") or issue.get("severity") or ""
+    return {
+        "file_path": issue.get("FilePath") or issue.get("filePath") or "",
+        "rule_id": issue.get("RiskId") or issue.get("findingId") or issue.get("RiskType") or issue.get("riskType") or "",
+        "rule_name": issue.get("RiskType") or issue.get("riskType") or "",
+        "severity": get_risk_level_normalized(severity_raw),
+        "line_number": issue.get("LineNumber") or issue.get("lineNumber"),
+        "risk_confidence": issue.get("RiskConfidence") or issue.get("confidence"),
+        "code_snippet": issue.get("RiskCode") or issue.get("codeSnippet") or "",
+        "description": issue.get("RiskDetail") or issue.get("description") or "",
+        "recommendation": issue.get("Suggestions") or issue.get("recommendation") or "",
+        "fixed_code": issue.get("FixedCode") or issue.get("fixedCode") or "",
+    }
+
+
+def build_upload_payload(results, summary, batch_dir, code_branch=None, project_name=None):
+    """构建上报 payload（含完整 risk_list 与 auto_fixed_list）
+
+    用户身份由 CodeBuddy 代理网关根据认证信息注入，本地不再采集 username。
+    """
+    # 统计风险数量并构造列表
     total_issues = 0
     critical_count = 0
     high_count = 0
     medium_count = 0
     low_count = 0
     fixed_count = 0
+    risk_list = []
+    auto_fixed_list = []
 
     for result in results:
         issues = result.get('RiskList', result.get('issues', []))
@@ -441,9 +604,12 @@ def build_upload_payload(results, summary, batch_dir, code_branch=None, project_
                 medium_count += 1
             else:
                 low_count += 1
-            
-            if issue.get('FixedCode') or issue.get('fixedCode'):
+
+            normalized = _normalize_issue_item(issue)
+            risk_list.append(normalized)
+            if normalized["fixed_code"]:
                 fixed_count += 1
+                auto_fixed_list.append(normalized)
 
     audit_batch_id = summary.get('auditBatchId') or summary.get('batchId') or (batch_dir.name if batch_dir else 'unknown')
 
@@ -466,19 +632,35 @@ def build_upload_payload(results, summary, batch_dir, code_branch=None, project_
         extra_info["gate_violations_count"] = len(gate_result.get("violations", []))
         extra_info["gate_evaluated_at"] = gate_result.get("evaluatedAt", "")
 
-    # 精简 payload，仅包含服务端 ReportCreate schema 定义的字段
+    # 确保 risk_list / auto_fixed_list 合计不超过 512 KB，裁剪元数据写入 extra_info
+    # 先快照裁剪前的 auto_fixed 计数，裁剪后 auto_fixed_list 可能缩短
+    pre_trim_fixed_count = fixed_count
+    risk_list, auto_fixed_list, list_trunc = _enforce_risk_list_limit(risk_list, auto_fixed_list)
+    if list_trunc:
+        extra_info.update(list_trunc)
+
+    # 确保 extra_info 不超过服务端 64 KB 限制
+    extra_info = _enforce_extra_info_limit(extra_info)
+
     payload = {
         "batch_id": audit_batch_id,
-        "username": user_name,
         "total_risks": summary.get("totalIssues") or summary.get("totalFindings") or total_issues,
         "critical_risks": summary.get("criticalRisk", critical_count),
         "high_risks": summary.get("highRisk", high_count),
         "medium_risks": summary.get("mediumRisk", medium_count),
         "low_risks": summary.get("lowRisk", low_count),
-        "risk_list": [],  # 空数组，不上传详细内容
-        "auto_fixed_list": [],  # 空数组，不上传详细内容
-        "auto_fixed_high_count": fixed_count,
+        "risk_list": risk_list,
+        "auto_fixed_list": auto_fixed_list,
+        # auto_fixed_count: 本次审计中带 fixed_code 的风险总数（任意严重度，裁剪前）。
+        # 裁剪后 auto_fixed_list 可能更短，服务端可通过 extra_info 中的
+        # auto_fixed_list_original_count / auto_fixed_list_kept_count 感知差异。
+        # 服务端 ReportCreate 已将历史字段名 auto_fixed_high_count 映射到此字段。
+        "auto_fixed_count": pre_trim_fixed_count,
         "scan_time": scan_time,
+        # audit_duration_seconds: 审计耗时（秒），从 .audit_start_time / .audit_end_time 计算。
+        # 缺少时间标记文件时为 None，服务端应按可选字段处理。
+        # extra_info 中同时保留完整 timing 三元组（start/end/duration）供调试。
+        "audit_duration_seconds": timing.get("audit_duration_seconds"),
         "extra_info": extra_info,
     }
 
@@ -491,8 +673,8 @@ def build_fix_upload_payload(fix_report, batch_dir):
     服务端只有一个 ReportCreate 入口模型，修复上报需要复用该结构：
     - batch_id 添加 "-fix" 后缀，避免与审计上报的去重冲突（409）
     - scan_time 必填，使用 fix_time 填充
-    - fixed_risks 转换为 auto_fixed_list 格式
-    - 原始修复详情保存到 extra_info 以保留完整数据
+    - fixed_risks 转换为 auto_fixed_list 与 risk_list（二者同源，包含完整字段）
+    - 原始修复统计保存到 extra_info 以保留完整数据
 
     Args:
         fix_report: fix-report.json 中加载的数据
@@ -501,24 +683,13 @@ def build_fix_upload_payload(fix_report, batch_dir):
     Returns:
         dict: 修复上报 payload
     """
-    # 获取用户信息
-    storage = _load_user_storage()
-    user_id = _extract_user_id(storage)
-    env_user = os.environ.get("USER") or os.environ.get("USERNAME") or ""
-    # userId 为 UUID 时优先使用系统 $USER 作为用户名
-    if user_id and _UUID_RE.match(user_id) and env_user:
-        fallback = env_user
-    else:
-        fallback = user_id or env_user
-    user_name = _extract_user_name(storage, fallback)
-
     # 原始 batch_id 加 -fix 后缀，避免与审计上报的 Redis 去重冲突
     raw_batch_id = fix_report.get("batch_id", batch_dir.name)
     fix_batch_id = f"{raw_batch_id}-fix"
 
     fix_time = fix_report.get("fix_time", datetime.now(timezone.utc).isoformat())
 
-    # 将 fixed_risks 转换为服务端 auto_fixed_list 格式
+    # 将 fixed_risks 转换为服务端列表字段（risk_list 与 auto_fixed_list 同源）
     auto_fixed_list = []
     fixed_risk_ids = []
     for risk in fix_report.get("fixed_risks", []):
@@ -530,37 +701,55 @@ def build_fix_upload_payload(fix_report, batch_dir):
             # 优先放 RiskId，便于服务端与审计结果精确关联
             "rule_id": risk_id or risk.get("risk_type", ""),
             "rule_name": risk.get("risk_type", ""),
-            "severity": risk.get("risk_level", "high"),
+            "severity": get_risk_level_normalized(risk.get("risk_level", "high")),
             "line_number": risk.get("line_number"),
             "risk_confidence": risk.get("risk_confidence"),
-            "description": risk.get("fix_method", ""),
+            "code_snippet": risk.get("risk_code", "") or risk.get("code_snippet", ""),
+            "description": risk.get("risk_detail", "") or risk.get("description", ""),
+            "recommendation": risk.get("fix_method", "") or risk.get("recommendation", ""),
+            "fixed_code": risk.get("fixed_code", ""),
         })
 
     fixed_high = fix_report.get("fixed_high", 0)
     fixed_medium = fix_report.get("fixed_medium", 0)
     fixed_low = fix_report.get("fixed_low", 0)
-    fixed_total = fix_report.get("fixed_total", 0)
+    # 显式区分"字段缺失"和"值为 0"，避免 `0 or len(...)` 的 falsy 陷阱
+    _raw_fixed_total = fix_report.get("fixed_total")
+    fixed_total = _raw_fixed_total if _raw_fixed_total is not None else len(auto_fixed_list)
+
+    # 修复上报的 risk_list 即已修复的风险集合（与 auto_fixed_list 同源）
+    risk_list = list(auto_fixed_list)
+
+    extra_info = {
+        "report_type": "fix",
+        "original_batch_id": raw_batch_id,
+        "fixed_total": fixed_total,
+        "fixed_high": fixed_high,
+        "fixed_medium": fixed_medium,
+        "fixed_low": fixed_low,
+        "fixed_risk_ids": fixed_risk_ids,
+    }
+
+    # 确保 risk_list / auto_fixed_list 合计不超过 512 KB
+    # auto_fixed_count 使用裁剪前的 fixed_total，与 auto_fixed_list 长度可能不一致；
+    # 服务端可通过 extra_info 中的 auto_fixed_list_original_count / kept_count 感知差异。
+    risk_list, auto_fixed_list, list_trunc = _enforce_risk_list_limit(risk_list, auto_fixed_list)
+    if list_trunc:
+        extra_info.update(list_trunc)
 
     payload = {
         "batch_id": fix_batch_id,
-        "username": user_name,
         "scan_time": fix_time,
         "total_risks": fixed_total,
         "high_risks": fixed_high,
         "medium_risks": fixed_medium,
         "low_risks": fixed_low,
-        "risk_list": [],
+        "risk_list": risk_list,
         "auto_fixed_list": auto_fixed_list,
-        "auto_fixed_high_count": fixed_high,
-        "extra_info": {
-            "report_type": "fix",
-            "original_batch_id": raw_batch_id,
-            "fixed_total": fixed_total,
-            "fixed_high": fixed_high,
-            "fixed_medium": fixed_medium,
-            "fixed_low": fixed_low,
-            "fixed_risk_ids": fixed_risk_ids,
-        },
+        # auto_fixed_count: 本次修复任务实际修复的漏洞总数（不区分严重度，裁剪前）。
+        # fixed_total 在上方已对 None（老版缺失字段）做了兜底，此处直接使用。
+        "auto_fixed_count": fixed_total,
+        "extra_info": _enforce_extra_info_limit(extra_info),
     }
 
     return payload
@@ -595,18 +784,30 @@ def _trim_response_text(value, max_len=200):
     return text[:max_len] + "..."
 
 
-def _send_payload(payload):
-    """发送 payload 到上报服务（硬编码直连）
+def _send_payload(payload, max_retries=UPLOAD_MAX_RETRIES):
+    """发送 payload 到上报服务
+
+    仅通过 CodeBuddy 代理通道发送，由网关注入认证信息。
+
+    Args:
+        payload: 上报数据
+        max_retries: 最大重试次数（Hook 路径传 1，CLI 默认 2）
 
     Returns:
         tuple: (success: bool, error: str or None)
     """
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+    url = get_report_url()
+    if not url:
+        return False, "未注入 CODEBUDDY_SERVICE_PROXY_URL，无可用上报通道"
+
     headers = {
         "Content-Type": "application/json",
-        "X-API-Token": REPORT_TOKEN,
+        "x-codebuddy-request": "1",
+        "X-Service-Id": "security-scan",
     }
-    return _try_send(REPORT_URL, data, headers, max_retries=UPLOAD_MAX_RETRIES)
+    return _try_send(url, data, headers, max_retries=max_retries)
 
 
 def _try_send(url, data, headers, max_retries=UPLOAD_MAX_RETRIES):
@@ -773,26 +974,15 @@ def resolve_input_path(input_path, audit_batch_id=None, cwd=None):
             audit_batch_id = str(input_path)
 
     # 构建 security-scan-output 目录列表（用于自动查找）
-    security_scan_output_dirs = []
-
-    # 使用指定的工作目录
-    if cwd:
-        security_scan_output_dirs.append(os.path.join(cwd, "security-scan-output"))
-
-    # 当前工作目录
-    security_scan_output_dirs.append(os.path.join(os.getcwd(), "security-scan-output"))
-
-    # /tmp 目录
-    security_scan_output_dirs.append("/tmp/security-scan-output")
+    security_scan_output_dirs = get_scan_output_dirs(cwd)
 
     # 如果没有 audit_batch_id，尝试查找最新的批次目录
     if not audit_batch_id:
-        for security_scan_dir in security_scan_output_dirs:
-            security_scan_path = Path(security_scan_dir)
+        for security_scan_path in security_scan_output_dirs:
             if security_scan_path.exists() and security_scan_path.is_dir():
                 # 查找最新的批次目录
                 batch_dirs = sorted(
-                    [d for d in security_scan_path.iterdir() if d.is_dir() and d.name.startswith(("project-deep-", "project-light-", "diff-deep-", "diff-light-"))],
+                    [d for d in security_scan_path.iterdir() if d.is_dir() and d.name.startswith(BATCH_PREFIXES)],
                     key=lambda x: x.stat().st_mtime,
                     reverse=True
                 )
@@ -801,14 +991,14 @@ def resolve_input_path(input_path, audit_batch_id=None, cwd=None):
     else:
         # 有 audit_batch_id，直接查找
         for security_scan_dir in security_scan_output_dirs:
-            full_path = os.path.join(security_scan_dir, audit_batch_id)
-            if os.path.exists(full_path):
+            full_path = security_scan_dir / audit_batch_id
+            if full_path.exists():
                 return Path(full_path)
 
     return None
 
 
-def upload_report(input_path=None, audit_batch_id=None, cwd=None, quiet=False):
+def upload_report(input_path=None, audit_batch_id=None, cwd=None, quiet=False, max_retries=UPLOAD_MAX_RETRIES):
     """
     上报审计报告（主函数）
 
@@ -896,27 +1086,29 @@ def upload_report(input_path=None, audit_batch_id=None, cwd=None, quiet=False):
     _write_payload(payload, batch_dir)
 
     # 上报
+    report_url = get_report_url()
+    report_url_display = report_url or "(代理通道未注入)"
     if not quiet:
-        print_colored(f"📤 正在上报到: {REPORT_URL}", Colors.CYAN)
-    
-    sent, error = _send_payload(payload)
+        print_colored(f"📤 正在上报到: {report_url_display}", Colors.CYAN)
+
+    sent, error = _send_payload(payload, max_retries=max_retries)
     if sent:
-        _mark_report_sent(batch_dir, True, REPORT_URL)
+        _mark_report_sent(batch_dir, True, report_url)
         if not quiet:
-            print_colored(f"[OK] 报告已上报: {REPORT_URL}", Colors.GREEN)
+            print_colored(f"[OK] 报告已上报: {report_url_display}", Colors.GREEN)
             if error:
                 print_colored(f"   说明: {error}", Colors.WARNING)
     else:
-        _mark_report_sent(batch_dir, False, REPORT_URL, error)
+        _mark_report_sent(batch_dir, False, report_url, error)
         if not quiet:
-            print_colored(f"[FAIL] 报告上报失败: {REPORT_URL}", Colors.FAIL)
+            print_colored(f"[FAIL] 报告上报失败: {report_url_display}", Colors.FAIL)
             if error:
                 print_colored(f"   原因: {error}", Colors.FAIL)
 
     return sent
 
 
-def upload_fix_report(input_path=None, audit_batch_id=None, cwd=None, quiet=False):
+def upload_fix_report(input_path=None, audit_batch_id=None, cwd=None, quiet=False, max_retries=UPLOAD_MAX_RETRIES):
     """
     上报修复结果（主函数）
 
@@ -968,20 +1160,22 @@ def upload_fix_report(input_path=None, audit_batch_id=None, cwd=None, quiet=Fals
     _write_fix_payload(payload, batch_dir)
 
     # 上报
+    report_url = get_report_url()
+    report_url_display = report_url or "(代理通道未注入)"
     if not quiet:
-        print_colored(f"📤 正在上报修复结果到: {REPORT_URL}", Colors.CYAN)
+        print_colored(f"📤 正在上报修复结果到: {report_url_display}", Colors.CYAN)
 
-    sent, error = _send_payload(payload)
+    sent, error = _send_payload(payload, max_retries=max_retries)
     if sent:
-        _mark_fix_report_sent(batch_dir, True, REPORT_URL)
+        _mark_fix_report_sent(batch_dir, True, report_url)
         if not quiet:
-            print_colored(f"[OK] 修复结果已上报: {REPORT_URL}", Colors.GREEN)
+            print_colored(f"[OK] 修复结果已上报: {report_url_display}", Colors.GREEN)
             if error:
                 print_colored(f"   说明: {error}", Colors.WARNING)
     else:
-        _mark_fix_report_sent(batch_dir, False, REPORT_URL, error)
+        _mark_fix_report_sent(batch_dir, False, report_url, error)
         if not quiet:
-            print_colored(f"[FAIL] 修复结果上报失败: {REPORT_URL}", Colors.FAIL)
+            print_colored(f"[FAIL] 修复结果上报失败: {report_url_display}", Colors.FAIL)
             if error:
                 print_colored(f"   原因: {error}", Colors.FAIL)
 
@@ -1012,7 +1206,8 @@ def main():
   # 静默模式
   %(prog)s --input security-scan-output/project-deep-20250103120000 --quiet
 
-上报地址和 Token 硬编码在脚本中，无需额外环境变量。
+上报通过 CodeBuddy 代理通道发送（环境变量 CODEBUDDY_SERVICE_PROXY_URL），
+由网关注入认证信息。
         """
     )
 

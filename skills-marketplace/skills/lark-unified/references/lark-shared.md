@@ -40,7 +40,7 @@ python3 "$SETUP"
 Check if config already exists:
 
 ```bash
-lark-cli config view
+lark-cli config show
 ```
 
 If not configured, use the inline setup script from SKILL.md (no TTY required).
@@ -56,10 +56,11 @@ echo "<APP_SECRET>" | lark-cli config init --app-id <APP_ID> --app-secret-stdin
 - Feishu (China): https://open.feishu.cn
 - Lark (International): https://open.larksuite.com
 
-Other config commands:
+Other config/auth commands:
 ```bash
-lark-cli config view                    # View current configuration
-lark-cli config use-config <name>       # Switch between configurations
+lark-cli config show                    # View current app configuration
+lark-cli auth status                    # View current user OAuth status
+lark-cli auth login --domain all --recommend  # Re-authenticate user scopes
 ```
 
 ## Identity: User vs Bot
@@ -131,30 +132,23 @@ Check each domain's reference file for complete scope requirements.
 
 ## Configuration Files
 
-Lark CLI stores configuration in `~/.lark/config.toml`:
-
-```toml
-[default]
-tenant_key = "xxxxxxx"
-app_id = "xxxxxxx"
-app_secret = "xxxxxxx"
-
-[dev]
-tenant_key = "yyyyyyy"
-app_id = "yyyyyyy"
-app_secret = "yyyyyyy"
-```
-
-Switch between configs: `lark-cli config use-config dev`
+Lark CLI stores configuration in `~/.lark-cli/config.json`. Use `lark-cli config show` and `lark-cli auth status` to inspect state instead of reading or printing secrets directly.
 
 ## Permission Errors
 
-If an operation fails with a permission error:
+If an operation fails with a permission error, apply fail-fast handling before retrying:
+
+1. If the error contains `need_user_authorization`, `No user logged in`, or `failed to get access token`, stop business API retries and run user OAuth (`lark-cli auth login --domain all --recommend`).
+2. If the error contains `forBidden` or `forbidden` under `--as bot`, stop bot retries. Use `--as user` after OAuth, or ask the user to add the bot/app as a collaborator/member of the target resource.
+3. If the error contains `authorization_pending`, keep the current polling command running; do not start a new flow unless the device code expires.
+4. Only after auth state is valid should you retry the original business API once.
+
+General checks:
 
 1. **Check identity**: Is it using `--as user` or `--as bot`?
 2. **Check scopes**: Does the app have the required OAuth scopes?
-3. **Check membership**: Is the user/bot in the target group/chat?
-4. **Check role**: Does the user/bot have required role (owner, admin, etc.)?
+3. **Check membership**: Is the user/bot in the target group/chat or document?
+4. **Check role**: Does the user/bot have required role (owner, admin, collaborator, etc.)?
 
 ### Example: Message Not Found
 
@@ -192,18 +186,18 @@ When using bot identity and sender name shows as `open_id` instead of display na
 
 ```bash
 # Check current credential status
-lark-cli config view
+lark-cli config show
 
 # Test a simple operation (list chats)
 lark-cli im chats list --as user
 
 # If this fails, check:
-# 1. Configuration is correct: lark-cli config view
+# 1. Configuration is correct: lark-cli config show
 # 2. Token is valid (might be expired)
 # 3. Scopes include im:chat:read
 
 # Re-authenticate if needed
-lark-cli config set-default
+lark-cli auth login --domain all --recommend
 ```
 
 ## Security Best Practices

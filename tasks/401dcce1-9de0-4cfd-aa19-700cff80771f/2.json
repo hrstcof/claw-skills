@@ -1,0 +1,9 @@
+{
+  "subject": "批量提取所有PDF和DOC文件文本",
+  "description": "使用Python/pdfplumber提取6个PDF文本，使用python-docx提取DOC表格内容",
+  "activeForm": "提取PDF文本内容中",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1779172890570,
+  "updatedAt": 1779173109644
+}

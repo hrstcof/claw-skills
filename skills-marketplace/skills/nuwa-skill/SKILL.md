@@ -11,6 +11,7 @@ description: '女娲造人：输入人名/主题/甚至只是模糊需求，自�
   '
 description_zh: "蒸馏人物思维框架，生成可运行的人物 Skill"
 description_en: "Distill thinking frameworks from people and generate runnable persona Skills"
+version: 1.0.0
 ---
 
 # 女娲 · Skill造人术

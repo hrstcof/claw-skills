@@ -59,7 +59,7 @@
 |------|------|------|------|
 | FilePath | string | 是 | 源文件相对路径（从项目根目录起）。别名：filePath |
 | LineNumber | int | 是 | 风险代码行号（单行号，非范围）。别名：lineNumber |
-| RiskType | string | 是 | 风险类型 slug（如 sql-injection）。别名：riskType |
+| RiskType | string | 是 | 风险类型：使用 `risk-type-taxonomy.yaml` 中的标准中文 `name`（如 "SQL 注入"）。禁止复合描述（如 "A / B"）和括号补充（如 "X (Y)"）。别名：riskType |
 | RiskLevel | string | 是 | 严重级别：critical / high / medium / low。别名：severity |
 | RiskCode | string | 是 | 风险代码片段（必须来自 Read 输出）。别名：codeSnippet |
 | RiskConfidence | int | 是 | 置信度 0-100。别名：confidence |
@@ -126,7 +126,7 @@ security-scan-output/{batch}/
 {
   "batchId": "...",
   "command": "project | diff",
-  "scanMode": "light | deep",
+  "scanMode": "fast | light | deep",
   "totalFindings": 0,
   "criticalRisk": 0, "highRisk": 0, "mediumRisk": 0, "lowRisk": 0,
   "executionMetrics": {

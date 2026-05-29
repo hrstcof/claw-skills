@@ -4,10 +4,10 @@
 
 ```json
 {
-    "query": "腾讯最新财报",       // 用户自然语言查询，必填
-    "channel": "neodata",         // 渠道信息，固定值 neodata
-    "sub_channel": "workbuddy",   // 子渠道信息，固定值 workbuddy
-    "data_type": "all"            // all=API+文章（默认）；api=仅API；doc=仅文章，可选
+    "query": "腾讯最新财报",     // 用户自然语言查询，必填
+    "channel": "neodata",       // 渠道信息，固定值 neodata
+    "sub_channel": "workbuddy", // 子渠道信息，固定值 workbuddy
+    "data_type": "all"          // all=API+文章（默认）；api=仅API；doc=仅文章，可选
 }
 ```
 

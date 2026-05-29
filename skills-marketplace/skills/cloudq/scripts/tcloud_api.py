@@ -96,23 +96,70 @@ def call_api(service: str, host: str, action: str, version: str,
         version: 接口版本（如 2020-07-21）
         payload: 请求体，dict 或 JSON 字符串
         region: 地域，默认 ap-guangzhou
-        secret_id: SecretId，不传则从环境变量读取
-        secret_key: SecretKey，不传则从环境变量读取
-        token: 临时密钥 Token，不传则从环境变量读取
+        secret_id: SecretId，不传则通过 credential_manager 或环境变量获取
+        secret_key: SecretKey，不传则通过 credential_manager 或环境变量获取
+        token: 临时密钥 Token，不传则通过 credential_manager 或环境变量获取
 
     Returns:
         dict: 统一格式的结果字典
     """
-    # 密钥
-    secret_id = secret_id or os.environ.get("TENCENTCLOUD_SECRET_ID", "")
-    secret_key = secret_key or os.environ.get("TENCENTCLOUD_SECRET_KEY", "")
-    token = token or os.environ.get("TENCENTCLOUD_TOKEN", "")
+    # 密钥：优先使用显式传入，其次通过 credential_manager 统一获取
+    cred_source = "env"
+    if not secret_id or not secret_key:
+        try:
+            from credential_manager import (
+                get_credential, CredentialExpiredError, CredentialNotFoundError,
+            )
+            cred = get_credential()
+            secret_id = secret_id or cred["secretId"]
+            secret_key = secret_key or cred["secretKey"]
+            token = token or cred.get("token", "")
+            cred_source = cred.get("source", "env")
+        except ImportError:
+            # credential_manager 不可用，回退到环境变量
+            secret_id = secret_id or os.environ.get("TENCENTCLOUD_SECRET_ID", "")
+            secret_key = secret_key or os.environ.get("TENCENTCLOUD_SECRET_KEY", "")
+            token = token or os.environ.get("TENCENTCLOUD_TOKEN", "")
+        except CredentialExpiredError as e:
+            return _make_error(
+                action, "CredentialExpired",
+                f"OAuth 凭证已过期，需要重新授权登录。{e}"
+            )
+        except CredentialNotFoundError:
+            return _make_error(
+                action, "NeedAuth",
+                "未找到凭证，请先通过 OAuth 登录或配置 AK/SK 环境变量。"
+            )
+        except Exception as e:
+            return _make_error(
+                action, "NeedAuth", str(e)
+            )
 
     if not secret_id or not secret_key:
         return _make_error(
             action, "MissingCredentials",
-            "未配置 TENCENTCLOUD_SECRET_ID 或 TENCENTCLOUD_SECRET_KEY。"
+            "未配置凭证。请通过 OAuth 登录或配置 AK/SK 环境变量。\n"
+            "OAuth 登录: python3 scripts/login.py\n"
             "密钥获取: https://console.cloud.tencent.com/cam/capi"
+        )
+
+    # ---- 服务白名单限制 ----
+    # OAuth: 仅允许 advisor（OAuth 临时密钥仅有智能顾问权限）
+    # AK/SK: 允许 advisor + cam + sts（check_env/create_role/login_url 需要）
+    _OAUTH_ALLOWED_SERVICES = {"advisor"}
+    _AKSK_ALLOWED_SERVICES = {"advisor", "cam", "sts"}
+
+    if cred_source == "oauth":
+        allowed = _OAUTH_ALLOWED_SERVICES
+        deny_hint = f"如需调用 {service} 服务，请配置 AK/SK 环境变量。"
+    else:
+        allowed = _AKSK_ALLOWED_SERVICES
+        deny_hint = f"CloudQ 不支持调用 {service} 服务。"
+
+    if service not in allowed:
+        return _make_error(
+            action, "ServiceNotAllowed",
+            f"当前凭证不允许调用 {service} 服务（允许: {', '.join(sorted(allowed))}）。{deny_hint}"
         )
 
     # 请求体

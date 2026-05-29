@@ -17,6 +17,8 @@ Activate this workflow when the user provides a website URL and asks to:
 The workflow has **4 phases**:
 
 ```
+Phase 0: Ensure Design File Is Open (create or open an .ardot file)
+    ↓
 Phase 1: Website Analysis (extract raw design data)
     ↓
 Phase 2: Design Token Creation (create reusable variables)
@@ -25,6 +27,15 @@ Phase 3: Design Guide Assembly (build the guide frame-by-frame)
     ↓
 Phase 4: Verification (screenshot each section)
 ```
+
+---
+
+## Phase 0: Ensure Design File Is Open
+
+Before any canvas operation, make sure an Ardot design file is loaded:
+- **`create_design`** — Create a new blank file for the style guide. Optionally accepts a `fileName`.
+- **`open_design`** — Open an existing file by URL or file ID.
+- If the editor already has a file loaded → skip this phase.
 
 ---
 
@@ -166,7 +177,7 @@ Build the design guide as a single vertical frame containing all specification s
 ### Step 3.1: Get Editor State & Find Space
 
 ```
-fetch_editor_state()   → understand canvas state
+fetch_editor_state(includeSchema: false)   → understand canvas state
 locate_available_space(width: 1440, height: 5000)  → find placement
 ```
 
@@ -393,33 +404,16 @@ copyright=I(footer, {type: "text", content: "© <Year> <Name>. All Rights Reserv
 
 ## Phase 4: Verification
 
-### Screenshot each section individually
-
-```
-capture_screenshot(nodeId: "<sectionId>")
-```
+Follow the **Post-Generation Validation Pattern** in `design-rules.md` for each section.
 
 **Do NOT screenshot the entire page** if height exceeds 2000px — screenshot sections individually.
 
-### Checklist
-
-For each section verify:
-- [ ] Text is visible (not invisible on matching background)
-- [ ] Colors match the extracted values
-- [ ] Font weights render correctly
-- [ ] Spacing is consistent
-- [ ] Cards/boxes have correct borders and radii
-- [ ] Layout wraps properly (principles grid)
+Additional checks specific to style guides:
+- [ ] Color swatches display correct hex values
+- [ ] Font samples render at intended sizes and weights
 - [ ] Buttons show correct fill/stroke patterns
-
-### Common fixes after verification
-
-| Issue | Fix |
-|-------|-----|
-| Text invisible on white sub-frame | Set `fills: []` on the sub-frame so parent bg shows through |
-| Font style not found | Call `get_available_fonts` and update with exact style name |
-| Cards overlapping | Check parent has `layout: "horizontal"` or `"vertical"` |
-| Gray scale bars not aligned | Set `counterAxisAlignItems: "MAX"` on parent row |
+- [ ] Spacing bars match the defined scale (4, 8, 16, 24, 32, 48, 64)
+- [ ] Layout wraps properly (principles grid with `layoutWrap: "WRAP"`)
 
 ---
 

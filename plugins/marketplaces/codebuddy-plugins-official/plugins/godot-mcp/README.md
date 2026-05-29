@@ -15,6 +15,22 @@ A comprehensive integration between Godot Engine and AI assistants using the Mod
 
 ## Quick Setup
 
+### Environment Configuration
+
+Godot MCP supports multiple environment configurations (development/production) with different backend URLs. See [CONFIG.md](CONFIG.md) for detailed instructions on:
+- Environment setup and switching
+- Backend service URLs
+- API key configuration
+
+**Quick switch:**
+```bash
+# Switch to development environment
+./switch-env.sh dev
+
+# Switch to production environment  
+./switch-env.sh prod
+```
+
 ### Option A: One-Click Deploy (Recommended)
 
 ```bash

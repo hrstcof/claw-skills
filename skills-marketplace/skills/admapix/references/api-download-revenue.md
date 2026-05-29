@@ -1,7 +1,7 @@
 # Download & Revenue API / 下载量与收入接口
 
 Base URL: `https://api.admapix.com`
-Auth: `X-API-Key: $ADMAPIX_API_KEY`
+Auth: include the configured AdMapix API key in the `X-API-Key` request header.
 
 > These endpoints require a `unified_product_id`. Get it from `unified-product-search` first.
 

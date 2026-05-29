@@ -1,0 +1,12 @@
+{
+  "subject": "Phase 5：整合发布最终报告",
+  "description": "调度傅梓铭整合所有内容，输出完整Markdown格式研究报告",
+  "activeForm": "发布最终报告",
+  "status": "completed",
+  "id": "15",
+  "createdAt": 1779092470202,
+  "updatedAt": 1779094804858,
+  "blockedBy": [
+    "14"
+  ]
+}

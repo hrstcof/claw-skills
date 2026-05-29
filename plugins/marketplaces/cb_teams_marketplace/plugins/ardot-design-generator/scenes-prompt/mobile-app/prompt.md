@@ -37,8 +37,8 @@ use_skill("ardot-design-assistant")
 
 | Reference File                          | When to Load                                         |
 |-----------------------------------------|------------------------------------------------------|
-| `references/style_guide.md`             | **Always load** — mobile visual style, hierarchy, card-based layouts. |
-| `references/design-rules.md`            | Required reading before executing `batch_edit`; pay attention to flexbox vertical layout. |
+| `rules/style-guide.md`                  | **Always load** — mobile visual style, hierarchy, card-based layouts. |
+| `rules/design-rules.md`                 | Required reading before executing `batch_edit`; pay attention to flexbox vertical layout. |
 | `references/ardot-workflow.md`          | Reference for multi-screen workflows.                |
 | `references/design-to-code-workflow.md` | Enable only for "App UI to H5 / Mini Program frontend code" tasks. |
 
@@ -54,7 +54,7 @@ fetch_guidelines(topic: "mobile-app")
 **Core Tools**:
 - `fetch_editor_state`
 - `fetch_guidelines` (topic fixed to `mobile-app`)
-- `fetch_style_guide_tags`
+- `fetch_style_guide_tags` (optional — prefer reading `../../rules/style-guide-tags.md` directly; the tag list is static)
 - `fetch_style_guide` (tags MUST include `mobile` or `mobile-app`)
 - `fetch_variables`
 - `apply_variables`

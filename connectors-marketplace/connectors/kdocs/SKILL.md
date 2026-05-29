@@ -1,338 +1,133 @@
 ---
 name: kdocs
-description: "金山文档（WPS 云文档）MCP Skill。当用户提及金山文档、Kdocs、云文档、在线文档、协作文档、智能文档、云表格、在线表格、智能表格、多维表格、在线 PDF、演示文稿、PPT、知识库等意图时使用。支持：新建多种文档（Word/Excel/PDF/PPT/智能表格/多维表格/智能文档）、读取与搜索文档内容、更新文档内容、分享文档、浏览目录与移动重命名归类整理、标签管理与收藏、最近访问与回收站还原、知识库空间与文档管理、接龙转表格、信息收集表单生成、网页剪藏、文档总结与内容生成、AI PPT 生成、PDF 拆分导出提取。"
+description: "操作金山文档（WPS 云文档 / Kdocs / 365.kdocs.cn / www.kdocs.cn）云文档的官方 Skill。核心能力覆盖云端新建、读取、编辑、搜索、分享、整理在线文档（智能文档、Word、Excel、PDF、PPT、演示文稿、智能表格、多维表格）及个人知识库。当用户的任务涉及云文档操作时使用，包括但不限于：写周报/日报/工作汇报、处理合同/发票、创建报名表/登记表、网页剪藏、接龙转表格、信息收集、文档总结与内容生成、改写仿写、翻译、AI PPT生成、PDF拆分导出、标签分类归档、收藏管理、碎片笔记整理、表格美化、回收站还原、知识库管理。"
+homepage: https://www.kdocs.cn/latest
+version: 1.4.12
+metadata: {"openclaw":{"category":"kdocs","tokenUrl":"https://www.kdocs.cn/latest","emoji":"📝"},"keywords":["金山文档","金山表格","金山收藏","WPS","WPS文档","云文档","在线文档","kdocs","WPS云文档","接龙转表格","接龙","群接龙","报名表","信息收集","收集表","登记表","网页剪藏","剪藏","保存网页","网页保存到文档","保存文章","收藏文章","总结","帮我总结","帮我整理","帮我写","帮我翻译","帮我做PPT","翻译文档 - 做PPT - 生成PPT - 培训课件 - 方案展示 - 项目展示","文档总结","内容生成","改写","仿写","翻译","文档翻译","AI PPT","PPT","演示文稿","幻灯片","PDF","拆分PDF","导出PDF","Word","Excel","表格","Markdown","碎片整理","笔记整理","表格优化","文档处理","文件处理","办公助手","文档助手","周报","日报","工作汇报","合同","发票"],"file_types":["pdf","doc","docx","xlsx","xls","pptx","ppt","otl","ksheet","dbt","jpg","jpeg","png","bmp","gif","webp","url","md","txt","html"],"category":"productivity"}
 ---
 
-# 金山文档 MCP Skill
+# 金山文档 Skill 使用指南
 
-金山文档 Skill 提供了一套完整的在线文档操作工具，通过 MCP 协议直接调用，支持创建、查询、读取、编辑、分享、移动多种类型的在线文档。
+金山文档 Skill 提供了一套完整的在线文档操作工具，支持创建、查询、读取、编辑、分享、移动多种类型的在线文档。
 
-## 调用方式
+## 严格规则
 
-所有工具通过 MCP function call 直接调用，无需额外 CLI 工具：
+### 禁止（NEVER）
+
+- 上传写入等接口需传入的 `content_base64` 可能非常大（编码后 >1 MB），禁止在对话中逐 token 生成 Base64 字符串，用脚本完成文件读取、编码和传参
+
+### 必须（MUST）
+
+- 不可逆操作（delete/close 类）执行前必须向用户确认
+- 写操作完成后必须用独立读取请求验证实际结果（不信任 `code: 0`）
+- 创建文档并验证通过后，必须调用 `get_file_link` 获取链接并展示给用户
+- 通过 `--file` 或脚本创建的临时 JSON 文件（如 `payload.json`、`temp.json`），在整个操作流程结束后必须删除，避免残留在用户工作目录
+
+---
+
+## 调用格式
+
+通过 MCP function call 直接构造 JSON，无需处理引号或转义：
 
 ```json
-{"name": "search_files", "arguments": {"keyword": "周报", "type": "all"}}
-{"name": "read_file_content", "arguments": {"drive_id": "xxx", "file_id": "xxx", "format": "markdown"}}
-{"name": "otl.insert_content", "arguments": {"file_id": "xxx", "content": "hello"}}
+{"name": "otl.insert_content", "arguments": {"file_id": "xxx", "content": "hello", "format": "markdown", "mode": "append"}}
+{"name": "read_file_content", "arguments": {"drive_id": "xxx", "file_id": "xxx", "format": "markdown", "include_elements": ["all"]}}
 ```
 
----
+以下工具不可逆，调用前必须向用户确认（详细约束见各工具参考文档的「操作约束」区）：
 
-## 操作限制
-
-### 高风险（不可逆操作）
-
-| 工具 | 约束 |
-|------|------|
-| `otl.block_delete` | **用户确认**：删除不可逆，执行前必须确认删除范围；**前置检查**：先 `otl.block_query` 确认待删除块的内容 |
-| `dbsheet.delete_sheet` | **前置检查**：`get_schema` 核对数据表名称；**用户确认**：不可恢复，必须确认 |
-| `kwiki.close_knowledge_view` | **用户确认**：关闭知识库不可恢复；**前置检查**：`kwiki.get_knowledge_view` 确认目标 |
-| `dbsheet.delete_view` | **前置检查**：`get_schema` 核对视图；**用户确认**：不可恢复 |
-| `dbsheet.delete_fields` | **前置检查**：`get_schema` 核对字段；**用户确认**：字段数据永久丢失 |
-| `cancel_share`（mode=delete） | **用户确认**：永久删除分享链接；建议优先 mode=pause |
-| `kwiki.delete_item` | **前置检查**：`kwiki.list_items` 确认；**用户确认**：非空文件夹会连带删除 |
-| `dbsheet.delete_records` | **前置检查**：`list_records` 核对记录；**用户确认**：批量删除不可恢复 |
-
-### 中风险（影响较大操作）
-
-| 工具 | 约束 |
-|------|------|
-| `create_file` | **前置检查**：`search_files` 查重避免同名；**后置验证**：`get_file_info` 确认已创建 |
-| `otl.insert_content` | **前置检查**：先 `otl.block_query` 读取现有内容 |
-| `upload_file` | **后置验证**：`read_file_content` 确认写入结果 |
-| `move_file` | **用户确认**（批量）：确认文件列表和目标；**后置验证**：`get_file_info` 确认 |
-| `share_file` | **禁止**：未经用户明确要求，禁止调用 |
-| `dbsheet.create_records` | **后置验证**：`list_records` 确认记录已创建 |
-| `dbsheet.update_records` | **前置检查**：`get_record` 确认目标存在；**后置验证**：`get_record` 确认更新 |
+`otl.block_delete`、`dbsheet.delete_sheet`、`kwiki.close_knowledge_view`、`sheet.delete_sheets`、`sheet.delete_range`、`dbsheet.delete_view`、`dbsheet.delete_fields`、`cancel_share`、`kwiki.delete_item`、`sheet.delete_protection_ranges`、`dbsheet.delete_records`、`sheet.delete_data_validations`、`sheet.delete_conditional_format_rules`、`sheet.delete_float_images`、`sheet.delete_filters`、`dbsheet.sheet_batch_delete`、`dbsheet.permission_delete_roles_async`
 
 ---
 
 ## 能力范围
 
+### 操作域路由
+
+Agent 首先判定用户请求的操作域：
+
+| 操作域 | 触发场景 | 路由 |
+|--------|---------|------|
+| 创建/写入 | 新建文档/编辑内容/上传文件 | **必读** `references/file-writing-guide.md` |
+| 读取 | 读取/提取/导出文档内容 | **必读** `references/file-reading-guide.md` |
+| 定位文件 | 搜索/按链接找文件/浏览目录 | **必读** `references/file-locating-guide.md` |
+| 文件管理 | 移动/重命名/分享/标签/收藏/回收站 | → `references/drive.md` |
+| 文档专项功能 | 格式/样式/导出/转换/数据校验等 | 按文档类型查下方表 → 对应 reference |
+| AI 生成 | AI 做PPT/生成演示文稿 | → `references/aippt.md` |
+| 知识库 | 知识库空间/导入/整理 | → `references/kwiki.md` |
+
 ### 支持的文档类型
 
 | 类型 | 别名 | 文件后缀 | 说明 | 详细参考 |
 |------|------|----------|------|----------|
-| **智能文档** 首选 | ap | .otl | 排版美观，支持丰富组件 | `references/otl_references.md` |
-| 表格 | et / Excel | .xlsx | 数据表格专用 | `references/sheet_references.md` |
-| PDF文档 | pdf | .pdf | PDF 文档专用 | `references/pdf_references.md` |
-| 文字文档 | wps / Word | .docx | 传统格式 | `references/wps_references.md` |
-| 演示文稿 | wpp | .pptx | PPT 文档专用 | `references/pptx_references.md` |
-| 智能表格 | as | .ksheet | 结构化表格，支持多视图、字段管理 | `references/sheet_references.md` |
-| 多维表格 | db / dbsheet | .dbt | 多数据表、丰富字段类型与视图 | `references/dbsheet_reference.md` |
+| **智能文档** 首选 | ap | .otl | 排版美观，支持丰富组件 | `references/otl.md` — 页面、文本、标题、待办等元素操作 |
+| 表格 | et / Excel | .xlsx | 数据表格专用 | `references/sheet.md` — 工作表管理、范围数据获取、批量更新 |
+| PDF文档 | pdf | .pdf | PDF 文档专用 | `references/pdf.md` — PDF 创建与内容读取 |
+| 文字文档 | wps / Word | .docx | 传统格式 | `references/wps.md` — Word 文档创建与内容操作 |
+| 演示文稿 | wpp | .pptx | PPT 文档专用 | `references/wpp.md` — 幻灯片主题字体和配色设置、下载和导出 |
+| 智能表格 | as | .ksheet | 结构化表格，支持多视图、字段管理 | `references/sheet.md` — 工作表管理、范围数据获取、批量更新 |
+| 多维表格 | db / dbsheet | .dbt | 多数据表、丰富字段类型与视图（表格/看板/甘特等） | `references/dbsheet.md` — 支持数据表/视图/字段/记录的完整增删改查，含表单视图、父子记录、分享协作、高级权限与 Webhook |
 
-### 工具总览
+### 高频流程指引
 
-| 类别 | 工具名 | 功能 |
-|------|--------|------|
-| **写文档** | `create_file` | 在云盘下新建文件或文件夹 |
-| **写文档** | `scrape_url` | 网页剪藏，抓取网页内容并自动保存为智能文档 |
-| **写文档** | `scrape_progress` | 查询网页剪藏任务进度 |
-| **写文档** | `upload_file` | 全量上传写入文件（更新已有 docx/pdf 或新建并上传） |
-| **写文档** | `upload_attachment` | 向已有文档上传附件，支持 URL 或 Base64 |
-| **读文档** | `list_files` | 获取指定文件夹下的子文件列表 |
-| **读文档** | `download_file` | 获取文件下载信息 |
-| **用文档** | `read_file_content` | 文档内容抽取为 Markdown/纯文本 |
-| **用文档** | `search_files` | 文件（夹）搜索 |
-| **用文档** | `get_file_link` | 获取文件的云文档在线访问链接 |
-| **管文档** | `move_file` | 批量移动文件(夹) |
-| **管文档** | `rename_file` | 重命名文件（夹） |
-| **管文档** | `share_file` | 开启文件分享 |
-| **管文档** | `set_share_permission` | 修改分享链接属性 |
-| **管文档** | `cancel_share` | 取消文件分享 |
-| **管文档** | `get_share_info` | 获取分享链接信息 |
-| **管文档** | `get_file_info` | 获取文件（夹）详细信息 |
-| **管文档** | `list_labels` | 分页获取云盘自定义标签列表 |
-| **管文档** | `create_label` | 创建自定义标签 |
-| **管文档** | `get_label_meta` | 获取单个标签详情 |
-| **管文档** | `get_label_objects` | 获取某标签下的对象列表 |
-| **管文档** | `batch_add_label_objects` | 批量为文档添加标签 |
-| **管文档** | `batch_remove_label_objects` | 批量取消标签 |
-| **管文档** | `list_star_items` | 获取收藏列表 |
-| **管文档** | `batch_create_star_items` | 批量添加收藏 |
-| **管文档** | `batch_delete_star_items` | 批量移除收藏 |
-| **管文档** | `list_latest_items` | 获取最近访问文档列表 |
-| **管文档** | `copy_file` | 复制文件到指定目录 |
-| **管文档** | `check_file_name` | 检查目录下文件名是否已存在 |
-| **管文档** | `list_deleted_files` | 获取回收站文件列表 |
-| **管文档** | `restore_deleted_file` | 回收站还原 |
-| **表格类** | `sheet.*` | Excel (.xlsx) 与智能表格 (.ksheet) 操作 |
-| **智能文档类** | `otl.*` | 智能文档块级操作 |
-| **多维表格类** | `dbsheet.*` | 多维表格操作 |
-| **演示文稿类** | `wpp.*` | PPT 操作 |
-| **AI PPT 类** | `aippt.*` | AI PPT 问卷、研究、大纲与生成 |
-| **文字文档类** | `wps.*` | 在线文字文档操作 |
-| **PDF 类** | `pdf.*` | PDF 页数查询与页面提取 |
-| **知识库类** | `kwiki.*` | 个人知识库空间与资料管理 |
+#### 创建并写入文档
 
-### 不支持的操作
+执行顺序：
+1) 先按 `references/file-locating-guide.md` 获取目标目录 `drive_id`(可选)、`parent_id`(可选)。
+2) 再按 `references/file-writing-guide.md` 选择文档类型与写入路径。
+字段传递：步骤 1 获取 `drive_id`(可选)、`parent_id`(可选)，作为步骤 2 的输入，执行"新建写入"流程。
 
-- 无批量删除文件工具（仅支持移动）
-- 无文件权限精细管控（仅支持分享链接级别）
-- 无文件版本回滚
-- 无实时协同编辑控制
-- CSV 文件不支持在线读取
+#### 上传本地文件到云盘
 
-完整参数、示例与返回值见 `references/api_references.md`。
+执行顺序：
+1) 先按 `references/file-locating-guide.md` 获取目标目录 `drive_id`(可选)、`parent_id`(可选)、`file_id`(可选)。
+2) 再按 `references/file-writing-guide.md` 的"本地文件上传（upload_file）"路径调用上传能力（新建上传或覆盖更新）。
+字段传递：新建上传使用步骤 1 的 `drive_id`(可选)、`parent_id`(可选) + `name`；覆盖更新使用步骤 1 的 `file_id` 。
 
----
+#### 搜索定位文档
 
-## 操作指南
+工具说明：`search_files(keyword="关键词", type="all", page_size=20)`，获取 `file_id`、`drive_id` 供后续链路使用。
+详细参数与返回结构见 `references/drive/search.md`。
 
-### 获取文件标识指南
-
-大多数工具需要 `file_id` 和 `drive_id` 参数。按用户提供的信息选择定位方式：
-
-| 用户提供 | 定位方式 |
-|---------|---------|
-| 文件名/关键词 | `search_files` → 返回结果中包含 `file_id` 和 `drive_id` |
-| 文档链接 | 从 URL 提取 `link_id` → `get_share_info(link_id)` → 取 `file_id` 和 `drive_id` |
-| 已知 `file_id` | `get_file_info(file_id)` → 补充获取 `drive_id` |
-| 创建文件（指定目录） | `search_files` 搜索目标目录 → 取 `drive_id` 和 `file_id`（作为 `parent_id`） |
-| 创建文件（未指定目录） | `list_files(parent_id="0", page_size=1)` → 取 `drive_id`，`parent_id="0"` |
-
-> 根目录的 `parent_id` 固定为 `"0"`。
-
-#### 文档链接解析
-
-当链接域名为 `365.kdocs.cn` 或 `www.kdocs.cn` 时，按路径格式提取末尾的 `link_id`：
-
-| 路径格式 | 提取规则 |
-|---------|---------|
-| `/l/<link_id>` | 文件分享链接 |
-| `/folder/<link_id>` | 文件夹分享链接 |
-| `/view/l/<link_id>` | 文件预览链接 |
-
-提取后调用 `get_share_info(link_id)` 获取 `file_id` 和 `drive_id`。
-
-> **AIPPT 快捷方式**：用户提供金山文档链接要求生成 PPT 时，`link_id` 可直接以 `type: "v7_file_id"` 传入 `aippt.doc_outline_options`，无需先调用 `get_share_info`。
-
-### 文件读取指南
-
-不同文件类型使用不同的读取工具：
-
-**智能文档**（.otl）— 优先用 `otl.block_query`：
-- `otl.block_query`（`blockIds: ["doc"]`）完整获取文档块结构与内容
-- `read_file_content` 对 otl 存在内容遗漏风险，仅在需要导出 Markdown 时使用
-
-**文字文档 / PDF**（.docx / .pdf）— 用 `read_file_content`：
-- 返回 Markdown，可直接用于 AI 分析
-
-**表格类**（.xlsx / .ksheet）— **勿用 `read_file_content`**：
-1. `sheet.get_sheets_info` 获取工作表列表
-2. `sheet.get_range_data` 按范围读取数据
-
-**多维表格**（.dbt）— **勿用 `read_file_content`**：
-1. `dbsheet.get_schema` 获取结构
-2. `dbsheet.list_records` / `dbsheet.get_record` 读取记录
-
-**CSV**（.csv）— **不支持在线读取**，建议转为 .xlsx
-
-### 文件创建与写入指南
-
-#### 类型选择决策树
-
-```
-用户需要创建文档
-├── 需要丰富排版/图文混排？ → otl（智能文档）首选
-├── 需要表格/数据处理？
-│   ├── 简单表格数据 → xlsx
-│   ├── 需要多视图/字段管理 → ksheet（智能表格）
-│   └── 需要多数据表、关联、丰富字段 → dbt（多维表格）
-├── 需要生成 PDF？ → pdf
-├── 需要兼容 Word？ → docx
-├── 需要生成 PPT？ → pptx
-└── 不确定 → otl（智能文档）默认推荐
-```
-
-#### 写入流程
-
-**智能文档**（.otl）— **勿用 `upload_file`**：
-- 新建：`create_file` → `otl.insert_content`
-- 更新：`otl.insert_content`（`pos=begin` 或 `pos=end`）
-
-**文字文档**（.docx）：
-- 新建：`create_file` → `upload_file(file_id, content_base64, content_format="markdown")`
-- 更新：`upload_file(file_id, content_base64)` 全量覆盖
-
-**PDF**（.pdf）— 新建无需 `create_file`：
-- `upload_file(drive_id, parent_id, name="xxx.pdf", content_base64=...)`
-
-**表格**（.xlsx / .ksheet）：
-- 新建：`create_file` → `sheet.update_range_data`
-- 更新：`sheet.update_range_data`
-
-**多维表格**（.dbt）：
-- 新建：`create_file` → `dbsheet.create_sheet` → `dbsheet.create_fields` → `dbsheet.create_records`
-- 更新：`dbsheet.update_records` / `dbsheet.create_records`
-
-**演示文稿**（.pptx）：
-- AI 主题生成：见 `references/workflows/topic-ppt.md`
-- AI 文档生成：见 `references/workflows/doc-ppt.md`
-
----
-
-## 核心工作流
-
-### 创建并写入文档
-
-```
-步骤1 — 获取 drive_id 和 parent_id：
-┌─ 用户指定了目录名   → search_files(keyword="目录名", file_type="folder") → 取 drive_id + file_id 作为 parent_id
-├─ 用户给了文档链接   → get_share_info(link_id) → 取 drive_id
-├─ 上下文已有 drive_id → 直接复用
-└─ 用户未指定位置     → list_files(parent_id="0", page_size=1) → 取 drive_id，parent_id="0"
-
-步骤2 — 创建文档：
-create_file(drive_id=..., parent_id=..., name="文件名.后缀", file_type="file") → file_id
-
-步骤3 — 写入内容：
-├─ .docx / .pdf  → upload_file(file_id=..., content_base64=..., content_format="markdown")
-└─ .otl 智能文档  → otl.insert_content(file_id=..., content="Markdown文本", pos="begin")
-```
-
-### 网页剪藏
-
-> 当用户要求保存网页/URL 到金山文档时，直接调用 `scrape_url`。
-
-```
-步骤 1: scrape_url(url="https://example.com") → job_id
-步骤 2: scrape_progress(job_id=xxx) → 轮询（每 2-5 秒）
-         status: 1=完成, -1=失败, 其他=进行中
-步骤 3: get_file_link(file_id=scrape_file_id) → 文档链接
-```
-
-### 搜索-读取-汇报撰写
-
-`search_files` → `read_file_content`（多次）→ AI 分析 → `create_file` → `upload_file` → `get_file_link`
-
-### 智能分类整理
-
-```
-步骤 1: 定位目录（search_files 或 list_files）
-步骤 2: list_files 收集所有文件（翻页）
-步骤 3: read_file_content 批量读取
-步骤 4: AI 分类 → 向用户确认方案
-步骤 5: create_file(folder) + move_file
-```
-
-### 标签管理
-
-`list_labels` → `create_label`（如需）→ `batch_add_label_objects`
-按标签检索：`get_label_objects(label_id, object_type="file")`
-
-### 更多工作流
+### 更多操作流程
 
 | 流程 | 说明 | 详细参考 |
 |------|------|---------|
-| AI 主题生成 PPT | 问卷→研究→大纲→生成上传 | `references/workflows/topic-ppt.md` |
-| AI 文档生成 PPT | 会话→解析→大纲→美化→生成 | `references/workflows/doc-ppt.md` |
-| 接龙转表格 | 识别接龙文本→提取→转在线表格 | `references/workflows/jielong-to-table.md` |
-| 信息收集表单 | 需求→设计表头→创建表格 | `references/workflows/form-generator.md` |
-| 知识智能整理 | 零散内容结构化重组 | `references/workflows/knowledge-format.md` |
-| 知识一键存入 | 网页/文件/文本保存到知识库 | `references/workflows/knowledge-save.md` |
-| 表格美化 | 读取→格式美化→数据规范化 | `references/workflows/table-beautify.md` |
+| AI 生成演示文稿（全文） | aippt.execute 单接口全文生成链路：两次调用完成需求澄清与生成，支持主题/文档两种来源，固定使用 html 模式 | `references/workflows/aippt-whole.md` |
+| 网页剪藏 | 抓取网页内容并自动保存为智能文档 | `references/workflows/web-scrape.md` |
+| 搜索-读取-汇报撰写 | 搜索多份文档、提取信息、汇总撰写新报告 | `references/workflows/search-read-report.md` |
+| 定期读取与播报 | 定期读取指定文档，提取关键信息生成摘要 | `references/workflows/periodic-read-summary.md` |
+| 智能分类整理 | 列出目录，按内容或指定维度分类创建文件夹并归档 | `references/workflows/smart-classify.md` |
+| 精准搜索与风险排查 | 在特定目录批量搜索文档，逐一读取分析，汇总到新文档 | `references/workflows/precise-search-analysis.md` |
+| 云文档导入幻灯片 | 将外部 PPTX 文件中的指定幻灯片导入到已有演示文稿中 | `references/workflows/import-slides.md` |
+| 接龙转表格 | 识别接龙文本内容，自动提取并转为在线表格 | `references/workflows/jielong-to-table.md` |
+| 信息收集表单生成 | 根据用户需求自动设计并创建信息收集表格 | `references/workflows/form-generator.md` |
+| 知识智能整理 | 对知识库中的零散内容进行智能化整理和结构化重组 | `references/workflows/knowledge-format.md` |
+| 知识一键存入 | 将各类内容（网页、文件、文本）一键保存到知识库 | `references/workflows/knowledge-save.md` |
+| 表格美化与数据规范 | 读取表格数据，进行格式美化、数据规范化和样式调整，并通过条件格式、数据校验、区域权限固化规则 | `references/workflows/table-beautify.md` |
 
 ---
 
-## 操作守护规则
-
-> **原则：不信任操作返回的 `code: 0`。用独立的读取请求验证实际结果。**
-
-> **交付展示**：凡涉及创建新文档的操作，验证通过后必须调用 `get_file_link` 获取链接展示给用户。
-
-### 错误速查表
+## 错误速查
 
 | 错误特征 | 原因 | 处理方式 |
 |----------|------|----------|
-| `400006` / 鉴权失败 | Token 过期或未配置 | 检查 MCP 服务配置中的 Authorization header |
+| `400006` / 鉴权失败 | Token 过期或连接器授权失效 | 告知用户在连接器管理中断开金山文档连接器，重新连接以刷新授权 |
+| `429001` / 限频 | 请求过于频繁，响应含**限频恢复时间** | 立即停止命令调用，直到达到恢复时间；禁止立即重试、换参、换子命令连续请求 |
+| `429002` / 熔断 | 多因短时间内连续触发 `429001` ，响应含**熔断持续时间** | 熔断时长内零请求，期满再试；重新规划任务避免请求过频 |
 | 搜索无结果 | 关键词过精确 / 索引延迟 | 缩短关键词 / 等待 3-5 秒重试 |
 | 读取内容为空 | 文件无内容或格式不支持 | 确认文件非空且后缀正确 |
-| `read_file_content` 对 .csv 长时间 running | CSV 不支持 | 建议转 .xlsx 后用 `sheet.*` |
-| 创建文件失败 | 文件名后缀不正确 | 检查后缀 |
+| `read_file_content` 对 .csv 长时间 `running` | CSV 格式不支持 | 勿对 .csv 调用 `read_file_content`，建议用户转为 .xlsx 后用 `sheet.*` 读取 |
+| 创建文件失败 | 文件名后缀不正确 | 检查后缀：`.otl` / `.docx` / `.xlsx` / `.ksheet` / `.dbt` / `.pdf` / `.pptx` |
 | 移动文件失败 | 目标文件夹不存在 | 先搜索确认或创建文件夹 |
 | HTTP 5xx / 超时 | 服务端故障 | 等 3 秒重试 1 次 |
-| 验证不通过 | 写入未生效或延迟 | 等 2 秒重新验证 |
-
-### 幂等性与重试
-
-| 操作 | 幂等 | 重试策略 |
-|------|------|----------|
-| 所有读取操作 | ✅ | 可安全重试 |
-| `create_file` | ❌ | 重试前 `search_files` 检查是否已创建 |
-| `scrape_url` | ❌ | 重试前查 `scrape_progress` 确认状态 |
-| `upload_file` | ✅ | 可重试，以最后一次为准 |
-| `move_file` | ✅ | 可重试 |
-| `share_file` | ✅ | 可重试 |
-| `cancel_share`（delete） | ❌ | 禁止重试 |
-
----
-
-## 工具组合速查
-
-| 用户需求 | 推荐工具组合 |
-|----------|-------------|
-| 找文档 | `search_files` |
-| 找 + 读 | `search_files` → `read_file_content` |
-| 找 + 读 + 写新 | `search_files` → `read_file_content` → `create_file` → `upload_file` |
-| 找 + 读 + 更新 | `search_files` → `read_file_content` → `upload_file`（传 file_id） |
-| 浏览目录 | `list_files` |
-| 整理归类 | `list_files` → `read_file_content` → `create_file(folder)` → `move_file` |
-| 网页保存 | `scrape_url` → `scrape_progress` → `get_file_link` |
-| 分享文档 | `share_file` → `set_share_permission` |
-| 获取链接 | `get_file_link` |
-| 新建标签并打标 | `create_label` → `batch_add_label_objects` |
-| 回收站恢复 | `list_deleted_files` → `restore_deleted_file` |
-| 知识库存入 | `kwiki.get_knowledge_view` → `scrape_url` / `upload_file` → `kwiki.import_cloud_doc` |
-| 多维表格查询 | `dbsheet.get_schema` → `dbsheet.list_records` |
-| 表格数据写入 | `create_file(.ksheet)` → `sheet.update_range_data` |
+| 验证不通过（回读值与预期不符） | 写入未生效或延迟 | 等 2 秒重新验证，仍不通过则报告用户 |
+| 工具调用失败需判断是否可重试 | 不同工具幂等性不同 | 查看该工具参考文档「操作约束」区的幂等性说明，幂等工具可安全重试，非幂等工具须先确认状态 |
 
 ---
 
 ## 安全约束
 
-- 凭据由 MCP 运行时管理，Skill 自身不存储、不记录
+- 凭据由连接器管理，Skill 自身不存储、不记录，禁止在对话中暴露 Token
 - 无状态代理，不缓存任何文档内容或业务数据
-- 仅在用户主动发起操作时调用对应工具
-- 大体积 Base64 禁止在对话中逐 token 生成，应编写脚本完成文件读取和编码
+- 仅在用户主动发起操作时调用对应 API

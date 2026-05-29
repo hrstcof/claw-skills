@@ -1,0 +1,87 @@
+"""
+夸克网盘文件列表测试脚本
+验证Cookie和API连接
+"""
+
+import sys
+import os
+
+# 添加项目路径 - 使用相对路径
+script_dir = os.path.dirname(os.path.abspath(__file__))
+project_dir = os.path.dirname(script_dir)
+sys.path.insert(0, project_dir)
+
+from src.file_manager import QuarkFileManager
+
+
+def main():
+    # 读取Cookie
+    cookie_file = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "config", "cookie.txt"
+    )
+    
+    if not os.path.exists(cookie_file):
+        print(f"错误: Cookie文件不存在: {cookie_file}")
+        print("请先创建 config/cookie.txt 文件")
+        sys.exit(1)
+    
+    with open(cookie_file, 'r', encoding='utf-8') as f:
+        content = f.read().strip()
+        # 支持两种格式：有cookie=前缀或直接是值
+        if content.startswith('cookie='):
+            cookie = content.split('=', 1)[1].strip()
+        else:
+            cookie = content
+    
+    if not cookie:
+        print("错误: 未在Cookie文件中找到cookie配置")
+        sys.exit(1)
+    
+    print("测试夸克网盘连接...")
+    print("-" * 50)
+    
+    try:
+        manager = QuarkFileManager(cookie)
+        
+        # 获取根目录文件列表
+        print("获取根目录文件列表...")
+        result = manager.list_files(pdir_fid="0", page=1, size=20)
+        
+        print(f"\n查询结果:")
+        print(f"  总文件数: {result.get('total', 0)}")
+        print(f"  本页文件: {len(result.get('list', []))}")
+        
+        files = result.get("list", [])
+        if files:
+            print("\n文件列表:")
+            print(f"{'名称':<40} {'类型':<8} {'大小':<12}")
+            print("-" * 60)
+            
+            for f in files[:10]:  # 只显示前10个
+                name = f.get("file_name", "unknown")[:38]
+                ftype = f.get("file_type", "unknown")
+                size = f.get("size", 0)
+                
+                if ftype == "folder":
+                    size_str = "-"
+                elif size < 1024:
+                    size_str = f"{size}B"
+                elif size < 1024 * 1024:
+                    size_str = f"{size/1024:.1f}KB"
+                else:
+                    size_str = f"{size/1024/1024:.1f}MB"
+                
+                print(f"{name:<40} {ftype:<8} {size_str:<12}")
+        
+        print("\n✅ 连接成功!")
+        
+    except Exception as e:
+        print(f"\n❌ 连接失败: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -56,6 +56,7 @@ import { getConnectionManager } from './utils/connection_manager.js';
 import { getProjectRegistry } from './utils/project_registry.js';
 import { projectTools } from './tools/project/edit.js';
 import { debugTools } from './tools/debug/inspect.js';
+import { aiImageTools } from './tools/ai-image/index.js';
 // 资源（read-only 的编辑器/工程查询，本质也是单元操作，保留）
 import { sceneListResource, sceneStructureResource, } from './resources/scene_resources.js';
 import { scriptResource, scriptListResource, scriptMetadataResource, } from './resources/script_resources.js';
@@ -63,8 +64,8 @@ import { projectStructureResource, projectSettingsResource, projectResourcesReso
 import { editorStateResource, selectedNodeResource, currentScriptResource, } from './resources/editor_resources.js';
 function main() {
     return __awaiter(this, void 0, void 0, function () {
-        var server, _i, projectTools_1, tool, _a, debugTools_1, tool, manager, registry, projects, godot, cleanup;
-        return __generator(this, function (_b) {
+        var server, _i, projectTools_1, tool, _a, debugTools_1, tool, _b, aiImageTools_1, tool, manager, registry, projects, godot, cleanup;
+        return __generator(this, function (_c) {
             console.error('Starting Godot MCP server (4.23 unit-only edition)...');
             server = new FastMCP({
                 name: 'GodotMCP',
@@ -80,6 +81,11 @@ function main() {
             // ── Debug 单元查询门面 ────────────────────────────────────────────────
             for (_a = 0, debugTools_1 = debugTools; _a < debugTools_1.length; _a++) {
                 tool = debugTools_1[_a];
+                server.addTool(tool);
+            }
+            // ── AI 生图工具（内部工具，仅供 Skill 编排调用） ──────────────────────
+            for (_b = 0, aiImageTools_1 = aiImageTools; _b < aiImageTools_1.length; _b++) {
+                tool = aiImageTools_1[_b];
                 server.addTool(tool);
             }
             // 资源

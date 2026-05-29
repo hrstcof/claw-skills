@@ -1,7 +1,8 @@
 {
   "name": "智能体邮箱",
   "slug": "agent-mail",
-  "installedAt": 1778305113775,
+  "version": "1.0.0",
+  "installedAt": 1779350717466,
   "source": "marketplace",
   "iconSource": "agent-mail",
   "preinstalledTemplate": true

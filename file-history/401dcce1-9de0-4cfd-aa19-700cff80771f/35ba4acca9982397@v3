@@ -1,0 +1,604 @@
+const fs = require("fs");
+const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        Header, Footer, AlignmentType, LevelFormat,
+        HeadingLevel, BorderStyle, WidthType, ShadingType,
+        PageNumber, PageBreak } = require("docx");
+
+// Color palette
+const BLUE_DARK = "1A3A5C";
+const BLUE_MID = "2E75B6";
+const BLUE_LIGHT = "D5E8F0";
+const GRAY_BG = "F2F2F2";
+const ORANGE = "D35400";
+const BLACK = "333333";
+
+const border = { style: BorderStyle.SINGLE, size: 1, color: "CCCCCC" };
+const borders = { top: border, bottom: border, left: border, right: border };
+const cellMargins = { top: 60, bottom: 60, left: 100, right: 100 };
+
+function makeCell(text, opts = {}) {
+  const { bold, size, shading, width, colSpan } = opts;
+  const children = [];
+  if (typeof text === "string") {
+    children.push(new TextRun({ text, bold: bold || false, size: size || 20, font: "Arial", color: BLACK }));
+  } else {
+    text.forEach(t => {
+      children.push(new TextRun({ text: t.text, bold: t.bold || false, size: t.size || 20, font: "Arial", color: t.color || BLACK }));
+    });
+  }
+  const cellOpts = {
+    borders,
+    margins: cellMargins,
+    width: width ? { size: width, type: WidthType.DXA } : undefined,
+    children: [new Paragraph({ children })]
+  };
+  if (shading) cellOpts.shading = { fill: shading, type: ShadingType.CLEAR };
+  if (colSpan) cellOpts.columnSpan = colSpan;
+  return new TableCell(cellOpts);
+}
+
+function makeHeaderCell(text, width) {
+  return makeCell(text, { bold: true, shading: BLUE_DARK, width, size: 20 });
+}
+
+function makeTable(headers, rows, colWidths) {
+  const totalWidth = colWidths.reduce((a, b) => a + b, 0);
+  const headerRow = new TableRow({
+    children: headers.map((h, i) => makeHeaderCell(h, colWidths[i])),
+    tableHeader: true
+  });
+  const dataRows = rows.map(row =>
+    new TableRow({
+      children: row.map((cell, i) => makeCell(cell, { width: colWidths[i] }))
+    })
+  );
+  return new Table({
+    width: { size: totalWidth, type: WidthType.DXA },
+    columnWidths: colWidths,
+    rows: [headerRow, ...dataRows]
+  });
+}
+
+// Scoring criteria data - Organization Award
+const orgCategories = [
+  {
+    title: "一、领导（110分）",
+    subItems: [
+      { name: "1. 高层领导的作用", score: 70, details: [
+        { sub: "确立方向", s: 8 }, { sub: "双向沟通", s: 8 }, { sub: "营造环境", s: 8 },
+        { sub: "质量文化建设", s: 20 }, { sub: "质量责任", s: 7 }, { sub: "品牌建设", s: 8 },
+        { sub: "持续经营", s: 6 }, { sub: "绩效管理", s: 5 }
+      ]},
+      { name: "2. 组织治理", score: 20, details: [
+        { sub: "关键因素", s: 15 }, { sub: "治理绩效", s: 5 }
+      ]},
+      { name: "3. 社会责任", score: 20, details: [
+        { sub: "公共责任", s: 10 }, { sub: "道德行为", s: 8 }, { sub: "公益支持", s: 2 }
+      ]}
+    ]
+  },
+  {
+    title: "二、战略（90分）",
+    subItems: [
+      { name: "1. 战略制定", score: 40, details: [
+        { sub: "战略制定过程", s: 20 }, { sub: "战略和战略目标", s: 20 }
+      ]},
+      { name: "2. 战略部署", score: 50, details: [
+        { sub: "实施计划的制定与部署", s: 25 }, { sub: "绩效预测", s: 25 }
+      ]}
+    ]
+  },
+  {
+    title: "三、顾客与市场（90分）",
+    subItems: [
+      { name: "1. 顾客与市场的了解", score: 40, details: [
+        { sub: "市场细分", s: 20 }, { sub: "顾客需求", s: 20 }
+      ]},
+      { name: "2. 顾客关系与顾客满意", score: 50, details: [
+        { sub: "顾客关系的建立", s: 30 }, { sub: "顾客满意的测量", s: 20 }
+      ]}
+    ]
+  },
+  {
+    title: "四、资源（130分）",
+    subItems: [
+      { name: "1. 人力资源", score: 60, details: [
+        { sub: "工作组织和管理", s: 20 }, { sub: "绩效管理", s: 15 }, { sub: "学习与发展", s: 15 }, { sub: "权益与满意", s: 10 }
+      ]},
+      { name: "2. 财务资源", score: 15, details: [{ sub: "资金供给", s: 5 }, { sub: "财务管理", s: 10 }] },
+      { name: "3. 信息和知识资源", score: 20, details: [{ sub: "信息获取与传递", s: 8 }, { sub: "信息系统建设", s: 8 }, { sub: "知识管理", s: 4 }] },
+      { name: "4. 技术资源", score: 15, details: [{ sub: "技术评估与开发", s: 8 }, { sub: "标准与专利", s: 7 }] },
+      { name: "5. 基础设施", score: 10, details: [{ sub: "设施配备", s: 5 }, { sub: "设施管理", s: 5 }] },
+      { name: "6. 相关方关系", score: 10, details: [{ sub: "相关方关系", s: 10 }] }
+    ]
+  },
+  {
+    title: "五、过程管理（100分）",
+    subItems: [
+      { name: "1. 过程的识别与设计", score: 50, details: [
+        { sub: "识别过程", s: 15 }, { sub: "确定过程要求", s: 10 }, { sub: "设计过程", s: 25 }
+      ]},
+      { name: "2. 实施改进", score: 50, details: [
+        { sub: "过程实施", s: 25 }, { sub: "过程改进", s: 25 }
+      ]}
+    ]
+  },
+  {
+    title: "六、测量分析与改进（70分）",
+    subItems: [
+      { name: "1. 测量、分析和评价", score: 20, details: [
+        { sub: "绩效测量", s: 10 }, { sub: "绩效分析和评价", s: 10 }
+      ]},
+      { name: "2. 改进", score: 20, details: [
+        { sub: "改进的管理", s: 10 }, { sub: "改进应用", s: 10 }
+      ]},
+      { name: "3. 创新", score: 30, details: [
+        { sub: "创新能力", s: 10 }, { sub: "管理创新", s: 10 }, { sub: "经营创新", s: 10 }
+      ]}
+    ]
+  },
+  {
+    title: "七、结果（410分）",
+    subItems: [
+      { name: "1. 产品与服务结果", score: 70, details: [] },
+      { name: "2. 顾客与市场结果", score: 70, details: [
+        { sub: "顾客方面的结果", s: 30 }, { sub: "市场结果", s: 40 }
+      ]},
+      { name: "3. 财务结果", score: 70, details: [] },
+      { name: "4. 资源结果", score: 50, details: [
+        { sub: "人力资源", s: 15 }, { sub: "其他资源", s: 35 }
+      ]},
+      { name: "5. 过程有效性结果", score: 50, details: [] },
+      { name: "6. 领导方面的结果", score: 70, details: [
+        { sub: "战略", s: 10 }, { sub: "组织治理", s: 10 }, { sub: "公共责任", s: 10 },
+        { sub: "道德行为", s: 10 }, { sub: "公益支持", s: 10 }, { sub: "文化建设成效", s: 20 }
+      ]},
+      { name: "7. 创新方面的结果", score: 30, details: [
+        { sub: "创新输出", s: 5 }, { sub: "创新成果", s: 20 }, { sub: "创新价值", s: 5 }
+      ]}
+    ]
+  }
+];
+
+function buildCategorySection(cat) {
+  const children = [];
+  children.push(new Paragraph({
+    spacing: { before: 200, after: 100 },
+    children: [new TextRun({ text: cat.title, bold: true, size: 24, font: "Arial", color: BLUE_DARK })]
+  }));
+  cat.subItems.forEach(si => {
+    children.push(new Paragraph({
+      spacing: { before: 120, after: 40 },
+      children: [new TextRun({ text: `${si.name}（${si.score}分）`, bold: true, size: 22, font: "Arial", color: BLUE_MID })]
+    }));
+    if (si.details.length > 0) {
+      const detailText = si.details.map(d => `${d.sub}（${d.s}分）`).join("  |  ");
+      children.push(new Paragraph({
+        spacing: { after: 60 },
+        indent: { left: 360 },
+        children: [new TextRun({ text: detailText, size: 20, font: "Arial", color: "666666" })]
+      }));
+    }
+    // Writing guidance for each sub-item
+    children.push(new Paragraph({
+      spacing: { before: 60, after: 60 },
+      indent: { left: 360 },
+      children: [new TextRun({ text: `【撰写要点】${getWritingTip(cat.title, si.name)}`, size: 20, font: "Arial", color: BLACK })]
+    }));
+  });
+  return children;
+}
+
+function getWritingTip(catTitle, subName) {
+  const tips = {
+    "确立方向": "应从组织发展历程、行业特点、产品特色出发，用具体事例说明使命愿景如何形成、如何传达、如何影响相关方，避免空洞口号。",
+    "双向沟通": "列举具体沟通渠道（如职工代表大会、OA系统、领导接待日等），说明沟通的频率、覆盖面及效果反馈机制。",
+    "营造环境": "用制度建设+文化活动+典型事例说明：如合规培训覆盖率、创新提案数量、快速响应机制等。",
+    "质量文化建设": "需从倡导者角色、组织架构、考核标准、培训活动四个层面展开，建议附文化建设前后对比数据。",
+    "质量责任": "明确是否推行首席质量官制度，附聘任文件；说明质量安全责任制覆盖层级和考核方式。",
+    "品牌建设": "展示品牌战略规划文件，说明品牌定位、识别、传播、评估全过程，提供知名度/美誉度调研数据。",
+    "持续经营": "列出风险清单及应对预案，说明继任者计划的具体实施方案（如后备干部培养体系）。",
+    "绩效管理": "展示KPI体系架构，说明评价周期、评价方式，用数据说明绩效改进的实际效果。",
+    "战略制定": "详细描述战略制定流程（谁参与、什么步骤、使用什么分析工具如SWOT/PEST），附信息收集清单。",
+    "战略和战略目标": "展示战略目标分解表，明确时间节点和KPI，注意要与使命愿景保持逻辑一致性。",
+    "实施计划的制定与部署": "各职能部门计划需一一对应总体战略，展示资源配置的具体方案和预算安排。",
+    "绩效预测": "用数据和模型展示预测方法，务必与竞争对手和标杆做对比，展示差距和改进空间。",
+    "市场细分": "从多维度（地区/渠道/规模/行业等）进行细分，说明每个细分市场的定位策略。",
+    "顾客需求": "展示需求调研的方法体系（问卷/访谈/数据分析），说明需求如何转化为产品改进的实际案例。",
+    "顾客关系的建立": "说明差异化服务策略，列出投诉处理SLA指标和满意度改善数据。",
+    "顾客满意的测量": "展示满意度调查的科学方法，务必包含与竞争对手的对比数据，说明测量方法的持续改进。",
+    "人力资源": "从组织架构灵活性、人力规划前瞻性、招聘留任效果三方面展开，附关键人才流失率等数据。",
+    "财务资源": "展示预算管理、成本控制、风险管理体系，附财务安全指标如资产负债率的变化趋势。",
+    "信息和知识资源": "展示信息系统投入、知识管理平台建设情况，说明知识共享的机制和效果。",
+    "技术资源": "展示技术评估对比表、研发路线图、专利数量和成果转化率。",
+    "基础设施": "说明设施配置如何匹配战略需求，展示预防性维护制度和更新改造计划。",
+    "相关方关系": "展示供应商分级管理体系，说明与关键合作伙伴的战略协同机制。",
+    "过程的识别与设计": "用过程方法（如SIPOC模型）梳理核心业务流程，说明关键过程的识别依据。",
+    "实施改进": "展示过程监控的KPI体系，说明改进活动的组织形式（如QC小组、六西格玛项目）和实际案例。",
+    "测量、分析和评价": "说明绩效测量系统的设计逻辑，展示对比分析的方法和数据来源。",
+    "改进": "展示改进项目的管理流程，附优秀典型案例（含改进前后对比数据）。",
+    "创新": "从研发投入占比、创新平台建设、创新激励机制三方面展开。",
+    "产品与服务结果": "分产品/服务列出近三年关键质量指标趋势，与竞争对手对比，强调特色和创新成果。",
+    "顾客与市场结果": "展示满意度、忠诚度、市场占有率等指标的趋势和对比数据。",
+    "财务结果": "按申报表18项财务指标填列近三年数据，附趋势分析和行业对比。",
+    "资源结果": "分人力资源、财务、信息、技术、基础设施、相关方六个维度展示结果数据。",
+    "过程有效性结果": "分研发、营销、采购、生产、服务五个环节展示效率和效果指标。",
+    "领导方面的结果": "从战略、治理、公共责任、道德、公益、文化六个维度展示。",
+    "创新方面的结果": "展示创新成果转化率、新产品占比、核心技术自主可控情况。"
+  };
+  // Match by keyword
+  for (const [key, val] of Object.entries(tips)) {
+    if (subName.includes(key)) return val;
+  }
+  return "用事实和数据说明方法、展开和结果三个方面，注意与评分标准逐条对应。";
+}
+
+const children = [];
+
+// Cover page
+children.push(new Paragraph({ spacing: { before: 3000 }, children: [] }));
+children.push(new Paragraph({
+  alignment: AlignmentType.CENTER,
+  spacing: { after: 200 },
+  children: [new TextRun({ text: "南京市市长质量奖（组织奖）", size: 36, bold: true, font: "Arial", color: BLUE_DARK })]
+}));
+children.push(new Paragraph({
+  alignment: AlignmentType.CENTER,
+  spacing: { after: 100 },
+  children: [new TextRun({ text: "申报材料撰写指导手册", size: 44, bold: true, font: "Arial", color: BLUE_DARK })]
+}));
+children.push(new Paragraph({
+  alignment: AlignmentType.CENTER,
+  spacing: { before: 600, after: 100 },
+  border: { top: { style: BorderStyle.SINGLE, size: 6, color: BLUE_MID, space: 8 } },
+  children: [new TextRun({ text: "基于宁质委办〔2021〕5号评定标准细则编制", size: 22, font: "Arial", color: "666666" })]
+}));
+children.push(new Paragraph({
+  alignment: AlignmentType.CENTER,
+  spacing: { before: 400 },
+  children: [new TextRun({ text: "申报单位：南京龙电华鑫新能源材料产业研究院", size: 24, font: "Arial", color: BLACK })]
+}));
+children.push(new Paragraph({
+  alignment: AlignmentType.CENTER,
+  spacing: { before: 100 },
+  children: [new TextRun({ text: "编制日期：2026年5月", size: 22, font: "Arial", color: "666666" })]
+}));
+children.push(new Paragraph({ children: [new PageBreak()] }));
+
+// TOC page
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_1,
+  children: [new TextRun({ text: "目  录", size: 28, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { before: 200, after: 100 },
+  children: [new TextRun({ text: "（请使用Word自动生成目录功能：插入 > 引用 > 索引和目录）", size: 20, font: "Arial", color: "999999" })]
+}));
+children.push(new Paragraph({ children: [new PageBreak()] }));
+
+// ===== PART 1: 申报概述 =====
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_1,
+  children: [new TextRun({ text: "第一部分  申报材料总体说明", size: 28, bold: true, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "一、申报材料组成", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 100 },
+  children: [new TextRun({ text: "南京市市长质量奖（组织奖）申报材料由以下四部分组成，缺一不可：", size: 22, font: "Arial" })]
+}));
+
+const compCols = [1800, 2160, 5400];
+children.push(makeTable(
+  ["材料名称", "篇幅要求", "核心要求"],
+  [
+    ["申报表", "按要求填写", "含组织基本情况、组织概述（≤3000字）、质量管理模式、组织绩效、质量水平、市场/安全/环保指标、获奖情况等"],
+    ["自评报告", "不超过6万字", "根据评定标准细则逐条展开，从方法、展开、结果三方面用事实和数据说明"],
+    ["典型案例", "不限", "推广应用卓越绩效管理模式、产生显著经济或社会效益的典型案例"],
+    ["证实性材料", "单独装订", "含合法经营证明、体系认证证书、首席质量官聘书、财务审计报告、荣誉证书等"]
+  ],
+  compCols
+));
+children.push(new Paragraph({ spacing: { after: 60 }, children: [] }));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "二、装订与提交要求", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "申报表、自评报告、典型案例装订成一册；证实性材料单独装订成册。书面材料A4纸正反面打印，电子版为Word或PDF格式。非市属以上组织由所在区人民政府签署推荐意见；市属以上由市有关部门审核推荐。", size: 22, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "三、评分标准总览", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "组织奖评定采用1000分制，分为7大类目。其中过程类（1-6类）共590分，结果类（第7类）410分。结果类为重中之重，占总分41%。", size: 22, font: "Arial" })]
+}));
+
+const scoreCols = [800, 2600, 1000, 1200, 3760];
+const scoreRows = orgCategories.map(cat => {
+  const totalScore = cat.subItems.reduce((a, s) => a + s.score, 0);
+  const subNames = cat.subItems.map(s => s.name).join("\n");
+  return [cat.title.replace(/^./, ""), subNames, String(totalScore), cat.title.includes("结果") ? "结果" : "过程", cat.title.includes("结果") ? "展示数据趋势与对比" : "说明方法、展开、结果"];
+});
+children.push(makeTable(
+  ["序号", "类目名称", "分值", "类型", "评审重点"],
+  scoreRows,
+  scoreCols
+));
+children.push(new Paragraph({ children: [new PageBreak()] }));
+
+// ===== PART 2: 申报表填写指导 =====
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_1,
+  children: [new TextRun({ text: "第二部分  申报表填写指导", size: 28, bold: true, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "一、组织基本情况", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "该部分为基本信息填报，如实填写即可。重点注意以下几点：", size: 22, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 40 },
+  children: [new TextRun({ text: "1. 经济类型：参照国统字〔2017〕213号，选择有限责任/股份/私营等；组织规模按同样标准划分大/中/小型。", size: 22, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 40 },
+  children: [new TextRun({ text: "2. 质量管理人员：指组织内质量、检验、计量、标准等岗位的中层及高层管理人员，不包括一线质检员。", size: 22, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 40 },
+  children: [new TextRun({ text: "3. 管理体系认证：如实勾选质量/环境/职业健康安全/能源管理体系认证情况，注明获证时间。这是评分的基础门槛。", size: 22, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 40 },
+  children: [new TextRun({ text: "4. 首席质量官：建议勾选\u201C是\u201D，如尚未设立需尽快完成聘任并附聘书。质量责任（7分）中明确要求推行首席质量官制度。", size: 22, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "二、组织概述（≤3000字）", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "按GB/Z 19579-2012《卓越绩效评价准则实施指南》附录B要求，需涵盖三部分：", size: 22, font: "Arial" })]
+}));
+
+const overviewCols = [1200, 8160];
+children.push(makeTable(
+  ["板块", "撰写要点"],
+  [
+    ["组织的环境", "说明主要产品/服务、组织文化（使命愿景价值观）、员工概况（数量、结构、教育水平）、主要技术/设备/设施、适用的法律法规环境"],
+    ["组织的关系", "说明组织架构与治理机制、关键顾客群与市场、关键供方与合作伙伴、与相关方的关系"],
+    ["组织面临的挑战", "竞争环境（竞争格局、自身定位）、战略挑战与优势（核心能力、战略机遇）、绩效改进系统（绩效管理总体机制）"]
+  ],
+  overviewCols
+));
+children.push(new Paragraph({
+  spacing: { before: 60, after: 60 },
+  indent: { left: 360 },
+  children: [new TextRun({ text: "写作提示：概述不是自评报告的缩写版，而是评审专家快速理解组织的总览图。要简洁有力，用关键数据勾勒组织全貌。注意保密信息的处理。", size: 20, font: "Arial", color: ORANGE })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "三、质量管理模式", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "填写组织运用的主要质量管理方法（如全面质量管理TQM、零缺陷管理、六西格玛、精益管理、标杆管理等），以及独创性质量管理模式（不超过25字概括，如'基于数字孪生的全过程质量管控模式'）。独创模式是本部分的加分项，需说明如何结合本组织实际创造性地运用先进管理方法。", size: 22, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "四、组织绩效", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "按18项财务和经营指标填列2023-2025年（申报前三年）数据及国内行业排名。这是评审的关键硬数据，务必确保数据真实、前后一致（与审计报告核对）。对于非制造业，可根据行业实际增减指标，但需说明理由。", size: 22, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "五、质量水平", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "列出主要产品/服务的执行标准号、技术指标与国内同行及国际先进水平的对比，附近三年质量监督抽查情况（含抽查机构、结论）。这是产品质量硬实力的展示窗口。", size: 22, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "六、主要市场、安全、环保、节能和社会责任指标", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "市场指标含市场占有份额（国际/国内分列三年的百分比）和顾客满意程度，需提供证实性材料。安全/环保/节能指标按行业要求项目填写，附监测数据。诚信建设情况含纳税信用等级和质量信用等级（三年数据）。", size: 22, font: "Arial" })]
+}));
+
+children.push(new Paragraph({ children: [new PageBreak()] }));
+
+// ===== PART 3: 自评报告撰写指导 =====
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_1,
+  children: [new TextRun({ text: "第三部分  自评报告撰写指导", size: 28, bold: true, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "一、自评报告总体要求", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 60 },
+  children: [new TextRun({ text: "自评报告是申报材料最核心的部分，不超过6万字。需根据《南京市市长质量奖（组织奖）评定标准细则》逐条展开，从采用方法、工作展开、实施结果三个维度，用事实和数据说明实施卓越绩效的时间、过程、做法、成效和经验。需要追溯性说明的质量活动限申报前三年内；无追溯性说明的活动只需说明近年情况。", size: 22, font: "Arial" })]
+}));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "二、'方法-展开-结果'三维写作法", size: 26, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 40 },
+  children: [new TextRun({ text: "每一评审条款均应按以下三维结构撰写，缺一不可：", size: 22, font: "Arial" })]
+}));
+
+const methodCols = [1600, 7760];
+children.push(makeTable(
+  ["维度", "撰写要求"],
+  [
+    ["方法（Approach）", "说明采取了什么方法/工具/制度，该方法是否系统、科学。例如：'建立基于PDCA循环的...制度/流程'；'采用SIPOC模型识别关键过程...'"],
+    ["展开（Deployment）", "说明方法在哪些层级、部门、过程得到了应用，覆盖面多广。例如：'已覆盖全部6个车间、3个职能部门...'；'开展XX次培训，覆盖率达95%...'"],
+    ["结果（Results）", "展示量化的绩效数据，含趋势（3年以上）、对比（与竞争对手/标杆）、因果（与方法的关联）。例如：'产品一次合格率从2023年的97.2%提升至2025年的99.1%，超过行业标杆XX公司的98.5%...'"]
+  ],
+  methodCols
+));
+children.push(new Paragraph({ spacing: { before: 60, after: 60 }, children: [] }));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  children: [new TextRun({ text: "三、七大评分类目逐条撰写策略", size: 26, bold: true, font: "Arial" })]
+}));
+
+// Add all category sections
+orgCategories.forEach(cat => {
+  children.push(...buildCategorySection(cat));
+});
+
+// Common FAQs
+children.push(new Paragraph({ children: [new PageBreak()] }));
+
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_1,
+  children: [new TextRun({ text: "第四部分  常见问题与避坑指南", size: 28, bold: true, font: "Arial" })]
+}));
+
+const faqCols = [1600, 7760];
+children.push(makeTable(
+  ["常见问题", "解决方案"],
+  [
+    ["缺少对比数据", "每一结果类目都必须与竞争对手和行业标杆对比。提前收集同行数据，或引用行业协会/第三方报告数据。"],
+    ["数据口径不一致", "确保申报表、自评报告和审计报告中的财务数据完全一致，小数点位数统一。建议建立数据核查对照表。"],
+    ["方法描述过于抽象", "避免使用\u201C高度重视\u201D\u201C积极推动\u201D等空话，改用具体制度名称、流程编号、实施时间等可验证信息。"],
+    ["结果与过程脱节", "每个过程条款应指向对应的结果条款，形成'方法→展开→结果'的完整证据链。建议在草稿中标注交叉引用。"],
+    ["缺少时间维度", "所有追溯性活动必须覆盖申报前三年（2023-2025），不能只谈现状。绘制时间线图帮助检查完整性。"],
+    ["忽视相关方视角", "不要只谈内部管理，要体现对顾客、供方、社区、政府等外部相关方的关注和成效。"],
+    ["典型案例选择不当", "案例应聚焦卓越绩效模式应用前后的对比变化，具有可复制性，避免选择与质量管理无关的成功故事。"],
+    ["证实性材料不充分", "申报表中承诺的每项数据都应能在证实性材料中找到支撑。制作材料对应关系表，确保一一对应。"],
+  ],
+  faqCols
+));
+
+children.push(new Paragraph({ children: [new PageBreak()] }));
+
+// ===== PART 5: 典型案例撰写指导 =====
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_1,
+  children: [new TextRun({ text: "第五部分  典型案例撰写指导", size: 28, bold: true, font: "Arial" })]
+}));
+children.push(new Paragraph({
+  spacing: { after: 100 },
+  children: [new TextRun({ text: "典型案例需展示推广应用卓越绩效管理模式、产生显著经济或社会效益的实践。建议1-2个案例，每个案例按以下结构撰写：", size: 22, font: "Arial" })]
+}));
+
+const caseCols = [1800, 7560];
+children.push(makeTable(
+  ["结构要素", "撰写要点"],
+  [
+    ["背景", "说明面临的问题或改进需求（附改进前数据）"],
+    ["导入方法", "说明引入了卓越绩效的哪些理念/工具/方法"],
+    ["实施过程", "分阶段描述实施步骤、参与部门、资源配置"],
+    ["取得成效", "用量化数据展示改进效果（改进前后对比、与同行对比）"],
+    ["推广价值", "说明该案例在行业内的可复制性和普遍意义"]
+  ],
+  caseCols
+));
+
+children.push(new Paragraph({ children: [new PageBreak()] }));
+
+// ===== PART 6: Checklist =====
+children.push(new Paragraph({
+  heading: HeadingLevel.HEADING_1,
+  children: [new TextRun({ text: "第六部分  申报材料自检清单", size: 28, bold: true, font: "Arial" })]
+}));
+
+const checkCols = [1200, 6600, 1560];
+children.push(makeTable(
+  ["序号", "检查项", "状态"],
+  [
+    ["1", "申报表封面盖章完整、日期填写正确", "□ 完成"],
+    ["2", "承诺书法人代表签字并盖章", "□ 完成"],
+    ["3", "组织概述不超过3000字，按GB/Z 19579附录B结构", "□ 完成"],
+    ["4", "自评报告逐条对应评定标准细则，不超过6万字", "□ 完成"],
+    ["5", "所有追溯性活动覆盖2023-2025年", "□ 完成"],
+    ["6", "每个条款包含方法、展开、结果三个维度", "□ 完成"],
+    ["7", "结果类条款包含趋势数据（3年以上）", "□ 完成"],
+    ["8", "结果类条款包含与竞争对手/标杆的对比数据", "□ 完成"],
+    ["9", "财务数据与审计报告完全一致", "□ 完成"],
+    ["10", "典型案例体现卓越绩效应用前后对比", "□ 完成"],
+    ["11", "证实性材料目录完整，与申报内容一一对应", "□ 完成"],
+    ["12", "电子版材料格式符合要求（Word/PDF）", "□ 完成"],
+    ["13", "推荐单位意见已签署", "□ 完成"],
+    ["14", "卓越绩效标准辅导情况说明表已填写", "□ 完成"],
+  ],
+  checkCols
+));
+
+// Build document
+const doc = new Document({
+  styles: {
+    default: { document: { run: { font: "Arial", size: 22 } } },
+    paragraphStyles: [
+      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { size: 32, bold: true, font: "Arial", color: BLUE_DARK },
+        paragraph: { spacing: { before: 360, after: 200 }, outlineLevel: 0 } },
+      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { size: 28, bold: true, font: "Arial", color: BLUE_MID },
+        paragraph: { spacing: { before: 240, after: 160 }, outlineLevel: 1 } },
+      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { size: 24, bold: true, font: "Arial", color: BLACK },
+        paragraph: { spacing: { before: 200, after: 120 }, outlineLevel: 2 } },
+    ]
+  },
+  sections: [{
+    properties: {
+      page: {
+        size: { width: 11906, height: 16838 },
+        margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
+      }
+    },
+    headers: {
+      default: new Header({
+        children: [new Paragraph({
+          alignment: AlignmentType.RIGHT,
+          children: [new TextRun({ text: "南京市市长质量奖（组织奖）申报材料撰写指导手册", size: 18, font: "Arial", color: "999999", italics: true })]
+        })]
+      })
+    },
+    footers: {
+      default: new Footer({
+        children: [new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: "- ", size: 18, font: "Arial" }), new TextRun({ children: [PageNumber.CURRENT], size: 18, font: "Arial" }), new TextRun({ text: " -", size: 18, font: "Arial" })]
+        })]
+      })
+    },
+    children
+  }]
+});
+
+const outPath = "C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/企业奖_申报材料撰写指导.docx";
+Packer.toBuffer(doc).then(buffer => {
+  fs.writeFileSync(outPath, buffer);
+  console.log("Created: " + outPath);
+});

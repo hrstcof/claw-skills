@@ -1,0 +1,9 @@
+{
+  "subject": "创建 WorkBuddy 自动化任务",
+  "description": "在 WorkBuddy 中创建定时任务，实现夸克网盘定时上传",
+  "activeForm": "创建自动化任务",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1778831191851,
+  "updatedAt": 1778831448055
+}

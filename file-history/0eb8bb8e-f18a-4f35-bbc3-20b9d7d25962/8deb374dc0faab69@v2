@@ -1,0 +1,13 @@
+# 夸克网盘Cookie配置
+# 使用说明：
+# 1. 登录 https://pan.quark.cn/
+# 2. 按 F12 打开开发者工具
+# 3. 切换到 Network(网络) 标签
+# 4. 刷新页面，点击任意发送到 drive-pc.quark.cn 的请求
+# 5. 在 Headers 中找到 Cookie 字段，复制完整值
+# 6. 将 Cookie 值粘贴到下方
+
+cookie=你的Cookie值
+
+# 可选：User-Agent（通常不需要修改）
+user_agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36

@@ -1,8 +1,8 @@
 {
   "name": "TAPD",
   "slug": "tapd-openapi",
-  "version": "1.0",
-  "installedAt": 1778305113643,
+  "version": "1.0.0",
+  "installedAt": 1779350717241,
   "source": "marketplace",
   "iconSource": "tapd-openapi",
   "preinstalledTemplate": true

@@ -5,7 +5,6 @@ description_zh: "12306 全功能辅助：余票/中转/候补/下单/支付，�
 description_en: "Full 12306 assistant: ticket query, transfer, waitlist, booking and payment"
 version: 0.1.7
 allowed-tools: Bash,Read
-icon: 🚄
 ---
 
 # 12306 CLI Skill 🚄

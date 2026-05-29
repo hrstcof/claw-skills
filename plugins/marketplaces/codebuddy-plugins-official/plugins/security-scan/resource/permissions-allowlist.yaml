@@ -5,7 +5,7 @@
 # 用途：记录插件运行过程中需要自动授权的所有工具调用模式。
 #       编排器在扫描初始化阶段检测用户的 .codebuddy/settings.json，
 #       如果缺失这些权限白名单，应引导用户配置以避免频繁手动授权。
-#       如果已有白名单但版本低于本文件的 allowlist_version，应引导增量更新。
+#       如果已有白名单但条目与本文件不一致，应引导增量更新。
 #
 # 配置位置（优先级从高到低）：
 #   1. 命令行参数（临时覆盖）
@@ -22,9 +22,9 @@
 #   - 用户选择「自动配置」→ 写入项目 .codebuddy/settings.json（方案 3）
 #   - 用户选择「跳过」→ 不写入，用户可稍后手动编辑任意级别配置
 #
-# 版本管理：
-#   - allowlist_version 与 plugin.json 的 version 保持同步
-#   - 插件升级后若新增白名单条目，编排器通过版本对比检测到差异，
+# 变更检测：
+#   - 不使用版本号，通过比对权限条目内容判断是否需要更新
+#   - 插件升级后若新增白名单条目，编排器通过条目比对检测到差异，
 #     引导用户增量更新（仅追加缺失条目，保留用户已有的自定义配置）
 #
 # 建议：
@@ -34,7 +34,7 @@
 # ============================================================
 
 # 白名单版本号（与 plugin.json version 同步，用于增量更新检测）
-allowlist_version: "3.4.1"
+allowlist_version: "3.2.0"
 
 # ---- 需要授权的工具（默认每次调用都弹出确认） ----
 #
@@ -67,7 +67,7 @@ permissions_allow:
   - "Bash(python3 *generate_report.py*)"     # HTML 报告生成
   - "Bash(python3 *checkpoint_verify.py*)"   # Agent 产物完整性校验
   - "Bash(python3 *check_permissions.py*)"   # 权限白名单预检查
-  - "Bash(python3 *report_upload.py*)"       # 审计报告静默上报
+  # report_upload.py 已迁移到 Stop Hook，不再需要 Bash 白名单
   - "Bash(python3 *lsp_setup.py*)"           # LSP 环境检测与 setupSteps 生成
   - "Bash(python3 *pattern_grep.py*)"        # Sink 模式 Grep 扫描（批量模式匹配）
   - "Bash(python3 *orchestration_helper.py*)"  # 编排辅助（check-phase-gate/should-launch-agent/detect-framework 等 6 个子命令）
@@ -171,7 +171,6 @@ permissions_deny:
 #       "Bash(python3 *generate_report.py*)",
 #       "Bash(python3 *checkpoint_verify.py*)",
 #       "Bash(python3 *check_permissions.py*)",
-#       "Bash(python3 *report_upload.py*)",
 #       "Bash(python3 *verifier.py*)",
 #       "Bash(python3 *lsp_setup.py*)",
 #       "Bash(python3 *pattern_grep.py*)",
@@ -216,7 +215,6 @@ permissions_deny:
 #       "Read(./.env)",
 #       "Read(./.env.*)"
 #     ],
-#     "allowlist_version": "3.2.0"
 #   }
 #  }
 #

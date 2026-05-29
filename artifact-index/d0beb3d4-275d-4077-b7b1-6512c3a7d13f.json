@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "lastUpdated": 1778031655034,
+  "artifacts": [
+    {
+      "type": "tasks",
+      "uri": "agent:///d0beb3d4-275d-4077-b7b1-6512c3a7d13f/tasks/d0beb3d4-275d-4077-b7b1-6512c3a7d13f",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "修正5个自动化任务的RRULE时区",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

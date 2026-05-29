@@ -1,0 +1,103 @@
+"""
+夸克网盘API认证和OSS签名模块
+"""
+import base64
+import hashlib
+import hmac
+import json
+import time
+from datetime import datetime, timezone
+
+
+class QuarkAuth:
+    """夸克网盘认证和签名处理"""
+    
+    def __init__(self, cookie: str, user_agent: str = None):
+        self.cookie = cookie
+        self.user_agent = user_agent or (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/134.0.0.0 Safari/537.36"
+        )
+    
+    def get_headers(self, extra_headers: dict = None) -> dict:
+        """获取通用请求头"""
+        headers = {
+            "Cookie": self.cookie,
+            "User-Agent": self.user_agent,
+            "Accept": "application/json, text/plain, */*",
+            "Content-Type": "application/json",
+            "Origin": "https://pan.quark.cn",
+            "Referer": "https://pan.quark.cn/",
+            "Sec-Fetch-Dest": "empty",
+            "Sec-Fetch-Mode": "cors",
+            "Sec-Fetch-Site": "same-site",
+        }
+        if extra_headers:
+            headers.update(extra_headers)
+        return headers
+    
+    @staticmethod
+    def get_timestamp() -> tuple:
+        """获取当前时间戳（秒和毫秒）"""
+        now = time.time()
+        return int(now), int(now * 1000)
+    
+    @staticmethod
+    def gmdate_gmt() -> str:
+        """获取GMT格式的日期时间"""
+        return datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")
+    
+    def construct_auth_meta(
+        self,
+        method: str,
+        obj_key: str,
+        content_md5: str = "",
+        content_type: str = ""
+    ) -> str:
+        """
+        构造OSS签名元数据
+        
+        OSS V1签名格式：
+        {METHOD}\n
+        {Content-MD5}\n
+        {Content-Type}\n
+        {GMT日期}\n
+        {CanonicalizedOSSHeaders}\n
+        {CanonicalizedResource}
+        """
+        gmt_date = self.gmdate_gmt()
+        
+        # CanonicalizedResource 格式：/{bucket}/{object_key}
+        canonicalized_resource = f"/ul/{obj_key}"
+        
+        # 构造签名字符串
+        string_to_sign = (
+            f"{method}\n"
+            f"{content_md5}\n"
+            f"{content_type}\n"
+            f"{gmt_date}\n"
+            f"\n"  # CanonicalizedOSSHeaders为空
+            f"{canonicalized_resource}"
+        )
+        
+        # 这里需要获取访问密钥进行签名
+        # 由于Cookie认证不包含AK/SK，需要通过服务器返回的auth_info来签名
+        return string_to_sign
+
+
+def parse_cookie(cookie_str: str) -> dict:
+    """解析Cookie字符串为字典"""
+    cookies = {}
+    for item in cookie_str.split(';'):
+        item = item.strip()
+        if '=' in item:
+            key, value = item.split('=', 1)
+            cookies[key.strip()] = value.strip()
+    return cookies
+
+
+def extract_cookie_values(cookie_str: str, keys: list) -> dict:
+    """从Cookie中提取特定键值"""
+    parsed = parse_cookie(cookie_str)
+    return {k: parsed.get(k, '') for k in keys}

@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "lastUpdated": 1779094523836,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-18-task-38/chapter5_draft.md",
+      "name": "chapter5_draft.md",
+      "title": "chapter5_draft.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 9245,
+      "createdAt": 1779093359949,
+      "updatedAt": 1779093359959
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/ch5_draft.md",
+      "name": "ch5_draft.md",
+      "title": "ch5_draft.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 11398,
+      "createdAt": 1779093591472,
+      "updatedAt": 1779093591474
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-18-task-38/chapter3_draft.md",
+      "name": "chapter3_draft.md",
+      "title": "chapter3_draft.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 12841,
+      "createdAt": 1779093916789,
+      "updatedAt": 1779093916802
+    },
+    {
+      "type": "media",
+      "uri": "file:///c:/Users/hrstc/WorkBuddy/2026-05-18-task-38/chapter3_draft.md",
+      "name": "chapter3_draft.md",
+      "title": "chapter3_draft.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 12841,
+      "createdAt": 1779093916789,
+      "updatedAt": 1779093916802
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-18-task-38/chapter4_draft.md",
+      "name": "chapter4_draft.md",
+      "title": "chapter4_draft.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 13395,
+      "createdAt": 1779093926929,
+      "updatedAt": 1779093926931
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/ch3_draft.md",
+      "name": "ch3_draft.md",
+      "title": "ch3_draft.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 10956,
+      "createdAt": 1779094187049,
+      "updatedAt": 1779094187054
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/ch4_draft.md",
+      "name": "ch4_draft.md",
+      "title": "ch4_draft.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 13249,
+      "createdAt": 1779094281326,
+      "updatedAt": 1779094281327
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///b56465af-ee06-4979-82d5-e119a5df8e3a/tasks/b56465af-ee06-4979-82d5-e119a5df8e3a",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "创建研究团队并恢复研究参数卡",
+          "status": "in_progress"
+        },
+        {
+          "id": "2",
+          "content": "Phase 3.2：审核第1章草稿",
+          "status": "pending"
+        },
+        {
+          "id": "3",
+          "content": "Phase 3.1：第2章深度研究",
+          "status": "pending"
+        },
+        {
+          "id": "4",
+          "content": "Phase 3.1：第3章深度研究",
+          "status": "pending"
+        },
+        {
+          "id": "5",
+          "content": "Phase 3.2：审核第2章草稿",
+          "status": "pending"
+        },
+        {
+          "id": "6",
+          "content": "Phase 3.2：审核第3章草稿",
+          "status": "pending"
+        },
+        {
+          "id": "7",
+          "content": "Phase 3.1：第4章深度研究",
+          "status": "pending"
+        },
+        {
+          "id": "8",
+          "content": "Phase 3.1：第5章深度研究",
+          "status": "pending"
+        },
+        {
+          "id": "9",
+          "content": "Phase 3.2：审核第4章草稿",
+          "status": "pending"
+        },
+        {
+          "id": "10",
+          "content": "Phase 3.2：审核第5章草稿",
+          "status": "pending"
+        },
+        {
+          "id": "11",
+          "content": "Phase 4：撰写报告框架",
+          "status": "pending"
+        },
+        {
+          "id": "12",
+          "content": "Phase 5：发布输出",
+          "status": "pending"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/AI_Agent_Enterprise_Report.md",
+      "name": "AI_Agent_Enterprise_Report.md",
+      "title": "AI_Agent_Enterprise_Report.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2643,
+      "createdAt": 1779094505250,
+      "updatedAt": 1779094505250
+    }
+  ]
+}

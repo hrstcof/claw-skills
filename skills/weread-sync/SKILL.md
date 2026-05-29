@@ -1,6 +1,7 @@
 ---
 name: weread-sync
 description: 当用户想查看微信读书的书籍、划线、笔记、书评、阅读状态，想同步到本地 Markdown，或想打开本地可视化 demo 页面时使用。
+disable: true
 ---
 
 ## 使用流程

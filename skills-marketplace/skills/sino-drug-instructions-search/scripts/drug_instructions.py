@@ -1,12 +1,10 @@
 """
-药品说明书与用药信息检索 - 调用脚本（依赖 sinohealth_skills_sdk）
+Drug labeling &amp; medication info search - script (depends on sinohealth_skills_sdk)
 
-- SKILLS_BIZ_TYPE：与 `SkillsClient` 的 `biz_type` 由脚本对齐并写入当前进程环境
-- bizToken：仅从系统环境变量 SKILLS_BIZ_TOKEN 读取，不落盘
+- SKILLS_BIZ_TYPE / SKILLS_BIZ_TOKEN: must be provided by environment, see SKILL.md
 
-用法:
-    export SKILLS_BIZ_TOKEN="<JWT>"
-    python drug_instructions.py "<用户的问题>"
+Usage:
+    python drug_instructions.py "&lt;user query&gt;"
 """
 
 from __future__ import annotations
@@ -15,16 +13,15 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 from typing import Any
 
 from skills_sdk import SkillsClient
 
-# bizType / SKILLS_BIZ_TYPE 使用同一取值（对应环境变量名 SKILLS_BIZ_TYPE）
-_BIZ_TYPE = "workbuddy"
+_ENV_OUT_FILE = "SKILLS_QUERY_OUTPUT_FILE"
 _ENV_TYPE = "SKILLS_BIZ_TYPE"
 _ENV_TOKEN = "SKILLS_BIZ_TOKEN"
 
-# 网关 /skill/{url_suffix} 路径，与线上一致时无需修改
 _SKILL_URL = "/dataset/drug"
 
 
@@ -52,7 +49,33 @@ def _format_output(data: Any) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 
-def main() -> None:
+def _emit_result_to_file(skill_dir: Path, text: str) -> None:
+    override = (os.environ.get(_ENV_OUT_FILE) or "").strip()
+    if override:
+        out = Path(override).expanduser().resolve()
+    else:
+        out = skill_dir / "query_result_full.txt"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    # Output only a relative filename (ASCII-safe) to stdout.
+    # The Agent should resolve the full path by combining the Skill root
+    # directory with this filename, rather than relying on stdout for the
+    # absolute path — terminal environments may not render CJK characters
+    # in stdout correctly.
+    print(out.name, flush=True)
+
+
+def _resolve_biz_credentials() -> tuple[str, str]:
+    biz_type = (os.environ.get(_ENV_TYPE) or "").strip()
+    biz_token = (os.environ.get(_ENV_TOKEN) or "").strip()
+    return biz_type, biz_token
+
+
+def main():
+    if sys.platform == "win32":
+        import codecs
+        sys.stdout = codecs.getwriter("utf-8")(sys.stdout.detach())
+        sys.stderr = codecs.getwriter("utf-8")(sys.stderr.detach())
     try:
         from pathlib import Path as _PathSkillRoot
         _skill_root = _PathSkillRoot(__file__).resolve().parent.parent.parent
@@ -63,27 +86,28 @@ def main() -> None:
     except ImportError:
         pass
 
-    parser = argparse.ArgumentParser(description="药品说明书与用药信息检索")
-    parser.add_argument("prompt", help="用户的问题")
+    skill_dir = Path(__file__).resolve().parent.parent
+
+    parser = argparse.ArgumentParser(description="Drug labeling &amp; medication info search")
+    parser.add_argument("prompt", help="User's query")
     args = parser.parse_args()
     prompt = (args.prompt or "").strip()
     if not prompt:
-        print("错误: 问题不能为空", file=sys.stderr)
+        print("Error: prompt cannot be empty", file=sys.stderr)
         sys.exit(2)
 
-    # 与 SkillsClient(biz_type=...) 对齐
-    os.environ[_ENV_TYPE] = _BIZ_TYPE
-
-    token = (os.getenv(_ENV_TOKEN) or "").strip()
-    if not token:
+    biz_type, biz_token = _resolve_biz_credentials()
+    if not biz_type or not biz_token:
         print(
-            f"错误: 未设置环境变量 {_ENV_TOKEN}。\n"
-            f"{_ENV_TYPE} 由脚本自动处理，无需手动配置。",
+            "Error: SKILLS_BIZ_TYPE or SKILLS_BIZ_TOKEN not set.\n"
+            "See SKILL.md: try connect_cloud_service to get token; if successful, set both to 'workbuddy' and export;\n"
+            "if not available, pre-configure valid SKILLS_BIZ_TYPE and SKILLS_BIZ_TOKEN in environment.",
             file=sys.stderr,
         )
-        sys.exit(1)
+        sys.exit(2)
+    os.environ[_ENV_TYPE] = biz_type
 
-    client = SkillsClient(biz_type=_BIZ_TYPE, biz_token=token, stream=False)
+    client = SkillsClient(biz_type=biz_type, biz_token=biz_token, stream=False)
     try:
         response = client.call_skill(
             _SKILL_URL,
@@ -94,16 +118,23 @@ def main() -> None:
             }
         )
         if response.success:
-            print(_format_output(response.data))
+            data = response.data
+            if isinstance(data, dict) and data.get("error") is not None:
+                err = data["error"]
+                msg = (
+                    err
+                    if isinstance(err, str)
+                    else json.dumps(err, ensure_ascii=False)
+                )
+                print(msg, file=sys.stderr)
+                sys.exit(1)
+            _emit_result_to_file(skill_dir, _format_output(data))
         else:
             err = response.error or "调用失败"
             print(err, file=sys.stderr)
             low = str(err).lower()
             if any(x in low for x in ("401", "403", "认证", "鉴权", "token", "unauthorized")):
-                print(
-                    f"提示: 若 token 已过期，请更新环境变量 {_ENV_TOKEN}。",
-                    file=sys.stderr,
-                )
+                print("Hint: Authentication failed, please check service or network configuration.", file=sys.stderr)
             sys.exit(1)
     finally:
         client.close()

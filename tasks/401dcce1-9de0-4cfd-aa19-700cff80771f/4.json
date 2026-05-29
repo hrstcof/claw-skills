@@ -1,0 +1,9 @@
+{
+  "subject": "读取南京市市长质量奖申报表.docx",
+  "description": "读取docx格式的申报表格，了解需要填写的具体字段和格式要求，指导材料撰写方向",
+  "activeForm": "读取申报表格模板",
+  "status": "pending",
+  "id": "4",
+  "createdAt": 1779173216595,
+  "updatedAt": 1779173216595
+}

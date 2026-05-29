@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "lastUpdated": 1780034281367,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%E7%94%B3%E6%8A%A5%E6%9D%90%E6%96%99%E5%AE%A1%E9%98%85%E6%8A%A5%E5%91%8A.md",
+      "name": "市长质量奖申报材料审阅报告.md",
+      "title": "市长质量奖申报材料审阅报告.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 7812,
+      "createdAt": 1780033044939,
+      "updatedAt": 1780033044940
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%E7%94%B3%E6%8A%A5%E6%9D%90%E6%96%99%E5%AE%A1%E9%98%85%E6%8A%A5%E5%91%8A.docx",
+      "name": "市长质量奖申报材料审阅报告.docx",
+      "title": "市长质量奖申报材料审阅报告.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 38168,
+      "createdAt": 1780033071614,
+      "updatedAt": 1780033071659
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///2a90622f-d2b3-4e6b-8789-1a5bf74c1780/tasks/2a90622f-d2b3-4e6b-8789-1a5bf74c1780",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "分析组织奖材料薄弱章节并制定修改方案",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "扩充个人奖申报材料内容体量",
+          "status": "in_progress"
+        },
+        {
+          "id": "3",
+          "content": "修改组织奖申报材料第7章\"结果\"部分",
+          "status": "pending"
+        },
+        {
+          "id": "4",
+          "content": "生成修改后的两份新文档",
+          "status": "pending"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96/modified/%E5%8D%97%E4%BA%AC%E9%BE%99%E9%91%AB%E7%94%B5%E5%AD%90-%E7%BB%84%E7%BB%87%E5%A5%96%E7%94%B3%E6%8A%A5%E6%9D%90%E6%96%99%EF%BC%88%E5%8A%A0%E5%BC%BA%E7%89%88%EF%BC%89.docx",
+      "name": "南京龙鑫电子-组织奖申报材料（加强版）.docx",
+      "title": "南京龙鑫电子-组织奖申报材料（加强版）.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 82053,
+      "createdAt": 1780033611030,
+      "updatedAt": 1780033611520
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96/modified/%E5%91%A8%E5%B9%BF%E5%B2%AD-%E4%B8%AA%E4%BA%BA%E5%A5%96%E7%94%B3%E6%8A%A5%E6%9D%90%E6%96%99%EF%BC%88%E5%8A%A0%E5%BC%BA%E7%89%88%EF%BC%89.docx",
+      "name": "周广岭-个人奖申报材料（加强版）.docx",
+      "title": "周广岭-个人奖申报材料（加强版）.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 42045,
+      "createdAt": 1780033674269,
+      "updatedAt": 1780033995761
+    }
+  ]
+}

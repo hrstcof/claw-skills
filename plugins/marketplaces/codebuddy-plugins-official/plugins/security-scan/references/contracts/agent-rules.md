@@ -144,17 +144,18 @@ incremental_write_findings(
 仅限以下场景：
 - SQL 注入 / NoSQL 注入（可导致大量数据泄漏）
 - 认证绕过（auth-bypass，可直接获取未授权访问）
-- 硬编码凭证/后门（hardcoded-secret，可直接拿凭证入侵）
+- 腾讯云AKSK
 - 可 RCE 的调试端点暴露（如 Flask Debugger、Node.js Debug 端口、Jolokia）
 - 可导致大量内存数据泄漏的端点（如 heapdump）
 
 ### Medium（中危）— 需要上下文或链式利用
 - SSRF、路径穿越、XXE、XSS、CSRF、IDOR、文件上传
 - LDAP 注入、访问控制缺陷、明文密码、JWT 问题
+- 硬编码凭证/后门（hardcoded-secret，可直接拿凭证入侵）
 - 各类端点暴露（Actuator、pprof、phpinfo 等）
 - DoS 类（ReDoS、XML 炸弹、Zip 炸弹）
 - 前端安全问题（PostMessage、CORS 反射、WebSocket 劫持）
-- 敏感数据日志泄露、依赖混淆、云安全配置问题
+- 敏感数据日志泄露、依赖混淆、云安全配置问题（CAM/IAM 策略过宽、COS/S3 公开存储桶、云函数无认证）
 
 ### Low（低危）— 信息泄露/配置/辅助性问题
 - 信息泄露、不安全配置、弱加密、缺少安全头

@@ -4,17 +4,8 @@ description: Automates browser interactions for web testing, form filling, scree
   or extract information from web pages.
 description_zh: 浏览器自动化（导航、点击、截图、数据提取、多会话、云浏览器）
 description_en: Automates browser interactions for web testing, form filling, screenshots, and d...
-version: 2.0.0
+version: 2.0.3
 allowed-tools: Bash(browser-use:*)
-metadata:
-  clawdbot:
-    emoji: 🌐
-    requires:
-      bins:
-      - browser-use
-    install:
-    - package-manager: curl
-      command: curl -fsSL https://browser-use.com/cli/install.sh | bash
 ---
 
 # Browser Automation with browser-use CLI

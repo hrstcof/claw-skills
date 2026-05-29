@@ -3,6 +3,7 @@ name: awesome-design-md
 description: "Curated collection of 54 DESIGN.md files extracted from real developer-focused websites (Vercel, Stripe, Linear, Notion, Figma, etc.). Use when a user wants to build UI that matches a specific brand's design system, needs a DESIGN.md template, asks for design tokens/color palettes/typography of known products, or says 'make it look like [brand]'. Load the matching reference file and use it as the design spec."
 description_zh: "54 个知名网站设计系统模板，一键复用品牌级 UI 风格"
 description_en: "54 ready-to-use DESIGN.md files from top websites for instant brand-quality UI"
+version: 1.0.0
 homepage: https://github.com/VoltAgent/awesome-design-md
 allowed-tools: Read,Write,Bash
 ---

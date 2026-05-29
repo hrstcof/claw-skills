@@ -1,8 +1,8 @@
 {
   "name": "NeoData金融搜索服务",
   "slug": "neodata-financial-search",
-  "version": "1.0.0",
-  "installedAt": 1778305113637,
+  "version": "1.0.1",
+  "installedAt": 1779350717235,
   "source": "marketplace",
   "iconSource": "neodata-financial-search",
   "preinstalledTemplate": true

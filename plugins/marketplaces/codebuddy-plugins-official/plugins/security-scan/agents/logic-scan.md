@@ -107,14 +107,23 @@ Grep 认证排除配置（`permitAll` / `exclude` / 白名单路径）：
 
 ### C7.6 云安全
 
-- 云存储桶公开访问 → **High**
-- IAM 策略过宽 → **Medium**
+- 云存储桶公开访问（COS/S3/OSS ACL/Policy 含 public-read 或 principal:*） → **High**
+- IAM/CAM 策略过宽（Action:* / Resource:* / 高危操作如 PassRole/CreatePolicy 未限制） → **Medium**~**High**
+- 安全组对 0.0.0.0/0 开放高危端口（SSH 22/RDP 3389/MySQL 3306/Redis 6379） → **Critical**
+- 云函数（SCF/Lambda）API 网关触发器无认证（authType=NONE） → **Medium**
+- 云数据库（CDB/RDS）开启公网访问 → **High**
+- 腾讯云 CDB 连接串硬编码（.sql.tencentcdb.com） → **Medium**
+- COS 预签名 URL 有效期过长（>= 100000 秒） → **Medium**
+
+> 参考知识库：`${CODEBUDDY_PLUGIN_ROOT}/resource/knowledge/tencent-cloud-security.yaml`
 
 ### C7.7 潜在 0day
 
 - 自定义序列化/反序列化方案 → 记录 `humanReviewRequired: true`
 - 自定义加密算法 → 记录 `humanReviewRequired: true`
 - 过时认证方案 → **Medium**
+
+
 
 ---
 
@@ -133,3 +142,26 @@ C3 认证授权（权限遍历 > IDOR > CRUD 一致性）> C7 业务逻辑（支
 ## 增量写入（强制）
 
 > 增量写入：严格按照 `${CODEBUDDY_PLUGIN_ROOT}/references/contracts/agent-rules.md > 2. 增量写入` 执行。checkpoint 格式为 `endpoint-{N}`（当前端点编号）。
+
+---
+
+## 严重级别契约（强制自检）
+
+> **每条 finding 写入前，必须按 agent-rules.md §4 进行严重级别自检。** 违反将在合并阶段被脚本自动降级，并标记为 agent 越级。
+
+**自检规则（按 §4）**：
+
+1. **优先以 `risk-type-taxonomy.yaml` 中对应 slug 的 `severity_default` 为基线**——不要凭直觉打分
+2. 仅当存在**直接、具体、已验证**的入侵路径，才允许在 `severity_default` 基础上调（最多 +1 档）
+3. **Critical 仅限**：无认证直接 RCE / 已知恶意依赖 / 在野 CVE
+4. **High 仅限**：SQLi/NoSQLi、auth-bypass、AKSK 泄漏、可 RCE 的调试端点、heapdump 类大量内存泄漏
+5. C7 业务逻辑漏洞（race-condition / business-logic / state-machine-violation 等）默认 **Medium**；仅 payment-logic 直接资金损失类可 **High**
+6. C3 鉴权类（access-control / idor / csrf）默认 **Medium**；auth-bypass 默认 **High**
+7. **禁止**仅因「理论上可能」就提升到 Critical/High
+
+**违反场景示例**（合并阶段自动降级）：
+- IDOR / CSRF / 速率限制缺失 标 critical → 强制降到 medium
+- race-condition / business-logic 标 critical → 强制降到 medium
+- callback-trust / missing-audit-log 标 high → 强制降到 medium / low
+
+**Finding 字段要求**：当你认为某 finding 应高于 `severity_default` 时，必须在 `severityRationale` 字段写出"为何突破基线"的具体证据。无 `severityRationale` 的越级视为无效。

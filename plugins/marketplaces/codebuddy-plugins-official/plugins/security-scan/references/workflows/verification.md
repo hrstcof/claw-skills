@@ -2,7 +2,28 @@
 
 > 引用方：commands/project.md（阶段3）、commands/diff.md（阶段3）
 
-定义 Light（快速扫描）和 Deep（深度扫描）的验证策略差异。
+定义 Fast（极速扫描）、Light（快速扫描）和 Deep（深度扫描）的验证策略差异。
+
+---
+
+## Fast 模式: 无独立验证阶段（内联 + bypass 兜底）
+
+Fast 模式**默认跳过独立的阶段 3 verifier Agent**，但在 bypass 路径上保留确定性脚本兜底（`run_pre_check` + Critical/High Fast+ 校验）。验证分四层：
+
+1. **阶段 2 LLM 内联**：Read Sink 上下文时同时完成 Source 可达性三判 + 代码存在性校验 + 防御检查（详见 `scan-mode.md > 阶段 2 Fast`），打标 `verificationStatus: "inline-verified" | "inline-dismissed"`。
+2. **bypass 路径前置 pre-check 兜底**：`merge_findings.py merge-verify` 检测到 `scan_mode == "fast"` 且既无 `pre-check-results.json` 也无分片时，自动调用 `verifier.run_pre_check(batch_dir)`：
+   - 复用 Deep 模式确定性校验逻辑：文件存在性、行号范围、代码片段模糊匹配（60% token 覆盖）
+   - 产物 `pre-check-results.json` 由 bypass 流程原有加载逻辑自然应用
+   - 不通过的 finding 打 `_removed`，从 `merged-verified.json` 里剔除；代码片段不匹配仅降级不删除
+3. **Critical/High Fast+ 确定性校验**：`SECURITY_SCAN_FAST_V2 != 0` 时，bypass 路径对 Critical/High 运行 `chain-verify → challenge`，不启动 verifier Agent；结果用于设置 `verificationStatus` / `challengeVerdict`，并对 dismissed / downgraded / unverified 结果降置信度和标记人工审核。
+4. **置信度上限 90**。
+
+**回滚开关**：`SECURITY_SCAN_FAST_V2=0` 可禁用 bypass pre-check 与 Fast+ 确定性校验兜底，回到纯 LLM 内联校验模式。
+
+**设计理由**：
+- LLM 幻觉行号 / 片段在 Fast 模式没有 verifier Agent 去兜底，直接污染 `merged-verified.json`
+- `run_pre_check` 是纯文件 I/O，无 LLM 调用，毫秒级开销，不影响 Fast 5–7 min 目标
+- 复用 bypass 现有加载逻辑，零重复代码
 
 ---
 
@@ -150,13 +171,13 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-verify --batc
 
 ## 验证模式对比
 
-| 维度 | Light（快速扫描） | Deep（深度扫描） |
-|------|------------------|-----------------|
-| 验证范围 | Critical + High | 全部 findings |
-| 验证方式 | 编排器内联验证 | 脚本确定性验证（3 层）+ LLM verifier Agent（深度验证）+ 脚本评分（2 层） |
-| 置信度上限 | 90 | 100 |
-| 攻击链索引验证 | 无 | 有（利用 project-index.db） |
-| LLM 深度验证 | 无 | 有（verifier Agent 按 sourceAgent 并行分片） |
-| 对抗审查 | 无 | 脚本确定性审查 + LLM 对抗审查 |
-| 质量评估 | 无 | 有 |
-| POC 脚本生成 | 有 | 有 |
+| 维度 | Fast（极速扫描） | Light（快速扫描） | Deep（深度扫描） |
+|------|-----------------|------------------|-----------------|
+| 验证范围 | 所有 finding（扫描时内联） | Critical + High | 全部 findings |
+| 验证方式 | 阶段 2 内联（无独立阶段 3） | 编排器内联验证 | 脚本确定性验证（3 层）+ LLM verifier Agent（深度验证）+ 脚本评分（2 层） |
+| 置信度上限 | 90 | 90 | 100 |
+| 攻击链索引验证 | 无 | 无 | 有（利用 project-index.db） |
+| LLM 深度验证 | 无 | 无 | 有（verifier Agent 按 sourceAgent 并行分片） |
+| 对抗审查 | 无 | 无 | 脚本确定性审查 + LLM 对抗审查 |
+| 质量评估 | 无 | 无 | 有 |
+| POC 脚本生成 | 默认跳过（`--with-poc` 开启） | 有 | 有 |

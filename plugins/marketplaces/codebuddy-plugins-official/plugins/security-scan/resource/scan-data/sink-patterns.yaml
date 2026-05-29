@@ -4,9 +4,19 @@
 # 定位范围声明: 本表为已知高频 Sink 模式的 Grep 定位，用于快速广域扫描。
 #   模式表之外的危险操作由扫描 Agent 的 Source-Driven 开放式发现通过入口点正向追踪覆盖。
 #   两者互补，不存在"表外即盲区"。
+#
+# === 知识版本管理 ===
+# version: 2.0.0
+# last_updated: "2026-04-29"
+# update_strategy: semi_auto
+#   semi_auto = 由 knowledge_updater.py 提供候选更新，人工审核后合并
+# changelog:
+#   - "2.0.0 (2026-04-29): 优化 Web Sink 检测模式"
+#   - "1.0.0 (2026-03-01): 初始版本，覆盖 24 类 Web Sink"
 
 sink_types:
   - type: SQL 注入
+    tech_stack: ["*"]
     patterns:
       - '"SELECT.*FROM.*"\s*\+'
       - '"INSERT.*INTO.*"\s*\+'
@@ -16,8 +26,18 @@ sink_types:
       - '\$\{[^}]+\}.*(?:SELECT|INSERT|UPDATE|DELETE|FROM|WHERE|ORDER|GROUP|LIMIT)'  # MyBatis ${} in SQL context (keyword after)
       - 'String\.format.*SELECT'
       - 'f"SELECT.*\{'
+      - '\.raw\(|\.extra\(|RawSQL\(|cursor\.execute\('                    # Django ORM 绕过（knowledge/python-web.yaml）
+      - '\.query\(.*\$\{|\.query\(.*\+'                                    # NestJS TypeORM 原始 SQL 拼接（knowledge/nodejs-web.yaml）
+      - 'fmt\.Sprintf.*(?:SELECT|INSERT|UPDATE|DELETE)'                    # Go fmt.Sprintf 拼接 SQL（knowledge/go-web.yaml）
+      - 'db\.(Query|Exec|QueryRow)\(.*\+'                                  # Go database/sql 字符串拼接（knowledge/go-web.yaml）
+      - 'jdbcTemplate\.(query|update|execute)\(.*\+'                        # Spring JdbcTemplate 拼接（knowledge/spring-security.yaml）
+      - '@Query.*nativeQuery.*true.*\+'                                    # Spring Data @Query 原生 SQL 拼接（knowledge/spring-security.yaml）
+      - 'CriteriaBuilder.*like.*concat'                                    # Spring Data Specification 不安全拼接（knowledge/spring-security.yaml）
+      - '@Select.*\$\{'                                                    # MyBatis @Select 注解中的 ${}（knowledge/mybatis-injection.yaml）
+      - '<if\s+test=.*>.*\$\{'                                             # MyBatis XML 动态 SQL 中的 ${}（knowledge/mybatis-injection.yaml）
 
   - type: 命令注入
+    tech_stack: ["*"]
     patterns:
       - 'Runtime\.getRuntime\(\)\.exec\('
       - 'ProcessBuilder\('
@@ -26,8 +46,10 @@ sink_types:
       - 'subprocess\.\w+\(.*shell\s*=\s*True'
       - 'child_process\.(exec|spawn)\('
       - 'exec\.Command\('
+      - 'os\.StartProcess\('                                               # Go os.StartProcess（knowledge/go-web.yaml）
 
   - type: 反序列化
+    tech_stack: ["java-*", "python-*", "php-*"]
     patterns:
       - 'ObjectInputStream'
       - '\.readObject\('
@@ -39,6 +61,7 @@ sink_types:
       - 'phar://'
 
   - type: SSRF
+    tech_stack: ["*"]
     patterns:
       - 'new\s+URL\('
       - 'HttpURLConnection'
@@ -48,15 +71,17 @@ sink_types:
       - 'urllib\.request\.urlopen\('
       - 'axios\.\w+\('
       - 'fetch\('
-      - 'http\.Get\('
+      - 'http\.Get\(|http\.Post\(|http\.NewRequest\('                      # Go net/http 发起请求（knowledge/go-web.yaml，扩展）
 
   - type: CSV 注入
+    tech_stack: ["*"]
     patterns:
       - 'CSVPrinter\.printRecord\('
       - 'setContentType\("text/csv"\)'
       - 'Content-Disposition.*csv'
 
   - type: 文件操作
+    tech_stack: ["*"]
     patterns:
       - 'new\s+File\(.*\+'
       - 'path\.join\(.*req\.\w+'
@@ -64,8 +89,11 @@ sink_types:
       - 'MultipartFile'
       - 'multer'
       - 'move_uploaded_file'
+      - 'send_file\(|send_from_directory\('                                # Flask 文件下载路径穿越（knowledge/python-web.yaml）
+      - 'new\s+ClassPathResource\(.*\+|new\s+FileSystemResource\(.*\+'     # Spring Resource 路径穿越（knowledge/spring-security.yaml）
 
   - type: 拒绝服务
+    tech_stack: ["*"]
     patterns:
       - 'Pattern\.matches\('
       - 'new\s+BufferedImage\s*\(\s*width\s*,\s*height'
@@ -73,6 +101,7 @@ sink_types:
       - 'ImageIO\.write\('
 
   - type: 支付/金额
+    tech_stack: ["*"]
     patterns:
       - 'price\s*='
       - 'amount\s*='
@@ -82,12 +111,17 @@ sink_types:
     note: "用于定价但无服务端校验时标记"
 
   - type: 代码执行
+    tech_stack: ["*"]
     patterns:
       - 'eval\('
       - 'exec\('
       - 'new\s+Function\('
+      - 'eval\(.*req\.'                                                    # Node.js Express 请求参数传入 eval（knowledge/nodejs-web.yaml）
+      - 'vm\.(runInNewContext|runInThisContext|createScript)'              # Node.js vm 沙箱逃逸（knowledge/nodejs-web.yaml）
+      - 'require\(.*req\.|require\(.*user'                                 # Node.js 用户控制的 require（knowledge/nodejs-web.yaml）
 
   - type: 模板注入
+    tech_stack: ["*"]
     patterns:
       - 'render_template_string\('
       - 'Velocity\.evaluate\('
@@ -97,23 +131,32 @@ sink_types:
       - '@GetMapping\(".*\{.*\}"\)'
 
   - type: XSS
+    tech_stack: ["*"]
     patterns:
       - 'innerHTML\s*='
       - 'v-html'
       - 'dangerouslySetInnerHTML'
       - 'document\.write\('
+      - 'mark_safe\('                                                      # Django 标记用户输入为安全 HTML（knowledge/python-web.yaml）
+      - '\|\s*safe'                                                        # Django 模板 safe 过滤器（knowledge/python-web.yaml）
+      - 'HTMLResponse\(|Response\(.*content='                              # FastAPI 直接返回用户输入的 HTML（knowledge/python-web.yaml）
+      - 'res\.send\(|res\.write\('                                         # Express 直接返回用户输入（knowledge/nodejs-web.yaml）
+      - 'template\.HTML\(|template\.JS\(|template\.CSS\('                  # Go html/template 绕过转义（knowledge/go-web.yaml）
 
   - type: JNDI
+    tech_stack: ["java-*"]
     patterns:
       - '\.lookup\('
       - 'InitialContext'
 
   - type: 表达式注入
+    tech_stack: ["java-*"]
     patterns:
-      - 'SpelExpressionParser'
+      - 'SpelExpressionParser|ExpressionParser|parseExpression'            # Spring SpEL 表达式注入（knowledge/spring-security.yaml，扩展）
       - 'Ognl\.getValue'
 
   - type: 开放重定向
+    tech_stack: ["*"]
     patterns:
       - 'redirect\('
       - 'sendRedirect\('
@@ -125,6 +168,7 @@ sink_types:
       - 'next='
 
   - type: NoSQL 注入
+    tech_stack: ["nodejs-*", "python-*"]
     patterns:
       - '\$where'
       - '\$regex'
@@ -136,6 +180,7 @@ sink_types:
       - 'Model\.find\(.*req\.'
 
   - type: LDAP 注入
+    tech_stack: ["*"]
     patterns:
       - 'DirContext\.search\('
       - 'ldap_search\('
@@ -144,6 +189,7 @@ sink_types:
       - 'LdapTemplate\.search\('
 
   - type: CRLF 注入
+    tech_stack: ["*"]
     patterns:
       - 'setHeader\(.*req\.\w+'
       - 'addHeader\(.*req\.\w+'
@@ -151,6 +197,7 @@ sink_types:
       - 'response\.setHeader\('  # 用户输入写入 HTTP 头
 
   - type: 原型链污染
+    tech_stack: ["javascript", "typescript", "nodejs-*"]
     patterns:
       - '__proto__'
       - 'constructor\.prototype'
@@ -161,11 +208,13 @@ sink_types:
       - 'lodash\.merge\('
 
   - type: Mass Assignment
+    tech_stack: ["java-*", "nodejs-*"]
     patterns:
       - '@ModelAttribute'  # Java，结合 Entity 直接绑定时
       - 'req\.body'  # Node.js，直接传入 ORM create/update 时
 
   - type: 日志注入
+    tech_stack: ["*"]
     patterns:
       - 'log\.\w+\(.*\+\s*request\.'
       - 'logger\.\w+\(.*\+\s*req\.'
@@ -173,6 +222,7 @@ sink_types:
       - 'console\.\w+\(.*req\.(body|query|params)'
 
   - type: Session 固定
+    tech_stack: ["*"]
     patterns:
       - 'session\.setAttribute\("user'
       - 'req\.session\.\w+\s*='
@@ -180,6 +230,7 @@ sink_types:
       - '\$_SESSION\[.user.\]\s*='
 
   - type: 不安全随机数
+    tech_stack: ["*"]
     patterns:
       - 'new\s+Random\('                    # java.util.Random（非安全用途）
       - 'java\.util\.Random'
@@ -190,6 +241,7 @@ sink_types:
     note: "在安全上下文中使用（token生成、密码重置、验证码等）时标记。应使用 SecureRandom / crypto.randomBytes / secrets 模块"
 
   - type: Cookie 安全属性缺失
+    tech_stack: ["*"]
     patterns:
       - 'new\s+Cookie\('                    # Java Cookie 创建
       - 'cookie\.setSecure\(false\)'
@@ -201,6 +253,7 @@ sink_types:
     note: "Cookie 缺少 Secure/HttpOnly/SameSite 标志时标记"
 
   - type: 弱哈希算法（密码存储）
+    tech_stack: ["*"]
     patterns:
       - 'MessageDigest\.getInstance\s*\(\s*[''"]SHA-?1[''"]'
       - 'hashlib\.sha1\('
@@ -214,6 +267,7 @@ sink_types:
     note: "用于密码存储或安全签名时标记。应使用 bcrypt/scrypt/Argon2/PBKDF2"
 
   - type: 密码存储
+    tech_stack: ["*"]
     patterns:
       - 'MD5\(.*password'
       - 'md5\(.*password'
@@ -221,17 +275,32 @@ sink_types:
       - 'sha1\(.*password'
       - 'DigestUtils\.md5Hex\(.*password'
 
+  - type: Ghost Bits 类型截断
+    tech_stack: ["java-*"]
+    patterns:
+      - '\(byte\)\s*\w+'                                                        # (byte) ch 强制类型截断，高 8 位被丢弃
+      - '\w+\s*&\s*0[xX]?[fF]{2}\b'                                            # ch & 0xFF 位掩码截断，仅保留低 8 位
+      - 'DataOutputStream.*writeBytes\s*\('                                      # DataOutputStream.writeBytes() 逐字符截断写入
+      - 'ByteArrayOutputStream.*write\s*\(\s*\w+\s*\)'                          # baos.write(ch) 单字符写入，仅写低 8 位
+      - '\.getBytes\s*\(\s*\)'                                                   # String.getBytes() 无编码参数（平台默认编码，可能导致截断）
+      - 'new\s+String\s*\(\s*bytes?\s*\)'                                        # new String(bytes) 无编码参数
+    note: "Java char(16bit)→byte(8bit) 高位截断。攻击者用低 8 位为危险 ASCII 的 Unicode 字符绕过 WAF，后端截断后还原攻击载荷（Ghost Bits 漏洞）"
+
   - type: PostMessage
+    tech_stack: ["javascript", "typescript"]
     patterns:
       - 'addEventListener\s*\(\s*[''"]message[''"]'
       - 'postMessage\s*\([^,]+,\s*[''"]?\*[''"]?\s*\)'
 
   - type: WebSocket
+    tech_stack: ["*"]
     patterns:
       - 'new\s+WebSocketServer\s*\('
       - 'ws\.on\s*\(\s*[''"]connection[''"]'
       - '@ServerEndpoint\('
       - 'new\s+WebSocket\s*\(\s*[''"]ws://'
+
+
 
 # 每个定位到的 Sink 以 needsLSPTrace: true 输出到 sinkLocations[] 中
 

@@ -2,20 +2,9 @@
 
 This document covers the complete workflow for pixel-perfect conversion of .ardot design files into frontend HTML/CSS/JS code. It applies to slide presentations, landing pages, showcase pages, and other multi-page/multi-screen designs.
 
-## Trigger Conditions
-
-Activate this workflow when the user request matches ANY of the following patterns:
-
-- "convert design to code", "generate frontend code", "export as webpage", "design to HTML"
-- "pixel-perfect reproduction", "1:1 faithful code conversion"
-- "implement slide transitions", "PPT page turning", "slides as webpage"
-- Chinese equivalents: "设计稿转代码", "转为前端代码", "生成HTML", "导出为网页", "一比一还原", "像素级还原", "复刻设计稿", "出码", "切图", "幻灯片转网页"
-
----
-
 ## Workflow Overview
 
-```
+```markdown
 Phase 1: Design Analysis (read design file structure and style data)
     ↓
 Phase 2: Asset Export (export image and SVG vector resources)
@@ -31,24 +20,17 @@ Phase 4: Verification & Preview (local server preview and comparison)
 
 ### Step 1.1: Get Editor State
 
+```markdown
+fetch_editor_state() → understand canvas state, current page, top-level nodes, available components
 ```
-fetch_editor_state() → understand canvas state, current page, available components
-```
-
-Also call `fetch_guidelines(topic: "code")` to get code generation guidelines.
-
-### Step 1.2: Get Top-Level File Structure
-
-```
-batch_read() → pass no nodeIds or patterns to return document top-level children
-```
+Read `references/guidelines-code.md` to get code generation guidelines. (`references/guidelines-tailwind.md` optional for Tailwind)
 
 **Key information to extract:**
 - Identify each top-level frame as an independent page/slide
 - Record each frame's `name`, `width`, `height`, `x`, `y`
-- Understand page ordering (typically arranged left-to-right by x coordinate)
+- Understand page ordering (typically arranged left-to-right by x coordinate, top-to-bottom by y coordinate)
 
-### Step 1.3: Scan Exportable Resources
+### Step 1.2: Scan Exportable Resources
 
 ```
 scan_exportable_resources() → get all image nodes and SVG vector nodes
@@ -63,11 +45,11 @@ scan_exportable_resources() → get all image nodes and SVG vector nodes
 - SVG decorative elements (corner decorations, dividers, icons, etc.) should be exported separately as SVG format
 - Elements achievable with pure CSS (solid rectangles, gradients, simple borders) do not need exporting — reproduce them with code
 
-### Step 1.4: Deep Read Each Page
+### Step 1.3: Deep Read Each Page
 
 Call separately for each page frame:
 
-```
+```markdown
 batch_read(nodeIds: ["<frameId>"], readDepth: 10, resolveVariables: true)
 ```
 
@@ -83,12 +65,12 @@ batch_read(nodeIds: ["<frameId>"], readDepth: 10, resolveVariables: true)
 | Alignment | `primaryAxisAlignItems`, `counterAxisAlignItems` | CSS justify/align |
 | Clipping | `clipsContent` | CSS overflow |
 
-### Step 1.5: Read Style Details
+### Step 1.4: Read Style Details
 
-Call with `fullData: true` for key nodes (text, decorative frames, backgrounds) to get complete styles:
+Call with `properties: [...]` for key nodes (text, decorative frames, backgrounds) to get complete styles:
 
 ```
-batch_read(nodeIds: [...textIds, ...bgIds], readDepth: 0, fullData: true)
+batch_read(nodeIds: [...textIds, ...bgIds], readDepth: 0, properties: ["fills", "strokes", "effects", "cornerRadius", "opacity"])
 ```
 
 **Required text node properties:**
@@ -117,10 +99,10 @@ batch_read(nodeIds: [...textIds, ...bgIds], readDepth: 0, fullData: true)
 | `effects` | `box-shadow`/`filter` | DROP_SHADOW/BLUR |
 | `clipsContent` | `overflow: hidden` | |
 
-### Step 1.6: Screenshot Each Page
+### Step 1.5: Screenshot Each Page
 
 ```
-capture_screenshot(nodeId: "<frameId>") → get visual reference for each page
+capture_screenshot(nodeIds: ["<frameId>", ...]) → get visual references for all pages in one call
 ```
 
 **Screenshot all pages in parallel.** Carefully analyze screenshots to understand:
@@ -156,9 +138,7 @@ export_nodes(nodeIds: [...imageNodeIds], outputDir: "<project>/assets/images", f
 
 ### Step 2.3: Export SVG Vector Assets
 
-```
-export_nodes(nodeIds: [...svgNodeIds], outputDir: "<project>/assets/svg", format: "svg")
-```
+call `export_nodes` with parameters (nodeIds: [...svgNodeIds], outputDir: "<project>/assets/svg", format: "svg")
 
 **SVG export rules:**
 - SVG always uses 1x scale (unaffected by the scale parameter)
@@ -181,7 +161,7 @@ It is recommended to preserve semantic names in code via comments or variable na
 
 ### Step 3.1: Project Structure
 
-```
+```markdown
 <project>/
 ├── index.html          # Main page
 ├── style.css           # Stylesheet
@@ -192,7 +172,7 @@ It is recommended to preserve semantic names in code via comments or variable na
 ```
 
 For complex projects, expand to:
-```
+```markdown
 ├── css/
 │   ├── reset.css
 │   ├── variables.css   # CSS variables
@@ -276,7 +256,7 @@ In gradientStops, `color.a` controls color transparency, and `position` correspo
 
 **Principle: Preserve the design's layer hierarchy**
 
-```
+```markdown
 Design Frame Hierarchy     →    HTML Hierarchy
 ─────────────────────      ────────────────────
 Slide 01 - Cover           <section class="slide slide-01">

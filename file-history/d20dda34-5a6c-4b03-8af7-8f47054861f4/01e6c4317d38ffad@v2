@@ -1,0 +1,55 @@
+{
+  "lastUpdated": "2026-05-14",
+  "items": [
+    {
+      "id": 1,
+      "content": "高企申报材料准备工作",
+      "category": "科研行政",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 2,
+      "content": "国自然联合基金填报",
+      "category": "科研行政",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 3,
+      "content": "研发费用归集",
+      "category": "科研行政",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 4,
+      "content": "南钢质量奖申报材料",
+      "category": "科研行政",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 5,
+      "content": "出国签证材料准备",
+      "category": "科研行政",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 6,
+      "content": "AI周报竞品调研（Coda/Monday/ClickUp/Linear）",
+      "category": "项目调研",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 7,
+      "content": "携客云平台培训跟进",
+      "category": "项目行政",
+      "completed": false,
+      "completedDate": null
+    }
+  ],
+  "completedHistory": []
+}

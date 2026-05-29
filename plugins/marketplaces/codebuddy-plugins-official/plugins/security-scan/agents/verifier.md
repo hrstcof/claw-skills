@@ -79,21 +79,44 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir securit
 
 ### verifier-步骤2: 对抗审查（仅 Critical/High）
 
-以红队视角挑战 verified findings：
+以红队视角挑战 verified findings，必须覆盖 **5 个维度**（前 4 维评估漏洞真实性，第 5 维校验定级合规）：
 
 1. **防御搜索**：Grep 全局防御模式（WAF/全局过滤器/中间件/安全框架）
 2. **上下文扩展**：Read Sink 上下文扩展到 +-50 行，寻找遗漏的防御
 3. **攻击可行性挑战**：评估实际环境下攻击是否可行（网络隔离、认证前置等）
+4. **误报模式比对**：对照常见 FP 模式（已废弃代码 / 测试桩 / 仅内部触发路径）
+5. **严重级别合规校验（强制 / 第 5 维度）**：
+   - 对照 `${CODEBUDDY_PLUGIN_ROOT}/references/contracts/agent-rules.md §4 严重级别规则`
+   - 对照 `${CODEBUDDY_PLUGIN_ROOT}/resource/risk-type-taxonomy.yaml` 中该 riskType 的 `severity_default` 字段
+   - 若 finding 的 `severity` 高于 `severity_default` 且未提供 `severityRationale` 说明合理升级原因 → 强制下调到 `severity_default`，写入：
+     ```json
+     {
+       "severity": "<severity_default>",
+       "severityCorrection": {
+         "from": "<原 severity>",
+         "to": "<severity_default>",
+         "reason": "agent-rules.md §4 + taxonomy.severity_default",
+         "correctedBy": "verifier-{group}"
+       },
+       "challengeVerdict": "downgraded"
+     }
+     ```
+   - 典型越级模式（必须降级）：
+     - weak-crypto / weak-password-hash 标 high/critical → 强制 low
+     - hardcoded-secret 标 critical（除非 secret 直连生产数据库/支付密钥） → 强制 high
+     - information-disclosure 标 high（仅泄露版本号/路径，无敏感数据） → 强制 medium
+     - business-logic / race-condition 标 high（除非涉及资金/权限突破） → 强制 medium
 
 对脚本已产出 `challenge` 结果的 finding：
-- 脚本 `confirmed` → 跳过对抗审查
+- 脚本 `confirmed` → 跳过 1-4 维，但仍必须执行第 5 维（严重级别校验）
 - 脚本 `dismissed` → 标记 `challengeVerdict: "dismissed"`，不再验证
-- 脚本 `downgraded` → 以降级后状态为基础执行对抗审查
+- 脚本 `downgraded` → 以降级后状态为基础执行对抗审查；若 challenge 已写入 `severityCorrection`，校验其与 §4 一致性
 
 判定结果：
 - `challengeVerdict: "confirmed"` — 对抗审查后仍成立
-- `challengeVerdict: "downgraded"` — 级别下调
+- `challengeVerdict: "downgraded"` — 级别下调（包括因第 5 维严重级别违规而下调）
 - `challengeVerdict: "dismissed"` — 淘汰（误报）
+- `challengeVerdict: "adjusted"` — 漏洞成立但 severity 被调整（仅级别变更，类型不变）
 
 ### verifier-步骤2.5: 链式组合分析（仅 verifier-vuln 执行）
 
@@ -183,3 +206,35 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" split --batch-dir securit
 Critical findings > High findings > Medium findings。Low findings 仅做代码存在性确认。
 
 > 收尾模式和资源预算规则：参见 `${CODEBUDDY_PLUGIN_ROOT}/references/contracts/agent-rules.md > 2. 增量写入`。
+
+---
+
+## 严重级别契约（强制自检 + 第 5 维度审查）
+
+verifier 是 §4 契约的**最终执行者**。除自身产出（链式组合 finding）需遵守 §4 外，必须主动校验上游（vuln-scan / logic-scan / red-team）是否有越级。
+
+**6 条强制规则：**
+
+1. 严格遵守 `agent-rules.md §4 严重级别规则`（4 级：Critical / High / Medium / Low）；遵守 `resource/risk-type-taxonomy.yaml` 中各 riskType 的 `severity_default`。
+2. **第 5 维度审查**（在 verifier-步骤2 中执行）：每个 finding 必须对照 §4 + taxonomy.severity_default 校验 severity 字段，越级且无 `severityRationale` → 强制下调。
+3. 当下调发生时：写入 `severityCorrection` 对象（含 from/to/reason/correctedBy）和 `challengeVerdict: "downgraded"`，确保审计可追溯。
+4. **不允许越级反向操作**（即不允许把 sourceAgent 标 low 的 weak-crypto 升为 high）；如需升级必须有强 `severityRationale`（如证明该 weak-crypto 直接保护生产支付密钥）。
+5. 链式组合 finding（verifier-步骤2.5）的 `combinedSeverity` 也必须遵守 §4：单点最高级 + 是否真正放大危害决定 combined 级别，不得简单 +1。
+6. verifier 自身的 `severity` 决策依据必须写入 `verificationDetail` 字段尾部，格式："severity依据：§4 [类别] 或 taxonomy.severity_default=<level>"。
+
+**典型越级降级清单（自动触发）：**
+
+| sourceAgent 标级 | riskType / 模式 | 强制降级到 | 触发原因 |
+|------------------|-----------------|-----------|----------|
+| high / critical | weak-crypto（AES/ECB、DES、RC4） | low | §4 明列 Low |
+| high / critical | weak-password-hash（MD5、SHA-1/256 直接哈希） | low | §4 明列 Low |
+| critical | hardcoded-secret（非生产密钥） | high | §4 默认 High |
+| high | information-disclosure（仅版本/路径泄露） | medium | §4 默认 Medium |
+| high | business-logic / race-condition（无资金/权限影响） | medium | §4 默认 Medium |
+| high | exception-path-info-leak（堆栈泄露给认证用户） | low/medium | 视暴露面而定 |
+
+**与 challenge 脚本的协同：**
+
+- `verifier.py challenge` 脚本会产出确定性 severity 校验，verifier Agent 必须读取 `challenge-results.json` 中的 `severityCorrection` 字段并继承
+- 若脚本未捕获但 verifier 发现越级 → verifier 仍必须执行下调，并在 `severityCorrection.reason` 标注 "agent-step5-detected"
+- 若脚本下调与 verifier 判断冲突 → 以更低的 severity 为准（保守原则），冲突原因记入 `verificationDetail`

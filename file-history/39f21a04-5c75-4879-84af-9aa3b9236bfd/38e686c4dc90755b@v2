@@ -1,0 +1,10 @@
+# 2026-04-30
+
+## Markdown 转 PDF 任务
+- 将 `C:/Users/hrstc/Desktop/科幻小说文脉深度研究报告.md` 转换为排版精美的 PDF
+- 方案：Python markdown + Pygments 代码高亮 → HTML → Playwright(msedge headless) → PDF
+- WeasyPrint 方案在 Windows 上因缺少 GTK 库失败；reportlab 方案因脚本内 print 中文字符导致进程静默崩溃
+- 最终方案：Playwright + Edge headless 打印为 PDF，完美支持 CSS @page、渐变、语法高亮等
+- 生成文件：`C:/Users/hrstc/Desktop/科幻小说文脉深度研究报告.pdf`（1.5MB）
+- 转换脚本：`C:\Users\hrstc\WorkBuddy\20260430145520\md_to_pdf.py`
+- 功能：自定义封面（渐变背景 + 标题/作者/日期）、自动目录、代码语法高亮（monokai 主题）、表格交替行底色、页脚页码

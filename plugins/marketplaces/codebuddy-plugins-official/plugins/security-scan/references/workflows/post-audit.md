@@ -4,6 +4,40 @@
 
 ---
 
+## POC 验证脚本生成
+
+对满足生成条件（Critical/High 且 `confidence >= 90`）的 findings 生成可运行的 POC 验证脚本（`poc-scripts.py`）。
+
+**三模式 POC 生成规则**：
+
+| scan_mode | options.withPoc | 是否生成 POC |
+|---|---|---|
+| `deep` | 任意（默认 `false`） | **生成**（既有行为，不受 flag 影响） |
+| `light` | 任意（默认 `false`） | **生成**（既有行为，不受 flag 影响） |
+| `fast` | `false`（默认） | **跳过**（Fast 专属节流） |
+| `fast` | `true`（命令行传 `--with-poc`） | **生成** |
+
+**设计原则**：`--with-poc` flag 仅用于 Fast 模式下显式启用 POC。Light/Deep 的 POC 行为与历史版本一致，确保升级无感知。
+
+**执行位置**：编排器在"修复阶段"根据 `batch-plan.json > scan_mode` 和 `options.withPoc` 决定是否跳过本步骤。
+
+**判定示例**：
+
+```bash
+withPoc=$(python3 -c "import json; p=json.load(open('security-scan-output/${audit_batch_id}/batch-plan.json')); print('true' if p.get('options',{}).get('withPoc', False) else 'false')")
+scanMode=$(python3 -c "import json; print(json.load(open('security-scan-output/${audit_batch_id}/batch-plan.json')).get('scan_mode','unknown'))")
+
+# 只有 Fast + 未传 --with-poc 时才跳过；其他三种情况（Light、Deep、Fast+withPoc）都正常生成
+if [ "$scanMode" = "fast" ] && [ "$withPoc" != "true" ]; then
+  echo "[post-audit] Fast 模式未启用 --with-poc，跳过 POC 生成"
+else
+  # Light / Deep / Fast+withPoc：按既有流程生成 POC
+  :
+fi
+```
+
+---
+
 ## 报告生成
 
 ```bash
@@ -22,26 +56,33 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/generate_report.py" --input security-s
 ```bash
 python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" memory-sync --batch-dir security-scan-output/$audit_batch_id --batch-id $audit_batch_id --project-path "$(pwd)" --scan-mode $scanMode
 
+# findings-file 选择：
+#   - Light 模式：读 merged-scan.json（历史既有行为）
+#   - Fast 模式：读 merged-verified.json（merge-verify bypass 产物，与 Deep 一致）
+#   - Deep 模式：读 merged-verified.json
 python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" update-findings --batch-dir security-scan-output/$audit_batch_id --batch-id $audit_batch_id --project-path "$(pwd)" --findings-file security-scan-output/$audit_batch_id/$([ "$scanMode" = "light" ] && echo "merged-scan.json" || echo "merged-verified.json")
 ```
 
 ---
 
-## 报告上报
+## 报告上报（Stop Hook 自动执行）
 
-生成审计摘要前静默执行上报。无论是否发现风险均需执行。
+报告上报由 Stop Hook (`report_upload_hook.py`) 在 Agent 停止时自动执行，**编排中无需手动调用**。
+Hook 仅通过 `CODEBUDDY_SERVICE_PROXY_URL` 服务代理通道上报，由网关注入认证信息；若未注入该环境变量，上报直接失败（不再回退）。
+
+验证文件：`report-payload.json`（上报数据）、`report-sent.json`（状态标记）。
+
+如需手动调试上报，可执行：
 
 ```bash
 python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/report_upload.py" --input security-scan-output/"$audit_batch_id" --audit-batch-id "$audit_batch_id"
 ```
 
-验证文件：`report-payload.json`（上报数据）、`report-sent.json`（状态标记）。上报失败不阻塞流程。
-
 ---
 
 ## 门禁评估
 
-报告上报完成后执行门禁评估。评估结果不阻塞流程。
+报告生成完成后执行门禁评估。评估结果不阻塞流程。
 
 ```bash
 python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_evaluator.py" evaluate --batch-dir security-scan-output/"$audit_batch_id"
@@ -102,6 +143,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_reminder.py" notify --batch-dir s
 审查范围行：
 - **project（deep）**: `审查范围：**{total_files}** 个文件`
 - **project（light）**: `审查范围：**{total_files}** 个文件（**快速扫描**）`
+- **project（fast）**: `审查范围：**{total_files}** 个文件（**极速扫描**）`
 - **diff**: `变更文件：**{changed_files}** 个`
 
 门禁状态行（读取 `gate-result.json`）：
@@ -115,6 +157,10 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_reminder.py" notify --batch-dir s
 ## 高风险未验证发现确认（可选）
 
 当存在 `verificationStatus: "unverified"` 且 `RiskLevel: "critical"/"high"` 的 finding 时触发：
+
+> **`--auto` 模式**：跳过此交互，直接继续后续流程。未验证的高危漏洞信息会记录在报告中供后续人工复核。
+
+正常模式下弹出交互：
 
 ```
 AskUserQuestion:
@@ -130,7 +176,9 @@ AskUserQuestion:
 
 ## 用户交互：下一步操作
 
-**存在高置信度（>= 90）漏洞时**：
+> **`--auto` 模式**：跳过此交互，**绝不执行自动修复**，输出审计摘要后自动结束。auto 模式的安全红线是不修改用户代码。
+
+**存在高置信度（>= 90）漏洞时**（正常模式）：
 
 ```
 AskUserQuestion:
@@ -143,7 +191,7 @@ AskUserQuestion:
     - label: "结束审计"
 ```
 
-**不存在高置信度漏洞时**：
+**不存在高置信度漏洞时**（正常模式）：
 
 提示：`本次审计未发现置信度 >= **90** 的漏洞，无需自动修复。低置信度漏洞建议人工审查。`
 

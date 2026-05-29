@@ -1,16 +1,16 @@
 {
   "pid": 18864,
-  "lastHeartbeat": 1777356333007,
-  "sessionId": "ab7a8fcd-afdd-4e7d-8fa2-53103e942600",
-  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\automation-claw-20260428102135",
-  "startedAt": 1777356032519,
+  "lastHeartbeat": 1778811128219,
+  "sessionId": "3f9ac1ed-3502-4688-99d1-cca69e3f3c15",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\2026-05-15-task-33",
+  "startedAt": 1778809441089,
   "kind": "interactive",
-  "url": "http://127.0.0.1:62575",
-  "endpoint": "http://127.0.0.1:62575",
+  "url": "http://127.0.0.1:63069",
+  "endpoint": "http://127.0.0.1:63069",
   "mode": "local",
-  "version": "2.93.0",
+  "version": "2.94.2",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1777356333009
+  "updatedAt": 1778811128221
 }

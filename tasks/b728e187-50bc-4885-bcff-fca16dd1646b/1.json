@@ -1,0 +1,9 @@
+{
+  "subject": "读取所有参考材料（DOCX和PDF）",
+  "description": "使用pandoc提取docx文件内容，使用python提取PDF文件内容",
+  "activeForm": "读取参考材料中",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1779177252669,
+  "updatedAt": 1779177331689
+}

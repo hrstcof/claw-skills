@@ -2,7 +2,7 @@
 共享 Git 命令解析模块。
 
 从 shell 命令字符串中识别 git commit / push 子命令。
-供 git_op_recorder.py (PostToolUse) 和 git_commit_detector.py (Stop) 复用。
+供 git_commit_detector.py (Stop Hook) 使用。
 """
 from __future__ import annotations
 
@@ -13,9 +13,10 @@ import shlex
 # 共享正则
 # ---------------------------------------------------------------------------
 # git commit 输出中的 commit hash 模式: [main abc1234] commit message
-# 收紧匹配：要求方括号在行首或紧跟空白，hash 后跟 ] 前无其他 hex 字符
+# 兼容原始 git 输出（行首）和 CodeBuddy Code 包装格式（Stdout: [branch hash]）
+# (?:^|\s) 锚定：要求 [ 前为行首或空白，避免匹配日志中的 [module hex] 模式
 COMMIT_HASH_RE = re.compile(
-    r"(?:^|\n)\s*\[[\w./-]+\s+([0-9a-f]{7,40})\]",
+    r"(?:^|\s)\[[\w./-]+\s+([0-9a-f]{7,40})\]",
     re.MULTILINE,
 )
 
@@ -23,6 +24,8 @@ COMMIT_HASH_RE = re.compile(
 # ---------------------------------------------------------------------------
 # 常量
 # ---------------------------------------------------------------------------
+# 本模块识别 commit 和 push 两种操作；调用方按需过滤。
+# 当前 git_commit_detector.py 仅消费 commit，push 被忽略。
 GIT_OPS = {"commit", "push"}
 SHELL_SEPARATORS = {"&&", "||", ";", "|", "&"}
 SHELL_WRAPPERS = {"bash", "sh", "zsh"}
@@ -88,8 +91,20 @@ def extract_git_op_from_segment(tokens: list[str]) -> str:
                 return extract_git_op(tokens[idx + 1])
         return ""
 
-    if head in {"env", "command"}:
-        return extract_git_op_from_segment(tokens[1:])
+    # 迭代跳过 env / command 前缀（避免递归导致栈溢出）
+    while tokens and tokens[0] in {"env", "command"}:
+        tokens = tokens[1:]
+
+    if not tokens:
+        return ""
+
+    # env/command 剥掉后，剩余 tokens 可能以 shell wrapper 开头
+    # （如 "env bash -c 'git commit'"），需重新检查
+    if tokens[0] in SHELL_WRAPPERS:
+        for idx, token in enumerate(tokens[1:], start=1):
+            if token in {"-c", "-lc"} and idx + 1 < len(tokens):
+                return extract_git_op(tokens[idx + 1])
+        return ""
 
     index = 0
     while index < len(tokens) and ENV_PREFIX_RE.match(tokens[index]):

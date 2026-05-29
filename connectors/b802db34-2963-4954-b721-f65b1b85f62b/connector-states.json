@@ -1,13 +1,46 @@
 {
-  "enabled": [],
+  "enabled": [
+    "qq-mail",
+    "kdocs",
+    "tmeet",
+    "qcc-company",
+    "tencent-weiyun",
+    "tencent-docs",
+    "lexiang",
+    "netease-mail",
+    "ima-mcp"
+  ],
   "headerOverrides": {
     "tencent-docs": {
-      "Authorization": ""
+      "Authorization": "1d9f38b5f2bd4127ba21c5afee724656"
+    },
+    "kdocs": {
+      "Authorization": "Bearer cP3M/lNI7TxOEVpSxcdT5Qlx20kFUAXp8eiG14XArXNI4cEtGbU1nWNpRJ0/bAoo5DB27cW7Ra9pi6K753TuOhdENhJLpuCO3jw1pBZJPxV80Wyzhv7IX0GcRIfxkhPfDRkCzDqmS4FKM2nONyvSBbltc6H6qaTIqdFqQhyReM/Sdr3Dd5UxSP49LFJPwprxWwK61KyO7OVLH+jzEg=="
+    },
+    "lexiang": {
+      "Authorization": "lx_at_SyFwBxcjus5gxLjxbCJ1ULi1eoS3QCS2QMQ6OAonFUs"
+    },
+    "ima-mcp": {
+      "Authorization": "5UVBi7UoQSf8GRxI9dJLRTOAUi6A8nREPPIcco4RYCWWSwpMCuESQhKUNQB30HhezD3vO4cu4v9Tdgvn3At51QaLTF6tpPIhs9BSJ4GLcsihRgfVgZL2__yzJMKto8tZmkkHB6fFRZ8MB_Zaf8I="
     }
   },
-  "envOverrides": {},
+  "envOverrides": {
+    "netease-mail": {
+      "NETEASE_EMAIL_USER": "hrstcof@126.com",
+      "NETEASE_EMAIL_PASS": "JFT8sStQw73hr4cg"
+    }
+  },
   "everConnected": [
-    "tencent-docs"
+    "tencent-docs",
+    "qq-mail",
+    "kdocs",
+    "tmeet",
+    "qcc-company",
+    "tencent-weiyun",
+    "ima-mcp",
+    "lexiang",
+    "netease-mail"
   ],
+  "disabledToolsOverrides": {},
   "mcpSecurityMigrated": true
 }

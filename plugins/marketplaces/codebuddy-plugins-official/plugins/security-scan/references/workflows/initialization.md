@@ -2,23 +2,35 @@
 
 > 引用方：commands/project.md、commands/diff.md
 >
-> **Light 模式快捷路径**：仅需执行 init-步骤0（插件根目录）→ init-步骤1（权限）→ init-步骤2（模式选择）→ init-步骤5（环境就绪确认），直接跳过 init-步骤3（tree-sitter）和 init-步骤4（LSP）。
+> **Fast / Light 模式快捷路径**：仅需执行 init-步骤0（插件根目录）→ init-步骤1（权限）→ init-步骤2（模式选择）→ init-步骤5（环境就绪确认），直接跳过 init-步骤3（tree-sitter）和 init-步骤4（LSP）。
+
+---
+
+## 自动模式（--auto）对初始化的影响
+
+当命令传入 `--auto` 参数时，初始化流程中所有用户交互点均自动跳过，确保非交互式执行到底：
+
+| 交互点 | 正常模式 | --auto 模式 |
+|--------|---------|------------|
+| init-步骤1 权限白名单确认 | AskUserQuestion | **自动执行配置/更新**（权限白名单仅涉及插件自身脚本的只读权限，auto 模式下自动配置是安全的） |
+| init-步骤2 模式选择 | AskUserQuestion | 使用 `--scan-level` 参数（默认 light） |
+| init-步骤5 环境就绪确认（pendingActions 不为空） | AskUserQuestion | **自动选择「跳过，继续扫描（降级模式）」**，不弹出交互 |
 
 ---
 
 ## 设计原则
 
 1. **做完一件再做下一件**：每个组件检测完立刻处理（安装/配置），不拆散到后续步骤
-2. **能自动的不问人**：tree-sitter、LSP 二进制均尝试自动安装；权限白名单因涉及修改用户配置文件，需用户确认后写入
-3. **按需准备**：Light 模式不需要 tree-sitter 和 LSP，就不检测、不安装、不提示
-4. **降级不中断**：安装失败时降级继续，仅在需要用户手动操作时才提示
+2. **能自动的不问人**：tree-sitter、LSP 二进制均尝试自动安装；权限白名单在正常模式下需用户确认后写入，**`--auto` 模式下自动执行配置**
+3. **按需准备**：Fast / Light 模式不需要 tree-sitter 和 LSP，就不检测、不安装、不提示
+4. **降级不中断**：安装失败时降级继续，仅在需要用户手动操作时才提示（`--auto` 模式下自动选择降级继续）
 
 ---
 
 ## 流程总览
 
 ```
-init-步骤0  插件根目录：Glob 定位 → export CODEBUDDY_PLUGIN_ROOT
+init-步骤0  插件根目录：注册表定位（enabledPlugins + known_marketplaces.json）→ Glob 兜底 → export CODEBUDDY_PLUGIN_ROOT
 init-步骤1  权限：检查 → 用户确认 → 配置
 init-步骤2  模式选择
 init-步骤3  tree-sitter：检测 → 自动安装（仅 Deep 模式）
@@ -32,24 +44,66 @@ init-步骤5  环境就绪确认
 
 > **此步骤为所有后续步骤的前置条件，必须最先执行。**
 >
-> 插件文档和脚本通过 `${CODEBUDDY_PLUGIN_ROOT}` 引用自身目录。框架对 command 会自动注入此变量，
-> 但子 Agent（subagent）在独立进程中运行，不继承编排器的环境变量。
-> 因此需要在初始化阶段**确定性地**解析出插件根目录绝对路径，供后续所有 Bash 调用使用。
+> 插件文档和脚本通过 `${CODEBUDDY_PLUGIN_ROOT}` 引用自身目录。
+> 框架**不一定**对 command 内容做内联替换（仅确认对 skill、agent、hook 内容做替换）。
+> 因此需要在初始化阶段**确定性地**解析出插件根目录绝对路径，供编排器和子 Agent 使用。
 
 ### 解析方法
 
-使用 Glob 工具搜索插件标识文件：
+采用**注册表优先**策略：通过 `enabledPlugins` + `known_marketplaces.json` 确定性定位，避免同名插件跨 marketplace 时命中错误副本。
+
+#### 方法一：注册表定位（优先）
+
+执行以下内联命令（一次 Bash 调用）：
+
+```bash
+python3 -c "
+import json, sys; from pathlib import Path
+try:
+  home = Path.home()
+  s = json.loads((home/'.codebuddy'/'settings.json').read_text())
+  km = json.loads((home/'.codebuddy'/'plugins'/'known_marketplaces.json').read_text())
+  mid = [k.split('@',1)[1] for k,v in s.get('enabledPlugins',{}).items() if v and k.startswith('security-scan@')]
+  if not mid: raise KeyError('not in enabledPlugins')
+  loc = km[mid[0]]['installLocation']
+  src = next((p['source'] for p in km[mid[0]].get('manifest',{}).get('plugins',[]) if p.get('name')=='security-scan'), './plugins/security-scan')
+  root = str((Path(loc)/src).resolve())
+  assert (Path(root)/'.codebuddy-plugin'/'plugin.json').exists()
+  print(root)
+except Exception as e:
+  print('FALLBACK:' + str(e), file=sys.stderr); sys.exit(1)
+"
+```
+
+> 解析链路：`enabledPlugins["security-scan@{marketplace}"]` → `known_marketplaces.json[marketplace].installLocation` → 拼接 manifest 中的 `source` 相对路径 → 校验 `plugin.json` 存在。
+
+- 正常输出插件根目录路径，直接赋给 `CODEBUDDY_PLUGIN_ROOT`，**解析完成**。
+- exit 1 时进入方法二。
+
+#### 方法二：Glob 兜底（仅当方法一失败时）
+
+依次在以下目录搜索，合并所有匹配结果：
+
+1. `~/.codebuddy/plugins/marketplaces/` — 覆盖所有已缓存的 marketplace（zip 类型）
+2. `known_marketplaces.json` 中所有 `directory` 类型市场的 `installLocation` — 覆盖本地开发市场
+
+> 若 `known_marketplaces.json` 不可读或解析失败，跳过搜索2，仅使用搜索1 的结果。
 
 ```
-Glob: **/security-scan/.codebuddy-plugin/plugin.json
+# 搜索1：已缓存的 marketplace
+Glob(path: ~/.codebuddy/plugins/marketplaces): **/security-scan/.codebuddy-plugin/plugin.json
+
+# 搜索2：directory 类型市场（从 known_marketplaces.json 读取 installLocation）
+# 对每个 directory 类型市场执行：
+Glob(path: {installLocation}): **/security-scan/.codebuddy-plugin/plugin.json
 ```
 
 从匹配结果中提取插件根目录：取 `plugin.json` 路径去掉尾部 `/.codebuddy-plugin/plugin.json` 即为插件根目录。
 
 **多结果消歧规则**（按优先级依次应用）：
 1. 排除路径中包含 `node_modules`、`.cache`、`dist`、`vendor`、`build` 的结果
-2. 优先选择路径中包含当前工作目录（`$(pwd)`）的结果
-3. 若仍有多个结果，选择**路径最短**的一个（最短路径通常是最直接的安装位置）
+2. 优先选择路径中包含 `enabledPlugins` 对应 marketplace 的 `installLocation` 的结果
+3. 若仍有多个结果，选择路径最短的结果
 4. 若长度相同，选择字母序最前的结果（确保确定性）
 
 ### 结果记录
@@ -72,11 +126,16 @@ export CODEBUDDY_PLUGIN_ROOT="{resolvedPluginRoot}"
 
 ### 解析失败处理
 
-若 Glob 无结果，输出错误并终止：
+若方法一和方法二均无结果，输出错误并终止：
 
 ```
 插件根目录解析失败：未找到 security-scan/.codebuddy-plugin/plugin.json。
 请确认 security-scan 插件已正确安装。可通过 /plugin 查看已安装插件列表。
+
+排查步骤：
+1. 检查 ~/.codebuddy/settings.json 中 enabledPlugins 是否包含 "security-scan@<marketplace>"
+2. 检查 ~/.codebuddy/plugins/known_marketplaces.json 中对应 marketplace 的 installLocation 是否正确
+3. 确认 installLocation 下 plugins/security-scan/.codebuddy-plugin/plugin.json 文件存在
 ```
 
 ---
@@ -89,20 +148,24 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/check_permissions.py"
 
 > 脚本支持 `--allowlist <path>` 覆盖默认白名单。默认读取 `${CODEBUDDY_PLUGIN_ROOT}/resource/permissions-allowlist.yaml`。
 > 优先检查项目级 `.codebuddy/settings.json`，缺失则回退用户级 `~/.codebuddy/settings.json`。
-> 输出 JSON：`{"status": "missing|outdated|version_only|current", "missing": [...]}`
+> 输出 JSON：`{"status": "missing|outdated|current", "missing": [...]}`
 
 记录 `permissionsStatus` 和 `permissionsMissing`。
 
 | permissionsStatus | 行为 |
 |-------------------|------|
 | `current` | 跳过，无需操作 |
-| `version_only` | 静默更新 `allowlist_version`，不输出 |
-| `outdated` | 询问用户确认后，增量追加缺失条目到 `settings.json`，更新 `allowlist_version`（只追加不删除，保留用户自定义规则） |
+| `outdated` | 询问用户确认后，增量追加缺失条目到 `settings.json`（只追加不删除，保留用户自定义规则） |
 | `missing` | 询问用户确认后，全新写入：读取 `permissions-allowlist.yaml` 完整内容写入 `.codebuddy/settings.json` |
 
 ### 用户确认（`missing` 或 `outdated` 时触发）
 
-**全新配置**（`missing`）：
+> **`--auto` 模式**：跳过 AskUserQuestion，直接自动执行配置/更新。权限白名单仅涉及插件自身脚本的只读执行权限和输出目录写权限，auto 模式下自动配置是安全的。
+>
+> - `missing` → 自动执行全新写入，输出 `[auto] 已自动配置权限白名单（.codebuddy/settings.json）。`
+> - `outdated` → 自动执行增量追加，输出 `[auto] 已自动更新权限白名单，新增 {len(permissionsMissing)} 条授权规则。`
+
+**全新配置**（`missing`，正常模式）：
 
 ```
 AskUserQuestion:
@@ -127,7 +190,7 @@ AskUserQuestion:
 
 用户选择「跳过」：`permissionsStatus = "skipped"`，继续后续步骤。
 
-**增量更新**（`outdated`）：
+**增量更新**（`outdated`，正常模式）：
 
 ```
 AskUserQuestion:
@@ -157,13 +220,22 @@ AskUserQuestion:
 
 > Ref: `${CODEBUDDY_PLUGIN_ROOT}/references/workflows/scan-mode.md > 模式选择交互`
 
-优先解析命令行参数 `--scan-level light|deep`，未指定时弹出交互：
+优先解析命令行参数 `--scan-level fast|light|deep`，未指定时弹出交互。
+
+> **`--auto` 模式**：使用 `--scan-level` 参数指定的模式（默认 light），跳过 AskUserQuestion。
+
+正常模式下未指定 `--scan-level` 时弹出交互：
 
 ```
 AskUserQuestion:
   question: |
     请选择扫描模式：
   options:
+    - label: "极速扫描（Fast）"
+      description: |
+        在 Light 基础上应用执行纪律（并行 Read、禁 sleep、禁后台 Agent）。
+        扫描与验证合并，默认跳过 POC。适合 Hook / IDE / CI 自动化场景。
+        claude下参考耗时：{fastEstimate}
     - label: "轻量扫描（Light）"
       description: |
         基于 Grep/Glob 的快速扫描，聚焦高危漏洞，轻量验证。
@@ -174,15 +246,17 @@ AskUserQuestion:
         claude下参考耗时：{deepEstimate}
 ```
 
-> 耗时参考：project Light 约 5-10 分钟、Deep 约 20-40 分钟；diff Light 约 3-10 分钟、Deep 约 10-30 分钟。
+> 耗时参考：project Fast 约 3-12 分钟、Light 约 5-10 分钟、Deep 约 20-40 分钟；diff Fast 约 2-8 分钟、Light 约 3-10 分钟、Deep 约 10-30 分钟。
 
-记录 `scanMode = "light" | "deep"`。
+记录 `scanMode = "fast" | "light" | "deep"`。
+
+> Fast 与 Light 在初始化阶段完全相同（均跳过 tree-sitter 和 LSP）。Fast 的差异从阶段 1 开始生效，见 `scan-mode.md > Fast 模式硬性约束`。
 
 ---
 
 ## 初始化阶段: AST解析器探活与安装（仅 Deep 模式）
 
-Light 模式**整体跳过**（同时跳过 init-步骤4），直接进入 init-步骤5。
+Fast / Light 模式**整体跳过**（同时跳过 init-步骤4），直接进入 init-步骤5。
 
 **前置条件**：`scanMode == "deep"`
 
@@ -217,7 +291,7 @@ tree-sitter 安装失败（**{failReason}**），已自动降级为内置正则�
 
 ## 初始化阶段: LSP 探活与安装（仅 Deep 模式）
 
-Light 模式**整体跳过**，直接进入 init-步骤5。
+Fast / Light 模式**整体跳过**，直接进入 init-步骤5。
 
 **前置条件**：`scanMode == "deep"`
 
@@ -292,13 +366,17 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/lsp_setup.py" steps --language "{lspLa
 
 ```
 **环境检查完成，所有依赖已就绪。**
-  扫描模式：**{scanMode == "light" ? "快速扫描" : "深度扫描"}**（预计耗时：**{timeEstimate}**）
+  扫描模式：**{scanMode == "fast" ? "极速扫描" : (scanMode == "light" ? "快速扫描" : "深度扫描")}**（预计耗时：**{timeEstimate}**）
   {scanMode == "deep" ? "LSP：**" + (lspStatus == "available" ? "可用（支持跨文件语义追踪）" : (lspStatus == "unsupported" ? (lspLanguage == "Kotlin" ? "Kotlin 无可用 LSP（已降级为 Grep+AST，tree-sitter 提供 AST 精度）" : "该语言不支持 LSP（已降级为 Grep+Read）") : "不可用（已降级为 Grep+Read）")) + "**" : ""}
   {scanMode == "deep" ? "AST 解析器：**" + (parserType == "tree-sitter" ? "tree-sitter（精确模式）" : "正则 fallback（基础模式）") + "**" : ""}
   正在开始扫描...
 ```
 
 ### 情况 2：`pendingActions` 不为空（需要用户操作）
+
+> **`--auto` 模式**：跳过 AskUserQuestion，自动选择「跳过，继续扫描（降级模式）」。输出 `[auto] 检测到 {len(pendingActions)} 个环境依赖未就绪，自动降级继续扫描。`，设置 `lspStatus = "unavailable"`，流水线继续。
+
+正常模式下弹出交互：
 
 ```
 AskUserQuestion:

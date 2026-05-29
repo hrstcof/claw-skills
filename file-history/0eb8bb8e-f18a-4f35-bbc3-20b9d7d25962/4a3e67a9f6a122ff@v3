@@ -1,0 +1,50 @@
+# 2026-05-15 工作日志
+
+## 夸克网盘定时上传功能实现
+
+### 完成工作
+
+1. **调研夸克网盘 API 能力**
+   - 分析了夸克网盘官方/非官方 API 现状
+   - 确定了使用 quarkpan (PyPI) 库 + 自动化脚本的方案
+   - 库名实为 `quark_client` (quarkpan 包名)
+
+2. **安装 quarkpan 库**
+   - `pip install quarkpan`
+   - 库位置：`C:\Users\hrstc\AppData\Local\Programs\Python\Python312\Lib\site-packages\quark_client`
+
+3. **创建上传脚本**
+   - `scripts/upload_to_quark.py` - 通用上传脚本，支持单文件/批量上传
+   - `scripts/upload_artifact.py` - WorkBuddy 产物上传脚本
+   - 配置目录：`C:\Users\hrstc\WorkBuddy\quark-upload\config\`
+   - Cookie 文件：`C:\Users\hrstc\WorkBuddy\quark-upload\config\cookie.txt`
+
+4. **创建 WorkBuddy 自动化任务**
+   - 任务名：夸克网盘产物备份
+   - 调度：每周五 16:30
+   - 自动化 ID：`automation-1778831443814`
+
+### 测试结果
+
+**问题诊断：quarkpan 库上传功能损坏**
+
+- ✅ 文件列表 API 正常工作
+- ✅ 秒传检查逻辑已修复（应用了 GitHub PR #9 的补丁）
+- ❌ OSS 上传端点 `ul-sz.oss-cn-shenzhen.aliyuncs.com` 已不存在（NoSuchBucket）
+- ❌ 尝试使用 `sz3.api.aliyunpds.com` 替代，仍返回 404
+- ❌ 原因：Quark 服务端 OSS 基础设施已变更
+
+**已应用补丁**：
+- 秒传成功检查（`finish: true` 时跳过 OSS 上传）
+- 登录验证修复（跳过有 bug 的 `is_logged_in()` 检查）
+
+### 技术要点
+
+- quarkpan 库使用 Cookie 认证，需要从 pan.quark.cn 网页端获取
+- 上传采用阿里云 OSS 分片上传协议，支持秒传
+- 分片大小：单文件<5MB 用单片，>=5MB 用 4MB 分片
+
+### 待解决
+
+- quarkpan 库上传功能需要等待官方更新或手动适配新的 OSS 端点
+- 当前 workaround：使用夸克网页端手动上传，或等待库更新

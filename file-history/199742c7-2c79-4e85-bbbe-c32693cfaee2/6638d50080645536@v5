@@ -1,0 +1,30 @@
+# 2026-05-06 Daily Log
+
+## 今日完成
+
+### Skills 安装
+- 成功安装 3 个 skills：
+  - **nano-pdf**：用自然语言编辑 PDF 文件（来源：本地 marketplace）
+  - **meeting-minutes-pro**：生成结构化会议纪要，包含决策和行动项（来源：SkillHub bingze00000）
+  - **file-manager**：批量文件操作、分类、去重、重命名、同步（来源：SkillHub russellfei）
+
+### 安全审计流程
+- 验证三个 skills 均无恶意代码
+- nano-pdf：纯 CLI，无脚本 ✅
+- meeting-minutes-pro：纯文档模板，无脚本 ✅
+- file-manager：Python 标准库脚本，有安全保护机制 ✅
+
+### excel-formula 安装
+- **excel-formula**：根据描述生成 Excel 公式、诊断电子表格错误（来源：SkillHub xueyetianya，版本 2.0.1）
+- 安全审计通过：纯 bash 脚本，无危险操作
+
+### md-to-pdf-cjk 安装
+- **md-to-pdf-cjk**：Markdown → 专业中文 PDF，支持 CJK/表格/代码块/页码，使用 reportlab（来源：本地 marketplace）
+
+### pptx-generator 安装
+- **pptx-generator**：PPT 一键生成，支持从头创建和模板编辑，完整设计系统（配色/字体/版式），需 npm markitdown pptxgenjs（来源：本地 marketplace）
+- **依赖已安装**：markitdown 0.1.5、pptxgenjs 4.0.1、reportlab 4.5.0（已就绪）
+
+## 备注
+- skills-security-check skill 不存在于系统中（find-skills 也找不到）
+- 建议用户后续如有需要可手动检查高风险 skills

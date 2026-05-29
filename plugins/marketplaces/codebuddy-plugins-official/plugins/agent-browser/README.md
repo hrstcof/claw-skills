@@ -1,84 +1,66 @@
-# agent-browser Plugin
+# Agent Browser Plugin
 
-Browser automation plugin for CodeBuddy Code using [Vercel's agent-browser](https://github.com/vercel-labs/agent-browser) CLI.
+Browser automation plugin for CodeBuddy using `vercel-labs/agent-browser` CLI, with first-class Windows support.
 
-## Features
+Upstream: https://github.com/vercel-labs/agent-browser
 
-- **Auto-install**: Automatically installs agent-browser on first session start
-- **Browser Skill**: Teaches CodeBuddy to use agent-browser for web interactions
-- **Manual Install Command**: `/agent-browser:install` for manual installation
+## What It Does
 
-## System Requirements
+This skill teaches an agent to use `agent-browser` for browser automation:
 
-- **macOS** or **Linux** (Windows not supported)
-- **Node.js** 18+ with npm
-- ~500MB disk space for Chromium
+- Open webpages
+- Capture screenshots
+- Extract rendered page content
+- Click elements
+- Fill forms
+- Run simple web flow checks
 
-## Usage
+## Platform Support
 
-Once installed, CodeBuddy will automatically use agent-browser when you ask to:
+- macOS ARM64 / x64
+- Linux ARM64 / x64
+- Windows x64
 
-- Open or browse websites
-- Take screenshots of web pages
-- Fill forms or click buttons
-- Extract content from web pages
-- Perform browser automation tasks
+## Files
 
-### Example prompts:
+- `SKILL.md`: Standard skill definition and usage guide.
+- `references/windows-support.md`: Windows support notes.
+- `references/troubleshooting.md`: Symptom-to-rule map for environment issues.
+- `templates/install-windows.ps1`: Windows PowerShell install helper.
+- `templates/install-unix.sh`: macOS / Linux install helper.
+- `scripts/setup.sh`: Plugin lifecycle entry; auto-runs on first load.
 
-- "打开 https://example.com 并截图"
-- "访问网站并提取页面内容"
-- "帮我填写登录表单"
-- "查看这个网页的内容"
+## Plugin Lifecycle (inside marketplace)
 
-## Manual Installation
+When CodeBuddy loads this plugin for the first time, `scripts/setup.sh` runs automatically:
 
-If auto-install fails, run:
+- On macOS / Linux it invokes `templates/install-unix.sh`.
+- On Windows (Git Bash / MSYS / Cygwin) it invokes `templates/install-windows.ps1` via PowerShell.
+- After a successful install it writes `$CODEBUDDY_PLUGIN_ROOT/.initialized` to skip reinstall on later loads.
 
+If you are consuming this skill outside the marketplace, follow the manual steps under [Quick Install](#quick-install) instead.
+
+## Quick Install
+
+Windows PowerShell:
+
+```powershell
+npm install -g agent-browser
+agent-browser install
 ```
-/agent-browser:install
-```
 
-Or manually in terminal:
+macOS / Linux:
 
 ```bash
 npm install -g agent-browser
 agent-browser install
 ```
 
-## How it Works
-
-1. **SessionStart Hook**: On each session start, checks if agent-browser is installed
-2. **Auto-install**: If not installed, automatically runs `npm install -g agent-browser && agent-browser install`
-3. **Skill**: Provides guidance on using agent-browser commands
-
-## agent-browser Commands
-
-| Command | Description |
-|---------|-------------|
-| `agent-browser launch` | Start browser |
-| `agent-browser open <url>` | Navigate to URL |
-| `agent-browser snapshot` | Get page content |
-| `agent-browser screenshot` | Take screenshot |
-| `agent-browser click <sel>` | Click element |
-| `agent-browser type <sel> <text>` | Type text |
-| `agent-browser close` | Close browser |
-
-## Troubleshooting
-
-### Linux missing dependencies
+## Quick Test
 
 ```bash
-agent-browser install --with-deps
+agent-browser open https://example.com
+agent-browser wait --load networkidle
+agent-browser snapshot
+agent-browser close
 ```
-
-### Command not found after install
-
-Restart your terminal or run:
-```bash
-source ~/.bashrc  # or ~/.zshrc
-```
-
-## License
-
-MIT

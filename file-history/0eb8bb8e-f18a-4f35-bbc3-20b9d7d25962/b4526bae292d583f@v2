@@ -1,0 +1,502 @@
+"""
+夸克网盘文件上传模块
+核心实现基于官方API
+"""
+import base64
+import hashlib
+import hmac
+import json
+import os
+import time
+from datetime import datetime, timezone
+from typing import Callable, Dict, List, Optional, Tuple
+import requests
+
+from .auth import QuarkAuth
+from .hash_utils import calculate_file_hashes
+
+
+class QuarkUploader:
+    """夸克网盘文件上传器"""
+    
+    BASE_URL = "https://drive-pc.quark.cn/1/clouddrive"
+    OSS_REGION = "oss-cn-zhangjiakou"  # 正确的OSS区域
+    
+    def __init__(self, cookie: str, user_agent: str = None):
+        self.auth = QuarkAuth(cookie, user_agent)
+        self.session = requests.Session()
+    
+    def _request(self, method: str, url: str, **kwargs) -> dict:
+        """发送HTTP请求"""
+        response = self.session.request(
+            method=method,
+            url=url,
+            headers=self.auth.get_headers(),
+            **kwargs
+        )
+        response.raise_for_status()
+        return response.json()
+    
+    def _post(self, endpoint: str, data: dict = None, params: dict = None, **kwargs) -> dict:
+        """POST请求"""
+        url = f"{self.BASE_URL}{endpoint}"
+        # 添加通用参数
+        if params is None:
+            params = {}
+        if 'pr' not in params:
+            params['pr'] = 'ucpro'
+        if 'fr' not in params:
+            params['fr'] = 'pc'
+        if 'uc_param_str' not in params:
+            params['uc_param_str'] = ''
+        return self._request("POST", url, json=data, params=params, **kwargs)
+    
+    def _get(self, endpoint: str, params: dict = None, **kwargs) -> dict:
+        """GET请求"""
+        url = f"{self.BASE_URL}{endpoint}"
+        # 添加通用参数
+        if params is None:
+            params = {}
+        if 'pr' not in params:
+            params['pr'] = 'ucpro'
+        if 'fr' not in params:
+            params['fr'] = 'pc'
+        if 'uc_param_str' not in params:
+            params['uc_param_str'] = ''
+        return self._request("GET", url, params=params, **kwargs)
+    
+    def check_instant_upload(
+        self,
+        file_path: str,
+        pdir_fid: str = "0",
+        progress_callback: Callable = None
+    ) -> Tuple[str, str, str]:
+        """
+        步骤1-2: 预上传并检查秒传
+        
+        Returns:
+            Tuple: (task_id, upload_id, obj_key, bucket, data) 或 ("instant", task_id, "秒传成功")
+        """
+        file_name = os.path.basename(file_path)
+        file_size = os.path.getsize(file_path)
+        
+        if progress_callback:
+            progress_callback(5, "计算文件哈希...")
+        
+        # 计算文件哈希
+        md5_hash, sha1_hash = calculate_file_hashes(file_path, progress_callback)
+        
+        if progress_callback:
+            progress_callback(30, "发送预上传请求...")
+        
+        # 预上传请求
+        pre_data = {
+            "ccp_hash_update": True,
+            "parallel_upload": True,
+            "pdir_fid": pdir_fid,
+            "dir_name": "",
+            "file_name": file_name,
+            "format_type": "text/plain",
+            "l_created_at": int(os.path.getctime(file_path) * 1000),
+            "l_updated_at": int(os.path.getmtime(file_path) * 1000),
+            "size": file_size
+        }
+        
+        pre_result = self._post("/file/upload/pre", pre_data)
+        
+        if pre_result.get("code") != 0:
+            raise Exception(f"预上传失败: {pre_result.get('message', 'Unknown error')}")
+        
+        data = pre_result.get("data", {})
+        task_id = data.get("task_id")
+        upload_id = data.get("upload_id")
+        obj_key = data.get("obj_key")
+        bucket = data.get("bucket", "ul-sz")
+        
+        if progress_callback:
+            progress_callback(40, "检查秒传...")
+        
+        # 秒传检查
+        hash_data = {
+            "task_id": task_id,
+            "md5": md5_hash,
+            "sha1": sha1_hash
+        }
+        
+        hash_result = self._post("/file/update/hash", hash_data)
+        
+        # 检查是否秒传成功
+        hash_data_result = hash_result.get("data", {})
+        if hash_data_result.get("finish"):
+            if progress_callback:
+                progress_callback(100, "秒传成功！文件已存在")
+            return "instant", task_id, "秒传成功"
+        
+        if progress_callback:
+            progress_callback(45, f"需要上传 {os.path.getsize(file_path) / 1024 / 1024:.1f} MB")
+        
+        # 返回 auth_info 用于后续签名
+        return task_id, upload_id, obj_key, bucket, data
+    
+    def get_oss_upload_url(
+        self,
+        task_id: str,
+        obj_key: str,
+        part_number: int,
+        auth_info: str,
+        bucket: str,
+        upload_id: str,
+        content_md5: str = "",
+        mime_type: str = "application/octet-stream"
+    ) -> Tuple[str, str]:
+        """
+        获取OSS分片上传URL和签名
+        
+        Returns:
+            Tuple[str, str]: (upload_url, auth_key)
+        """
+        from datetime import datetime, timezone
+        
+        # 生成OSS日期
+        oss_date = datetime.now(timezone.utc).strftime('%a, %d %b %Y %H:%M:%S GMT')
+        
+        # 构造auth_meta（基于QuarkPan项目分析）
+        auth_meta = f"""PUT
+
+{mime_type}
+{oss_date}
+x-oss-date:{oss_date}
+x-oss-user-agent:aliyun-sdk-js/1.0.0 Chrome Mobile 139.0.0.0 on Google Nexus 5 (Android 6.0)
+/{bucket}/{obj_key}?partNumber={part_number}&uploadId={upload_id}"""
+        
+        # 获取OSS上传授权（关键：需要同时传auth_info和auth_meta）
+        auth_data = {
+            "task_id": task_id,
+            "auth_info": auth_info,  # 从预上传返回的原始值
+            "auth_meta": auth_meta    # 构造的签名字符串
+        }
+        
+        auth_result = self._post("/file/upload/auth", auth_data)
+        
+        if auth_result.get("code") != 0:
+            raise Exception(f"获取OSS签名失败: {auth_result.get('message')}")
+        
+        auth_data_result = auth_result.get("data", {})
+        upload_url = auth_data_result.get("upload_url", "")
+        auth_key = auth_data_result.get("auth_key", "")
+        
+        return upload_url, auth_key
+    
+    def upload_part(
+        self,
+        file_path: str,
+        task_id: str,
+        obj_key: str,
+        bucket: str,
+        upload_id: str,
+        part_number: int,
+        auth_info: str,
+        progress_callback: Callable = None
+    ) -> str:
+        """
+        上传单个分片
+        
+        Returns:
+            str: ETag
+        """
+        file_size = os.path.getsize(file_path)
+        part_size = 4 * 1024 * 1024  # 4MB
+        start = (part_number - 1) * part_size
+        end = min(start + part_size, file_size)
+        
+        # 读取分片数据
+        with open(file_path, 'rb') as f:
+            f.seek(start)
+            part_data = f.read(end - start)
+        
+        # 计算分片MD5
+        part_md5 = base64.b64encode(hashlib.md5(part_data).digest()).decode()
+        
+        # 获取OSS上传URL和签名（使用预上传返回的auth_info）
+        upload_url, auth_key = self.get_oss_upload_url(
+            task_id, obj_key, part_number, auth_info, bucket, upload_id, part_md5, "application/octet-stream"
+        )
+        
+        # 如果服务器没有返回upload_url，使用默认URL（正确的pds.quark.cn格式）
+        if not upload_url:
+            upload_url = f"https://{bucket}.pds.quark.cn/{obj_key}?partNumber={part_number}&uploadId={upload_id}"
+        
+        # 构造请求头（关键：authorization是小写）
+        headers = {
+            "Content-Type": "application/octet-stream",
+            "x-oss-date": datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT"),
+            "x-oss-user-agent": "aliyun-sdk-js/1.0.0 Chrome Mobile 139.0.0.0 on Google Nexus 5 (Android 6.0)",
+            "authorization": auth_key,  # 小写authorization！
+        }
+        
+        # 上传分片
+        response = self.session.put(upload_url, data=part_data, headers=headers)
+        
+        if response.status_code not in (200, 201):
+            raise Exception(f"分片上传失败: HTTP {response.status_code}, {response.text}")
+        
+        # 提取ETag
+        etag = response.headers.get("ETag", f'"{part_md5}"')
+        
+        if progress_callback:
+            progress_callback(
+                40 + int(50 * part_number / ((file_size + 4*1024*1024-1) // (4*1024*1024))),
+                f"已上传分片 {part_number}"
+            )
+        
+        return etag
+    
+    def complete_upload(self, task_id: str, obj_key: str) -> bool:
+        """完成上传（通知夸克服务器）"""
+        finish_data = {
+            "task_id": task_id,
+            "obj_key": obj_key
+        }
+        
+        finish_result = self._post("/file/upload/finish", finish_data)
+        
+        if finish_result.get("code") != 0:
+            raise Exception(f"完成上传失败: {finish_result.get('message')}")
+        
+        return finish_result.get("data", {}).get("finish", False)
+    
+    def _get_complete_upload_auth(
+        self,
+        task_id: str,
+        obj_key: str,
+        bucket: str,
+        upload_id: str,
+        auth_info: str,
+        xml_data: str,
+        callback_info: dict = None,
+        mime_type: str = "application/octet-stream"
+    ) -> Tuple[str, dict]:
+        """
+        获取POST完成合并的授权
+        
+        Returns:
+            Tuple[str, dict]: (upload_url, headers)
+        """
+        import time
+        import json
+        from datetime import datetime, timezone
+        
+        # 添加短暂延迟，确保时间戳接近
+        time.sleep(0.1)
+        
+        oss_date = datetime.now(timezone.utc).strftime('%a, %d %b %Y %H:%M:%S GMT')
+        
+        # 计算XML数据的MD5
+        xml_md5 = base64.b64encode(hashlib.md5(xml_data.encode('utf-8')).digest()).decode('utf-8')
+        
+        # 构建POST请求的auth_meta（关键：包含x-oss-callback）
+        if callback_info:
+            callback_b64 = base64.b64encode(json.dumps(
+                callback_info, separators=(',', ':')).encode('utf-8')).decode('utf-8')
+            auth_meta = f"""POST
+{xml_md5}
+application/xml
+{oss_date}
+x-oss-callback:{callback_b64}
+x-oss-date:{oss_date}
+x-oss-user-agent:aliyun-sdk-js/1.0.0 Chrome 139.0.0.0 on OS X 10.15.7 64-bit
+/{bucket}/{obj_key}?uploadId={upload_id}"""
+        else:
+            auth_meta = f"""POST
+{xml_md5}
+application/xml
+{oss_date}
+x-oss-date:{oss_date}
+x-oss-user-agent:aliyun-sdk-js/1.0.0 Chrome 139.0.0.0 on OS X 10.15.7 64-bit
+/{bucket}/{obj_key}?uploadId={upload_id}"""
+        
+        # 先发送OPTIONS请求（CORS预检）
+        options_headers = {
+            'accept': '*/*',
+            'accept-language': 'zh-CN,zh;q=0.9',
+            'access-control-request-headers': 'content-type',
+            'access-control-request-method': 'POST',
+            'cache-control': 'no-cache',
+            'origin': 'https://pan.quark.cn',
+            'pragma': 'no-cache',
+            'referer': 'https://pan.quark.cn/',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-site',
+            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
+        }
+        
+        options_url = "https://drive-pc.quark.cn/1/clouddrive/file/upload/auth?pr=ucpro&fr=pc&uc_param_str="
+        self.session.options(options_url, headers=options_headers)
+        
+        # 获取授权
+        auth_data = {
+            "task_id": task_id,
+            "auth_info": auth_info,
+            "auth_meta": auth_meta
+        }
+        
+        auth_result = self._post("/file/upload/auth", auth_data)
+        
+        if auth_result.get("code") != 0:
+            raise Exception(f"获取POST合并授权失败: {auth_result.get('message')}")
+        
+        auth_data_result = auth_result.get("data", {})
+        upload_url = auth_data_result.get("upload_url", "")
+        auth_key = auth_data_result.get("auth_key", "")
+        
+        # 构造请求头（关键：包含x-oss-callback）
+        headers = {
+            'Content-Type': 'application/xml',
+            'x-oss-date': oss_date,
+            'x-oss-user-agent': 'aliyun-sdk-js/1.0.0 Chrome 139.0.0.0 on OS X 10.15.7 64-bit',
+            'authorization': auth_key,
+        }
+        
+        if callback_info:
+            headers['x-oss-callback'] = base64.b64encode(json.dumps(
+                callback_info, separators=(',', ':')).encode('utf-8')).decode('utf-8')
+        
+        return upload_url, headers
+    
+    def _complete_multipart_upload(
+        self,
+        task_id: str,
+        obj_key: str,
+        bucket: str,
+        upload_id: str,
+        auth_info: str,
+        etags: list,
+        callback_info: dict = None
+    ) -> bool:
+        """
+        POST完成分片合并
+        
+        Returns:
+            bool: 是否成功
+        """
+        import json
+        
+        # 构建XML数据
+        xml_parts = []
+        for item in etags:
+            part_number = item.get("PartNumber")
+            etag = item.get("ETag", "").strip('"')
+            xml_parts.append(f'<Part>\n<PartNumber>{part_number}</PartNumber>\n<ETag>"{etag}"</ETag>\n</Part>')
+        
+        xml_data = f'<?xml version="1.0" encoding="UTF-8"?>\n<CompleteMultipartUpload>\n' + '\n'.join(xml_parts) + '\n</CompleteMultipartUpload>'
+        
+        # 获取POST授权
+        upload_url, headers = self._get_complete_upload_auth(
+            task_id=task_id,
+            obj_key=obj_key,
+            bucket=bucket,
+            upload_id=upload_id,
+            auth_info=auth_info,
+            xml_data=xml_data
+        )
+        
+        # 如果服务器没有返回upload_url，使用默认URL
+        if not upload_url:
+            upload_url = f"https://{bucket}.pds.quark.cn/{obj_key}?uploadId={upload_id}"
+        
+        # 发送POST请求
+        response = self.session.post(upload_url, data=xml_data.encode('utf-8'), headers=headers)
+        
+        # 200或203都表示成功（203表示callback失败但文件已上传）
+        if response.status_code not in (200, 203):
+            raise Exception(f"POST完成合并失败: HTTP {response.status_code}, {response.text}")
+        
+        return True
+    
+    def upload_file(
+        self,
+        file_path: str,
+        pdir_fid: str = "0",
+        progress_callback: Callable = None
+    ) -> dict:
+        """
+        完整的文件上传流程
+        
+        Returns:
+            dict: 上传结果
+        """
+        if progress_callback:
+            progress_callback(0, "开始上传...")
+        
+        # 步骤1-2: 预上传并检查秒传
+        result = self.check_instant_upload(file_path, pdir_fid, progress_callback)
+        
+        # 如果秒传成功
+        if result[0] == "instant":
+            return {
+                "status": "success",
+                "method": "instant_upload",
+                "message": "文件已秒传",
+                "task_id": result[1]
+            }
+        
+        task_id, upload_id, obj_key, bucket, pre_data = result
+        
+        # 获取 auth_info（用于OSS签名）
+        auth_info = pre_data.get("auth_info", "")
+        
+        # 获取分片大小
+        part_size = pre_data.get("metadata", {}).get("part_size", 4 * 1024 * 1024)
+        file_size = os.path.getsize(file_path)
+        part_count = (file_size + part_size - 1) // part_size
+        
+        if progress_callback:
+            progress_callback(50, f"开始分片上传，共 {part_count} 个分片...")
+        
+        # 步骤3-4: 分片上传
+        etags = []
+        for part_number in range(1, part_count + 1):
+            etag = self.upload_part(
+                file_path, task_id, obj_key, bucket, upload_id,
+                part_number, auth_info, progress_callback
+            )
+            etags.append({"PartNumber": part_number, "ETag": etag})
+        
+        if progress_callback:
+            progress_callback(85, "POST完成合并...")
+        
+        # 步骤4: POST完成合并
+        success = self._complete_multipart_upload(
+            task_id, obj_key, bucket, upload_id, auth_info, etags, pre_data.get("callback", {})
+        )
+        
+        if progress_callback:
+            progress_callback(95, "完成上传...")
+        
+        # 步骤5: 完成上传
+        success = self.complete_upload(task_id, obj_key)
+        
+        if progress_callback:
+            progress_callback(100, "上传完成！")
+        
+        return {
+            "status": "success" if success else "failed",
+            "method": "multipart_upload",
+            "task_id": task_id,
+            "obj_key": obj_key,
+            "file_name": os.path.basename(file_path),
+            "file_size": file_size,
+            "part_count": part_count
+        }
+
+
+def upload_to_quark(
+    file_path: str,
+    cookie: str,
+    pdir_fid: str = "0",
+    progress_callback: Callable = None
+) -> dict:
+    """便捷函数：上传文件到夸克网盘"""
+    uploader = QuarkUploader(cookie)
+    return uploader.upload_file(file_path, pdir_fid, progress_callback)

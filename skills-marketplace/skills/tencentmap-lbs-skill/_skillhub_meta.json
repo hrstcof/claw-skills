@@ -1,8 +1,8 @@
 {
   "name": "tencentmap-lbs-skill",
   "slug": "tencentmap-lbs-skill",
-  "version": "1.0.0",
-  "installedAt": 1778305113710,
+  "version": "1.0.1",
+  "installedAt": 1779350717334,
   "source": "marketplace",
   "iconSource": "tencentmap-lbs-skill",
   "preinstalledTemplate": true

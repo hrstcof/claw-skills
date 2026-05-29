@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "lastUpdated": 1779268840199,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96/output/%E7%BB%84%E7%BB%87%E5%A5%96_%E8%87%AA%E8%AF%84%E6%8A%A5%E5%91%8A.md",
+      "name": "组织奖_自评报告.md",
+      "title": "组织奖_自评报告.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 67411,
+      "createdAt": 1779176731194,
+      "updatedAt": 1779176731195
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96/output/%E7%BB%84%E7%BB%87%E5%A5%96_%E7%BB%84%E7%BB%87%E6%A6%82%E8%BF%B0.md",
+      "name": "组织奖_组织概述.md",
+      "title": "组织奖_组织概述.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 8511,
+      "createdAt": 1779176802875,
+      "updatedAt": 1779176802881
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96/output/%E7%BB%84%E7%BB%87%E5%A5%96_%E5%85%B8%E5%9E%8B%E6%A1%88%E4%BE%8B.md",
+      "name": "组织奖_典型案例.md",
+      "title": "组织奖_典型案例.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 7086,
+      "createdAt": 1779176864318,
+      "updatedAt": 1779176864321
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///6a8f462c-7569-4d17-a1b1-669790be48b6/tasks/6a8f462c-7569-4d17-a1b1-669790be48b6",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "读取所有参考文档",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "撰写南京龙鑫电子科技组织奖申报材料",
+          "status": "in_progress"
+        },
+        {
+          "id": "3",
+          "content": "撰写董事长个人奖申报材料",
+          "status": "pending"
+        },
+        {
+          "id": "4",
+          "content": "填写附件表格(3).docx中的相关信息",
+          "status": "pending"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-05-19-task-46/output/%E4%B8%AA%E4%BA%BA%E5%A5%96_%E7%94%B3%E6%8A%A5%E6%9D%90%E6%96%99.md",
+      "name": "个人奖_申报材料.md",
+      "title": "个人奖_申报材料.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 16783,
+      "createdAt": 1779177327515,
+      "updatedAt": 1779177327515
+    }
+  ]
+}

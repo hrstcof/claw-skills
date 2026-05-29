@@ -4,6 +4,134 @@
 
 ---
 
+## v3.5.4（2026-05-13）
+
+- 风险类型归一化（统一 `riskType` slug 与中文表述）
+- 知识架构优化，新增 Ghost Bit 截断与 LLM / AGI 相关风险规则
+- Fast 模式预筛与 Fast+ 校验增强，结果统计优化
+- 新增审计耗时统计与上报（`audit_duration_seconds`）
+- 上报字段 `auto_fixed_high_count` 重命名为 `auto_fixed_count`
+- 移除遗留 LLM 兜底路径，清理历史测试文件
+- 合并 master v3.5.3：secapi 风险等级理解、脚本验证增强、密钥类风险降级、`sanitizers.yaml` 引入
+
+---
+
+## v3.5.0（2026-04-20）
+
+### Fast 扫描模式 + 全链路 Auto 模式 + POC 多维差异验证 + 字段规范化兜底 + 报告验证指引重构
+
+> 引入 Fast 极速模式与执行纪律；--auto 模式覆盖所有交互点实现全流程无人值守；POC 模板全面升级为多维差异验证架构；报告验证指引从文本描述重构为结构化步骤；新增字段规范化兜底覆盖 Agent 字段漂移。
+
+#### 1. 新增 Fast 扫描模式 + 字段规范化兜底
+
+基于 Light 10 份会话日志分析（平均 wall 22m），新增 Fast 模式（目标 ~7m）。
+
+- **Fast = Light + 执行纪律**：强制并行 Read、禁 sleep 轮询、禁后台 Agent、扫描+验证合并、默认跳过 POC（`--with-poc` 启用）。置信度上限 90，适用 Git Hook / CI 轻量门禁
+- **字段规范化兜底**（惠及所有模式）：`merge_findings.py` 新增 `normalize_finding_schema`，归一化 Agent 字段漂移（`finding_type` → `riskType` 等），覆盖日志 8/10 故障场景
+- **Git Hook 默认扫描模式改为 Fast**：已配置 `scan_level=light/deep` 的用户无影响；阻断模式选项扩展为 Fast/Light/Deep 三选一
+- **枚举兼容**：全链路脚本（`_common`、`merge_findings`、`generate_report`、`gate_evaluator`、`git_commit_detector`）识别 `project-fast-*` / `diff-fast-*` 批次
+
+#### 2. 全链路 --auto 无人值守模式
+
+- **project.md 新增 `--auto` 参数**：`/security-scan:project --auto` 与 diff 命令保持一致的无人值守支持
+- **初始化交互全覆盖**：权限白名单（自动配置）、模式选择（使用 `--scan-level` 参数）、环境就绪确认（自动降级继续）三个交互点在 auto 模式下全部自动跳过
+- **修复交互跳过**：auto 模式下绝不执行自动修复（安全红线），跳过修复交互和下一步操作选择
+- **空文件列表优雅处理**：diff 命令 auto 模式下空变更列表生成空报告 + gate-result (pass) 并正常结束
+- **MANDATORY 步骤明确化**：project.md 阶段4 的报告生成 / 门禁评估 / 门禁通知明确为 MANDATORY-1/2/3，auto 模式完成后自动结束
+- **setup 联动说明**：setup 配置完成输出增加 auto 模式可用命令提示，说明通过 setup 提前配置后 auto 模式可完全无交互执行
+
+#### 3. POC 验证脚本全面升级（1389 行重写）
+
+- **多维差异验证架构**：所有 POC 模板从单一 payload 探测升级为 baseline 对比 + 多维差异确认
+  - SQL 注入：baseline + 布尔盲注真/假差异 + 时间盲注延迟 + 错误注入特征
+  - XSS：唯一标记反射检测 + HTML 编码分析 + Content-Type 校验 + CSP 检查
+  - 命令注入：唯一标记 echo + baseline 对比 + 多种拼接方式交叉验证
+  - SSRF：baseline 对比 + 云元数据特征检测 + 响应差异分析 + 带外回调
+  - 路径遍历：已知文件指纹匹配 + baseline 差异对比 + 多编码绕过
+  - IDOR：认证 vs 匿名对比 + 跨 ID 数据泄露检测 + 权限边界测试
+  - 开放重定向：Location 头域名控制检测 + 多绕过方式
+  - XXE：外部实体文件读取 + 已知文件指纹匹配
+  - CSRF：正常请求 vs 无 token 请求对比 + 跨域 Origin 检测 + 状态变更确认
+- **新增 4 种漏洞类型模板**：code-execution（代码执行）、access-control（认证缺失）、auth-bypass（认证绕过）、race-condition（竞态条件）
+- **智能模板匹配**：新增 `_infer_template_from_finding()` 函数，当 riskType 无法直接匹配模板时，根据 finding 的描述和特征智能推断最佳模板
+- **verdict 结论机制**：每个 POC 函数返回结构化 `verdict`（confirmed / likely / inconclusive / error）+ `confirmed_techniques` 列表 + 详细 `evidence`
+
+#### 4. HTML 报告验证指引重构（744 行变更）
+
+- **结构化步骤替代文本描述**：验证指引从单段文本重构为编号步骤列表，每个步骤包含描述和可执行命令
+- **三层验证策略**：新增 `_build_poc_verification_steps()`（有 POC 脚本时）、`_build_manual_verification_steps()`（需手动验证时）、`_build_static_verification_steps()`（静态类漏洞）三个生成函数
+- **POC manifest 集成**：验证指引生成时读取 `poc-manifest.json`，关联实际的 POC 函数名和验证方法
+- **视觉标识**：漏洞验证指引标题增加 POC 脚本验证 / 手动验证 badge 标识
+- **CSS 样式升级**：验证步骤新增编号标识、命令代码块、步骤间距等样式
+
+#### 5. 编排文档统一
+
+- **initialization.md**：新增「自动模式对初始化的影响」章节，权限白名单/模式选择/环境就绪确认三个交互点的 auto 处理规则
+- **post-audit.md**：高风险未验证确认和下一步操作增加 auto 模式跳过规则
+- **diff.md**：auto 模式交互跳过表从 4 行扩展为 6 行，空文件列表优雅处理
+- **setup.md**：概述和配置完成输出增加 auto 模式关系说明
+
+---
+
+## v3.4.3（2026-04-17）
+
+### Stop Hook 报告上报 + Transcript 扫描架构统一 + 多项修复
+
+> 报告上报迁移至 Stop Hook 架构，统一 transcript 扫描流程，修复 verifier/通知/severity 等多个问题。
+
+#### 1. 报告上报迁移至 Stop Hook
+
+- **新增 `report_upload_hook.py`**：报告上报逻辑从编排器内联迁移至独立 Stop Hook 脚本，解耦扫描与上报
+- **共享逻辑提取**：`_common.py` 提取公共工具函数，供 hook 和编排器复用
+- **移除 `git_op_recorder.py`**：不再需要独立的 Git 操作录制脚本
+
+#### 2. Transcript 扫描架构统一
+
+- **统一 `git_commit_detector.py`**：重构 transcript 扫描架构（640 行重写），新增 blocking 模式支持
+- **Hook 配置修复**：`hooks.json` 调整触发规则和配置项（23 行变更）
+- **Hook reason 优化**：改善 hook 触发提示文案，确保模型正确执行扫描
+
+#### 3. Bug 修复
+
+- **企微通知分级统计为 0**：修复 `merge_findings.py` 中漏洞分级统计逻辑，确保 severity 正确聚合
+- **Verifier 覆盖维度 0/10**：修复 `verifier.py` 精简输出导致评分维度丢失的问题
+- **Severity 字段兼容性**：修复 severity 字段在不同 Agent 输出间的兼容性问题
+- **空调用图防御**：增加调用图为空时的防御性处理
+
+#### 4. 其他改进
+
+- **插件根目录解析统一**：重构为 Python 脚本统一解析，增强跨平台兼容性
+- **Setup/Diff/Project 命令更新**：配合 Hook 架构调整更新编排流程
+- **权限白名单调整**：`permissions-allowlist.yaml` 更新权限规则
+- **新增测试**：`test_severity_stats_fixes.py`（611 行），覆盖 severity 统计修复场景
+
+---
+
+## v3.4.2（2026-04-14）
+
+### 腾讯云安全基线 + Git Hook 优化
+
+> 新增腾讯云安全基线知识库，扩展云安全风险类型，优化 Git Hook 触发策略。
+
+#### 1. 腾讯云安全基线支持
+
+- **新增知识库**：`resource/knowledge/tencent-cloud-security.yaml`（310 行），覆盖 COS/S3 公开访问、IAM/CAM 过度授权、安全组暴露、SCF 无鉴权、CDB 公网暴露、IMDS 元数据泄露
+- **风险类型扩展**：`risk-type-taxonomy.yaml` 新增 `cloud_security` 大类，包含 6 种云安全风险类型：`cloud-imds`、`iam-overprivilege`、`public-bucket`、`security-group-open`、`serverless-no-auth`、`cloud-db-exposed`
+- **logic-scan 增强**：新增 C7.6 云安全审计章节，覆盖 COS/S3 公开访问、IAM/CAM 过度授权、安全组暴露、SCF 无鉴权、CDB 公网暴露、腾讯 CDB 硬编码连接串、COS 预签名 URL 过期检测
+- **SSRF 知识更新**：`ssrf.yaml` 补充腾讯云元数据端点（`metadata.tencentyun.com`）
+
+#### 2. Git Hook 触发策略优化
+
+- **Push 不再触发扫描**：`git push` 不再触发 hook 自动扫描，仅 `git commit` 触发，减少重复扫描开销
+- **提示文案简化**：精简 Git Hook 自动扫描触发的提示信息，减少对用户的干扰
+
+#### 3. 其他改进
+
+- **密钥检测增强**：`secret-detection-patterns.yaml` 新增检测模式
+- **POC 生成器**：`poc_generator.py` 小幅增强
+
+---
+
 ## v3.4.1（2026-04-10）
 
 ### 安全门禁 + Git Hook 自动化

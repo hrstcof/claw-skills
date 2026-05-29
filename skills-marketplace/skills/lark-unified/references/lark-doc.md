@@ -35,6 +35,15 @@ Wiki links may point to different document types (docx, doc, sheet, bitable, sli
 | file | `drive.*` |
 | mindnote | `drive.*` |
 
+## Reading user-provided documents
+
+When the user gives a document URL and asks to read/summarize it:
+
+1. Prefer `--as user` because the user likely has access even when the bot is not a collaborator.
+2. Before reading, run `lark-cli auth status`; if user OAuth is missing, complete `lark-cli auth login --domain all --recommend` first.
+3. If `--as user` returns `need_user_authorization`, stop and complete user OAuth. Do not retry the same API with unrelated flags.
+4. If `--as bot` returns `forBidden`/`forbidden`, stop bot retries and explain that the bot/app is not a document collaborator. Ask the user to use user OAuth or add the bot/app to the document permissions.
+
 ## Common Shortcuts
 
 | Shortcut | Description |

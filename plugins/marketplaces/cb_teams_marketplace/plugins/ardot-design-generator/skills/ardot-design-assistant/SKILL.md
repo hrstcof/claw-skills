@@ -6,185 +6,125 @@ allowed-tools:
 
 # Ardot Design Assistant
 
-This skill provides the standard workflow for completing design tasks using the ardot MCP server. All design work must be executed through ardot MCP tools for direct canvas manipulation of .ardot files.
+Standard workflow for completing design tasks on `.ardot` files via the ardot MCP server. All canvas manipulation MUST go through ardot MCP tools.
 
-**Reference files** (load as needed):
-- `references/design-rules.md` — Flexbox layout, text nodes, components, tables, images, effects, property reference, troubleshooting
-- `references/ardot-workflow.md` — Ardot workflow: generate design, Update design, analyze design etc.
-- `references/slides-workflow.md` — **Slides creation workflow**: 5-phase process (Preparation → Planning → Canvas Setup → Slide Generation → Final Review) plus mandatory design rules (typography ≥22px, rich gradient backgrounds, decorative elements, SVG data charts)
-- `references/extract-style-guide-from-web.md` — Website-to-design-guide extraction workflow: analyzing websites, creating color palettes, typography systems, component libraries, spacing tokens, and design principles
-- `references/design-to-code-workflow.md` — Design-to-frontend-code conversion workflow: analyzing .ardot designs, exporting image/SVG assets, generating HTML/CSS/JS with pixel-perfect fidelity, slide transitions, responsive scaling
-- `references/style_guide.md` — Visual style guide: typography, color, layout, surface treatment, design variance levels, forbidden AI patterns, creative inspiration arsenal, bento grid paradigm
+## Reference Files
 
-## Trigger Detection
+Load on demand based on task type:
 
-Activate this skill when the user request matches ANY of the following patterns:
+| File | When to load |
+|------|--------------|
+| `../../rules/design-rules.md` | **Single source of truth** — editing principles, coordinates, flexbox, text, components, colors, variables, tables, images, effects, SVG, property schema, troubleshooting, post-generation validation |
+| `../../rules/style-guide.md` | Visual style guide — typography, color, layout, surface treatment, variance levels, forbidden AI patterns, bento grid |
+| `../../rules/style-guide-tags.md` | Static list of valid tags for `fetch_style_guide(tags)` — read this instead of calling `fetch_style_guide_tags` |
+| `references/ardot-workflow.md` | End-to-end workflow examples (create, modify, global style update, tokens, form) and detailed operation syntax |
+| `references/slides-workflow.md` | Slides / deck creation — 5-phase process (use when current model is **NOT** opus4.7) |
+| `references/slides-agent-teams-workflow.md` | Slides / deck creation — Agent teams workflow (use when current model **IS** opus4.7; first ask the user whether to enable agent teams, clarifying that it takes more time and consumes more tokens — if yes, use this workflow; if no, fall back to `references/slides-workflow.md`) |
+| `references/extract-style-guide-from-web.md` | Website → design guide extraction |
+| `references/design-to-code-workflow.md` | Design → HTML/CSS/JS conversion, generate Application, to code, slide transitions, responsive scaling |
+| `references/guidelines-landing-page.md` | Landing / marketing page |
+| `references/guidelines-web-app.md` | Web app (default for generic design tasks) |
+| `references/guidelines-mobile-app.md` | Mobile / app screen |
+| `references/guidelines-slides.md` | Slide deck design rules (L01–L20, typography, visuals) |
+| `references/guidelines-table.md` | Tables / dashboards with tables |
+| `references/guidelines-code.md` | Design-to-code implementation |
+| `references/guidelines-tailwind.md` | Tailwind v4 implementation (alongside `guidelines-code.md`) |
 
-- **Page generation**: "generate/create/make/build ... page" — landing page, login page, settings page, dashboard, homepage, product page, profile page, checkout page, about page, etc.
-- **Screen design**: "design/create ... screen" — mobile screen, app screen, onboarding screen, splash screen, etc.
-- **Layout creation**: "create/make/build ... layout" — dashboard layout, grid layout, sidebar layout, responsive layout, etc.
-- **Component design**: "design/create/add ... component" — card, button, navigation bar, header, footer, modal, form, table, sidebar, hero section, banner, etc.
-- **Design modification**: "modify/update/change/edit/fix/adjust the design" — change colors, update typography, fix alignment, adjust spacing, resize elements, reorder sections, etc.
-- **Design system work**: "create/update a design system", "define design tokens", "set up variables/themes"
-- **Presentation design**: "create/design slides", "make a presentation", "design a deck"
-- **Wireframing**: "create a wireframe", "sketch a layout", "prototype a screen"
-- **Style changes**: "change the style", "update the look", "restyle", "apply a new theme"
-- **Multi-screen/multi-page designs**: "design a complete app", "create all screens", "build an entire website", "设计整个应用", "创建所有页面"
-- **Style guide / Design system extraction**: "generate style guide from website", "extract design style", "create design system from URL", "convert website to design guide", "analyze website design", "生成设计指南", "提取设计风格", "网站风格转设计稿", "将网站设计转为设计指南", "分析网站设计风格"
-- **Design-to-code conversion**: "convert design to code", "design to HTML", "export as webpage", "generate frontend code", "pixel-perfect code", "implement slide transitions", "设计稿转代码", "转为前端代码", "生成HTML", "导出为网页", "一比一还原", "复刻设计稿", "出码", "切图", "幻灯片转网页", "PPT翻页效果"
-- **Chinese equivalents**: "生成...页面", "设计...页面", "创建...界面", "修改设计稿", "调整布局", "修改样式", "生成...设计", "做一个...页面", "画一个...页面", "改一下设计", "设计一个...组件"
+## Preparation: (IMPORTANT: Ensure a Design File Is Open)
+
+Before any canvas operation, make sure an Ardot design file is loaded in the editor. See **Standard Workflow → Step 0: Ensure a Design File Is Open** below for the tools (`create_design` / `open_design` / `fetch_file_info`) and decision logic.
 
 ## Standard Workflow
 
-### Step 1: Get Editor State
+### Step 0: Ensure a Design File Is Open
 
-Call `fetch_editor_state` to understand the current canvas, active file, user selection, and available components.
+Before any canvas operation, make sure an Ardot design file is loaded in the editor:
+
+- **`create_design`** — Create a new blank Ardot design file and open it in the editor. Optionally accepts a `fileName`. If the user wants to start from scratch or no existing file is mentioned, call this first.
+- **`open_design`** — Open an existing Ardot design file by URL or file ID. Accepts a `fileUrl` parameter (e.g. `https://ardot.tencent.com/file/667788990055443` or bare ID `667788990055443`). If the user provides a file link or ID, call this to load it.
+- **`fetch_file_info`** — Fetch the current loaded file ID, after `create_design` or `open_design` has been called to get the file ID.
+
+**Decision logic**:
+1. If the user explicitly provides a file URL or ID → call `open_design`.
+2. If the user asks to create a new design / start fresh → call `create_design`.(optionally with the given 'fileName').
+3. If the editor already has a file loaded (determined in Step 1) → skip this step.
+4. If call `create_design` produces an empty canvas, **MAKE SURE SKIP** `fetch_editor_state` at any workflow, the default PageID is `0:1`, use it as the root container.
+
+> ⛔ **Hard gate — do NOT issue any other MCP call until the file is ready.**
+>
+> After calling `create_design` or `open_design`, the file loads asynchronously. You MUST wait for the context update / ready confirmation before issuing **any** other MCP call.
+>
+> **Never** bundle `create_design` / `open_design` in the same parallel batch as `fetch_editor_state`, `fetch_variables`, or any other read — those reads will hit an empty or not-yet-loaded editor and return stale/empty state.
+>
+> Correct order (two separate messages):
+> 1. Message 1: `create_design` or `open_design` → wait for ready signal.
+> 2. Message 2: subsequent reads (Step 1) — may be parallel, see below.
+>
+> Exception: if Step 0 is skipped (a file is already loaded from a previous turn), Step 1 can be the first message of the turn.
+
+### Step 1: Read Existing State (parallel, conditional)
+
+Read whatever state is relevant to the task. **Issue all independent reads in a single message as parallel tool calls** — do not serialize them.
+
+| Scenario | What to call | Notes |
+|---|---|---|
+| Freshly created file (`create_design` just ran) | **nothing** | Empty canvas — root is `0:1`, no variables yet. Skip Step 1, go straight to Step 2. |
+| Opened existing file / file already loaded | `fetch_editor_state({includeSchema: false})` + `fetch_variables` | Parallel in one message. |
+| Pure modification (file already loaded, target known) | The above **plus** any of `batch_read` / `capture_layout` / `capture_screenshot` as needed | All parallel in one message. |
+
+> **Do NOT call `fetch_style_guide_tags`.** The tag list is static — read `../../rules/style-guide-tags.md` instead.
 
 ### Step 2: Creative vs. Compositional
 
-**A) Creative tasks** (new screens, pages, dashboards, restyling):
-→ Proceed to Steps 3–4
+- **Creative** (new screen, page, dashboard, restyle) → proceed to Steps 3–4
+- **Compositional** ("add a button", "move this") → skip to Step 5 and load `design-rules.md`
 
-**B) Compositional tasks** ("add a button", "move this element"):
-→ Skip to Step 5, read `references/design-rules.md` for details
+### Step 3: Load Design Guidelines
 
-### Step 3: Build Design Guide (Interactive)
+Load **one or more** design-type guideline, first match wins:
 
-This step gathers the scenario and the desired design-system structure from the user via two questions, then generates a `DESIGN.md` file in the current workspace root to serve as the authoritative design guide for subsequent design work.
+| Priority | Trigger | File |
+|---|---|---|
+| 1 | slides, presentation, deck, 幻灯片, 演示文稿 | `references/guidelines-slides.md` |
+| 2 | mobile, app, iOS, Android, 移动端 | `references/guidelines-mobile-app.md` |
+| 3 | landing, marketing, SaaS, 落地页, 营销 | `references/guidelines-landing-page.md` |
+| 4 | table, dashboard with tables, 表格 | `references/guidelines-table.md` |
+| 5 | convert to code, to App, HTML, 转代码, 出码, 生成应用，转应用 | `references/guidelines-code.md` (+ `guidelines-tailwind.md` if Tailwind) |
+| 6 | (web app, default) | `references/guidelines-web-app.md` |
 
-#### Step 3.0: Check for Existing `DESIGN.md` (MUST run first)
+`guidelines-code.md` / `guidelines-tailwind.md` are implementation guidelines and can be loaded **alongside** a design-type guideline when code generation is involved.
 
-Before asking any questions, check whether a `DESIGN.md` already exists at the current workspace root.
+### Steps 4–6: Style + Space + Inspection (parallel)
 
-- If `DESIGN.md` **exists**: skip the entire Step 3 (do NOT ask the scenario/structure questions, do NOT call `fetch_style_guide_tags` / `fetch_style_guide`, do NOT overwrite the file, but still call `fetch_guidelines`). Briefly notify the user that the existing `DESIGN.md` will be used as the authoritative design guide, then proceed directly to **Step 4**. All subsequent design work (Steps 4–7) MUST follow the tokens, components, and rules defined in the existing `DESIGN.md`.
-- If `DESIGN.md` **does NOT exist**: continue with Step 3.1 below.
+Issue these as **a single parallel batch** in one message — they have no mutual dependency:
 
-#### Step 3.1: Ask for the target scenario (single-select)
+- **`fetch_style_guide(tags)`** — pick 5–10 fitting tags from `../../rules/style-guide-tags.md` (see the Selection Guidance section there).
+- **`locate_available_space({width, height})`** — required for new top-level screens; skip for pure modification tasks. Never overlap existing content.
+- **Inspection calls** (only if modifying existing design and not already covered in Step 1): `batch_read` (find by pattern/ID, `readDepth: 3` for component structure), `capture_layout` (detect problems), `capture_screenshot` (visual verify).
 
-Use `ask_followup_question` with one question `scenario` (single-select, `multiSelect: false`). The four options MUST map one-to-one to `fetch_guidelines` topics:
+Skip any sub-call that doesn't apply to the current task. The point of parallel batching is to collapse independent reads into one round-trip, not to force every tool to run.
 
-| Option label              | `fetch_guidelines` topic |
-|---------------------------|--------------------------|
-| Landing Page (落地页)     | `landing-page`           |
-| Web App (Web 应用)        | `web-app`                |
-| Mobile App (移动端应用)   | `mobile-app`             |
-| Slides (幻灯片/演示稿)    | `slides`                 |
+> If a follow-up read depends on this batch's result (e.g. `batch_read({readDepth: 3})` targeting a component discovered via an earlier `batch_read`), issue it as a separate message afterward. Most tasks don't need that.
 
-After the user answers, immediately call `fetch_guidelines` with the corresponding topic, get the result, and as reference for creating the below `DESIGN.md` file.
+### Step 7: Execute Design
 
-#### Step 3.2: Ask for design-system structure (multi-select)
+`batch_edit` with ≤ 25 ops per call. Build order: **structure → content → style → verify**. Ops: **I()** Insert, **U()** Update, **C()** Copy, **M()** Move, **D()** Delete, **G()** Image. For detailed syntax and examples, load `references/ardot-workflow.md`.
 
-Use `ask_followup_question` with one question `structure` (multi-select, `multiSelect: true`). Present the five options below; the user MUST pick at least one. Map each picked option to one `DESIGN.md` section exactly as listed:
+### Step 8: Validate
 
-| Option label              | `DESIGN.md` section heading |
-|---------------------------|-----------------------------|
-| 颜色系统 (Color System)   | `## 颜色系统`               |
-| 字体设计和层级 (Typography & Hierarchy) | `## 字体设计和层级` |
-| 基础组件 (Base Components) | `## 基础组件`              |
-| 间距圆角 (Spacing & Radius) | `## 间距圆角`             |
-| 布局系统 (Layout System)     | `## 布局系统`                 |
-| 图标库 (Icon Library)     | `## 图标库`                 |
+Follow the **Post-Generation Validation Pattern** in `design-rules.md`. Use **tiered validation** — pick the lightest check that matches what the batch changed (T1 structural → `capture_layout` only; T2 content → skip; T3 visual → `capture_screenshot` only; T4 section-complete → both once; T5 final page → one screenshot). **Do not run full dual-verification after every batch_edit.** Enforce the convergence threshold: **max 2 fix iterations per section**, ignore ≤4px spacing noise, no subjective re-polishing once the section matches spec.
 
-after question, immediately call `fetch_style_guide_tags` and selected tags, then call `fetch_style_guide` with the selected tags to get the style guide as reference for creating the below `DESIGN.md` file.
+## Specialized Workflows
 
-#### Step 3.3: Generate `DESIGN.md`
+When the task matches one of the following, load the linked reference and follow it strictly (do not improvise the procedure from SKILL.md):
 
-Write a single file at the workspace root named `DESIGN.md`. Use `write_to_file` (overwrite if it exists). The file MUST contain:
-
-1. A top-level `# <Scenario> Design Guide` heading (use the selected scenario label).
-2. A short `## 场景` section recording the chosen scenario and the mapped `fetch_guidelines` topic.
-3. One `##` section per selected structure option, in the order listed in the table above. Each section must include:
-   - A brief description of the section's purpose (2–4 sentences).
-   - A `### 规范` subsection with concrete design tokens / specs derived from the `fetch_guidelines` result and any extracted style inspiration. Examples:
-     - 颜色系统: primary / accent / neutral / text / background / status tokens with hex + usage notes
-     - 字体设计和层级: font families (EN/CJK), type scale (Display/H1/H2/H3/Body/Caption) with size / weight / line-height / usage
-     - 基础组件: button (primary/outline/ghost), input, card, navbar — each with structure + key style props
-     - 间距圆角: spacing scale (4/8/16/24/32/48/64), corner-radius scale (none/sm/md/lg/pill)
-     - 图标库: icon style (line/solid/duotone), grid size, stroke width, recommended set
-   - A `### 示例` subsection with a minimal code/JSON snippet showing how to apply the tokens in ardot `batch_edit` form when relevant.
-4. Sections NOT selected by the user MUST be omitted entirely — do not emit empty placeholders.
-
-After writing `DESIGN.md`, briefly confirm to the user which sections were generated and continue with the remaining steps using `DESIGN.md` as the source of truth for all subsequent design decisions.
-
-### Step 4: Inspect Existing Design
-
-- `fetch_variables` — read design tokens
-- `batch_read` — find nodes by pattern/ID; inspect component structure (`readDepth: 3`)
-- `capture_layout` — check layout and detect problems
-- `capture_screenshot` — visually verify current state
-
-### Step 5: Find Canvas Space
-
-For new top-level screens, call `locate_available_space`. Never overlap existing content.
-
-### Step 6: Execute Design
-
-Always reference `DESIGN.md` for guidance.
-Use `batch_edit` with ≤ 25 operations per call. Build order: **structure → content → style → verify**.
-Operations: **I()** Insert, **U()** Update, **C()** Copy, **M()** Move, **D()** Delete, **G()** Image.
-
-For detailed design details, load `references/design-rules.md`.
-
-### Step 7: Validate
-
-Call `capture_screenshot`and`capture_layout` after each batch. Check layout, text visibility, colors, spacing. Fix issues and re-validate.
-
-## Slides / Presentation Creation Workflow
-
-When the user asks to create slides, a presentation, or a deck, **load `references/slides-workflow.md` and follow its 5 phases strictly in order**. Do NOT skip phases or start creating slides before Phase 0 is complete.
-
-**Phase summary**:
-- **Phase 0 — Preparation**: Read `references/design-rules.md` + `references/ardot-workflow.md`, call `fetch_editor_state`, `fetch_guidelines("slides")`, and `fetch_style_guide_tags` → `fetch_style_guide`
-- **Phase 1 — Planning**: Decide slide count N, per-slide role/outline, identify data slides needing SVG charts, plan grid layout (max 5 per row, 100px gaps)
-- **Phase 2 — Canvas Setup**: `locate_available_space` for `totalWidth × totalHeight`, then `batch_edit` to create all N empty 1920×1080 frames up front (no content yet)
-- **Phase 3 — Slide Generation**: For each slide sequentially: generate content (background → structure → text → decoration → charts) → `capture_screenshot` → `capture_layout` → fix & re-verify before moving on
-- **Phase 4 — Final Review**: Deck-level cross-slide screenshot comparison; fix any palette/typography inconsistency
-
-**Mandatory design rules** (enforced in every phase — full details in `references/slides-workflow.md`):
-1. **Large typography**: Title ≥56px, heading ≥40px, body ≥28px, caption ≥22px, data numbers 56–96px. No text below 22px. Text should fill container width.
-2. **Unified rich backgrounds**: No flat solid-color backgrounds on content slides. Use gradient backgrounds + subtle decorative patterns (0.03–0.08 opacity). Maintain consistent palette across all slides with 1–2 dark accent slides for rhythm.
-3. **Decorative elements & SVG charts**: Every slide includes 2–3 decorative elements (icons, dividers, accent bars, badges). Data/statistics must be visualized as inline SVG charts (line, bar, pie, donut, timeline, progress bars) rather than plain text numbers.
-
-## Extract Style Guide From Web Workflow
-
-When the user asks to extract a design style guide from a website, follow the dedicated workflow in `references/extract-style-guide-from-web.md`. This covers:
-
-1. **Website analysis** — Fetch HTML/CSS, take screenshots, extract CSS variables, color values, font families, spacing patterns
-2. **Design token creation** — `apply_variables` to create reusable COLOR, FLOAT, STRING tokens
-3. **Design guide assembly** — Build a structured design guide frame with sections for:
-   - Color Palette (primary, accent, neutral, gray scale)
-   - Typography System (font families, type scale table, text samples)
-   - Component Library (buttons, cards, inputs, navigation patterns)
-   - Spacing & Radius (spacing scale visualization, corner radius examples)
-   - Design Principles (core visual philosophy and rules)
-   - Layout & Motion (page structure, animation specifications)
-4. **Visual verification** — `capture_screenshot` each section to confirm correctness
-
-**Key decision**: If the task is website-to-style-guide extraction → load `references/extract-style-guide-from-web.md` for the full procedure.
-
-## Design-to-Code Conversion Workflow
-
-When the user asks to convert an .ardot design file to frontend HTML/CSS/JS code, follow the dedicated workflow in `references/design-to-code-workflow.md`. This covers:
-
-1. **Design analysis** — `fetch_editor_state`, `batch_read` (structure + fullData), `capture_screenshot` for all pages
-2. **Resource export** — `scan_exportable_resources` to identify image/SVG nodes, `export_nodes` to export them (images as PNG, decorations as SVG). **Critical**: Only export image nodes within slides, NOT the slides themselves as images.
-3. **Code generation** — Map design properties to HTML structure, CSS styles (colors, layout, typography, gradients, opacity), and JS interactions (page transitions, keyboard/wheel/touch navigation, responsive scaling)
-4. **Verification** — Start local server, `preview_url` to compare with design screenshots
-
-**Key decisions**:
-- If the task is design-to-code → load `references/design-to-code-workflow.md` for the full procedure
-- If the design contains multiple pages/slides → implement page transition effects (fade, slide, scale)
-- If the design is 1920×1080 (presentation) → implement responsive scaling with aspect ratio preservation
-
-**Parallel execution strategy** (critical for efficiency):
-- Read all pages' structure data in parallel (`batch_read` × N)
-- Screenshot all pages in parallel (`capture_screenshot` × N)
-- Read text styles and frame styles in parallel
-- Export images and SVGs in parallel batches (max 10 nodes per call, recommend 5)
+- **Slides / presentation / deck** → choose workflow based on the current model. When the model is **opus4.7**, ask the user whether to use the agent teams workflow (clarify that it takes more time and consumes more tokens): if yes, use `references/slides-agent-teams-workflow.md`; if no, use `references/slides-workflow.md`. For other models, use `references/slides-workflow.md` directly. Mandatory design rules live in `references/guidelines-slides.md`.
+- **Website → style guide extraction** → `references/extract-style-guide-from-web.md`
+- **Design → frontend code** → `references/design-to-code-workflow.md`
 
 ## Essential Constraints
 
-These rules must be followed at all times. For the full rule set and troubleshooting, load `references/design-rules.md`.
+These rules apply at all times. Full rule set and troubleshooting are in `design-rules.md`.
 
 - **Every node needs a `name`** — assign meaningful names to all created nodes
 - **Keep float colors to 2 decimals** — avoid long floating-point values
@@ -195,7 +135,7 @@ These rules must be followed at all times. For the full rule set and troubleshoo
 - **Alignment uses uppercase enums** — `counterAxisAlignItems: "CENTER"`, not `alignItems: "center"`
 - **Prefer flexbox layout** — always set `width` and `height` on new frames explicitly
 - **Layout default sizing is FIXED** — when setting `layout` to `horizontal`/`vertical`, must explicitly set `width`/`height` for dynamic sizing
-- **x/y are ignored in flexbox** — if you need set x/y on children of flexbox parents, please set `layoutPositioning: "ABSOLUTE"` the same time
+- **x/y are ignored in flexbox** — if you need to set x/y on children of flexbox parents, also set `layoutPositioning: "ABSOLUTE"`
 - **`fill_container` requires flexbox parent** — only valid when parent has layout
 - **`hug_contents` requires own flexbox layout** — only valid on a node that itself has flexbox layout
 - **Default frame has white background** — set `fills: []` to remove
@@ -207,16 +147,7 @@ These rules must be followed at all times. For the full rule set and troubleshoo
 - **Create icons as components** — then use `I(parentId, {type: "ref", ref: "iconId"})` to insert instances
 - **Variable binding uses `$` prefix** — `fill: "$primary-color"`, `gap: "$spacing-small"`
 - **Favor copying + updating** over generating from scratch
-- **Validate with `capture_screenshot` and `capture_layout`** after every batch_edit call
+- **Parallelize independent reads** — when multiple MCP read calls have no data dependency (e.g. `fetch_editor_state` + `fetch_variables`), issue them in a single message as parallel tool calls; do not serialize them. **Exception**: never bundle these reads in the same message as `create_design` / `open_design` — wait for the file-ready context update first
+- **Validate with tiered checks** — match the tier to the batch type (see `design-rules.md` Post-Generation Validation Pattern); do NOT run full screenshot+layout after every batch_edit
 - **Text wrapping needs both** — `textAutoResize: "HEIGHT"` AND `width: "fill_container"` (or fixed width)
-- **`lineHeight`** — set `lineHeight: 22` for explicit spacing or `lineHeight: "AUTO"` for automatic
-
-## Variables
-
-- `fetch_variables` — read existing tokens
-- `apply_variables` — create/update variable sets (COLOR, FLOAT, BOOLEAN, STRING; multi-mode)
-
-## Batch Property Updates
-
-- `scan_all_unique_properties` — audit existing styles
-- `substitute_all_matching_properties` — bulk-replace property values
+- **`lineHeight`** — set `lineHeight: "AUTO"` for automatic (preferred) or `lineHeight: 22` for explicit spacing

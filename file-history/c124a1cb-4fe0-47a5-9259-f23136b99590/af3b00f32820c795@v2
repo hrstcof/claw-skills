@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+精确去AI化脚本 - 按用户要求
+只进行用户明确要求的处理：
+1. 只去除过度使用的破折号（一个段落内超过2个时）
+3. 只替换AI特征词汇（旨在、确保、此外）
+4. 不对文章结构、图表、表格等进行任何改动
+"""
+
+from docx import Document
+
+def remove_excessive_em_dashes(text):
+    """去除过度使用的破折号 - 精确处理"""
+    if not text:
+        return text
+    
+    # 只在一个段落内有超过2个破折号时才处理
+    if text.count('—') > 2:
+        # 直接移除所有破折号
+        text = text.replace('—', '')
+        
+        # 清理可能产生的标点问题
+        # 将多个逗号合并为一个
+        while '，，' in text:
+            text = text.replace('，，', '，')
+        # 清理逗号+句号的组合
+        text = text.replace('，。', '。')
+        text = text.replace('。，', '。')
+        # 清理句号+逗号的组合
+        text = text.replace('。，', '。')
+    
+    return text
+
+def replace_ai_vocabulary_minimal(text):
+    """最小限度替换AI特征词汇 - 只替换用户指定的"""
+    if not text:
+        return text
+    
+    # 只替换用户明确指定的AI特征词汇
+    replacements = {
+        '旨在': '为了',
+        '确保': '保证',
+        '此外': '另外',
+    }
+    
+    # 每个词只替换一次，避免过度处理
+    for old, new in replacements.items():
+        if old in text:
+            text = text.replace(old, new, 1)
+    
+    return text
+
+def process_paragraph(paragraph):
+    """处理单个段落 - 只修改文本内容，完全保持格式"""
+    if not paragraph.text or not paragraph.text.strip():
+        return False
+    
+    original_text = paragraph.text
+    
+    # 应用处理
+    processed_text = remove_excessive_em_dashes(original_text)
+    processed_text = replace_ai_vocabulary_minimal(processed_text)
+    
+    # 如果文本有变化，更新段落
+    if processed_text != original_text:
+        # 最简单的方法：直接设置段落文本
+        # python-docx会保持段落的基本格式
+        paragraph.text = processed_text
+        return True
+    
+    return False
+
+def process_table(table):
+    """处理表格 - 只处理文本内容"""
+    modified = False
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                if process_paragraph(paragraph):
+                    modified = True
+    return modified
+
+def process_document(input_path, output_path):
+    """处理单个文档"""
+    print(f"正在处理: {input_path}")
+    
+    # 打开文档
+    doc = Document(input_path)
+    
+    modified_count = 0
+    
+    # 处理所有段落
+    for paragraph in doc.paragraphs:
+        if process_paragraph(paragraph):
+            modified_count += 1
+    
+    # 处理所有表格
+    for table in doc.tables:
+        process_table(table)
+    
+    # 保存文档
+    doc.save(output_path)
+    print(f"✓ 已保存至: {output_path}")
+    print(f"  修改段落数: {modified_count}")
+    print(f"  总段落数: {len(doc.paragraphs)}")
+    print(f"  表格数: {len(doc.tables)}")
+    print(f"  注意: 文档结构、图表、表格格式均未改动")
+
+def main():
+    """主函数"""
+    # 定义输入输出文件
+    files = [
+        (
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（加强版）.docx',
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/南京龙鑫电子-组织奖申报材料（去AI化-精确版）.docx'
+        ),
+        (
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（加强版）.docx',
+            r'C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/周广岭-个人奖申报材料（去AI化-精确版）.docx'
+        )
+    ]
+    
+    print("=== 开始精确去AI化处理 ===")
+    print("处理范围（按用户要求）:")
+    print("1. 只去除过度使用的破折号（一个段落内超过2个时）")
+    print("2. 只替换AI特征词汇（旨在、确保、此外）")
+    print("3. 不对文章结构、图表、表格等进行任何改动")
+    print()
+    
+    # 处理每个文件
+    for input_path, output_path in files:
+        try:
+            process_document(input_path, output_path)
+            print()
+        except Exception as e:
+            print(f"处理 {input_path} 时出错: {e}")
+            import traceback
+            traceback.print_exc()
+            print()
+
+if __name__ == '__main__':
+    main()

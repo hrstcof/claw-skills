@@ -599,6 +599,11 @@ KNOWLEDGE_FILE_MAP = {
     "laravel": ["php-common.yaml"],
 }
 
+# ─── 项目类型检测 ────────────────────────────────────────────
+
+# Web 框架信号（与 FRAMEWORK_MARKERS 互补，这里检测是否存在 HTTP 端点）
+WEB_FRAMEWORK_NAMES = set(FRAMEWORK_MARKERS.keys())
+
 
 def cmd_detect_framework(args):
     """检测项目框架和技术栈"""
@@ -647,6 +652,89 @@ def cmd_detect_framework(args):
         "project_path": str(project_path),
     }
     print(json.dumps(result, ensure_ascii=False))
+
+
+# ─── 命令: detect-project-type ────────────────────────────────
+
+def cmd_detect_project_type(args):
+    """
+    检测项目类型: web
+
+    分析依据：
+    1. 依赖声明（requirements.txt / package.json / pom.xml / go.mod）
+    2. Web 框架检测
+
+    输出:
+    - projectType: "web"
+    - webSignals: {...}  检测到的 Web 信号详情
+    - auditStrategy: {...}  推荐的审计维度策略
+    """
+    project_path = Path(args.project_path).resolve()
+
+    web_signals = {"frameworks": [], "confidence": 0}
+
+    # ── Web 框架检测（复用 FRAMEWORK_MARKERS） ──
+
+    for framework, config in FRAMEWORK_MARKERS.items():
+        for marker_file in config["files"]:
+            marker_path = project_path / marker_file
+            if marker_path.exists():
+                try:
+                    content = marker_path.read_text(encoding="utf-8", errors="ignore")
+                    if any(p in content.lower() for p in config["content_patterns"]):
+                        web_signals["frameworks"].append(framework)
+                        break
+                except IOError:
+                    continue
+
+    # ── 综合判定 ──
+
+    # Web 置信度评分
+    web_score = 0
+    web_score += len(web_signals["frameworks"]) * 40     # Web 框架检测
+    web_signals["confidence"] = min(web_score, 100)
+
+    project_type = "web"
+
+    # ── 审计策略推荐 ──
+
+    audit_strategy = _build_audit_strategy(project_type)
+
+    result = {
+        "status": "completed",
+        "projectType": project_type,
+        "webSignals": {
+            "frameworks": web_signals["frameworks"],
+            "confidence": web_signals["confidence"],
+        },
+        "auditStrategy": audit_strategy,
+        "project_path": str(project_path),
+    }
+    print(json.dumps(result, ensure_ascii=False))
+
+
+def _build_audit_strategy(project_type):
+    """根据项目类型生成审计维度策略"""
+    return {
+        "vuln_scan": {
+            "dimensions": ["C1"],
+            "skip": [],
+            "note": "Web 项目注入类审计",
+        },
+        "logic_scan": {
+            "dimensions": ["C3", "C7.1-C7.7"],
+            "skip": [],
+            "note": "业务逻辑审计",
+        },
+        "red_team": {
+            "dimensions": ["Q1", "Q2", "Q3"],
+            "skip": [],
+            "budget": {"Q1": 40, "Q2": 40, "Q3": 20},
+            "note": "标准三问题猎杀",
+        },
+        "sink_prioritization": "web_default",
+        "knowledge_files": [],
+    }
 
 
 # ─── CLI 入口 ────────────────────────────────────────────────
@@ -717,6 +805,10 @@ def main():
     p_detect = subparsers.add_parser("detect-framework", help="检测项目框架")
     p_detect.add_argument("--project-path", required=True, help="项目根目录")
 
+    # detect-project-type
+    p_ptype = subparsers.add_parser("detect-project-type", help="检测项目类型")
+    p_ptype.add_argument("--project-path", required=True, help="项目根目录")
+
     args = parser.parse_args()
 
     if not args.command:
@@ -730,6 +822,7 @@ def main():
         "determine-trace-method": cmd_determine_trace_method,
         "summarize-progress": cmd_summarize_progress,
         "detect-framework": cmd_detect_framework,
+        "detect-project-type": cmd_detect_project_type,
     }
 
     commands[args.command](args)

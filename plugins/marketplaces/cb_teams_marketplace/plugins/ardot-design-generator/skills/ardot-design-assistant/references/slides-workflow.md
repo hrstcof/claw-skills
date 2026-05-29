@@ -2,9 +2,10 @@
 
 This is the end-to-end workflow for creating presentation decks on the ardot canvas. Follow the phases in order — do NOT skip phases or reorder steps.
 
+**Mandatory design rules are defined in `references/guidelines-slides.md`** — load it in Phase 0.3 and enforce throughout all phases. Key rules referenced below as "Rule 1" (Large Typography), "Rule 2" (Rich Backgrounds), "Rule 3" (Decorative Elements & SVG Charts).
+
 ## Table of Contents
 
-- [Mandatory Design Rules](#mandatory-design-rules) — visual quality rules enforced throughout
 - [Phase 0: Preparation](#phase-0-preparation) — read references, fetch state, guidelines, style guide
 - [Phase 1: Planning](#phase-1-planning) — slide count, outline, canvas grid
 - [Phase 2: Canvas Setup](#phase-2-canvas-setup) — locate space, create all slide frames
@@ -13,87 +14,20 @@ This is the end-to-end workflow for creating presentation decks on the ardot can
 
 ---
 
-## Mandatory Design Rules
-
-These rules govern the visual quality of every slide and must be followed throughout all phases. Violating any of them will produce slides that look amateurish on a projector or large screen.
-
-### Rule 1: Large Typography — Fill the Container
-
-Slides are viewed on large screens, often from a distance. Small text is unreadable. Every text element must be sized generously and fill its container space rather than floating in emptiness.
-
-| Text Level | Minimum Size | Recommended Range | Usage |
-|------------|-------------|-------------------|-------|
-| Slide Title | 56px | 56–80px | Main heading per slide |
-| Section Heading | 40px | 40–56px | Sub-sections, card titles |
-| Body / Description | 28px | 28–36px | Paragraph text, bullet points |
-| Caption / Label | 22px | 22–28px | Axis labels, footnotes, tags |
-| Large Data Number | 56px | 56–96px | KPI, statistics, hero numbers |
-
-Enforcement:
-- No text node may have `fontSize` below 22px — if content requires finer text, summarize or split across slides instead
-- Titles should occupy at least 60% of the horizontal width of the slide
-- Body text containers should use `width: "fill_container"` to stretch across available space
-- Data/KPI numbers should be the visual anchor of their slide — make them dramatically large (72–96px)
-- When in doubt, go bigger — oversized text on slides is always better than undersized
-
-### Rule 2: Unified Visual Style — Rich Backgrounds
-
-Every content slide (excluding cover and closing) must share a cohesive visual language. Pure solid-color backgrounds look flat and unprofessional on presentation screens.
-
-Background treatment requirements:
-- **Gradient backgrounds**: Use subtle linear or radial gradients as the base layer for content slides. The gradient should be gentle (e.g., a 5–10% brightness shift across the slide) to add depth without distraction
-- **Decorative background layer**: Add at least one subtle decorative pattern on every content slide — dot grids, geometric shapes, soft wave lines, diagonal hash, or concentric circles at very low opacity (0.03–0.08)
-- **Consistent palette**: All slides must pull from the same color palette obtained via `fetch_style_guide`. Background gradients should use light/tint colors from the style guide
-- **Dark accent slides**: 1–2 slides per deck should use a dark/inverted background for rhythm and emphasis (e.g., section breaks, key data reveals)
-- **Card surfaces**: When using cards on slides, give them a distinct surface color with subtle shadows to lift them from the background
-
-Forbidden:
-- Pure white (`#FFFFFF`) or pure black (`#000000`) backgrounds on content slides
-- Each slide using a completely different color scheme from its neighbors
-- Overly busy or high-contrast patterns that compete with content for attention
-
-### Rule 3: Decorative Elements & SVG Data Visualization
-
-Slides should feel visually rich and layered, not like text pasted on rectangles. Decorative elements add polish, and SVG charts communicate data far more effectively than text or numbers alone.
-
-**Decorative elements** — every slide should include at least 2–3 of these:
-- SVG icons in styled containers (circles, rounded rectangles, hexagons) with background tint fills
-- Decorative divider lines, accent bars, or geometric separators between sections
-- Subtle background shapes — large circles, rectangles, or blobs at very low opacity as depth elements
-- Tag/badge elements for categories, labels, or status indicators
-- Numbered step indicators for sequential content
-- Accent border or sidebar stripes using the Primary or Accent color
-
-**SVG data visualization** — whenever the slide content involves data, statistics, trends, comparisons, or timelines, generate inline SVG charts rather than just showing numbers:
-
-| Data Type | Recommended Chart | When to Use |
-|-----------|------------------|-------------|
-| Trends over time | Line chart | Revenue growth, user adoption, progress |
-| Part-of-whole | Pie / Donut chart | Market share, budget allocation, composition |
-| Category comparison | Bar / Column chart | Feature comparison, survey results |
-| Sequential process | Timeline | Project roadmap, history, milestones |
-| Distribution | Horizontal bar chart | Rankings, score distributions |
-| Relationship | Scatter / Bubble | Correlation, multi-dimensional data |
-| Progress | Progress bars / Radial | Completion %, KPI progress |
-
-SVG chart construction rules:
-- Build charts as frame nodes containing SVG path/line/rect/circle children — not as images
-- Use the style guide's color palette for chart colors (Primary, Accent 1, Accent 2)
-- Include axis labels (≥22px), data labels on key points, and a clear legend
-- Charts should occupy at least 40% of the slide area when they are the main content element
-- Keep SVGs clean: use `strokeWidth: 2–3`, rounded line joins, and adequate spacing between elements
-- For pie/donut charts, use distinct colors from the palette and label each segment
-- For line/bar charts, include gridlines at low opacity (0.1) for readability
-
----
-
 ## Phase 0: Preparation
 
 Before doing anything on the canvas, load all required knowledge and context. This phase is non-negotiable — skipping it will produce low-quality slides that violate design rules.
 
+### 0.0 Ensure Design File Is Open
+
+Before any canvas operation, make sure an Ardot design file is loaded:
+- **`create_design`** — Create a new blank file and open it. Optionally accepts a `fileName`.
+- **`open_design`** — Open an existing file by URL or file ID. 
+- If the editor already has a file loaded (determined in Step 0.2) → skip this step.
+
 ### 0.1 Load Reference Knowledge (read these files if not already loaded)
 
-- `references/design-rules.md` — ardot design constraints (flexbox, text, components, property reference)
+- `design-rules.md` (at `skills/` level) — ardot design constraints (flexbox, text, components, property reference)
 - `references/ardot-workflow.md` — `batch_edit` operation syntax, binding rules, full tool parameters
 
 ### 0.2 Fetch Editor State
@@ -103,13 +37,20 @@ Call `fetch_editor_state` with `includeSchema: false` to get:
 - Active selection
 - Available components in the file
 
-### 0.3 Fetch Slide Design Guidelines
+### 0.3 Load Slide Design Guidelines
 
-Call `fetch_guidelines` with topic `"slides"` to obtain slide-specific design rules from the ardot server.
+Load `references/guidelines-slides.md` — this is the **authoritative source** for all slide design rules, including:
+- **Rule 1**: Large Typography (Title ≥40px, Body ≥24px, no text below 22px)
+- **Rule 2**: Rich Backgrounds (gradients + decorative patterns, no pure white/black)
+- **Rule 3**: Decorative Elements & SVG Data Charts (≥2 decorative elements per slide)
+- 20 Layout Contracts (L01-L20) for different slide types
+- Color, imagery, and content density guidelines
+
+These rules are enforced throughout Phase 1-4. References to "Rule 1/2/3" in later phases point to this file.
 
 ### 0.4 Fetch Visual Style Inspiration
 
-1. Call `fetch_style_guide_tags` to list available tags
+1. Read `../../../rules/style-guide-tags.md` to see the available tags (static list — do **not** call `fetch_style_guide_tags`)
 2. Select 5–10 tags that match the deck's topic and tone
 3. Call `fetch_style_guide` with those tags to receive a palette, typography, spacing tokens, and decorative patterns
 4. If the returned style guide does not fit the topic, discard it and call again with different tags
@@ -125,11 +66,11 @@ Plan the deck before touching the canvas. Do NOT start creating frames until pla
 ### 1.1 Determine Slide Count & Outline
 
 Based on the user's request, decide:
-- Total slide count N (typical decks: 6–15 slides)
+- Total slide count N (typical decks: 8-10 slides)
 - Slide roles: Cover → Agenda → Content × M → Section dividers → Data/KPI → Closing
 - Per-slide purpose: one clear message per slide
-- At least 1–2 dark accent slides for visual rhythm (see Rule 2)
-- Which slides contain data that warrant SVG charts (see Rule 3)
+- At least 1–2 dark accent slides for visual rhythm (see guidelines-slides.md Rule 2)
+- Which slides contain data that warrant SVG charts (see guidelines-slides.md Rule 3)
 
 ### 1.2 Plan Canvas Grid Layout
 
@@ -163,7 +104,7 @@ Each frame must set:
 - `width: 1920, height: 1080`
 - `clipsContent: true`
 - Meaningful `name` (e.g., `"Slide 3 - Market Size"`)
-- Base `fill` from the style guide (avoid pure white/black — see Rule 2)
+- Base `fill` from the style guide (avoid pure white/black — see guidelines-slides.md Rule 2)
 
 Example:
 ```javascript
@@ -191,24 +132,14 @@ Call `batch_edit` (≤25 ops) to add content into slide `i`'s frame. Build order
 
 If a single slide needs more than 25 ops, split into multiple sequential `batch_edit` calls on the same frame.
 
-### 3.2 Screenshot & Verify
+### 3.2–3.4 Verify & Fix
 
-Call `capture_screenshot` on slide `i` (use the workspace temp path as output). Visually inspect for:
-- Text readability (font sizes meet Rule 1 minimums)
-- Background richness (meets Rule 2 — no flat white/black)
-- Decorative polish (meets Rule 3 — ≥2 decorative elements)
-- Color consistency with the style guide
+Follow the **Post-Generation Validation Pattern** in `design-rules.md`:
+1. `capture_screenshot` on slide `i` — check text readability (Rule 1), background richness (Rule 2), decorative elements (Rule 3), color consistency
+2. `capture_layout` on slide `i` with `problemsOnly: true` — check overlapping, clipping, misalignment
+3. If issues found → `batch_edit` corrections → re-run 1 + 2
 
-### 3.3 Layout Check
-
-Call `capture_layout` on slide `i` with `problemsOnly: true` to detect:
-- Overlapping elements
-- Content clipped outside the 1920×1080 frame
-- Misaligned or oversized nodes
-
-### 3.4 Fix & Re-verify
-
-If Step 3.2 or 3.3 reveals issues, issue corrective `batch_edit` operations, then repeat 3.2 + 3.3 until the slide passes both checks. Only then advance to slide `i+1`.
+Only advance to slide `i+1` after the current slide passes both checks.
 
 ---
 

@@ -8,7 +8,7 @@
 
 - 用户需要新建表格用来收集或统计信息
 
-**工具链**：AI 设计表头 → 用户确认 → `create_file(.ksheet)` → `sheet.update_range_data` → `get_file_link`
+**工具链**：AI 设计表头 → 用户确认 → `create_file` → `sheet.update_range_data` → `get_file_link`
 
 ## 涉及工具
 

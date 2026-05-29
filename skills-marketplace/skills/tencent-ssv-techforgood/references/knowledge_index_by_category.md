@@ -1,6 +1,6 @@
 # 官网 Agent 训练知识库 — 官方资料分类索引
 
-> **更新日期**：2026-04-14
+> **更新日期**：2026-05-15
 > **用途**：只保留高频、高可用的官方入口与申领资料；教程、案例、实施参考不在本文件固化。
 
 ## 一、在线索引表
@@ -9,6 +9,8 @@
 |---|---|---|
 | 在线资料统一索引表 | https://docs.qq.com/sheet/DQm9tR2FqZ2Znd2FU?tab=dyyrcn | 定位在线模板、产品目录与腾讯文档正文 |
 | 官网 Agent 训练知识库总表 | https://docs.qq.com/sheet/DSFZ6aFN2dmNRbXJt?tab=BB08J2 | 实时匹配产品教程、案例与实施参考的在线总入口 |
+| 全量产品列表（按分区） | https://techforgood.qq.com/tools/productList?zone=zone-1 | 官网最新全量产品在线入口 |
+| 第三方伙伴产品 | https://techforgood.qq.com/tools/digitalServices | 12 款伙伴产品在线入口 |
 
 ## 二、申领与资格官方资料
 
@@ -17,11 +19,10 @@
 | 社会组织机构注册认证说明 | — | https://docs.qq.com/aio/DZmJ2RnVPWXN5bXdB?p=n3F5WXQ35wEFDKTo2REp3l&nlc=1&u=f618181631c54d7d998ae8e6f4578c59 |
 | 腾讯技术公益工具箱「行业服务」申领指引文档 | — | https://docs.qq.com/doc/DV1luWm9ydW1YbVpO |
 | 数字工具箱申领与使用说明 | — | https://docs.qq.com/doc/DR2RvVW9ESXVZSUZn?nlc=1 |
-| 腾讯云产品权益申领指引 | 腾讯云 | https://docs.qq.com/doc/DUWNpclJKVk9WS1ZY?nlc=1 |
+| 腾讯云产品权益申领指引 | 腾讯云、云服务器、CDN、SSL证书、轻量应用服务器、TRTC、TCCC、OCR、ASR、慧眼、TokenHub、混元大模型 | https://docs.qq.com/doc/DUWNpclJKVk9WS1ZY?nlc=1 |
 | 企业微信产品权益申领指引 | 企业微信 | https://docs.qq.com/doc/DUUJtYUNVWkJKcWZv?nlc=1 |
 | QQ浏览器申领指引 | QQ浏览器 | https://docs.qq.com/doc/DUXplTlFqUG15ZENm?nlc=1 |
 | 腾讯云BI申领指引 | 腾讯云BI | https://docs.qq.com/doc/DUW1IbEJmYmRUSHZp?nlc=1 |
-| 腾讯云智绘申领指引 | 腾讯云智绘 | https://docs.qq.com/doc/DUVVDVnl4cUxVRHhD?nlc=1 |
 | 腾讯乐享产品权益申领指引 | 腾讯乐享 | https://docs.qq.com/doc/DUUJzSllGa0Zyb3Jz?nlc=1 |
 | 腾讯微云产品权益申领指引 | 腾讯微云 | https://docs.qq.com/doc/DUXFpcEhxU2xJdW9L?nlc=1 |
 | 腾讯电子签产品权益申领指引 | 腾讯电子签 | https://docs.qq.com/doc/DUUpFcUhZYmtGaFdH?nlc=1 |
@@ -30,7 +31,7 @@
 | CODING 产品权益申领指引 | CNB 云原生构建（原 CODING） | https://docs.qq.com/doc/DUUN2WEdmVlZ3dEFC?nlc=1 |
 | 腾讯云企业网盘产品权益申领指引 | 腾讯云企业网盘 | https://docs.qq.com/doc/DUXRWQ296cHlwTFRr?nlc=1 |
 | 腾讯文档产品权益申领指引 | 腾讯文档 | https://docs.qq.com/doc/DUVJXWHh4YmVHalNZ?nlc=1 |
-| 碳LIVE 小海豹 AI助手申领指引 | 碳LIVE 益仔 AI助手 | https://docs.qq.com/doc/DUVBmRGRvRk9OSFFv?nlc=1 |
+| 碳LIVE 益仔 AI助手申领指引 | 碳LIVE 益仔 AI助手 | https://docs.qq.com/doc/DUVBmRGRvRk9OSFFv?nlc=1 |
 | 腾讯公司公益优享介绍手册 | 腾讯会议、腾讯文档 | https://docs.qq.com/doc/p/56397844b95a5b92af0adb17331ad60e685c6103?nlc=1 |
 
 ## 三、账号管理

@@ -33,8 +33,8 @@ Read the following files under `ardot-design-assistant/references/` on demand:
 | Reference File                               | When to Load                                             |
 |----------------------------------------------|----------------------------------------------------------|
 | `references/extract-style-guide-from-web.md` | **Core reference**. MUST load for any "extract style from website" task. |
-| `references/style_guide.md`                  | Always load — visual philosophy, creative direction, bento grid, etc. |
-| `references/design-rules.md`                 | Required reading before executing `batch_edit` / building components. |
+| `rules/style-guide.md`                       | Always load — visual philosophy, creative direction, bento grid, etc. |
+| `rules/design-rules.md`                      | Required reading before executing `batch_edit` / building components. |
 | `references/ardot-workflow.md`               | Reference for Example D (Setting Up Design Tokens) workflow. |
 
 **Do NOT execute `fetch_guidelines`**: this scene is not bound to a single scenario topic. Instead, the user selects or explicitly specifies it via Skill Step 3.1 (valid options: landing-page / web-app / mobile-app / slides).
@@ -45,7 +45,7 @@ Read the following files under `ardot-design-assistant/references/` on demand:
 
 **Core Tools**:
 - `fetch_editor_state`
-- `fetch_style_guide_tags`
+- `fetch_style_guide_tags` (optional — prefer reading `../../rules/style-guide-tags.md` directly; the tag list is static)
 - `fetch_style_guide`
 - `fetch_variables`
 - `apply_variables` (**high frequency in this scene** — create COLOR / FLOAT / STRING / BOOLEAN variable sets, supporting Light / Dark multi-mode)

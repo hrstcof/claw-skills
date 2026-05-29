@@ -1,0 +1,8 @@
+# Project Memory
+
+## 浏览器自动化偏好（2026-05-27）
+- **优先使用 Lightpanda Browser**（Zig 构建的非 Chromium 无头浏览器）
+- 兼容 CDP 协议，通过 Puppeteer/Playwright 的 WebSocket 连接
+- 当前状态：WSL2 功能已启用但 Store 包未安装完成（网络问题）
+- 待 WSL2 就绪后在 Ubuntu 内安装 Lightpanda：curl -fsSL https://pkg.lightpanda.io/install.sh | bash
+- 备选：Lightpanda Cloud API（wss://euwest.cloud.lightpanda.io/ws?token=YOUR_TOKEN）

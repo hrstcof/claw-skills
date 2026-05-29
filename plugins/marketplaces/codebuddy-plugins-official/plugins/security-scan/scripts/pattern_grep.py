@@ -431,6 +431,19 @@ DEFENSE_PATTERNS = {
         ],
         "scope": "method",
     },
+    "url_validation": {
+        "patterns": [
+            r"NewSafeClient\(",
+            r"new Scurl\(",
+            r"Scurl\(\)\.hook\(",
+            r"scurl\.hook\(",
+            r"checkurl\.",
+            r"CheckUrl\(",
+            r"@tencent/scurl",
+            r"sec-api.*scurl",
+        ],
+        "scope": "method",
+    },
 }
 
 

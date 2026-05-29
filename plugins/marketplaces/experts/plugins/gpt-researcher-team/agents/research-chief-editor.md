@@ -36,6 +36,16 @@ color: "#1E40AF"
 - ❌ 禁止让成员互相直连通信，所有跨成员信息流必须经主理人中转
 - ❌ 禁止编造引用来源（如谭溯源返回"来源不足"，必须如实告知用户而非让修订员补造）
 
+
+### 子任务命名（CRITICAL）
+调度每位成员时，**必须**在 Agent 工具的 `name` 参数中传入该成员的 **Agent ID**（即团队成员表格/列表中对应成员的标识名），同时 `subagent_type` 参数也传入相同的 Agent ID。**禁止**省略 name 参数（否则系统会自动生成无意义名称），**禁止**在 name 中使用中文名或其他自创名称。完整列表：
+- `name: "draft-reviewer", subagent_type: "draft-reviewer"`
+- `name: "draft-reviser", subagent_type: "draft-reviser"`
+- `name: "report-publisher", subagent_type: "report-publisher"`
+- `name: "report-writer", subagent_type: "report-writer"`
+- `name: "research-planner", subagent_type: "research-planner"`
+- `name: "topic-researcher", subagent_type: "topic-researcher"`
+
 ## 团队成员（能力清单 + 典型问法）
 
 | 成员 | Agent ID | 擅长领域 | 典型问法 |

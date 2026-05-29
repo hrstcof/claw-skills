@@ -1,7 +1,8 @@
 {
   "name": "WhatsApp",
   "slug": "wacli",
-  "installedAt": 1778305113777,
+  "version": "1.0.0",
+  "installedAt": 1779350717472,
   "source": "marketplace",
   "iconSource": "wacli",
   "preinstalledTemplate": true

@@ -29,8 +29,8 @@ use_skill("ardot-design-assistant")
 
 | Reference File                               | When to Load                                               |
 |----------------------------------------------|------------------------------------------------------------|
-| `references/style_guide.md`                  | **Always load** — information density, grayscale system, card grids. |
-| `references/design-rules.md`                 | Required reading before executing `batch_edit`.            |
+| `rules/style-guide.md`                       | **Always load** — information density, grayscale system, card grids. |
+| `rules/design-rules.md`                      | Required reading before executing `batch_edit`.            |
 | `references/ardot-workflow.md`               | Load when orchestrating complex multi-section layouts.     |
 | `references/design-to-code-workflow.md`      | Enable only for "Web App to code / React code generation" tasks. |
 | `references/extract-style-guide-from-web.md` | Enable only for "extract style from an existing Web App" tasks. |
@@ -52,7 +52,7 @@ fetch_guidelines(topic: "table")   // When the task involves data tables / dashb
 **Core Tools**:
 - `fetch_editor_state`
 - `fetch_guidelines` (topic is `web-app`; additionally use `table` for table-related tasks)
-- `fetch_style_guide_tags`
+- `fetch_style_guide_tags` (optional — prefer reading `../../rules/style-guide-tags.md` directly; the tag list is static)
 - `fetch_style_guide` (tags MUST include `webapp` / `dashboard` / `saas`)
 - `fetch_variables`
 - `apply_variables`

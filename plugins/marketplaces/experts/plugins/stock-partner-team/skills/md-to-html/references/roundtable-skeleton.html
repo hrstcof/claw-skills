@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!--
+  圆桌报告 HTML 骨架样板（参考用，非生产文件）。
+  生成真实报告时：
+  1. 把 {{占位符}} 替换为圆桌报告 MD 的对应内容
+  2. 按实际上场成员数量增删发言卡
+  3. 争议章（Section 02）仅当存在方向性分歧时保留
+  4. 头像写相对路径 src="avatars/<kebab-case>.png"，由 embed_avatars.py 负责内嵌
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{主题}} · 腾讯自选股金融分析圆桌报告</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #F7F5F3; --bg-secondary: #FFFFFF; --bg-card: #FFFFFF;
+  --bg-elevated: #FAFAF9; --bg-warm: #F5F2EE; --bg-dark: #2D2926;
+  --text-primary: #2D2926; --text-secondary: #5C5652;
+  --text-muted: #8A8480; --text-light: #A8A29E;
+  --accent: #D97706; --accent-light: #FEF3C7; --accent-hover: #B45309;
+  --border: #E5E2DE; --border-light: #F0EEEC;
+  --red: #DC2626; --green: #059669; --gold: #D97706; --blue: #2563EB;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, serif;
+  background: var(--bg-primary); color: var(--text-primary);
+  line-height: 1.8; font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: inherit; font-weight: 600; letter-spacing: 0.02em;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); }
+
+/* ===== 版式基线 ===== */
+.container, .hero, .participants, .snapshot, .section-divider {
+  max-width: 1100px; margin: 0 auto; padding: 0 48px;
+}
+
+.prose { max-width: 760px; margin: 0 auto; }
+.prose p { font-size: 1.05rem; line-height: 1.9; margin-bottom: 20px; color: var(--text-primary); }
+
+.section-head {
+  max-width: 900px; display: grid; grid-template-columns: 120px 1fr;
+  gap: 32px; align-items: baseline; margin: 0 auto 48px;
+  padding: 0 48px;
+}
+.section-num {
+  font-size: 0.9rem; color: var(--accent); letter-spacing: 0.15em;
+  border-top: 1px solid var(--accent); padding-top: 8px;
+}
+.section-title { font-size: 2rem; }
+.section-lede { color: var(--text-muted); margin-top: 6px; font-size: 1rem; }
+
+section { padding: 72px 0; }
+
+/* ===== 顶部导航 ===== */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  height: 64px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; background: rgba(247, 245, 243, 0.85);
+  backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-light);
+}
+.nav-logo { font-weight: 600; font-size: 1rem; }
+.nav-links { display: flex; gap: 28px; }
+.nav-links a { color: var(--text-secondary); font-size: 0.95rem; }
+.nav-links a:hover { color: var(--accent); }
+
+/* ===== Hero ===== */
+.hero { padding-top: 96px; padding-bottom: 72px; }
+.kicker {
+  color: var(--accent); font-size: 0.9rem; letter-spacing: 0.15em;
+  font-weight: 500; margin-bottom: 24px;
+}
+.hero h1 {
+  font-size: 3rem; line-height: 1.25; margin-bottom: 24px;
+  max-width: 900px;
+}
+.hero-dek {
+  max-width: 760px; font-size: 1.15rem; color: var(--text-secondary);
+  line-height: 1.9; margin-bottom: 40px;
+}
+.host {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 0.95rem; color: var(--text-muted);
+}
+.host img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+
+/* ===== Snapshot 深色面板 ===== */
+.snapshot {
+  background: var(--bg-dark); color: #F0EEEC;
+  border-radius: 20px; padding: 40px 48px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
+  position: relative;
+}
+.snapshot::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-light); position: absolute; top: 24px; right: 24px;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.snap-label { font-size: 0.8rem; color: var(--text-light); letter-spacing: 0.1em; margin-bottom: 8px; text-transform: uppercase; }
+.snap-value { font-size: 2rem; font-weight: 600; color: var(--accent-light); font-variant-numeric: tabular-nums; }
+.snap-delta-up { color: var(--red); font-size: 0.95rem; margin-top: 4px; }
+.snap-delta-down { color: var(--green); font-size: 0.95rem; margin-top: 4px; }
+
+/* ===== 参与者条 ===== */
+.participants {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  margin-top: 48px;
+}
+.participant-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.participant-card img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+.participant-name { font-weight: 600; font-size: 1rem; }
+.participant-role { color: var(--text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+/* ===== 成员发言卡 ===== */
+/* 容器二选一：全员短打用 voice-grid，任一全开用 voice-stack（不要混用！） */
+.voice-grid {
+  max-width: 1100px; margin: 0 auto; padding: 0 48px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;
+}
+.voice-stack {
+  max-width: 1100px; margin: 0 auto; padding: 0 48px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.voice-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px;
+  min-width: 0; /* 防止内嵌表格把卡撑出 grid/flex 容器 */
+}
+/* 全开模式：MD 小节有表格/子标题/长内容时使用，必须放在 voice-stack 里 */
+.voice-card.full-width {
+  padding: 32px 36px;
+}
+.voice-head {
+  display: flex; align-items: center; gap: 12px;
+  padding-bottom: 16px; margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+.voice-head img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+.voice-name { font-weight: 600; font-size: 1.1rem; flex: 1; }
+.stance-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.85rem; padding: 4px 12px; border-radius: 999px;
+  background: var(--bg-warm); color: var(--text-secondary);
+}
+.stance-dot { width: 8px; height: 8px; border-radius: 50%; }
+.stance-bull .stance-dot { background: var(--red); }
+.stance-bear .stance-dot { background: var(--green); }
+.stance-wait .stance-dot { background: var(--gold); }
+.voice-card ol, .voice-card ul { padding-left: 20px; }
+.voice-card li { margin-bottom: 12px; line-height: 1.8; }
+.voice-card strong { color: var(--text-primary); font-weight: 600; }
+.voice-card h4 { margin: 20px 0 10px; font-size: 1.05rem; color: var(--text-primary); }
+.voice-card p { margin-bottom: 14px; line-height: 1.85; color: var(--text-secondary); }
+.voice-card table {
+  width: 100%; border-collapse: collapse;
+  font-variant-numeric: tabular-nums; font-size: 0.95rem;
+  margin: 16px 0;
+}
+.voice-card th, .voice-card td {
+  padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+.voice-card th {
+  color: var(--text-muted); font-weight: 500;
+  background: var(--bg-elevated); font-size: 0.85rem;
+}
+.voice-card .table-scroll { overflow-x: auto; margin: 16px 0; }
+.voice-card .table-scroll table { margin: 0; }
+.voice-conclusion {
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-light);
+  color: var(--text-secondary); font-size: 0.95rem;
+}
+
+/* ===== 争议辩论卡（支持 N 派分歧） ===== */
+.debate-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 36px; margin-bottom: 28px;
+}
+.debate-topic { font-size: 1.3rem; font-weight: 600; margin-bottom: 24px; }
+.debate-cols { display: grid; gap: 32px; }
+.debate-cols.cols-2 { grid-template-columns: 1fr 1fr; }
+.debate-cols.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.debate-cols.cols-stacked { grid-template-columns: 1fr; }
+.debate-col { padding: 24px; background: var(--bg-elevated); border-radius: 12px; }
+.debate-col.bull { border-left: 3px solid var(--red); }
+.debate-col.bear { border-left: 3px solid var(--green); }
+.debate-col.wait { border-left: 3px solid var(--gold); }
+.debate-col.neutral { border-left: 3px solid var(--text-muted); }
+.pull-quote {
+  border-left: 3px solid var(--accent); padding-left: 16px;
+  margin-top: 12px; color: var(--text-secondary); font-style: italic;
+}
+.debate-footer {
+  margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-light);
+  font-size: 0.9rem; color: var(--text-muted);
+}
+
+/* ===== 收口矩阵 ===== */
+.summary-table {
+  max-width: 900px; margin: 0 auto; padding: 0 48px;
+  border-collapse: collapse; width: 100%;
+}
+.summary-table th, .summary-table td {
+  padding: 18px 16px; text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+.summary-table th {
+  color: var(--text-muted); font-size: 0.85rem;
+  letter-spacing: 0.08em; font-weight: 500;
+}
+.summary-table td.who { display: flex; align-items: center; gap: 10px; }
+.summary-table td.who img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+
+/* ===== 路径卡（路径数 = MD 实际给的条数） ===== */
+.paths {
+  max-width: 1100px; margin: 48px auto 0; padding: 0 48px;
+  display: grid; gap: 24px;
+}
+.paths.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.paths.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.paths.cols-4 { grid-template-columns: repeat(2, 1fr); } /* 4 条走 2x2 */
+.paths.cols-many { grid-template-columns: 1fr; }         /* 5 条以上纵向 */
+.path-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px; position: relative;
+}
+.path-letter {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 1.1rem; margin-bottom: 16px;
+}
+.path-target { font-weight: 600; margin-bottom: 12px; font-size: 1.05rem; }
+.path-detail { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 8px; }
+
+/* ===== 通用承接卡（兜底承接 MD 自定义小节） ===== */
+.passage-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 36px 40px;
+  max-width: 1100px; margin: 0 auto 24px;
+}
+.passage-card h3 { font-size: 1.3rem; margin-bottom: 16px; color: var(--text-primary); }
+.passage-card h4 { font-size: 1.05rem; margin: 24px 0 10px; color: var(--text-primary); }
+.passage-card p { font-size: 1rem; line-height: 1.9; margin-bottom: 16px; color: var(--text-secondary); }
+.passage-card ul, .passage-card ol { padding-left: 22px; margin-bottom: 16px; }
+.passage-card li { margin-bottom: 8px; line-height: 1.85; color: var(--text-secondary); }
+.passage-card strong { color: var(--text-primary); font-weight: 600; }
+.passage-card blockquote {
+  border-left: 3px solid var(--accent); padding: 4px 0 4px 16px;
+  margin: 16px 0; color: var(--text-secondary); font-style: italic;
+}
+.passage-card table {
+  width: 100%; border-collapse: collapse;
+  font-variant-numeric: tabular-nums; font-size: 0.95rem;
+  margin: 16px 0 24px;
+}
+.passage-card th, .passage-card td {
+  padding: 12px 14px; text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+.passage-card th {
+  color: var(--text-muted); font-weight: 500;
+  background: var(--bg-elevated); letter-spacing: 0.04em; font-size: 0.85rem;
+}
+.passage-card .table-scroll { overflow-x: auto; margin: 16px 0; }
+.passage-card .table-scroll table { margin: 0; }
+
+/* ===== Footer ===== */
+footer {
+  background: var(--bg-dark); color: var(--text-light);
+  padding: 48px 48px; text-align: center; margin-top: 72px;
+}
+footer p { max-width: 680px; margin: 0 auto; font-size: 0.95rem; }
+.footer-sub { margin-top: 16px; font-size: 0.8rem; color: var(--text-light); opacity: 0.7; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 900px) {
+  .container, .hero, .participants, .snapshot, .section-divider,
+  .voice-grid, .voice-stack {
+    padding-left: 24px; padding-right: 24px;
+  }
+  .voice-grid, .participants,
+  .paths, .paths.cols-2, .paths.cols-3, .paths.cols-4,
+  .debate-cols, .debate-cols.cols-2, .debate-cols.cols-3 {
+    grid-template-columns: 1fr;
+  }
+  .snapshot { grid-template-columns: repeat(2, 1fr); }
+  .hero h1 { font-size: 2.2rem; }
+  nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  .voice-card.full-width, .passage-card { padding: 24px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo">📰 {{主题}} · 圆桌</a>
+  <div class="nav-links">
+    <a href="#snapshot">快照</a>
+    <a href="#voices">发言</a>
+    <a href="#debate">争议</a>
+    <a href="#conclusion">收口</a>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="kicker">ROUND TABLE · {{YYYY-MM-DD}}</div>
+  <h1>{{主题核心问题，例如"腾讯能买吗"}}</h1>
+  <div class="hero-dek">{{一两句圆桌主题副标}}</div>
+  <div class="host">
+    <img src="avatars/stock-partner-lead.png" alt="投研主编">
+    <span>投研主编 · 腾讯自选股金融分析专家团</span>
+  </div>
+</section>
+
+<!-- ===== Snapshot ===== -->
+<section id="snapshot">
+  <div class="snapshot">
+    <div>
+      <div class="snap-label">股价</div>
+      <div class="snap-value">{{价格}}</div>
+      <div class="snap-delta-up">{{+X.XX%}}</div>
+    </div>
+    <div>
+      <div class="snap-label">成交额</div>
+      <div class="snap-value">{{XX亿}}</div>
+    </div>
+    <div>
+      <div class="snap-label">PE(TTM)</div>
+      <div class="snap-value">{{XX.X}}</div>
+    </div>
+    <div>
+      <div class="snap-label">历史分位</div>
+      <div class="snap-value">{{XX%}}</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 参与者条 ===== -->
+<section>
+  <div class="section-head">
+    <div class="section-num">01 · 上场</div>
+    <div>
+      <div class="section-title">本期六人（按需）</div>
+      <div class="section-lede">每位先亮一句自己的独特视角</div>
+    </div>
+  </div>
+  <div class="participants">
+    <div class="participant-card">
+      <img src="avatars/industry-strategist.png" alt="产业策略师">
+      <div>
+        <div class="participant-name">🌊 产业策略师</div>
+        <div class="participant-role">产业趋势猎手 · 自上而下</div>
+      </div>
+    </div>
+    <!-- 其它上场成员同样填充；未上场不放 -->
+  </div>
+</section>
+
+<!-- ===== Section 01: 成员发言 ===== -->
+<!--
+  容器选择（铁律，二选一）：
+    - 全员都是短打（<300字、无表格、无子标题）→ <div class="voice-grid"> + <article class="voice-card"> × N
+    - 任一成员是全开模式 → 全员改用 <div class="voice-stack"> + <article class="voice-card full-width"> × N
+  反模式：voice-grid 里塞 voice-card.full-width 用 grid-column: 1/-1 跨列——CSS Grid quirk 会导致同类卡片宽度不一致。
+-->
+
+<!-- 模式 A：全员短打——voice-grid 两栏 -->
+<section id="voices">
+  <div class="section-head">
+    <div class="section-num">02 · 发言</div>
+    <div>
+      <div class="section-title">各自亮观点</div>
+      <div class="section-lede">依据 → 判断，先给逻辑再给结论</div>
+    </div>
+  </div>
+  <div class="voice-grid">
+    <article class="voice-card">
+      <div class="voice-head">
+        <img src="avatars/industry-strategist.png" alt="产业策略师">
+        <div class="voice-name">🌊 产业策略师</div>
+        <span class="stance-badge stance-bull"><span class="stance-dot"></span>看多</span>
+      </div>
+      <ol>
+        <li><strong>{{依据1}}</strong> → 所以 {{判断1}}</li>
+        <li><strong>{{依据2}}</strong> → 所以 {{判断2}}</li>
+      </ol>
+      <div class="voice-conclusion">【态度】{{一句话结论}}</div>
+    </article>
+    <!-- 其它短打成员同样填进 voice-grid -->
+  </div>
+</section>
+
+<!-- 模式 B：任一全开——voice-stack 单列（**注意**实际生成时只用 A 或 B 之一，不要两个 section 都出现） -->
+<!--
+<section id="voices">
+  <div class="section-head">
+    <div class="section-num">02 · 发言</div>
+    <div>
+      <div class="section-title">各自亮观点</div>
+      <div class="section-lede">依据 → 判断，先给逻辑再给结论</div>
+    </div>
+  </div>
+  <div class="voice-stack">
+    <article class="voice-card full-width">
+      <div class="voice-head">
+        <img src="avatars/valuation-analyst.png" alt="估值分析师">
+        <div class="voice-name">🧮 估值分析师</div>
+        <span class="stance-badge stance-wait"><span class="stance-dot"></span>分批</span>
+      </div>
+
+      <h4>横向对比</h4>
+      <p>{{方法选择说明……}}</p>
+
+      <h4>PEG 分档表</h4>
+      <table>
+        <thead><tr><th>标的</th><th>2026E PE</th><th>增速</th><th>PEG</th><th>判断</th></tr></thead>
+        <tbody>
+          <tr><td>{{...}}</td><td>{{...}}</td><td>{{...}}</td><td>{{...}}</td><td>{{...}}</td></tr>
+        </tbody>
+      </table>
+
+      <h4>结论</h4>
+      <p>{{完整推理链条……}}</p>
+
+      <div class="voice-conclusion">【态度】{{一句话结论}}</div>
+    </article>
+    其它全开成员（也写 voice-card full-width）按 MD 顺序依次塞进 voice-stack
+  </div>
+</section>
+-->
+
+
+<!-- ===== Section 0X: MD 自定义小节，例如 "关键变量表"、"主持人札记"——用 passage-card 兜底 ===== -->
+<section>
+  <div class="section-head">
+    <div class="section-num">0X · {{小节编号}}</div>
+    <div>
+      <div class="section-title">{{MD 自定义小节标题，比如 "关键变量表"}}</div>
+      <div class="section-lede">{{可选副标}}</div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="passage-card">
+      <!-- 把 MD 这个小节里的 h3/h4/p/table/ul/ol 按原结构原顺序塞进来，不要重排不要砍 -->
+      <h4>{{子标题}}</h4>
+      <p>{{段落}}</p>
+      <table>
+        <thead><tr><th>{{...}}</th><th>{{...}}</th></tr></thead>
+        <tbody><tr><td>{{...}}</td><td>{{...}}</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Section 02: 争议（可选） ===== -->
+<section id="debate">
+  <div class="section-head">
+    <div class="section-num">03 · 争议</div>
+    <div>
+      <div class="section-title">分歧在哪</div>
+      <div class="section-lede">同一只股，为什么两位看法截然不同</div>
+    </div>
+  </div>
+  <div class="container">
+
+    <!-- 两派分歧：cols-2 -->
+    <div class="debate-card">
+      <div class="debate-topic">{{争议主题，例如"现在该加仓还是观望"}}</div>
+      <div class="debate-cols cols-2">
+        <div class="debate-col bull">
+          <div class="voice-head">
+            <img src="avatars/industry-strategist.png" alt="产业策略师">
+            <div class="voice-name">🔴 看多方：产业策略师</div>
+          </div>
+          <p>{{正方观点}}</p>
+          <div class="pull-quote">{{代表发言}}</div>
+        </div>
+        <div class="debate-col bear">
+          <div class="voice-head">
+            <img src="avatars/signal-chief.png" alt="信号派首席">
+            <div class="voice-name">🟢 看空方：信号派首席</div>
+          </div>
+          <p>{{反方观点}}</p>
+          <div class="pull-quote">{{代表发言}}</div>
+        </div>
+      </div>
+      <div class="debate-footer">需要看到什么证据才会改变观点：{{...}}</div>
+    </div>
+
+    <!-- 三派分歧示例：cols-3；四派+ 改用 cols-stacked 纵向堆叠。禁止把 3-4 派强压成 cols-2 -->
+    <!--
+    <div class="debate-card">
+      <div class="debate-topic">{{多方争议主题}}</div>
+      <div class="debate-cols cols-3">
+        <div class="debate-col bull">...</div>
+        <div class="debate-col wait">...</div>
+        <div class="debate-col bear">...</div>
+      </div>
+    </div>
+    -->
+
+  </div>
+</section>
+
+<!-- ===== Section 03: 收口 ===== -->
+<section id="conclusion">
+  <div class="section-head">
+    <div class="section-num">04 · 收口</div>
+    <div>
+      <div class="section-title">总结一下</div>
+      <div class="section-lede">谁怎么看，你该怎么选</div>
+    </div>
+  </div>
+
+  <table class="summary-table">
+    <thead>
+      <tr><th>成员</th><th>态度</th><th>一句话</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="who"><img src="avatars/industry-strategist.png" alt=""><span>产业策略师</span></td>
+        <td><span class="stance-badge stance-bull"><span class="stance-dot"></span>看多</span></td>
+        <td>{{...}}</td>
+      </tr>
+      <!-- 其它成员同样 -->
+    </tbody>
+  </table>
+
+  <!-- paths 的 cols-N 等于 MD 实际给的路径条数：2/3/4/5+。禁止凑数或砍数 -->
+  <div class="paths cols-3">
+    <div class="path-card">
+      <div class="path-letter">A</div>
+      <div class="path-target">{{适用人群：如果你更看重 XX}}</div>
+      <div class="path-detail">仓位：{{...}}</div>
+      <div class="path-detail">信号：{{...}}</div>
+      <div class="path-detail">止损：{{...}}</div>
+    </div>
+    <div class="path-card">
+      <div class="path-letter">B</div>
+      <div class="path-target">{{...}}</div>
+      <div class="path-detail">{{...}}</div>
+    </div>
+    <div class="path-card">
+      <div class="path-letter">C</div>
+      <div class="path-target">{{拿不准：先观望}}</div>
+      <div class="path-detail">盯住：{{关键变量}}</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>⚠️ 以上内容由 AI 基于公开信息整理生成，仅供参考，不构成任何投资建议或个股推荐。投资有风险，决策需谨慎。</p>
+  <div class="footer-sub">stock-partner-team · Generated at {{ISO 时间戳}}</div>
+</footer>
+
+</body>
+</html>

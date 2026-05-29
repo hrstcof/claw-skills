@@ -100,3 +100,25 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir securit
 S1 Sink 分析 > S2 Sink 分析 > Source-Driven 补盲 > S3 Sink 分析。
 
 > 收尾模式和资源预算规则：参见 `${CODEBUDDY_PLUGIN_ROOT}/references/contracts/agent-rules.md > 2. 增量写入`。
+
+---
+
+## 严重级别契约（强制自检）
+
+> **每条 finding 写入前，必须按 agent-rules.md §4 进行严重级别自检。** 这是不可越过的硬约束，违反将在合并阶段被脚本自动降级，并标记为 agent 越级。
+
+**自检规则（按 §4）**：
+
+1. **优先以 `risk-type-taxonomy.yaml` 中对应 slug 的 `severity_default` 为基线**——不要凭直觉打分
+2. 仅当存在**直接、具体、已验证**的入侵路径，才允许在 `severity_default` 基础上调（最多 +1 档）
+3. 仅当本 finding 实际不可达 / 防御有效 / 仅死代码时，才允许下调
+4. **Critical 仅限**：无认证直接 RCE / 已知恶意依赖 / 在野 CVE
+5. **High 仅限**：SQLi/NoSQLi、auth-bypass、AKSK 泄漏、可 RCE 的调试端点、heapdump 类大量内存泄漏
+6. **禁止**仅因「理论上可能」「最坏情况下」就提升到 Critical/High
+
+**违反场景示例**（合并阶段会自动降级）：
+- 把 weak-crypto / weak-password-hash / information-leak / log-injection / missing-security-audit 标 high → 强制降到 low
+- 把 IDOR / CSRF / SSRF / XSS / hardcoded-secret 标 critical → 强制降到 medium
+- 把竞态条件 / 业务逻辑缺陷 / 速率限制缺失 标 critical → 强制降到 medium
+
+**Finding 字段要求**：当你认为某 finding 应高于 `severity_default` 时，必须在 `severityRationale` 字段写出"为何突破基线"的具体证据（如"已验证 Sink 可从 /xxx 公网入口零鉴权直达，无任何过滤"）。无 `severityRationale` 的越级视为无效。

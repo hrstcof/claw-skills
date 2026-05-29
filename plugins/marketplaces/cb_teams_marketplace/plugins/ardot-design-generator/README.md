@@ -69,12 +69,12 @@ ardot-design-generator/
 
 **参考文档**（按需加载）：
 
-- `references/design-rules.md`：Flexbox 布局、文本节点、组件、表格、图片、属性参考
+- `rules/design-rules.md`：Flexbox 布局、文本节点、组件、表格、图片、属性参考
 - `references/ardot-workflow.md`：Ardot 生成/更新/分析工作流
 - `references/slides-workflow.md`：幻灯片五阶段创作流程
 - `references/extract-style-guide-from-web.md`：网站 → 设计指南提取流程
 - `references/design-to-code-workflow.md`：设计稿 → 前端代码出码流程
-- `references/style_guide.md`：视觉风格指南与 Bento Grid 范式
+- `rules/style-guide.md`：视觉风格指南与 Bento Grid 范式
 
 ### 2. image-to-ui
 

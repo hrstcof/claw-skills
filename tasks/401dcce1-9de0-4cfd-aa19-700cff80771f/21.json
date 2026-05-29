@@ -1,0 +1,9 @@
+{
+  "subject": "确认个人奖草稿生成状态",
+  "description": "检查个人奖申报材料草稿脚本是否已执行，草稿文件是否存在",
+  "activeForm": "检查个人奖草稿状态",
+  "status": "completed",
+  "id": "21",
+  "createdAt": 1779176574388,
+  "updatedAt": 1779176675236
+}

@@ -1,22 +1,33 @@
 {
   "mcpServers": {
-    "sse-email-hotmail": {
-      "command": "npx",
-      "args": ["-y", "sse-email-mcp-server"],
-      "env": {
-        "EMAIL_USER": "YOUR_HOTMAIL_EMAIL@hotmail.com",
-        "EMAIL_PASS": "YOUR_HOTMAIL_APP_PASSWORD",
-        "EMAIL_PROVIDER": "outlook"
+    "mcdonalds": {
+      "type": "streamablehttp",
+      "url": "https://mcp.mcd.cn",
+      "headers": {
+        "Authorization": "Bearer tq79hfFyaad1WRFtG0vYb2gQzW3PH8Ul"
       }
     },
-    "sse-email-126": {
-      "command": "npx",
-      "args": ["-y", "sse-email-mcp-server"],
+    "exmail": {
+      "command": "C:/Program Files/nodejs/node.exe",
+      "args": [
+        "C:/Users/hrstc/.workbuddy/exmail-minimal.js"
+      ],
       "env": {
-        "EMAIL_USER": "HRSTCOF@126.com",
-        "EMAIL_PASS": "BKceQ9BY4An46NCE",
-        "EMAIL_PROVIDER": "163"
-      }
+        "EMAIL_USER": "haor@londianwason.com",
+        "EMAIL_PASS": "PwfmNVRcm6HW4544",
+        "IMAP_HOST": "imap.exmail.qq.com",
+        "IMAP_PORT": "993",
+        "SMTP_HOST": "smtp.exmail.qq.com",
+        "SMTP_PORT": "465"
+      },
+      "disabled": true
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ],
+      "disabled": false
     }
   }
 }

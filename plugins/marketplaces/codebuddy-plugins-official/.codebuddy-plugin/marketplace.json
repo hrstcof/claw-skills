@@ -23,7 +23,7 @@
       "name": "godot-mcp",
       "description": "Godot 4 MCP 集成插件，通过 AI 对话直接操作 Godot Editor。支持场景管理、节点操作、脚本编辑、项目运行等功能。",
       "description_en": "Godot 4 game development MCP integration. Enables AI to directly control the Godot Editor via MCP protocol for node creation, scene management, script editing, and full-stack game development assistance.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "./plugins/godot-mcp",
       "category": "game-development",
       "author": {
@@ -32,6 +32,18 @@
       },
       "homepage": "https://github.com/anengyuki/Godot-mcp",
       "repository": "https://github.com/anengyuki/Godot-mcp",
+      "license": "MIT"
+    },
+    {
+      "name": "magicai-hub",
+      "description": "Godot 4.x 游戏开发 AI 技能工具包。提供 GDScript 代码生成、数据驱动配置、场景/资源文件格式解析、资产路径修复、无头验证、工具函数库等专业能力，帮助 AI 更高效地协助 Godot 项目开发。",
+      "version": "1.0.0",
+      "source": "./plugins/magicai-hub",
+      "category": "游戏开发",
+      "author": {
+        "name": "MagicAI",
+        "url": "https://magicdawn.tencent.com/"
+      },
       "license": "MIT"
     },
     {
@@ -64,7 +76,7 @@
       "name": "agent-browser",
       "description": "基于 Vercel agent-browser CLI 的浏览器自动化插件。首次使用时自动安装，让 CodeBuddy 能够进行网页交互、截图、表单填写等浏览器操作。",
       "description_en": "Browser automation plugin using Vercel's agent-browser CLI. Auto-installs on first use and teaches CodeBuddy to use agent-browser for web interactions.",
-      "version": "1.0.0",
+      "version": "1.3.0",
       "category": "自动化",
       "source": "./plugins/agent-browser",
       "author": {
@@ -368,6 +380,12 @@
       "description": "自动从 git 提交历史生成面向用户的变更日志，将技术性的提交记录转换为易于理解的发布说明",
       "source": "./external_plugins/changelog-generator",
       "license": "未声明"
+    },
+    {
+      "name": "chainguard",
+      "version": "1.1.3",
+      "description": "腾讯云鼎实验室出品，AI 编程供应链安全防护，自动拦截依赖安装操作进行安全审计，检测漏洞组件、License 合规及 SBOM 白名单。",
+      "source": "./plugins/chainguard/"
     },
     {
       "name": "cicd-automation",
@@ -1629,13 +1647,13 @@
     {
       "name": "security-scan",
       "description": "腾讯云鼎实验室出品，基于多位安全专家经验组成 AI 代码安全团队（AI agents team），通过五重验证机制消除误报，帮助业务团队在开发阶段就发现并修复常见安全问题，从源头保障代码安全质量。",
-      "version": "3.4.1",
+      "version": "3.5.0",
       "source": "./plugins/security-scan"
     },
     {
       "name": "security-rules",
       "description": "腾讯云鼎实验室出品，将安全专家经验融入代码生成过程，实时对常见漏洞的防护规则和安全函数约束，让 AI直接生成安全代码，从源头保障代码安全质量。",
-      "version": "1.8.0",
+      "version": "2.1.0",
       "source": "./plugins/security-rules"
     },
     {

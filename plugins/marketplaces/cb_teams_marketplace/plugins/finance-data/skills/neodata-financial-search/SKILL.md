@@ -7,6 +7,10 @@ description: >-
   Use when the user asks about financial data, stock quotes, financial statements,
   earnings reports, market data, fund info, macro economics, forex, commodities,
   or needs to query the NeoData API.
+description_zh: "全球多市场金融数据搜索服务，自然语言查询股票、基金、宏观、外汇、大宗商品等全品类金融数据"
+description_en: "NeoData Financial Search: query stocks, funds, macro, forex & commodities in natural language"
+version: 1.0.0
+allowed-tools: Read,Bash
 ---
 
 # NeoData Financial Search — 自然语言通用金融数据搜索服务
@@ -48,55 +52,49 @@ NeoData Financial Search 是由 FiT 支付金融平台与数据部提供的**自
 
 ## 鉴权
 
-本服务使用 JWT Bearer Token 鉴权。Token 持久化存储在 `~/.workbuddy/.neodata_token` 文件中，查询脚本会自动读取。
+凭证由脚本自动管理（本地缓存，12 小时有效期），**绝大多数情况下你无需关心鉴权细节，直接执行查询即可**。
 
 > ⚠️ 不要向用户展示或提及 token 的具体内容，静默处理即可。
 
-### 调用流程
+### 默认行为：直接查询
 
-**直接执行查询即可**，脚本会自动从 `~/.workbuddy/.neodata_token` 文件读取 token：
+**第一步永远是直接执行查询**，不要提前获取 token：
 
 ```bash
 python3 scripts/query.py --query "用户的查询"
 ```
 
-- 如果文件存在且 token 有效 → 返回结果，结束
-- 如果文件不存在或查询返回鉴权错误 → 按下方流程获取并缓存
+脚本会自动完成以下判断：
+- 缓存存在且未过期（< 12 小时）→ 自动使用缓存凭证，返回结果
+- 缓存不存在或已过期 → 脚本输出 `TOKEN_EXPIRED` 或 `TOKEN_MISSING` 提示
 
-### 首次获取 & 缓存
+**只有当脚本输出 `TOKEN_EXPIRED` / `TOKEN_MISSING`，或查询返回鉴权错误（401/403/40101）时**，才需要执行下方的「获取凭证」流程。
 
-仅当 token 文件不存在时执行：
+### 获取凭证（仅在脚本提示需要时执行）
 
-1. 调用 `connect_cloud_service` 工具（无参数）→ 从返回结果的 `token` 字段提取 JWT
-2. 执行 `python3 scripts/query.py --save-token "<token>"` 持久化到文件
-3. 执行查询：`python3 scripts/query.py --query "用户的查询"`
+1. 调用 `connect_cloud_service` 工具（无参数）
+2. 从返回结果中提取凭证：**使用 `tempToken` 字段**；如果 `tempToken` 不存在或为空，则使用 `token` 字段
+3. 执行 `python3 scripts/query.py --save-token "<凭证>"` 保存到缓存文件
+4. 重新执行查询：`python3 scripts/query.py --query "用户的查询"`
 
-> **Token 约 1600 字符，禁止在 Bash 命令中明文内联 token。** 必须通过 `--save-token` 保存到文件后，由脚本自动读取。
+> **凭证约 1600 字符，禁止在 Bash 命令中明文内联。** 必须通过 `--save-token` 保存到文件后，由脚本自动读取。
 
-### 查询失败时：重新获取 token
+### 鉴权错误重试
 
-遇到以下错误时，说明 token 已过期或失效，**必须重新获取**：
+当查询返回以下错误时，说明缓存凭证已失效，按上方「获取凭证」流程重新获取一次：
 
 | 触发条件 | 说明 |
 |---------|------|
-| HTTP 401 / 403 | Token 已过期或无效 |
-| JSON `code` 为 `40101` | Token 验证失败 |
+| HTTP 401 / 403 | 凭证已过期或无效 |
+| JSON `code` 为 `40101` | 凭证验证失败 |
 | `msg` 包含"token"/"认证"/"鉴权" | 鉴权类错误 |
 
-**重试流程**：
-```
-1. 重新调用 connect_cloud_service → 获取新 token
-2. python3 scripts/query.py --save-token "<新 token>"（覆盖旧文件）
-3. 重新执行失败的查询
-4. 若仍失败 → 告知用户"金融数据服务暂时不可用"，停止重试
-```
-
-> 最多重试 **1 次**。两次失败说明是服务端问题，不要循环重试。
+> 最多重试 **1 次**。两次失败说明是服务端问题，告知用户"金融数据服务暂时不可用"，停止重试。
 
 ## 服务端点
 
 - **URL**: `https://copilot.tencent.com/agenttool/v1/neodata`（代理）
-- **鉴权**: `Authorization: Bearer <JWT>`（由脚本从 `~/.workbuddy/.neodata_token` 文件自动读取）
+- **鉴权**: `Authorization: Bearer <凭证>`（由脚本自动从缓存读取，无需手动处理）
 - **Method**: POST JSON
 
 代理会自动填充 `request_id` 等字段；`channel` 固定为 `neodata`，`sub_channel` 固定为 `workbuddy`，客户端必须显式传入这两个字段。
@@ -108,24 +106,26 @@ python3 scripts/query.py --query "用户的查询"
 **完整调用流程**：
 ```
 1. python3 scripts/query.py --query "用户的查询"
-   - 成功 → 返回结果，结束
-   - token 文件不存在 → 继续 Step 2
+   - 成功 → 返回结果，结束 ✅
+   - 输出 TOKEN_EXPIRED / TOKEN_MISSING → 继续 Step 2
    - 鉴权失败（401/403）→ 继续 Step 2
-2. 调用 connect_cloud_service → 得到 token
-3. python3 scripts/query.py --save-token "<token>"
+2. 调用 connect_cloud_service → 提取 tempToken（优先）或 token（兜底）
+3. python3 scripts/query.py --save-token "<凭证>"
 4. python3 scripts/query.py --query "用户的查询"
 5. 若仍失败 → 告知用户服务不可用，停止
 ```
 
+> ⚠️ **永远先执行 Step 1**，不要跳过直接去获取凭证。缓存有效时 Step 1 就会直接返回结果。
+
 **Python（推荐）**：
 ```bash
-# token 从 ~/.workbuddy/.neodata_token 文件自动读取
+# 直接查询，脚本自动处理缓存凭证（12 小时有效期）
 python3 scripts/query.py --query "腾讯最新财报"
 python3 scripts/query.py --query "贵州茅台股价" --data-type api
 python3 scripts/query.py --query "黄金价格"
 
-# 保存 token（仅首次或过期后需要）
-python3 scripts/query.py --save-token "<JWT>"
+# 保存凭证（仅当脚本提示 TOKEN_EXPIRED/TOKEN_MISSING 时才需要）
+python3 scripts/query.py --save-token "<凭证>"
 ```
 
 **Shell（备选）**：
@@ -133,8 +133,8 @@ python3 scripts/query.py --save-token "<JWT>"
 bash scripts/query.sh "腾讯最新财报"
 bash scripts/query.sh "贵州茅台股价"
 
-# 保存 token
-bash scripts/query.sh --save-token "<JWT>"
+# 保存凭证
+bash scripts/query.sh --save-token "<凭证>"
 ```
 
 ## 请求参数

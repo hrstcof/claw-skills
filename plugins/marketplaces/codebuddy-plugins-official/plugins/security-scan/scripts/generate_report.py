@@ -16,10 +16,136 @@ from _common import (
     Colors, print_colored, format_beijing_time,
     get_git_branch, get_git_project_name,
     normalize_finding, to_report_format,
+    load_json_file,
 )
 
 
 DEFAULT_HTML_REPORT_NAME = "security-scan-report.html"
+
+
+# ---------- 语言校验（确保 findings 文本字段以简体中文为主） ----------
+
+_CJK_RE = re.compile(r'[\u4e00-\u9fff]')
+
+# 校验目标字段：优先校验 HTML 报告直接渲染的 PascalCase 字段；
+# 同时兼容 findings 原始 camelCase 字段名（用于直接传入 finding 列表的场景）。
+_LANG_CHECK_FIELDS = (
+    # PascalCase (来自 to_report_format，HTML 报告实际消费)
+    'RiskType', 'RiskDetail', 'Suggestions',
+    # camelCase (normalize_finding 输出；title/attackScenario 当前不渲染但仍约束)
+    'riskType', 'description', 'recommendation',
+    'title', 'attackScenario',
+)
+
+
+def _collect_language_text(item):
+    """从单个 risk_item 或 finding 中拼接所有待校验文本字段的内容。"""
+    parts = []
+    for key in _LANG_CHECK_FIELDS:
+        val = item.get(key)
+        if isinstance(val, str) and val.strip():
+            parts.append(val)
+    return ' '.join(parts).strip()
+
+
+def _compute_cjk_ratio(text):
+    """计算文本中 CJK 汉字字符占比（以非空白字符数为分母）。"""
+    if not text:
+        return 1.0  # 空文本不算违规
+    stripped = re.sub(r'\s+', '', text)
+    if not stripped:
+        return 1.0
+    cjk = len(_CJK_RE.findall(stripped))
+    return cjk / len(stripped)
+
+
+def enforce_language_zh(results, min_ratio=0.30, quiet=False,
+                         violations_out=None):
+    """校验 findings 文本字段中文占比。
+
+    Args:
+        results: load_audit_results 返回的 list，其元素为
+                 {'RiskList': [risk_item, ...]} 或直接 risk_item/finding。
+        min_ratio: 中文字符占比下限（对非空白字符数而言）。
+        quiet: 静默模式不打印校验结果。
+        violations_out: 若提供 Path，把违规明细写入 language-violations.json。
+
+    Returns:
+        违规 finding 列表，形如 [{'id':..., 'ratio':..., 'fields':[...]}]。
+    """
+    violations = []
+
+    def _check_item(item, parent_idx=None, inner_idx=None):
+        text = _collect_language_text(item)
+        if not text:
+            return
+        ratio = _compute_cjk_ratio(text)
+        if ratio >= min_ratio:
+            return
+        fid = (item.get('findingId') or item.get('id')
+               or item.get('FindingID') or '')
+        if not fid:
+            fid = f'#result[{parent_idx}].RiskList[{inner_idx}]'
+        non_cn_fields = []
+        for key in _LANG_CHECK_FIELDS:
+            val = item.get(key)
+            if isinstance(val, str) and val.strip():
+                if _compute_cjk_ratio(val) < min_ratio:
+                    non_cn_fields.append(key)
+        violations.append({
+            'id': fid,
+            'filePath': item.get('FilePath') or item.get('filePath') or '',
+            'lineNumber': item.get('LineNumber') or item.get('lineNumber') or 0,
+            'ratio': round(ratio, 3),
+            'fields': non_cn_fields,
+        })
+
+    # 遍历 results：优先展开 RiskList；否则把 item 本身当作 finding
+    for p_idx, entry in enumerate(results):
+        if isinstance(entry, dict) and isinstance(entry.get('RiskList'), list):
+            for i_idx, item in enumerate(entry['RiskList']):
+                if isinstance(item, dict):
+                    _check_item(item, p_idx, i_idx)
+        elif isinstance(entry, dict):
+            _check_item(entry, p_idx, 0)
+
+    if violations and not quiet:
+        print_colored(
+            f"[FAIL] 语言校验失败：{len(violations)} 个 findings 文本字段"
+            f"中文占比 < {int(min_ratio * 100)}%",
+            Colors.FAIL)
+        for v in violations[:20]:
+            fields_s = ','.join(v['fields']) or '(未定位)'
+            print_colored(
+                f"  - {v['id']} @ {v['filePath']}:{v['lineNumber']} "
+                f"中文占比 {v['ratio']*100:.1f}%  字段=[{fields_s}]",
+                Colors.FAIL)
+        if len(violations) > 20:
+            print_colored(f"  ... 另有 {len(violations) - 20} 条未列出",
+                          Colors.FAIL)
+        print_colored(
+            "  处理方式：将 findings JSON（agents/<agent>.json）中上述字段改写"
+            "为简体中文，重跑 merge_findings.py merge-scan + merge-verify 后"
+            "再调用 generate_report.py。",
+            Colors.WARNING)
+
+    if violations_out is not None:
+        try:
+            violations_out.parent.mkdir(parents=True, exist_ok=True)
+            with open(violations_out, 'w', encoding='utf-8') as f:
+                json.dump({
+                    'violations': violations,
+                    'minRatio': min_ratio,
+                    'checkedFields': list(_LANG_CHECK_FIELDS),
+                    'generatedAt': datetime.now(timezone.utc).isoformat(),
+                }, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            if not quiet:
+                print_colored(
+                    f"[WARN] 写出 language-violations.json 失败: {e}",
+                    Colors.WARNING)
+
+    return violations
 
 
 def _normalize_remediation_to_risklist(data):
@@ -187,70 +313,98 @@ def load_audit_results(input_path, audit_batch_id=None):
                 with open(merged_scan_file, 'r', encoding='utf-8') as f:
                     merged_data = json.load(f)
                 if 'findings' in merged_data and isinstance(merged_data['findings'], list):
-                    # 按 riskType 分组转换为 finding-*.json 等价结构
-                    by_risk_type = {}
-                    for finding in merged_data['findings']:
-                        rt = finding.get('riskType', 'unknown')
-                        slug = rt.lower().replace(' ', '-').replace('_', '-')
-                        by_risk_type.setdefault(slug, []).append(finding)
-
-                    for slug, group_findings in by_risk_type.items():
-                        sev_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
-                        risk_list = []
-                        for gf in group_findings:
-                            # 归一化后转为报告格式
-                            nf = normalize_finding(gf)
-                            entry = to_report_format(nf)
-                            sev = (nf.get('severity') or 'medium').lower()
-                            if sev in sev_counts:
-                                sev_counts[sev] += 1
-                            # 携带攻击向量/调用链数据
-                            attack_vector = gf.get('attackVector', '')
-                            attack_chain = gf.get('attackChain')
-                            if attack_chain and isinstance(attack_chain, dict):
-                                entry['attackChain'] = attack_chain
-                            elif attack_chain and isinstance(attack_chain, str):
-                                entry['attackChain'] = attack_chain
-                            elif attack_vector:
-                                source_file = nf.get('filePath', '')
-                                source_line = nf.get('lineNumber', 0)
-                                sink_snippet = nf.get('codeSnippet', '')
-                                entry['attackChain'] = {
-                                    'source': attack_vector,
-                                    'sink': {'file': source_file, 'line': source_line, 'description': sink_snippet} if source_file else sink_snippet,
-                                }
-                            risk_list.append(entry)
+                    # 空 findings 场景（早退 / 无漏洞）：构造最小 result entry 使 results 非空
+                    if not merged_data['findings']:
                         results.append({
                             'metadata': {
-                                'fileName': f'finding-{slug}.json',
+                                'fileName': 'merged-scan.json',
                                 'filePath': str(merged_scan_file),
-                                'riskType': slug,
                             },
                             'summary': {
-                                'totalIssues': len(group_findings),
-                                'criticalRisk': sev_counts['critical'],
-                                'highRisk': sev_counts['high'],
-                                'mediumRisk': sev_counts['medium'],
-                                'lowRisk': sev_counts['low'],
+                                'totalIssues': 0, 'criticalRisk': 0,
+                                'highRisk': 0, 'mediumRisk': 0, 'lowRisk': 0,
                             },
-                            'RiskList': risk_list,
+                            'RiskList': [],
                         })
+                        # 从 merged-scan.json 构建空 summary，并透传 early_exit 信息
+                        if not summary:
+                            merged_meta = merged_data.get('metadata', {})
+                            summary = {
+                                'auditBatchId': audit_batch_id or input_path.name or 'unknown',
+                                'riskFiles': 0,
+                                'totalIssues': 0,
+                                'criticalRisk': 0, 'highRisk': 0,
+                                'mediumRisk': 0, 'lowRisk': 0,
+                                'files': [],
+                            }
+                            if merged_meta.get('early_exit_reason'):
+                                summary['early_exit_reason'] = merged_meta['early_exit_reason']
+                                summary['skip_detail'] = merged_meta.get('skip_detail', '')
+                    else:
+                        # 按 riskType 分组转换为 finding-*.json 等价结构
+                        by_risk_type = {}
+                        for finding in merged_data['findings']:
+                            rt = finding.get('riskType', 'unknown')
+                            slug = rt.lower().replace(' ', '-').replace('_', '-')
+                            by_risk_type.setdefault(slug, []).append(finding)
 
-                    # 从 merged-scan.json 构建 summary
-                    if not summary and results:
-                        summary = {
-                            'auditBatchId': audit_batch_id or input_path.name or 'unknown',
-                            'riskFiles': len(by_risk_type),
-                            'totalIssues': merged_data.get('totalFindings', len(merged_data['findings'])),
-                            'criticalRisk': merged_data.get('bySeverity', {}).get('critical', 0),
-                            'highRisk': merged_data.get('bySeverity', {}).get('high', 0),
-                            'mediumRisk': merged_data.get('bySeverity', {}).get('medium', 0),
-                            'lowRisk': merged_data.get('bySeverity', {}).get('low', 0),
-                            'files': [
-                                {'fileName': f'finding-{slug}.json', 'filePath': '', 'issues': len(gf_list)}
-                                for slug, gf_list in by_risk_type.items()
-                            ]
-                        }
+                        for slug, group_findings in by_risk_type.items():
+                            sev_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+                            risk_list = []
+                            for gf in group_findings:
+                                # 归一化后转为报告格式
+                                nf = normalize_finding(gf)
+                                entry = to_report_format(nf)
+                                sev = (nf.get('severity') or 'medium').lower()
+                                if sev in sev_counts:
+                                    sev_counts[sev] += 1
+                                # 携带攻击向量/调用链数据
+                                attack_vector = gf.get('attackVector', '')
+                                attack_chain = gf.get('attackChain')
+                                if attack_chain and isinstance(attack_chain, dict):
+                                    entry['attackChain'] = attack_chain
+                                elif attack_chain and isinstance(attack_chain, str):
+                                    entry['attackChain'] = attack_chain
+                                elif attack_vector:
+                                    source_file = nf.get('filePath', '')
+                                    source_line = nf.get('lineNumber', 0)
+                                    sink_snippet = nf.get('codeSnippet', '')
+                                    entry['attackChain'] = {
+                                        'source': attack_vector,
+                                        'sink': {'file': source_file, 'line': source_line, 'description': sink_snippet} if source_file else sink_snippet,
+                                    }
+                                risk_list.append(entry)
+                            results.append({
+                                'metadata': {
+                                    'fileName': f'finding-{slug}.json',
+                                    'filePath': str(merged_scan_file),
+                                    'riskType': slug,
+                                },
+                                'summary': {
+                                    'totalIssues': len(group_findings),
+                                    'criticalRisk': sev_counts['critical'],
+                                    'highRisk': sev_counts['high'],
+                                    'mediumRisk': sev_counts['medium'],
+                                    'lowRisk': sev_counts['low'],
+                                },
+                                'RiskList': risk_list,
+                            })
+
+                        # 从 merged-scan.json 构建 summary
+                        if not summary and results:
+                            summary = {
+                                'auditBatchId': audit_batch_id or input_path.name or 'unknown',
+                                'riskFiles': len(by_risk_type),
+                                'totalIssues': merged_data.get('totalFindings', len(merged_data['findings'])),
+                                'criticalRisk': merged_data.get('bySeverity', {}).get('critical', 0),
+                                'highRisk': merged_data.get('bySeverity', {}).get('high', 0),
+                                'mediumRisk': merged_data.get('bySeverity', {}).get('medium', 0),
+                                'lowRisk': merged_data.get('bySeverity', {}).get('low', 0),
+                                'files': [
+                                    {'fileName': f'finding-{slug}.json', 'filePath': '', 'issues': len(gf_list)}
+                                    for slug, gf_list in by_risk_type.items()
+                                ]
+                            }
 
         # 如果仍无结果，尝试加载 agents 子目录中的 remediation.json 或 verifier.json
         if not results:
@@ -423,6 +577,7 @@ def _build_fallback_attack_chain(issue, raw_issue):
 _SCAN_MODE_LABELS = {
     'deep': '深度扫描',
     'light': '快速扫描',
+    'fast': '极速扫描',
 }
 
 
@@ -438,7 +593,7 @@ def _extract_scan_mode(scan_mode_arg, summary_scan_mode, batch_id):
     if not batch_id or batch_id == 'unknown':
         return '未知'
     parts = batch_id.split('-')
-    known_modes = {'deep', 'light'}
+    known_modes = {'deep', 'light', 'fast'}
     if len(parts) >= 2 and parts[1] in known_modes:
         return _SCAN_MODE_LABELS.get(parts[1], parts[1])
     if len(parts) >= 1 and parts[0] in known_modes:
@@ -562,6 +717,15 @@ def generate_json_report(results, summary, code_branch=None, project_name=None, 
     risk_files_count = sum(1 for f in files_list if f.get('issues', 0) > 0)
 
     files = _format_file_entries(files_list)
+    # Early exit 信息透传到报告 metadata（仅在有值时写入，避免污染正常报告）
+    early_exit_reason = summary.get('early_exit_reason', '') or ''
+    skip_detail_val = summary.get('skip_detail', '') or ''
+    early_exit_meta = {}
+    if early_exit_reason:
+        early_exit_meta = {
+            "earlyExitReason": early_exit_reason,
+            "skipDetail": skip_detail_val,
+        }
     report = {
         "success": True,
         "metadata": {
@@ -569,7 +733,8 @@ def generate_json_report(results, summary, code_branch=None, project_name=None, 
             "generatedAt": timestamp,
             "codeBranch": code_branch_value,
             "scanMode": scan_mode or "未知",
-            "projectName": project_name or ""
+            "projectName": project_name or "",
+            **early_exit_meta,
         },
         "summary": {
             "scanFiles": summary.get('scanFiles', 0) or summary.get('totalFiles', 0),
@@ -723,6 +888,16 @@ def _risk_type_chinese(risk_type):
     return _RISK_TYPE_CN_MAP.get(risk_type, risk_type)
 
 
+# ---------- 早退原因中文标签（early_exit_reason → 显示名） ----------
+
+_EARLY_EXIT_REASON_LABELS = {
+    'no_sinks': '未检测到可利用的 Sink 点',
+    'no_sinks_in_diff': '变更代码中未检测到 Sink 点',
+    'no_findings': '扫描后未发现有效风险',
+    'no_scannable_files': '变更文件无可扫描的代码 / 配置 / 依赖',
+}
+
+
 def _confidence_chinese(value):
     """将置信度文本值转为中文显示"""
     if value is None or value == '':
@@ -760,6 +935,44 @@ def _report_status(success, critical_count, high_count, medium_count, low_count)
 
 
 _CODE_FENCE_PATTERN = re.compile(r"```([A-Za-z0-9_-]*)\n?([\s\S]*?)```")
+
+# 匹配中文方括号段落标签：【概述】/【影响】/【证据】/【攻击链】等
+_SECTION_LABEL_PATTERN = re.compile(r"(?<!^)\s*(?=【[^】]{1,20}】)")
+
+
+def _format_description_html(description):
+    """将 description 文本格式化为带段落分隔的 HTML。
+
+    处理规则：
+    1. 保留已有换行（\n -> <br>）
+    2. 将【xxx】段落标签前（除开头外）强制插入段落分隔，避免所有内容挤在一行
+    3. HTML 特殊字符转义
+    """
+    if not description:
+        return "无描述"
+    text = str(description).strip()
+    if not text:
+        return "无描述"
+
+    # 先在每个【xxx】段落标签前切分（第一个标签除外）
+    segments = _SECTION_LABEL_PATTERN.split(text)
+    parts = []
+    for seg in segments:
+        seg = seg.strip()
+        if not seg:
+            continue
+        escaped = escape(seg).replace("\n", "<br>")
+        # 如果是【xxx】开头的段落，把标签加粗突出
+        m = re.match(r"^【([^】]{1,20})】(.*)$", seg, re.DOTALL)
+        if m:
+            label = escape(m.group(1))
+            body = escape(m.group(2).lstrip()).replace("\n", "<br>")
+            parts.append(f'<p class="issue-desc-section"><strong>【{label}】</strong>{body}</p>')
+        else:
+            parts.append(f'<p class="issue-desc-section">{escaped}</p>')
+    if not parts:
+        return "无描述"
+    return "\n".join(parts)
 
 
 def _format_recommendation_html(recommendation):
@@ -925,7 +1138,7 @@ def _format_issue_html(issue, issue_id=None):
     risk_type = f"{risk_type_cn} ({risk_type_raw})" if risk_type_cn != risk_type_raw else risk_type_raw
     risk_level = escape(str(issue.get("riskLevel", ""))).lower() or "low"
     line_number = issue.get("lineNumber")
-    description = escape(str(issue.get("description", ""))) or "无描述"
+    description = _format_description_html(issue.get("description", ""))
     recommendation = str(issue.get("recommendation", ""))
     risk_code = escape(str(issue.get("riskCode", "")))
     risk_confidence = _confidence_chinese(issue.get("riskConfidence", ""))
@@ -989,48 +1202,60 @@ def _format_issue_html(issue, issue_id=None):
     # Build verification guide block - 根据漏洞类型生成验证指引
     verification_guide_block = ""
     risk_type_raw_for_poc = issue.get("riskType", "") or issue.get("RiskType", "") or issue.get("category", "")
-    
+
     # 生成有意义的 finding ID：优先使用 findingId/FindingId/id，否则根据文件+行号生成
     # 注意：issue 对象可能使用 PascalCase 或 camelCase 字段名
     finding_id = issue.get("findingId") or issue.get("FindingId") or issue.get("id", "")
     if not finding_id:
         # 生成格式如 "src/routes.js:39" 的标识符
         finding_id = f"{file_path}:{line_number}" if file_path and line_number else "unknown"
-    
-    # 获取验证指引
-    guide_text, has_poc_script = _generate_verification_guide(risk_type_raw_for_poc, finding_id, file_path, line_number)
-    
-    if has_poc_script:
-        # 有 POC 脚本的漏洞：显示验证步骤 + POC 命令
-        poc_command = _generate_poc_command(risk_type_raw_for_poc, finding_id, file_path, line_number)
-        verification_guide_block = f"""
-            <div class="issue-section verification-guide-section">
-                <div class="issue-section-title">漏洞验证指引:</div>
-                <div class="verification-guide-content">
-                    <div class="verification-steps">
-                        <p class="verification-desc"><strong>验证步骤：</strong>{escape(guide_text)}</p>
+
+    # 获取验证指引（新版：返回步骤列表，传入完整 issue 和 poc-manifest）
+    verification_steps, has_poc_script = _generate_verification_guide(
+        risk_type_raw_for_poc, finding_id, file_path, line_number,
+        issue=issue, poc_manifest=_poc_manifest_data,
+    )
+
+    # 渲染步骤列表 HTML
+    steps_html_parts = []
+    for idx, step in enumerate(verification_steps, 1):
+        step_desc = escape(step.get("desc", ""))
+        step_cmd = step.get("cmd")
+        if step_cmd:
+            steps_html_parts.append(f"""
+                <div class="verification-step">
+                    <div class="verification-step-header">
+                        <span class="verification-step-number">步骤 {idx}</span>
+                        <span class="verification-step-desc">{step_desc}</span>
                     </div>
-                    <div class="verification-poc">
-                        <p class="poc-label">POC 验证脚本：</p>
-                        <pre class="poc-command"><code>{escape(poc_command)}</code></pre>
-                    </div>
-                    <p class="verification-note">注意：请在授权的安全测试环境中执行验证，POC 脚本仅发送探测性请求。</p>
+                    <pre class="poc-command"><code>{escape(step_cmd)}</code></pre>
                 </div>
-            </div>
-        """
-    else:
-        # 无 POC 脚本的漏洞：仅显示验证步骤
-        verification_guide_block = f"""
-            <div class="issue-section verification-guide-section">
-                <div class="issue-section-title">漏洞验证指引:</div>
-                <div class="verification-guide-content">
-                    <div class="verification-steps">
-                        <pre class="verification-steps-text">{escape(guide_text)}</pre>
+            """)
+        else:
+            steps_html_parts.append(f"""
+                <div class="verification-step">
+                    <div class="verification-step-header">
+                        <span class="verification-step-number">步骤 {idx}</span>
+                        <span class="verification-step-desc">{step_desc}</span>
                     </div>
-                    <p class="verification-note">注意：请在授权的安全测试环境中执行验证。</p>
                 </div>
+            """)
+    steps_html = "\n".join(steps_html_parts)
+
+    poc_tag = '<span class="poc-badge">POC 脚本验证</span>' if has_poc_script else '<span class="manual-badge">手动验证</span>'
+    note_text = "请在授权的安全测试环境中执行验证，POC 脚本仅发送探测性请求。" if has_poc_script else "请在授权的安全测试环境中执行验证。"
+
+    verification_guide_block = f"""
+        <div class="issue-section verification-guide-section">
+            <div class="issue-section-title">漏洞验证指引: {poc_tag}</div>
+            <div class="verification-guide-content">
+                <div class="verification-steps-list">
+                    {steps_html}
+                </div>
+                <p class="verification-note">{note_text}</p>
             </div>
-        """
+        </div>
+    """
 
     return f"""
         <article class="issue-card issue-{risk_level}"{id_attr}>
@@ -1045,7 +1270,7 @@ def _format_issue_html(issue, issue_id=None):
                 </div>
                 <div class="issue-section">
                     <div class="issue-section-title">风险描述:</div>
-                    <p class="issue-desc">{description}</p>
+                    <div class="issue-desc">{description}</div>
                 </div>
                 {attack_chain_block}
                 {verification_guide_block}
@@ -1057,155 +1282,424 @@ def _format_issue_html(issue, issue_id=None):
     """
 
 
-def _generate_verification_guide(risk_type, finding_id, file_path, line_number):
-    """根据风险类型生成具体的验证指引
-    
-    返回: (guide_text, has_poc_script)
-    - guide_text: 验证指引文本
-    - has_poc_script: 是否有对应的 POC 脚本（True 则显示命令，False 则仅显示步骤）
+def _generate_verification_guide(risk_type, finding_id, file_path, line_number, issue=None, poc_manifest=None):
+    """根据风险类型生成具体可落地的验证指引
+
+    返回: (steps_list, has_poc_script)
+    - steps_list: list of dicts，每步 {"desc": "...", "cmd": "..."} 或 {"desc": "...", "cmd": None}
+    - has_poc_script: 是否有对应的 POC 脚本
     """
-    
+
     # 标准化风险类型
-    risk_type_lower = (risk_type or "").lower().replace(".", "")
-    
-    # 定义验证指引模板
-    # 格式: (指引文本, 是否有POC脚本)
-    verification_templates = {
-        # C1.x 注入类 - 有 POC 脚本
-        "c11": ("向目标参数发送 SQL 探测 payload（如 ' OR '1'='1' --、' OR SLEEP(3) --），观察响应时间或错误信息变化", True),
-        "c12": ("注入无害系统命令（如 ; id、| whoami、`echo test`），检查响应中是否包含命令执行结果", True),
-        "c13": ("向 url 参数注入内网地址（如 http://127.0.0.1/、http://169.254.169.254/latest/meta-data/），观察响应是否包含内网资源内容", True),
-        "c14": ("向目标参数注入 LDAP 探测 payload（如 *)(cn=*)、*)(objectClass=*)），检查是否返回异常数据", True),
-        "c15": ("向目标参数注入 XPath 探测 payload（如 ' or '1'='1、' or count(/*)=1]，检查响应差异", True),
-        
-        # C2.x 加密/密钥 - 无 POC 脚本，手动验证
-        "c21": (f"1. 检查 {file_path}:{line_number} 处的硬编码密钥是否仍在使用\n"
-                f"2. 尝试使用该密钥访问相关服务验证有效性\n"
-                f"3. 若密钥有效，立即轮换并移至环境变量或密钥管理服务", False),
-        "c22": ("1. 检查代码中是否使用了 MD5/SHA1/DES 等弱加密算法\n"
-                "2. 评估加密场景是否需要密码学安全\n"
-                "3. 将弱算法替换为 AES-256-GCM（对称）或 SHA-256+（哈希）", False),
-        "c24": (f"1. 检查 {file_path}:{line_number} 处的随机数生成方式\n"
-                f"2. 确认 Math.random() 是否用于安全敏感场景（签名、令牌、密钥）\n"
-                f"3. 替换为 crypto.randomBytes() 或 crypto.randomUUID()", False),
-        
-        # C4.x 文件操作 - 有 POC 脚本
-        "c41": ("注入路径遍历 payload（如 ../../../etc/passwd、..\\..\\..\\windows\\win.ini），检查响应中是否包含敏感文件内容", True),
-        "c42": ("上传恶意文件（如 .php、.jsp、.html 含 XSS），检查是否可执行或被存储", True),
-        
-        # C5.x 信息泄露 - 无 POC 脚本，手动验证
-        "c51": (f"1. 检查 {file_path}:{line_number} 处泄露的敏感信息类型（密钥/凭证/PII）\n"
-                f"2. 评估泄露范围：是否已提交到 Git 仓库、是否有公开访问权限\n"
-                f"3. 若密钥有效，立即轮换并从代码和历史记录中移除", False),
-        
-        # C6.x XXE/SSRF - 有 POC 脚本
-        "c61": ("向 url 参数注入内网地址或云元数据端点，观察响应差异", True),
-        "c62": ("发送包含外部实体声明的 XML payload，检查是否解析并返回文件内容或发起外部请求", True),
-        
-        # C7.x 业务逻辑
-        "c71": (f"1. 分析 {file_path}:{line_number} 处的业务流程和状态机\n"
-                f"2. 检查是否存在状态跳过、条件绕过等逻辑缺陷\n"
-                f"3. 验证关键操作的权限和顺序控制", False),
-        "c72": ("并发发送相同请求多次，检查是否存在竞态条件导致的重复操作或数据不一致", True),
-        "c73": ("修改资源 ID 参数（递增/递减/替换为其他用户 ID），检查是否能访问非授权资源", True),
-        
-        # D2.x 配置问题 - 无 POC 脚本，手动验证
-        "d21": ("1. 检查 HTTP 响应头是否包含安全头\n"
-                "2. 添加: Content-Security-Policy, X-Frame-Options: DENY, X-Content-Type-Options: nosniff", False),
-        "d24": (f"1. 检查 {file_path}:{line_number} 处禁用的安全配置\n"
-                f"2. 评估禁用原因：容器环境限制？性能优化？\n"
-                f"3. 考虑替代方案：如容器级隔离替代禁用沙箱", False),
-        
-        # 常见漏洞类型
-        "sql-injection": ("向目标参数发送 SQL 探测 payload，观察响应差异", True),
-        "ssrf": ("向 url 参数注入内网地址或云元数据端点，观察响应差异", True),
-        "xss": ("向目标参数注入 XSS payload（如 <script>alert(1)</script>），检查响应中是否原样反射", True),
-        "command-injection": ("注入无害系统命令，检查响应中是否包含命令执行结果", True),
-        "path-traversal": ("注入路径遍历 payload，检查响应中是否包含敏感文件内容", True),
-        "idor": ("修改资源 ID 参数，检查是否能访问非授权资源", True),
-        "csrf": ("不携带 CSRF token 发送跨站请求，检查服务端是否拒绝", True),
-        "xxe": ("发送包含外部实体声明的 XML payload，检查是否解析成功", True),
-        "hardcoded-secret": (f"1. 检查 {file_path}:{line_number} 处的硬编码密钥\n"
-                            f"2. 验证密钥有效性\n"
-                            f"3. 轮换密钥并移至安全存储", False),
-        "insecure-configuration": (f"1. 检查 {file_path}:{line_number} 处的安全配置\n"
-                                   f"2. 评估配置风险\n"
-                                   f"3. 根据业务需求调整配置", False),
-    }
-    
-    # 查找匹配的模板
-    result = verification_templates.get(risk_type_lower)
-    
-    # 如果没找到，尝试原始格式
-    if not result:
-        result = verification_templates.get(risk_type)
-    
-    # 默认通用指引
-    if not result:
-        result = (f"1. 检查 {file_path}:{line_number} 处的代码逻辑\n"
-                  f"2. 分析可能的攻击向量\n"
-                  f"3. 在授权环境中进行安全测试", False)
-    
-    guide_text, has_poc = result
-    
-    # 替换占位符
-    if file_path:
-        guide_text = guide_text.replace("{file_path}", file_path)
-    if line_number:
-        guide_text = guide_text.replace("{line_number}", str(line_number))
-    
-    return guide_text, has_poc
-
-
-def _generate_poc_command(risk_type, finding_id, file_path, line_number):
-    """生成 POC 脚本执行命令（仅用于有 POC 脚本的漏洞）
-    
-    注意: POC 脚本由 poc_generator.py 生成，支持以下参数：
-    - --base-url <url> (必需): 目标服务基础 URL
-    - --finding <id> (可选): 仅验证指定的 findingId
-    - --cookie <str> (可选): Cookie 字符串
-    - --header <str> (可选): 自定义请求头
-    - --callback-url <url> (可选): 带外回调 URL
-    - --output <file> (可选): 输出结果到 JSON 文件
-    """
-    # 确保 finding_id 有值
+    risk_type_lower = (risk_type or "").lower().strip().replace(' ', '-').replace('_', '-')
+    risk_type_code = (risk_type or "").lower().replace(".", "")
     fid = finding_id or "unknown"
-    
-    # 漏洞类型到测试类型的映射
-    type_comment_map = {
-        "c1.1": "SQL注入",
-        "c1.2": "命令注入",
-        "c1.3": "SSRF",
-        "c1.4": "LDAP注入",
-        "c1.5": "XPath注入",
-        "c4.1": "路径遍历",
-        "c4.2": "文件上传",
-        "c6.1": "SSRF (XXE相关)",
-        "c6.2": "XXE",
-        "c7.2": "竞态条件",
-        "c7.3": "IDOR",
-        "sql-injection": "SQL注入",
-        "ssrf": "SSRF",
-        "xss": "XSS",
-        "command-injection": "命令注入",
-        "path-traversal": "路径遍历",
-        "idor": "IDOR",
-        "csrf": "CSRF",
-        "xxe": "XXE",
+    fp = file_path or "<file>"
+    ln = line_number or 0
+
+    # ── 分类一：适合 POC 动态验证的漏洞类型 ──
+    # 这些漏洞可通过 HTTP 请求实际验证（发请求、观察响应差异）
+    _poc_types = {
+        # 注入类 — 发送恶意 payload 观察响应
+        "sql-injection", "xss", "command-injection", "ssrf", "path-traversal",
+        "idor", "open-redirect", "xxe", "csrf",
+        # 代码执行 — 写入无害 payload 并触发执行
+        "code-execution", "code-injection",
+        # 认证授权 — 匿名/伪造凭证请求验证
+        "access-control", "auth-bypass", "missing-auth", "missing-authentication",
+        "endpoint-exposure",
+        # 竞态条件 — 并发请求验证
+        "race-condition",
+        # 不安全配置 — curl 检查安全头
+        "insecure-configuration",
+        # 分类代码
+        "c11", "c12", "c13", "c14", "c15", "c41", "c42",
+        "c61", "c62", "c72", "c73",
     }
-    
-    risk_type_lower = (risk_type or "").lower()
-    test_type = type_comment_map.get(risk_type_lower) or type_comment_map.get(risk_type, "")
-    
-    # 生成 POC 命令
-    # POC 脚本支持 --finding 参数来验证单个漏洞
-    base_command = f"python3 poc-scripts.py --base-url <目标地址> --finding {fid}"
-    
-    # 添加漏洞类型注释
-    if test_type:
-        return f"{base_command}  # {test_type} 漏洞验证"
+
+    # ── 分类二：仅适合静态验证的漏洞类型 ──
+    # 这些是代码层面的问题，无法通过 HTTP 请求动态验证
+    # 不生成 POC 脚本，给出静态代码审查指引
+    _static_only_types = {
+        # 弱加密/弱随机数 — 代码使用了不安全算法，发请求测不出来
+        "weak-cryptography", "weak-crypto", "weak-random",
+        "insecure-random", "weak-password-hash", "plaintext-password",
+        # 硬编码凭证 — 需要看源码才能发现
+        "hardcoded-secret", "hardcoded-credential",
+        # 信息泄露/日志泄露 — 代码审查问题
+        "information-leak", "information-disclosure", "sensitive-data-logging",
+        # 不安全 Cookie — 代码审查 + 简单 curl 即可
+        "insecure-cookie",
+        # 依赖安全 — 需要 SCA 工具
+        "vulnerable-dependency",
+        # 业务逻辑 — 需要人工审查流程
+        "business-logic", "state-machine-violation", "payment-logic",
+        # 密码/会话
+        "jwt-weak-key", "jwt-algorithm-confusion", "session-fixation",
+        "brute-force-unprotected", "credential-enumeration",
+    }
+
+    # ── 分类三：高层分类码需推断 ──
+    # C3(认证授权) 多数适合 POC，但 subcategory=weak-crypto/CRUD-consistency 可能不适合
+    # C7(业务逻辑) 部分适合 POC（如 RCE、竞态），部分不适合（弱加密）
+    if risk_type_code in ("c3", "c7") and issue:
+        # 从 subcategory/pocConcept/RiskDetail 推断是否适合动态验证
+        subcat = (issue.get("subcategory", "") or "").lower()
+        title = (issue.get("title", "") or "").lower()
+        poc_concept = (issue.get("pocConcept", "") or "").lower()
+        risk_detail = (issue.get("RiskDetail", "") or issue.get("description", "") or "").lower()
+        risk_code = (issue.get("RiskCode", "") or issue.get("codeSnippet", "") or "").lower()
+        combined = f"{subcat} {title} {poc_concept} {risk_detail} {risk_code}"
+        # 弱加密类 → 静态验证
+        if any(kw in combined for kw in ["weak-crypto", "sha-1", "sha1", "md5", "弱加密", "弱随机", "弱密码",
+                                          "nonce", "hashlib", "random.rand", "getpass", "密码生成",
+                                          "insecure-random", "plaintext-password"]):
+            is_poc_type = False
+        # 可动态验证的
+        elif any(kw in combined for kw in ["eval", "rce", "exec(", "race-condition", "竞态",
+                                           "auth-bypass", "idor", "越权", "认证绕过", "无认证",
+                                           "匿名", "check_lock", "toctou", "权限",
+                                           "permission_classes", "loginrequired", "allowany"]):
+            is_poc_type = True
+        else:
+            is_poc_type = False  # 默认不归为 POC 类型
     else:
-        return base_command
+        is_poc_type = risk_type_lower in _poc_types or risk_type_code in _poc_types
+
+    is_static_only = risk_type_lower in _static_only_types
+
+    if is_poc_type:
+        return _build_poc_verification_steps(risk_type_lower, risk_type_code, fid, fp, ln, issue=issue, poc_manifest=poc_manifest), True
+
+    if is_static_only or (risk_type_code in ("c3", "c7") and not is_poc_type):
+        return _build_static_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=issue), False
+
+    # 其他类型：给出简短的静态验证指引
+    return _build_static_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=issue), False
+
+
+def _build_poc_verification_steps(risk_type_lower, risk_type_code, fid, fp, ln, issue=None, poc_manifest=None):
+    """为有 POC 脚本的漏洞构建可执行验证步骤
+
+    优先使用 poc-manifest.json 中的端点和 POC 方法信息，
+    结合 pocConcept/pocMethod 生成动态验证指引。
+    """
+
+    steps = []
+
+    # 从 poc-manifest 查找当前 finding 的 POC 信息
+    poc_entry = None
+    if poc_manifest and isinstance(poc_manifest, dict):
+        for entry in poc_manifest.get("manifest", []):
+            if entry.get("findingId") == fid:
+                poc_entry = entry
+                break
+
+    # 获取端点和 POC 方法
+    endpoint_info = {}
+    poc_method_desc = ""
+    poc_request_type = ""
+    template_key = ""
+    if poc_entry:
+        endpoint_info = poc_entry.get("endpointInfo", {})
+        poc_method_desc = poc_entry.get("pocMethod", "")
+        poc_request_type = poc_entry.get("pocRequestType", "")
+        template_key = poc_entry.get("templateKey", "")
+    # 也尝试从 issue 直接获取
+    if not poc_method_desc and issue:
+        poc_method_desc = issue.get("pocMethod", "")
+        poc_request_type = issue.get("pocRequestType", "")
+
+    ep_path = endpoint_info.get("path", "")
+    ep_method = endpoint_info.get("method", "GET")
+    ep_param = endpoint_info.get("param", "")
+
+    # Step 1: 动态验证 — 运行 POC 脚本（核心步骤，放在最前）
+    poc_cmd = f"python3 poc-scripts.py --base-url http://<目标地址:端口> --finding {fid}"
+    # 如果端点已知，补充具体路径说明
+    endpoint_hint = ""
+    if ep_path:
+        endpoint_hint = f"\n\n目标端点: {ep_method} {ep_path}"
+    if ep_param:
+        endpoint_hint += f"\n关键参数: {ep_param}"
+    poc_desc = f"执行 POC 验证脚本（将 <目标地址:端口> 替换为实际服务地址，如 http://192.168.1.100:8080）"
+    if endpoint_hint:
+        poc_desc += endpoint_hint
+    steps.append({
+        "desc": poc_desc,
+        "cmd": poc_cmd
+    })
+
+    # Step 2: 结果判断 — 根据漏洞类型/模板给出具体判断标准
+    judge_map = {
+        "sql-injection": "查看输出 JSON 中 suspicious=true 的条目：时间盲注看 elapsed_seconds > 2.5s，布尔盲注看两次响应 response_length 差异",
+        "xss": "查看输出 JSON 中 reflected=true 的条目：payload 在响应中被原样反射即存在 XSS",
+        "command-injection": "查看输出 JSON 中 marker_found=true 的条目：注入命令的 marker 出现在响应中即存在命令注入",
+        "ssrf": "查看输出 JSON 中 vulnerable=true 的条目：服务端成功请求了内网地址或云元数据端点",
+        "path-traversal": "查看输出 JSON 中 suspicious=true 的条目：响应包含 root: 等系统文件内容即存在路径遍历",
+        "idor": "查看输出 JSON 中 suspicious=true 的条目：不同 test_id 返回了不同的有效数据即存在越权",
+        "open-redirect": "查看输出 JSON 中 suspicious=true 的条目：响应 Location 头指向 evil.com 即存在开放重定向",
+        "xxe": "查看输出 JSON 中 suspicious=true 的条目：响应包含 /etc/hostname 文件内容即 XXE 生效",
+        "csrf": "查看输出 JSON 中 suspicious=true 的条目：无 CSRF token 的跨域 POST 返回 2xx 即缺少防护",
+        "code-execution": "查看输出 JSON 中 status_code 为 200/201/204 的条目：如果 PUT 写入成功（状态码 2xx），说明可写入任意代码到 python_code 字段。进一步触发执行需手动 POST 到执行端点验证，无害 payload 2**10 成功时应返回 1024",
+        "code-injection": "查看输出 JSON 中 status_code 为 200/201/204 的条目：代码注入写入成功即表明漏洞存在",
+        "access-control": "查看输出 JSON 中 suspicious=true 的条目：匿名用户 GET/POST/DELETE 请求返回 200 即确认缺少认证保护",
+        "auth-bypass": "查看输出 JSON 中 suspicious=true 的条目：无认证头/伪造 token/空 Cookie 请求返回 200 即确认认证绕过",
+        "weak-cryptography": "查看输出 JSON 中 suspicious=true 的条目：静态检测结果确认源代码使用了弱加密，重放请求被接受说明缺少 nonce/anti-replay 保护",
+        "weak-crypto": "查看输出 JSON 中 suspicious=true 的条目：弱加密算法使用已通过静态检测确认",
+        "weak-random": "查看输出 JSON 中 suspicious=true 的条目：不安全随机数使用已通过静态检测确认",
+        "race-condition": "查看输出 JSON 中 suspicious=true 且 success_count > 1 的条目：多个并发请求全部成功即确认缺少互斥/锁保护",
+        "insecure-configuration": "查看输出 JSON 中 suspicious=true 的条目：检测到不安全配置项",
+    }
+    # 分类代码映射到 slug
+    code_to_slug = {
+        "c11": "sql-injection", "c12": "command-injection", "c13": "ssrf",
+        "c14": "sql-injection", "c15": "sql-injection",
+        "c41": "path-traversal", "c42": "path-traversal",
+        "c61": "ssrf", "c62": "xxe", "c72": "idor", "c73": "idor",
+        "c3": "auth-bypass", "c7": "code-execution",
+    }
+    slug_for_judge = code_to_slug.get(risk_type_code, risk_type_lower)
+    judge_text = judge_map.get(slug_for_judge, "查看输出 JSON 中 suspicious/vulnerable 字段，值为 true 表示漏洞可能存在")
+
+    # 补充 POC 方法说明
+    if poc_method_desc:
+        judge_text += f"\n\nPOC 验证方式: {poc_method_desc}"
+
+    steps.append({
+        "desc": f"结果判断：{judge_text}",
+        "cmd": None
+    })
+
+    # Step 3: 可选 — 带认证验证（针对需要登录的漏洞）
+    if template_key in ("code-execution", "access-control", "idor", "csrf") or risk_type_code in ("c3", "c7"):
+        steps.append({
+            "desc": "如需验证需认证的端点，提供登录 Cookie 或 Authorization 头",
+            "cmd": f"python3 poc-scripts.py --base-url http://<目标地址:端口> --finding {fid} --cookie \"sessionid=<你的session>\" --header \"Authorization: Bearer <你的token>\""
+        })
+
+    # Step 4: 保存结果到文件
+    steps.append({
+        "desc": "保存验证结果到文件（可选，用于存档或提交报告）",
+        "cmd": f"python3 poc-scripts.py --base-url http://<目标地址:端口> --finding {fid} --output poc-result-{fid}.json"
+    })
+
+    return steps
+
+
+def _build_manual_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=None):
+    """为无 POC 脚本的漏洞构建可执行的动态验证步骤
+
+    优先使用 curl 等动态验证手段，仅将代码查看作为辅助参考。
+    """
+
+    # 提取可能的端点路径用于动态验证
+    ep_path = ""
+    if issue:
+        chain = issue.get("attackChain") or issue.get("AttackChain")
+        if isinstance(chain, dict):
+            source = str(chain.get("source", ""))
+            import re as _re
+            m = _re.search(r'"(/[/\w\-]+)"', source)
+            if m:
+                ep_path = m.group(1)
+
+    steps = []
+
+    # Step 1: 动态验证 — 用 curl 对目标端点进行实际请求测试
+    if risk_type_lower in ("access-control", "auth-bypass", "missing-auth", "endpoint-exposure") or risk_type_code in ("c3", "c31", "c32", "c33"):
+        # 认证/授权缺陷 — 动态验证
+        if ep_path:
+            steps.append({
+                "desc": "不携带任何认证信息直接请求接口（预期应返回 401/403，若返回 200 则漏洞存在）",
+                "cmd": f"curl -sv http://<目标地址:端口>{ep_path} 2>&1 | grep -E '(HTTP/|< )'"
+            })
+            steps.append({
+                "desc": "使用伪造的 Authorization 头请求接口（验证是否校验 token 有效性）",
+                "cmd": f"curl -sv http://<目标地址:端口>{ep_path} -H 'Authorization: Bearer invalid_token_xxx' 2>&1 | grep -E '(HTTP/|< )'"
+            })
+        else:
+            steps.append({
+                "desc": "不携带任何认证信息直接请求接口（将 <接口路径> 替换为实际端点，预期应返回 401/403）",
+                "cmd": "curl -sv http://<目标地址:端口>/<接口路径> 2>&1 | grep -E '(HTTP/|< )'"
+            })
+        steps.append({
+            "desc": "检查代码中是否有权限装饰器/注解（辅助确认）",
+            "cmd": f"sed -n '{max(1, ln - 20)},{ln}p' {fp} | grep -iE '(auth|permission|login_required|@requires|@Secured|@PreAuthorize|middleware)'"
+        })
+
+    elif risk_type_lower in ("hardcoded-secret", "hardcoded-credential") or risk_type_code in ("c21", "c51"):
+        # 硬编码密钥/凭证
+        steps.append({
+            "desc": "提取第 {ln} 行的密钥值并搜索全项目引用".format(ln=ln),
+            "cmd": f"grep -rn \"$(sed -n '{ln}p' {fp} | grep -oE '[A-Za-z0-9+/=]{{16,}}' | head -1)\" "
+                   f"--include='*.py' --include='*.js' --include='*.java' --include='*.yaml' --include='*.env' ."
+        })
+        steps.append({
+            "desc": "若密钥有效，需立即轮换并迁移到环境变量或密钥管理服务",
+            "cmd": None
+        })
+
+    elif risk_type_lower in ("weak-crypto", "weak-password-hash", "weak-cryptography", "weak-random") or risk_type_code in ("c22",):
+        # 弱加密算法 — 动态验证
+        if ep_path:
+            steps.append({
+                "desc": "发送相同请求两次，验证服务端是否接受重放（缺少 nonce/anti-replay 保护）",
+                "cmd": f"curl -s http://<目标地址:端口>{ep_path} -o /dev/null -w '%{{http_code}}' && echo '' && curl -s http://<目标地址:端口>{ep_path} -o /dev/null -w '%{{http_code}}' && echo ''"
+            })
+        steps.append({
+            "desc": "检查响应签名头是否使用弱算法（SHA-1/MD5）",
+            "cmd": "curl -sI http://<目标地址:端口>/ | grep -iE '(signature|x-sign|authorization)' || echo '未发现自定义签名头'"
+        })
+        steps.append({
+            "desc": "搜索全项目中的弱加密算法使用（辅助确认）",
+            "cmd": "grep -rn --include='*.py' --include='*.js' --include='*.java' --include='*.go' "
+                   "-iE '(md5|sha1|\\bdes\\b|\\becb\\b|\\brc4\\b)' . | grep -v node_modules | grep -v __pycache__ | head -20"
+        })
+
+    elif risk_type_lower in ("insecure-config", "insecure-configuration", "missing-security-headers") or risk_type_code in ("d21", "d24"):
+        # 不安全配置 — 动态验证
+        steps.append({
+            "desc": "检测 HTTP 响应安全头（将 URL 替换为实际目标地址）",
+            "cmd": "curl -sI http://<目标地址:端口>/ | grep -iE '(X-Frame-Options|Content-Security-Policy|X-Content-Type-Options|Strict-Transport-Security|X-XSS-Protection)' || echo '未检测到安全响应头'"
+        })
+        steps.append({
+            "desc": "检查当前配置值（辅助确认）",
+            "cmd": f"sed -n '{ln}p' {fp}"
+        })
+
+    elif risk_type_lower in ("information-leak", "sensitive-data-logging") or risk_type_code in ("c52", "c53"):
+        # 信息泄露/日志泄露 — 动态验证
+        if ep_path:
+            steps.append({
+                "desc": "发送异常输入请求，检查错误响应是否泄露堆栈/调试信息",
+                "cmd": f"curl -s http://<目标地址:端口>{ep_path}?id=' 2>&1 | grep -iE '(traceback|exception|stack|debug|error detail)' && echo '发现信息泄露' || echo '未发现明显泄露'"
+            })
+        steps.append({
+            "desc": "搜索可能泄露敏感信息的日志语句（辅助确认）",
+            "cmd": "grep -rn --include='*.py' --include='*.js' --include='*.java' "
+                   "-iE '(log\\.|logger\\.|console\\.log|print\\().*(?i)(password|token|secret|key|credential|session)' . | head -20"
+        })
+
+    elif risk_type_lower in ("insecure-cookie",) or risk_type_code in ("d22",):
+        # 不安全 Cookie — 动态验证
+        steps.append({
+            "desc": "检测 HTTP 响应中 Cookie 的安全属性（将 URL 替换为实际地址）",
+            "cmd": "curl -sI http://<目标地址:端口>/login | grep -i 'Set-Cookie'"
+        })
+
+    elif risk_type_lower in ("race-condition",) or risk_type_code in ("c72",):
+        # 竞态条件 — 动态验证
+        if ep_path:
+            steps.append({
+                "desc": "并发请求测试（同时发送多个请求，检查是否全部成功）",
+                "cmd": f"for i in $(seq 1 10); do curl -s http://<目标地址:端口>{ep_path} -X POST -d 'test=poc_race_$i' & done; wait; echo '并发请求已完成，检查服务端数据是否一致'"
+            })
+        else:
+            steps.append({
+                "desc": "并发请求测试（将 URL 和参数替换为实际值）",
+                "cmd": "for i in $(seq 1 10); do curl -s http://<目标地址:端口>/<接口路径> -X POST -d '<参数>' & done; wait; echo '并发请求已完成，检查服务端数据是否一致'"
+            })
+        steps.append({
+            "desc": "检查代码中是否有锁/事务保护（辅助确认）",
+            "cmd": f"grep -n -iE '(lock|Lock|synchronized|@Transactional|BEGIN|COMMIT|atomic|mutex|with_lock)' {fp} | head -10"
+        })
+
+    elif risk_type_lower in ("business-logic", "state-machine-violation", "payment-logic") or risk_type_code in ("c71",):
+        # 业务逻辑 — 动态验证
+        if ep_path:
+            steps.append({
+                "desc": "使用边界值/异常值测试业务逻辑（如负数金额、空值、非法状态转换）",
+                "cmd": f"curl -sv http://<目标地址:端口>{ep_path} -X POST -H 'Content-Type: application/json' -d '{{\"amount\": -1}}' 2>&1 | grep -E '(HTTP/|< )'"
+            })
+        steps.append({
+            "desc": "查看完整业务流程上下文（辅助分析）",
+            "cmd": f"sed -n '{max(1, ln - 30)},{ln + 30}p' {fp}"
+        })
+
+    else:
+        # 通用 fallback — 优先动态验证
+        if ep_path:
+            steps.append({
+                "desc": "对目标端点发送请求，检查响应状态和内容",
+                "cmd": f"curl -sv http://<目标地址:端口>{ep_path} 2>&1 | grep -E '(HTTP/|< )'"
+            })
+        else:
+            steps.append({
+                "desc": "对目标端点发送请求（将 URL 替换为实际路径）",
+                "cmd": "curl -sv http://<目标地址:端口>/<接口路径> 2>&1 | grep -E '(HTTP/|< )'"
+            })
+        steps.append({
+            "desc": "搜索相关函数在项目中的调用（辅助分析）",
+            "cmd": f"grep -rn --include='*.py' --include='*.js' --include='*.java' --include='*.go' "
+                   f"\"$(sed -n '{ln}p' {fp} | grep -oE '\\w+\\(' | head -1 | tr -d '(')\" . | head -10"
+        })
+
+    return steps
+
+
+def _build_static_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=None):
+    """为仅适合静态验证的漏洞类型构建代码审查指引
+
+    这类漏洞（弱加密、硬编码密钥等）无法通过 HTTP 请求动态验证，
+    给出精简的代码定位和确认指引。
+    """
+
+    steps = []
+
+    if risk_type_lower in ("weak-cryptography", "weak-crypto", "weak-random",
+                           "insecure-random", "weak-password-hash", "plaintext-password") or risk_type_code in ("c22",):
+        steps.append({
+            "desc": "查看风险代码位置，确认使用了不安全的加密算法或随机数生成器",
+            "cmd": f"sed -n '{max(1, ln - 10)},{ln + 10}p' {fp}"
+        })
+        steps.append({
+            "desc": "确认是否用于安全敏感场景（密码哈希/签名/加密存储/Token 生成），若非安全场景可降级处理",
+            "cmd": None
+        })
+
+    elif risk_type_lower in ("hardcoded-secret", "hardcoded-credential") or risk_type_code in ("c21", "c51"):
+        steps.append({
+            "desc": "查看硬编码凭证的具体位置",
+            "cmd": f"sed -n '{max(1, ln - 3)},{ln + 3}p' {fp}"
+        })
+        steps.append({
+            "desc": "若凭证有效，需立即轮换并迁移到环境变量或密钥管理服务",
+            "cmd": None
+        })
+
+    elif risk_type_lower in ("information-leak", "information-disclosure", "sensitive-data-logging") or risk_type_code in ("c52", "c53"):
+        steps.append({
+            "desc": "查看日志/输出中是否包含敏感数据",
+            "cmd": f"sed -n '{max(1, ln - 5)},{ln + 5}p' {fp}"
+        })
+
+    elif risk_type_lower in ("insecure-cookie",) or risk_type_code in ("d22",):
+        steps.append({
+            "desc": "检查 Cookie 设置是否缺少 Secure/HttpOnly/SameSite 属性",
+            "cmd": f"sed -n '{max(1, ln - 5)},{ln + 5}p' {fp}"
+        })
+
+    elif risk_type_lower in ("vulnerable-dependency",):
+        steps.append({
+            "desc": "检查依赖版本是否存在已知 CVE 漏洞",
+            "cmd": None
+        })
+
+    elif risk_type_lower in ("business-logic", "state-machine-violation", "payment-logic") or risk_type_code in ("c71",):
+        steps.append({
+            "desc": "查看完整业务流程上下文，分析是否存在流程绕过或非法状态转换",
+            "cmd": f"sed -n '{max(1, ln - 20)},{ln + 20}p' {fp}"
+        })
+
+    else:
+        # 通用静态验证 — 仅定位代码
+        steps.append({
+            "desc": "查看风险代码位置",
+            "cmd": f"sed -n '{max(1, ln - 5)},{ln + 5}p' {fp}"
+        })
+
+    return steps
 
 
 def generate_html_report(report):
@@ -1242,6 +1736,45 @@ def generate_html_report(report):
     
     # 副标题固定格式：{N} 个扫描文件 · {M} 个风险文件
     scope = f"{scan_files} 个扫描文件 · {risk_files} 个风险文件"
+
+    # Early exit banner（无漏洞早退场景）
+    early_exit_reason = metadata.get("earlyExitReason", "")
+    skip_detail = metadata.get("skipDetail", "")
+    early_exit_banner = ""
+    if early_exit_reason:
+        reason_label = _EARLY_EXIT_REASON_LABELS.get(early_exit_reason, early_exit_reason)
+        detail_html = (
+            f'<div style="margin-top:6px;font-size:13px;color:#555;">'
+            f'{escape(str(skip_detail))}</div>'
+        ) if skip_detail else ''
+        scan_mode_raw = metadata.get("scanMode", "")
+        mode_note = (
+            f'<div style="margin-top:6px;font-size:12px;color:#666;">'
+            f'这是 {escape(str(scan_mode_raw))} 模式的预期行为，而非扫描失败。'
+            f'门禁已按"无风险"判通过。</div>'
+        ) if scan_mode_raw else ''
+        early_exit_banner = (
+            f'<section class="early-exit-banner" style="margin:16px 0;padding:14px 18px;'
+            f'background:#e0f2fe;border:1px solid #7dd3fc;border-radius:10px;">'
+            f'<div style="font-weight:600;color:#0369a1;font-size:14px;">'
+            f'扫描已早退：{escape(reason_label)}</div>'
+            f'{detail_html}{mode_note}'
+            f'</section>'
+        )
+
+    # 加载 poc-manifest.json（如果存在），用于生成动态验证指引
+    global _poc_manifest_data
+    _poc_manifest_data = None
+    audit_dir = metadata.get("_auditDir")  # 内部字段：审计目录路径
+    if not audit_dir:
+        # 尝试从 metadata 中的 batchId 推断
+        batch_id = metadata.get("auditBatchId", "")
+        if batch_id:
+            audit_dir = str(Path("security-scan-output") / batch_id)
+    if audit_dir:
+        manifest_path = Path(audit_dir) / "poc-manifest.json"
+        if manifest_path.exists():
+            _poc_manifest_data = load_json_file(str(manifest_path))
 
     # Build issue ID mapping for linking from the issues table
     issue_id_map = {}
@@ -1795,6 +2328,20 @@ def generate_html_report(report):
             line-height: 1.7;
         }}
 
+        .issue-desc-section {{
+            margin: 0 0 8px 0;
+            line-height: 1.7;
+        }}
+
+        .issue-desc-section:last-child {{
+            margin-bottom: 0;
+        }}
+
+        .issue-desc-section strong {{
+            color: var(--ink);
+            margin-right: 4px;
+        }}
+
         .issue-code {{
             margin: 0;
             padding: 14px;
@@ -2098,38 +2645,53 @@ def generate_html_report(report):
             margin-top: 8px;
         }}
 
-        .verification-desc {{
-            color: #334155;
+        .verification-steps-list {{
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
             margin-bottom: 12px;
         }}
 
-        .verification-steps {{
-            margin-bottom: 12px;
-        }}
-
-        .verification-steps-text {{
+        .verification-step {{
             background: #fff;
             border: 1px solid #e2e8f0;
-            padding: 12px 16px;
-            border-radius: 6px;
-            font-size: 13px;
+            border-radius: 8px;
+            padding: 12px 14px;
+            transition: border-color 0.2s ease;
+        }}
+
+        .verification-step:hover {{
+            border-color: #94a3b8;
+        }}
+
+        .verification-step-header {{
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 4px;
+        }}
+
+        .verification-step-number {{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 56px;
+            height: 22px;
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-radius: 11px;
+            letter-spacing: 0.04em;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }}
+
+        .verification-step-desc {{
             color: #334155;
-            white-space: pre-wrap;
-            margin: 0;
-        }}
-
-        .verification-poc {{
-            background: #ecfdf5;
-            border: 1px solid #10b981;
-            border-radius: 6px;
-            padding: 12px;
-            margin: 12px 0;
-        }}
-
-        .poc-label {{
-            color: #047857;
-            font-weight: 600;
-            margin-bottom: 8px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            flex: 1;
         }}
 
         .poc-command {{
@@ -2138,17 +2700,48 @@ def generate_html_report(report):
             padding: 10px 14px;
             border-radius: 6px;
             font-family: 'SF Mono', Monaco, 'Courier New', monospace;
-            font-size: 13px;
+            font-size: 12.5px;
             overflow-x: auto;
-            margin: 0;
+            margin: 8px 0 0 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.6;
+        }}
+
+        .poc-badge {{
+            display: inline-block;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 10px;
+            letter-spacing: 0.04em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }}
+
+        .manual-badge {{
+            display: inline-block;
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 10px;
+            letter-spacing: 0.04em;
+            vertical-align: middle;
+            margin-left: 6px;
         }}
 
         .verification-note {{
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: #64748b;
             margin-top: 12px;
-            padding-left: 12px;
+            padding: 8px 12px;
             border-left: 3px solid #0ea5e9;
+            background: #f0f9ff;
+            border-radius: 0 4px 4px 0;
         }}
 
         .report-footer {{
@@ -2225,6 +2818,8 @@ def generate_html_report(report):
                 </div>
             </div>
         </header>
+
+        {early_exit_banner}
 
         <section class="metrics-grid">
             <div class="metric clickable" onclick="filterRiskTable('high')">
@@ -2344,8 +2939,6 @@ def generate_html_report(report):
 
         <footer class="report-footer">
             <div>内容由 AI 生成，仅供参考</div>
-            <div style="margin-top: 8px;">联系人: thonwang</div>
-            <div style="margin-top: 4px;">问题反馈: <a href="https://git.woa.com/CSIGCodeSec/marketplace/issues" target="_blank" style="color: var(--accent);">https://git.woa.com/CSIGCodeSec/marketplace/issues</a></div>
         </footer>
     </div>
     <script>
@@ -2542,6 +3135,16 @@ def main():
                        help='扫描模式（deep/light）；未指定时从 batch-id 自动推断')
     parser.add_argument('--scan-files', type=int, default=None,
                        help='扫描的源文件总数（用于报告展示）')
+    parser.add_argument(
+        '--enforce-language',
+        choices=['zh', 'none'], default='zh',
+        help='报告语言校验：zh=findings 文本字段须以简体中文为主（默认）；'
+             'none=跳过校验'
+    )
+    parser.add_argument(
+        '--language-min-ratio', type=float, default=0.30,
+        help='中文字符占比下限，低于该值视为违规（默认 0.30）'
+    )
 
     args = parser.parse_args()
 
@@ -2561,10 +3164,43 @@ def main():
         ensure_summary_file(resolved_input, summary)
 
         if not results:
-            raise ValueError("未找到审计结果")
+            # 兜底：如果 summary 已加载（早退场景），构造空结果集继续生成报告
+            if summary:
+                results = [{
+                    'metadata': {'fileName': 'empty', 'filePath': ''},
+                    'summary': {
+                        'totalIssues': 0, 'criticalRisk': 0,
+                        'highRisk': 0, 'mediumRisk': 0, 'lowRisk': 0,
+                    },
+                    'RiskList': [],
+                }]
+                if not args.quiet:
+                    print_colored("[INFO] 无 findings，生成 clean 报告", Colors.BLUE)
+            else:
+                raise ValueError("未找到审计结果")
 
         if not args.quiet:
             print_colored(f"[OK] 加载了 {len(results)} 个审计结果", Colors.GREEN)
+
+        # 语言校验：findings 文本字段必须以简体中文为主
+        if args.enforce_language == 'zh':
+            violations_path = None
+            if resolved_input:
+                base_dir = resolved_input if resolved_input.is_dir() else resolved_input.parent
+                violations_path = base_dir / "language-violations.json"
+            violations = enforce_language_zh(
+                results,
+                min_ratio=args.language_min_ratio,
+                quiet=args.quiet,
+                violations_out=violations_path,
+            )
+            if violations:
+                if not args.quiet and violations_path:
+                    print_colored(
+                        f"[FAIL] 违规明细已写入：{violations_path}",
+                        Colors.FAIL)
+                # 退出码 2 = 语言校验失败，供工作流识别并触发自动改写重跑
+                sys.exit(2)
 
         # 生成报告
         base_path = resolve_git_base(args.input)
@@ -2580,31 +3216,55 @@ def main():
         report = generate_json_report(results, summary, code_branch=code_branch,
                                        project_name=project_name, scan_mode=scan_mode_value)
 
+        # 将审计目录路径注入 metadata，供 HTML 报告生成时加载 poc-manifest
+        if resolved_input:
+            report.setdefault("metadata", {})["_auditDir"] = str(resolved_input)
+
         output_format = args.format
         if args.output and args.output.lower().endswith(".html"):
             output_format = "html"
 
         # 在生成 HTML 报告前，重新生成完整的 POC 脚本
         # 使用 poc_generator.py 生成支持 --finding 等参数的完整脚本
+        # Fast 模式例外：若 batch-plan.json.options.withPoc != true，跳过 POC 生成
         poc_script_path = None
         if output_format == "html" and resolved_input:
+            # 检查 Fast 模式的 POC 跳过规则
+            skip_poc = False
             try:
-                import subprocess
-                poc_gen_script = Path(__file__).parent / "poc_generator.py"
-                if poc_gen_script.exists():
-                    batch_dir = resolved_input if resolved_input.is_dir() else resolved_input.parent
-                    poc_gen_cmd = [sys.executable, str(poc_gen_script), "generate", "--batch-dir", str(batch_dir)]
-                    poc_result = subprocess.run(poc_gen_cmd, capture_output=True, text=True, timeout=60)
-                    if poc_result.returncode == 0:
-                        poc_script_path = batch_dir / "poc-scripts.py"
+                batch_dir_for_plan = resolved_input if resolved_input.is_dir() else resolved_input.parent
+                batch_plan_path = batch_dir_for_plan / "batch-plan.json"
+                if batch_plan_path.exists():
+                    with open(batch_plan_path, 'r', encoding='utf-8') as f:
+                        bp = json.load(f)
+                    _bp_scan_mode = (bp.get('scan_mode') or '').lower()
+                    _bp_with_poc = bool(bp.get('options', {}).get('withPoc', False))
+                    if _bp_scan_mode == 'fast' and not _bp_with_poc:
+                        skip_poc = True
                         if not args.quiet:
-                            print_colored(f"[OK] POC 脚本已生成: {poc_script_path}", Colors.GREEN)
-                    else:
-                        if not args.quiet:
-                            print_colored(f"[WARN] POC 脚本生成失败: {poc_result.stderr[:100]}", Colors.WARNING)
-            except Exception as e:
-                if not args.quiet:
-                    print_colored(f"[WARN] POC 脚本生成异常: {e}", Colors.WARNING)
+                            print_colored("[INFO] Fast 模式未启用 --with-poc，跳过 POC 脚本生成", Colors.BLUE)
+            except Exception:
+                # 读取 batch-plan.json 失败不阻塞报告生成，走既有 POC 流程
+                pass
+
+            if not skip_poc:
+                try:
+                    import subprocess
+                    poc_gen_script = Path(__file__).parent / "poc_generator.py"
+                    if poc_gen_script.exists():
+                        batch_dir = resolved_input if resolved_input.is_dir() else resolved_input.parent
+                        poc_gen_cmd = [sys.executable, str(poc_gen_script), "generate", "--batch-dir", str(batch_dir)]
+                        poc_result = subprocess.run(poc_gen_cmd, capture_output=True, text=True, timeout=60)
+                        if poc_result.returncode == 0:
+                            poc_script_path = batch_dir / "poc-scripts.py"
+                            if not args.quiet:
+                                print_colored(f"[OK] POC 脚本已生成: {poc_script_path}", Colors.GREEN)
+                        else:
+                            if not args.quiet:
+                                print_colored(f"[WARN] POC 脚本生成失败: {poc_result.stderr[:100]}", Colors.WARNING)
+                except Exception as e:
+                    if not args.quiet:
+                        print_colored(f"[WARN] POC 脚本生成异常: {e}", Colors.WARNING)
 
         if output_format == "html":
             html_output = generate_html_report(report)

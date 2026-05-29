@@ -18,6 +18,8 @@ Steps:
 
 import argparse
 import json
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -117,10 +119,43 @@ def poll_registration(device_code: str, brand: str, interval: int, expires_in: i
     raise RuntimeError("Authorization timed out. Please try again.")
 
 
+def resolve_lark_cli() -> str:
+    """Find lark-cli even when npm global bin is not in PATH."""
+    candidates = []
+    env_cli = os.environ.get("LARK_CLI")
+    if env_cli:
+        candidates.append(env_cli)
+    path_cli = shutil.which("lark-cli")
+    if path_cli:
+        candidates.append(path_cli)
+
+    home = os.path.expanduser("~")
+    candidates.extend([
+        os.path.join(home, ".npm-global", "bin", "lark-cli"),
+        "/usr/local/bin/lark-cli",
+        "/opt/homebrew/bin/lark-cli",
+    ])
+
+    try:
+        npm_prefix = subprocess.run(
+            ["npm", "prefix", "-g"], capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+        if npm_prefix:
+            candidates.append(os.path.join(npm_prefix, "bin", "lark-cli"))
+    except Exception:
+        pass
+
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    raise RuntimeError("lark-cli not found. Install it with: env -u NODE_OPTIONS npm install -g @larksuite/cli")
+
+
 def save_config(app_id: str, app_secret: str, brand: str):
     """Step 5: Write config via lark-cli non-interactive flags."""
+    lark_cli = resolve_lark_cli()
     proc = subprocess.run(
-        ["lark-cli", "config", "init",
+        [lark_cli, "config", "init",
          "--app-id", app_id,
          "--app-secret-stdin",
          "--brand", brand],
@@ -136,7 +171,9 @@ def save_config(app_id: str, app_secret: str, brand: str):
 def open_browser(url: str, no_browser: bool):
     """Open URL in the default browser, or print it if --no-browser."""
     if no_browser:
-        print(f"\n  Open this URL in your browser:\n  {url}\n")
+        print("\n  ACTION REQUIRED: copy and open this URL in your browser to authorize Feishu/Lark:")
+        print(f"  {url}\n")
+        print("  Keep this setup command running while you finish authorization in the browser.\n")
         return
     try:
         subprocess.run(["open", url], check=True)        # macOS
@@ -201,7 +238,8 @@ def main():
     print(f"\n[lark-setup] Done! lark-cli is now configured.")
     print(f"  App ID: {app_id}")
     print(f"  Brand:  {final_brand}")
-    print(f"\n  Run `lark-cli config view` to verify.")
+    print(f"\n  Run `lark-cli config show` to verify app setup.")
+    print(f"  Run `lark-cli auth status` to verify user OAuth before personal data operations.")
 
 
 if __name__ == "__main__":

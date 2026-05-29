@@ -1,8 +1,8 @@
 {
   "name": "TencentOS运维助手",
   "slug": "tencentos-expert",
-  "version": "2.0.0",
-  "installedAt": 1778305113688,
+  "version": "2.0.1",
+  "installedAt": 1779350717314,
   "source": "marketplace",
   "iconSource": "tencentos-expert",
   "preinstalledTemplate": true

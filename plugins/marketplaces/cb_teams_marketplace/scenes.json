@@ -64,16 +64,6 @@
         "id": 7,
         "name": "finance-data",
         "marketplaceName": "cb_teams_marketplace"
-      },
-      {
-        "id": 8,
-        "name": "trading-agent",
-        "marketplaceName": "cb_teams_marketplace"
-      },
-      {
-        "id": 9,
-        "name": "a-share-analysis",
-        "marketplaceName": "cb_teams_marketplace"
       }
     ],
     "prompts": [
@@ -377,7 +367,7 @@
   },
   {
     "id": 31,
-    "name": "移动App",
+    "name": "移动端App",
     "icon": "phone",
     "mode": "design",
     "plugins": [
@@ -390,7 +380,7 @@
     "prompts": [
         "设计一个健身App，为健身追踪 App 设计完整的用户注册流程和运动数据看板页面，支持图表展示每日运动数据",
         "参考小红书的设计风格，帮我设计一个内容社区 App 的发现页，包含瀑布流卡片和搜索筛选功能",
-        "参考instagram风格，设计一个社交App的首页设计稿，包含好友动态、个人资料和消息通知"
+        "参考instagram风格，设计一个社交App的登陆页设计稿"
     ],
     "target": "all"
   },
@@ -415,7 +405,7 @@
   },
   {
     "id": 33,
-    "name": "WebApp",
+    "name": "Web App",
     "icon": "tools",
     "mode": "design",
     "plugins": [
@@ -426,15 +416,15 @@
         }
     ],
     "prompts": [
-        "",
-        "",
-        ""
+        "设计一个项目管理 WebApp 的完整界面，包含仪表盘总览、任务看板、团队成员管理和项目设置页面，风格参考 Linear，简洁高效",
+        "设计一个在线协作白板 WebApp，包含画布编辑区、工具栏、图层面板和多人协作状态指示，支持明暗主题，风格现代极简",
+        "设计一个 SaaS 数据分析平台的 WebApp 界面，包含数据源连接、可视化图表编辑器、报表生成和权限管理模块，配色专业商务"
     ],
     "target": "all"
   },
   {
     "id": 34,
-    "name": "幻灯片",
+    "name": "PPT设计",
     "icon": "slide",
     "mode": "design",
     "plugins": [
@@ -467,6 +457,63 @@
         "帮我设计一个任务管理工具的交互原型，包含看板视图和列表视图的切换，以及任务拖拽排序功能",
         "为在线协作文档设计交互原型，重点展示多人实时编辑光标、评论批注和版本历史回溯功能",
         "设计一个数据可视化大屏的交互原型，支持时间范围筛选、图表下钻和全屏展示模式切换"
+    ],
+    "target": "all"
+  },
+  {
+    "id": 36,
+    "name": "品牌设计",
+    "icon": "mouse",
+    "mode": "design",
+    "plugins": [
+        {
+            "id": 0,
+            "name": "ardot-design-generator",
+            "marketplaceName": "cb_teams_marketplace"
+        }
+    ],
+    "prompts": [
+        "帮我设计一个科技风格的品牌 Logo，主色调为深蓝，适用于 AI 产品，要求简洁有辨识度，同时提供标准色值和使用规范",
+        "为我的咖啡品牌设计一整套视觉识别系统，包含 Logo、色板、字体规范和名片样式，风格要温暖文艺",
+        "参考 Apple 和 Stripe 的设计风格，为我的 SaaS 产品设计品牌标识，包含主 Logo、图标版本和品牌色板"
+    ],
+    "target": "all"
+  },
+  {
+    "id": 37,
+    "name": "图标&插画",
+    "icon": "mouse",
+    "mode": "design",
+    "plugins": [
+        {
+            "id": 0,
+            "name": "ardot-design-generator",
+            "marketplaceName": "cb_teams_marketplace"
+        }
+    ],
+    "prompts": [
+        "帮我设计一组 24 个线性风格的通用图标，适用于后台管理系统，包含首页、用户、设置、数据等常用场景",
+        "为儿童教育 App 设计一组可爱风格的插画图标，共 12 个场景，涵盖阅读、数学、音乐和科学主题",
+        "设计一组扁平化风格的金融类图标，包含支付、账单、钱包、转账和理财等 16 个场景，配色统一"
+    ],
+    "target": "all"
+  },
+  {
+    "id": 38,
+    "name": "视觉海报",
+    "icon": "mouse",
+    "mode": "design",
+    "plugins": [
+        {
+            "id": 0,
+            "name": "ardot-design-generator",
+            "marketplaceName": "cb_teams_marketplace"
+        }
+    ],
+    "prompts": [
+        "帮我设计一张产品发布会的宣传海报，主题是 AI 创新，尺寸 1080x1920，需要突出发布日期和产品亮点",
+        "为双十一大促设计一组电商 Banner，共 3 张不同尺寸，风格统一，突出折扣信息和限时抢购氛围",
+        "设计一张科技峰会的活动海报，需要突出三位演讲嘉宾头像、活动时间地点和报名二维码"
     ],
     "target": "all"
   }

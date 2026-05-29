@@ -18,7 +18,10 @@ Sink 分批 / 续扫模式：
   动态加载额外 agent 产物文件，支持 Sink 分批和续扫场景。
 """
 import argparse
+import contextlib
+import io
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,146 +33,211 @@ from _common import (
 )
 
 
+# Fast P0：bypass 路径前置的 pre-check 兜底
+# 采用函数级 lazy import，避免 verifier 模块在单元测试或非 fast 路径下被强加载
+def _lazy_import_run_pre_check():
+    try:
+        from verifier import run_pre_check  # type: ignore
+        return run_pre_check
+    except Exception:
+        return None
+
+
+def _lazy_import_fast_plus_verifiers():
+    try:
+        from verifier import run_chain_verify, run_challenge  # type: ignore
+        return run_chain_verify, run_challenge
+    except Exception:
+        return None, None
+
+
+def _silenced_call(fn, *args, **kwargs):
+    """调用会向 stdout 写 JSON 的 verifier 函数，吞掉其 stdout，避免污染 merge-verify 协议。
+
+    merge_findings.py 的 stdout 契约是"最终只输出一条 JSON 摘要"，而 verifier 里
+    run_chain_verify / run_challenge 内部会通过 stdout_json 打印自身摘要。内嵌调用时
+    必须重定向 stdout 到内存 buffer 再丢弃，stderr 保持原样以保留日志。
+    """
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        return fn(*args, **kwargs)
+
+
 # ---------------------------------------------------------------------------
 # 常量
 # ---------------------------------------------------------------------------
 
-# 风险类型中文 → slug 映射
-RISK_TYPE_SLUG = {
-    "SQL 注入": "sql-injection",
-    "SQL注入": "sql-injection",
-    "命令注入": "command-injection",
-    "路径遍历": "path-traversal",
-    "访问控制缺失": "access-control",
-    "敏感信息泄露": "information-leak",
-    "弱加密算法": "weak-crypto",
-    "敏感端点暴露": "endpoint-exposure",
-    "硬编码凭证": "hardcoded-secret",
-    "高危漏洞": "vulnerable-dependency",
-    "高危组件漏洞": "vulnerable-dependency",
-    "供应链漏洞": "vulnerable-dependency",
-    "vulnerable-dependency": "vulnerable-dependency",
-    "CSV 注入": "csv-injection",
-    "拒绝服务": "denial-of-service",
-    "不安全反序列化": "insecure-deserialization",
-    "insecure-deserialization": "insecure-deserialization",
-    "XStream 反序列化": "insecure-deserialization",
-    "XStream反序列化": "insecure-deserialization",
-    "SSRF": "ssrf",
-    "XSS": "xss",
-    "xss": "xss",
-    "反射型 XSS": "xss",
-    "反射型XSS": "xss",
-    "存储型 XSS": "xss",
-    "存储型XSS": "xss",
-    "DOM型 XSS": "xss",
-    "DOM型XSS": "xss",
-    "服务端请求伪造": "ssrf",
-    "SSRF + JWT JKU 头部欺骗": "ssrf",
-    "JWT 弱密钥 + alg=none 攻击": "jwt-security",
-    # --- 以下为 agent 高频产出的中文 riskType 归一化映射 ---
-    "硬编码密钥": "hardcoded-secret",
-    "硬编码秘钥": "hardcoded-secret",
-    "hardcoded-secret": "hardcoded-secret",
-    "缺少认证机制": "missing-auth",
-    "缺少认证": "missing-auth",
-    "认证缺失": "missing-auth",
-    "missing-auth": "missing-auth",
-    "缺少安全头": "missing-security-headers",
-    "missing-security-headers": "missing-security-headers",
-    "缺少速率限制": "missing-rate-limit",
-    "missing-rate-limit": "missing-rate-limit",
-    "不安全的npm源": "insecure-npm-registry",
-    "不安全的puppeteer配置": "insecure-puppeteer-config",
-    "不安全的Puppeteer配置": "insecure-puppeteer-config",
-    "弱密码学": "weak-crypto",
-    "weak-cryptography": "weak-crypto",
-    "信息泄露": "information-disclosure",
-    "information-disclosure": "information-disclosure",
-    "不安全配置": "insecure-configuration",
-    "insecure-configuration": "insecure-configuration",
-    "ssrf": "ssrf",
-    "command-injection": "command-injection",
-    "ssrf-defense-disabled": "ssrf-defense-disabled",
-    "SSRF防御禁用": "ssrf-defense-disabled",
-    "SSRF防御被禁用": "ssrf-defense-disabled",
-    # --- scanner 高频产出的中文 riskType 归一化映射 ---
-    "CSRF 保护全局禁用": "csrf-disabled",
-    "CSRF保护全局禁用": "csrf-disabled",
-    "csrf-disabled": "csrf-disabled",
-    "CSRF": "csrf",
-    "csrf": "csrf",
-    "安全响应头全局禁用": "missing-security-headers",
-    "安全响应头禁用": "missing-security-headers",
-    "明文密码存储": "insecure-password-storage",
-    "明文密码存储（NoOpPasswordEncoder）": "insecure-password-storage",
-    "NoOpPasswordEncoder": "insecure-password-storage",
-    "insecure-password-storage": "insecure-password-storage",
-    "缺失功能级访问控制": "missing-access-control",
-    "missing-access-control": "missing-access-control",
-    "IDOR": "idor",
-    "idor": "idor",
-    "越权访问": "idor",
-    "水平越权": "idor",
-    "垂直越权": "idor",
-    "JWT 签名密钥硬编码": "hardcoded-secret",
-    "JWT签名密钥硬编码": "hardcoded-secret",
-    "JWT KID 参数 SQL 注入": "sql-injection",
-    "密码重置链接劫持": "host-header-injection",
-    "密码重置链接通过 Host Header 注入劫持": "host-header-injection",
-    "Host Header 注入": "host-header-injection",
-    "host-header-injection": "host-header-injection",
-    "Cookie 认证使用可逆弱编码": "weak-crypto",
-    "Cookie 认证使用可逆弱编码而非加密签名": "weak-crypto",
-    "会话 ID 生成使用可预测": "insecure-session",
-    "会话ID生成使用可预测": "insecure-session",
-    "会话 ID 生成使用可预测的顺序递增算法": "insecure-session",
-    "insecure-session": "insecure-session",
-    "会话劫持": "insecure-session",
-    "会话固定": "insecure-session",
-    "认证绕过": "authentication-bypass",
-    "authentication-bypass": "authentication-bypass",
-    "Actuator 端点未授权访问": "endpoint-exposure",
-    "Actuator端点未授权访问": "endpoint-exposure",
-    "JWT Refresh Token 劫持": "jwt-security",
-    "JWT Refresh Token 流程": "jwt-security",
-    "JWT Refresh Token 流程中信任过期 Token 的 Claims": "jwt-security",
-    "jwt-security": "jwt-security",
-    "JWT 弱密钥": "jwt-security",
-    "JWT弱密钥": "jwt-security",
-    "JWT 签名密钥硬编码": "hardcoded-secret",
-    "JWT签名密钥硬编码": "hardcoded-secret",
-    "JWT 签名密钥硬编码且强度不足": "hardcoded-secret",
-    "WebWolf POST 端点": "endpoint-exposure",
-    "允许未认证访问": "endpoint-exposure",
-    "开放重定向": "open-redirect",
-    "open-redirect": "open-redirect",
-    "日志注入": "log-injection",
-    "log-injection": "log-injection",
-    "客户端价格篡改": "business-logic",
-    "优惠券折扣逻辑缺陷": "business-logic",
-    "服务端未验证订单总价": "business-logic",
-    "business-logic": "business-logic",
-    "XXE": "xxe",
-    "xxe": "xxe",
-    "XXE注入": "xxe",
-    "XXE 外部实体注入": "xxe",
-    "不安全随机数": "insecure-random",
-    "insecure-random": "insecure-random",
-    "不安全的随机数生成": "insecure-random",
-    "Cookie 安全属性缺失": "insecure-cookie",
-    "insecure-cookie": "insecure-cookie",
-    "Cookie安全属性缺失": "insecure-cookie",
-    "Cookie 缺少 Secure 标志": "insecure-cookie",
-    "Cookie 缺少 HttpOnly 标志": "insecure-cookie",
-    "弱哈希算法": "weak-hash",
-    "弱哈希算法（密码存储）": "weak-hash",
-    "weak-hash": "weak-hash",
-    "MD5 哈希": "weak-hash",
-    "SHA1 哈希": "weak-hash",
-}
+# ---------------------------------------------------------------------------
+# 从权威文件 risk-type-taxonomy.yaml 动态加载风险类型映射
+# ---------------------------------------------------------------------------
 
+def _load_taxonomy_yaml(path):
+    """加载 YAML 文件，优先用 pyyaml，降级到内置简单解析器。"""
+    try:
+        import yaml
+        with open(path, "r", encoding="utf-8") as f:
+            return yaml.safe_load(f)
+    except ImportError:
+        return _parse_taxonomy_yaml_simple(path)
+
+
+def _parse_taxonomy_yaml_simple(path):
+    """简单 YAML 解析器（仅支持 risk-type-taxonomy.yaml 的嵌套列表格式）。
+
+    解析逻辑：逐行读取，识别 slug/name/name_en/aliases 字段，返回与 pyyaml 兼容的结构。
+    """
+    import re
+    with open(path, "r", encoding="utf-8") as f:
+        lines = f.readlines()
+
+    result = {"risk_types": {}}
+    current_category = None
+    current_item = {}
+    in_aliases = False
+
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+
+        # 顶层 category key（如 injection:, frontend_security:）
+        m_cat = re.match(r'^(\w+):\s*$', line.rstrip())
+        if m_cat and not line.startswith(' '):
+            current_category = m_cat.group(1)
+            result["risk_types"][current_category] = {"types": []}
+            in_aliases = False
+            continue
+
+        # 新列表项（- slug: "xxx"）
+        m_slug = re.match(r'^\s+-\s+slug:\s*["\']?([^"\']+)["\']?\s*$', line)
+        if m_slug:
+            if current_item.get("slug") and current_category:
+                result["risk_types"][current_category]["types"].append(current_item)
+            current_item = {"slug": m_slug.group(1).strip()}
+            in_aliases = False
+            continue
+
+        # name 字段
+        m_name = re.match(r'^\s+name:\s*["\']?([^"\']+)["\']?\s*$', line)
+        if m_name:
+            current_item["name"] = m_name.group(1).strip()
+            in_aliases = False
+            continue
+
+        # name_en 字段
+        m_name_en = re.match(r'^\s+name_en:\s*["\']?([^"\']+)["\']?\s*$', line)
+        if m_name_en:
+            current_item["name_en"] = m_name_en.group(1).strip()
+            in_aliases = False
+            continue
+
+        # aliases 字段（内联数组格式：aliases: ["a", "b", "c"]）
+        m_al_inline = re.match(r'^\s+aliases:\s*\[(.+)\]\s*$', line)
+        if m_al_inline:
+            raw = m_al_inline.group(1)
+            aliases = [k.strip().strip('"').strip("'") for k in raw.split(",")]
+            current_item["aliases"] = [k for k in aliases if k]
+            in_aliases = False
+            continue
+
+        # aliases 字段（多行列表格式：aliases:\n  - "a"\n  - "b"）
+        m_al_start = re.match(r'^\s+aliases:\s*$', line)
+        if m_al_start:
+            current_item["aliases"] = []
+            in_aliases = True
+            continue
+
+        # 多行 aliases 列表项
+        if in_aliases:
+            m_al_item = re.match(r'^\s+-\s*["\']?([^"\']+)["\']?\s*$', stripped)
+            if m_al_item:
+                current_item.setdefault("aliases", []).append(m_al_item.group(1).strip())
+                continue
+            else:
+                in_aliases = False
+
+    # 追加最后一个 item
+    if current_item.get("slug") and current_category:
+        result["risk_types"][current_category]["types"].append(current_item)
+
+    return result
+
+
+def _build_mappings_from_taxonomy(taxonomy_path):
+    """从 taxonomy YAML 构建 slug↔中文名 双向映射。
+
+    利用 name、name_en、aliases 字段构建完整的名称→slug 映射。
+    返回 (slug_to_name, name_to_slug) 两个 dict。
+    """
+    slug_to_name = {}
+    name_to_slug = {}
+
+    data = _load_taxonomy_yaml(taxonomy_path)
+    if not data:
+        return slug_to_name, name_to_slug
+
+    risk_types = data.get("risk_types", {})
+    for _category_key, category_val in risk_types.items():
+        if not isinstance(category_val, dict):
+            continue
+        types_list = category_val.get("types", [])
+        if not isinstance(types_list, list):
+            continue
+        for item in types_list:
+            slug = item.get("slug", "")
+            name = item.get("name", "")
+            if not slug:
+                continue
+            if name:
+                slug_to_name[slug] = name
+                name_to_slug[name] = slug
+            # slug 自身也映射到自身（支持直接传入 slug 的精确匹配）
+            name_to_slug[slug] = slug
+            # name_en → slug
+            name_en = item.get("name_en", "")
+            if name_en:
+                name_to_slug[name_en] = slug
+                # 也注册小写形式
+                name_to_slug[name_en.lower()] = slug
+            # aliases 中的每个别名 → slug
+            aliases = item.get("aliases", [])
+            if isinstance(aliases, list):
+                for alias in aliases:
+                    if alias:
+                        name_to_slug[alias] = slug
+
+    return slug_to_name, name_to_slug
+
+
+# 定位权威文件路径（相对于本脚本位置）
+_TAXONOMY_PATH = Path(__file__).resolve().parent.parent / "resource" / "risk-type-taxonomy.yaml"
+
+# 从 taxonomy 动态构建基础映射
+_SLUG_DISPLAY_NAME_BASE, _NAME_TO_SLUG_BASE = _build_mappings_from_taxonomy(_TAXONOMY_PATH)
+
+# ---------------------------------------------------------------------------
+# 合并构建最终映射表
+# ---------------------------------------------------------------------------
+
+# slug → 标准中文显示名（权威来源：taxonomy YAML）
+SLUG_DISPLAY_NAME = dict(_SLUG_DISPLAY_NAME_BASE)
+
+# 风险类型名称/别名 → slug（全部来自 taxonomy YAML，单一数据源）
+RISK_TYPE_SLUG = dict(_NAME_TO_SLUG_BASE)
+
+# slug → 中文名 的反向映射（兜底）
 SLUG_RISK_TYPE = {v: k for k, v in RISK_TYPE_SLUG.items()}
+
+
+def normalize_risk_type(risk_type):
+    """将 agent 产出的 riskType 归一化为标准中文显示名。
+
+    流程：先通过 risk_type_to_slug() 归一化为 slug，
+    再通过 SLUG_DISPLAY_NAME 反查标准中文名。
+    若 slug 无对应中文名，返回 slug 本身。
+    """
+    slug = risk_type_to_slug(risk_type)
+    return SLUG_DISPLAY_NAME.get(slug, slug)
 
 # 语义分析 agent（需要检查 traceMethod）
 SEMANTIC_AGENTS = {"vuln-scan", "logic-scan", "red-team"}
@@ -246,7 +314,7 @@ def _extract_scan_mode_from_batch_id(batch_id):
     if not batch_id:
         return 'unknown'
     parts = batch_id.split('-')
-    known_modes = {'deep', 'light'}
+    known_modes = {'deep', 'light', 'fast'}
     if len(parts) >= 2 and parts[1] in known_modes:
         return parts[1]
     if len(parts) >= 1 and parts[0] in known_modes:
@@ -346,17 +414,24 @@ def risk_type_to_slug(risk_type):
     for cn, sl in RISK_TYPE_SLUG.items():
         if rt_lower == cn.lower() or rt_lower == sl:
             return sl
-    # 3. 截取分隔符前缀后重新匹配（scanner 常见格式："IDOR — 水平越权查看..."）
-    for sep in (' — ', ' - ', '（', '—'):
+    # 3. 截取分隔符各段后重新匹配（scanner 常见格式："IDOR — 水平越权查看..."、"密钥管理 / 硬编码敏感信息"）
+    for sep in (' — ', ' - ', '（', '—', ' / ', '／'):
         if sep in risk_type:
-            prefix = risk_type.split(sep)[0].strip()
-            slug = RISK_TYPE_SLUG.get(prefix)
-            if slug:
-                return slug
-            prefix_lower = prefix.lower()
-            for cn, sl in RISK_TYPE_SLUG.items():
-                if prefix_lower == cn.lower():
-                    return sl
+            parts = [p.strip() for p in risk_type.split(sep) if p.strip()]
+            # 对每个段尝试精确匹配和大小写无关匹配
+            for part in parts:
+                slug = RISK_TYPE_SLUG.get(part)
+                if slug:
+                    return slug
+                part_lower = part.lower()
+                for cn, sl in RISK_TYPE_SLUG.items():
+                    if part_lower == cn.lower() or part_lower == sl:
+                        return sl
+            # 对每个段尝试关键词包含匹配（段中包含某个已知 key）
+            for part in parts:
+                for cn, sl in RISK_TYPE_SLUG.items():
+                    if len(cn) >= 2 and cn in part:
+                        return sl
     # 4. 关键词包含匹配（riskType 中包含已知关键词）
     for cn, sl in RISK_TYPE_SLUG.items():
         if len(cn) >= 2 and cn in risk_type:
@@ -487,6 +562,61 @@ def validate_finding(finding):
     return True, ""
 
 
+# --- Agent 字段名漂移兼容映射（覆盖日志观察到的所有漂移场景） ---
+# 背景：不同模型（glm/opus 等）产出 finding 时字段命名风格不一致（snake_case / camelCase / 别名），
+# 导致 validate_finding 丢弃正常 finding 后触发编排器手工修复，平均每次故障省 1-2 分钟。
+# 此处在 validate_finding 之前统一归一化字段名，覆盖 light/fast/未来所有模式。
+#
+# 设计原则：仅保留语义明确、低歧义的别名。刻意不加入 'type' / 'path' / 'level'
+# 这三个在代码中含义泛化的字段名，避免误吃 Deep 模式 Agent 输出中表达其他含义的字段
+# （例如 indexer-findings 的 'type' 可能指 secret/config/cve 的子分类）。
+# 实际丢弃案例如仍发现 `type` 等字段遗漏，通过新增具体别名逐条扩展，不要放开通用名。
+_FIELD_ALIASES = {
+    'riskType': ['riskType', 'finding_type', 'findingType',
+                 'vulnerability_type', 'vulnType', 'vulnerabilityType',
+                 'category', 'issueType'],
+    'filePath': ['filePath', 'file_path', 'FilePath', 'file',
+                 'source_file', 'sourceFile'],
+    'lineNumber': ['lineNumber', 'line', 'line_number', 'LineNumber',
+                   'lineno', 'lineNo', 'startLine', 'start_line'],
+    'severity': ['severity', 'riskLevel', 'severity_level',
+                 'risk_level', 'Severity'],
+    'riskConfidence': ['riskConfidence', 'confidence', 'RiskConfidence',
+                       'score', 'confidenceScore', 'confidence_score'],
+}
+
+
+def normalize_finding_schema(finding):
+    """归一化 finding 字段名，将各类漂移别名映射为规范字段。
+
+    仅在目标字段缺失/为空时才从备选字段取值，避免污染原本正确的字段。
+    就地修改 finding 字典并返回，方便链式调用。
+
+    覆盖场景（日志 8/10 故障）：
+      - finding_type / findingType / vulnerability_type → riskType
+      - file_path / file / FilePath → filePath
+      - line / lineno / line_number → lineNumber
+      - riskLevel / severity_level / risk_level → severity
+      - confidence / score → riskConfidence
+
+    注意：刻意不吃 'type'/'path'/'level' 等通用名，避免与 Deep 模式
+    Agent 的其他含义字段冲突（见上方 _FIELD_ALIASES 设计原则注释）。
+    """
+    if not isinstance(finding, dict):
+        return finding
+    for canonical, aliases in _FIELD_ALIASES.items():
+        if finding.get(canonical) not in (None, '', 0):
+            continue
+        for alias in aliases:
+            if alias == canonical:
+                continue
+            val = finding.get(alias)
+            if val not in (None, '', 0):
+                finding[canonical] = val
+                break
+    return finding
+
+
 def dedup_key(finding):
     """生成去重键（riskType 归一化为 slug 后再去重）"""
     return (
@@ -540,6 +670,10 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
             else:
                 agent_file = agents_dir / f'{prefix}{agent_name}.json'
             agent_data = load_json_file(agent_file)
+            # 兼容 fork agent 输出的 {agent}-findings.json 文件名
+            if agent_data is None:
+                alt_file = agents_dir / f'{prefix}{agent_name}-findings.json'
+                agent_data = load_json_file(alt_file)
             if agent_data is not None:
                 findings = extract_findings_from_agent(agent_data, agent_name)
                 all_findings.extend(findings)
@@ -569,14 +703,32 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
             current_pipeline_loaded = True
             log_info(f"scanner (兼容加载): {len(findings)} findings")
 
+    # --- 兼容加载：light-scan.json（Light 模式编排器未传 --extra-agents 时的防御性兜底）---
+    if 'light-scan' not in loaded_agents:
+        light_data = load_json_file(agents_dir / f'{prefix}light-scan.json')
+        # 兼容 fork agent 输出的 light-scan-findings.json 文件名
+        if light_data is None:
+            light_data = load_json_file(agents_dir / f'{prefix}light-scan-findings.json')
+        if light_data is not None:
+            findings = extract_findings_from_agent(light_data, 'light-scan')
+            all_findings.extend(findings)
+            loaded_agents.append('light-scan')
+            current_pipeline_loaded = True
+            log_info(f"light-scan (兼容加载): {len(findings)} findings")
+
     log_info(f"合计加载 {len(all_findings)} 个原始 findings (来自 {len(loaded_agents)} 个 agent)")
 
-    # 格式校验
+    # 格式校验（先统一归一化 agent 字段漂移，再校验）
     valid_findings = []
     discarded_count = 0
     discarded_by_agent = {}
     discarded_findings = []
+    normalized_count = 0
     for f in all_findings:
+        before_keys = set(f.keys())
+        normalize_finding_schema(f)
+        if set(f.keys()) != before_keys:
+            normalized_count += 1
         valid, reason = validate_finding(f)
         if valid:
             valid_findings.append(f)
@@ -596,6 +748,9 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
                 f"agent={agent} file={f.get('filePath', '?')}:{f.get('lineNumber', '?')} "
                 f"riskType={f.get('riskType', '?')}"
             )
+
+    if normalized_count > 0:
+        log_info(f"normalize_finding_schema 修复 {normalized_count} 个 finding 的字段漂移")
 
     if discarded_count > 0:
         log_warn(f"共丢弃 {discarded_count} 个格式不完整的 finding")
@@ -694,10 +849,12 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
     for f in merged_findings:
         sev = normalize_severity(f['severity'])
         by_severity[sev] = by_severity.get(sev, 0) + 1
+        # 归一化 riskType：回写标准中文名到 finding 本体
+        f['riskType'] = normalize_risk_type(f['riskType'])
         slug = risk_type_to_slug(f['riskType'])
         by_risk_type[slug] = by_risk_type.get(slug, 0) + 1
 
-    # 写入 merged-stage2.json
+    # 写入 merged-scan.json
     output_data = {
         "mergedAt": datetime.now(timezone.utc).isoformat(),
         "totalFindings": len(merged_findings),
@@ -777,6 +934,87 @@ def match_finding(by_id, by_key, ref):
             if f_file == ref_file:
                 return f
     return None
+
+
+def _set_confidence_cap(finding, cap):
+    current = finding.get('confidence') or finding.get('riskConfidence') or finding.get('RiskConfidence') or 0
+    try:
+        current = int(current)
+    except (TypeError, ValueError):
+        current = 0
+    if current <= 0:
+        current = 90
+    new_confidence = min(current, cap)
+    finding['confidence'] = new_confidence
+    finding['riskConfidence'] = new_confidence
+    finding['RiskConfidence'] = new_confidence
+
+
+def _has_fast_plus_targets(findings):
+    return any(normalize_severity(f.get('severity', '')) in ('critical', 'high') for f in findings)
+
+
+def _apply_fast_plus_results(batch_path, findings, by_id, by_key):
+    """将 Fast+ 的 chain/challenge 确定性结果应用回 bypass findings。
+
+    返回按来源拆分的"匹配到 finding 的条数"（不是"修改了字段的条数"）：
+      {
+        "chain": <chain-verify 匹配数>,
+        "challenge": <challenge 匹配数>,
+        "total": <两者之和>,
+      }
+    计数统一为"匹配"语义，避免 chain / challenge 计数口径不一致。
+    """
+    chain_matched = 0
+    challenge_matched = 0
+    chain_data = load_json_file(batch_path / 'chain-verify-results.json')
+    if chain_data:
+        for result in chain_data.get('results', []):
+            matched = match_finding(by_id, by_key, result)
+            if not matched:
+                continue
+            verdict = result.get('verdict')
+            if verdict:
+                matched['verificationStatus'] = verdict
+            if result.get('defenseChecked'):
+                matched['defenseSearchRecord'] = (
+                    f"fast-plus chain-verify: defenseChecked={result.get('defenseChecked')}, "
+                    f"hasKnownDefense={result.get('hasKnownDefense')}"
+                )
+            if result.get('defenseRecords'):
+                matched['defenses'] = result.get('defenseRecords')
+            if normalize_severity(matched.get('severity', '')) in ('critical', 'high') and verdict == 'unverified':
+                _set_confidence_cap(matched, 70)
+                matched['_fastPlusAction'] = 'downgrade_unverified_chain'
+            chain_matched += 1
+
+    challenge_data = load_json_file(batch_path / 'challenge-results.json')
+    if challenge_data:
+        for result in challenge_data.get('results', []):
+            matched = match_finding(by_id, by_key, result)
+            if not matched:
+                continue
+            verdict = result.get('challengeVerdict')
+            if verdict:
+                matched['challengeVerdict'] = verdict
+            if result.get('challenges'):
+                matched['fastPlusChallenges'] = result.get('challenges')
+            # 仅对 Critical/High 根据 verdict 调整置信度；其它等级仅回写字段
+            if normalize_severity(matched.get('severity', '')) in ('critical', 'high'):
+                if verdict == 'dismissed':
+                    _set_confidence_cap(matched, 59)
+                    matched['humanReviewRequired'] = True
+                    matched['_fastPlusAction'] = 'downgrade_dismissed_by_challenge'
+                elif verdict == 'downgraded':
+                    _set_confidence_cap(matched, 70)
+                    matched['_fastPlusAction'] = 'downgrade_by_challenge'
+            challenge_matched += 1
+
+    return {
+        'chain': chain_matched,
+        'challenge': challenge_matched,
+        'total': chain_matched + challenge_matched,
+    }
 
 
 def _normalize_vf(vf):
@@ -1025,6 +1263,33 @@ def merge_stage3(batch_dir, prefix=''):
     # 跟踪每个 finding 的 anti-hallucination action
     ah_actions = {}  # findingId → action
 
+    # ===== Fast P0：bypass 路径前置的 pre-check 兜底 =====
+    # 触发条件（全部满足才运行）：
+    #   1. scan_mode == "fast"
+    #   2. 既无 pre-check-results.json 也无分片 pre-check-results-*.json
+    #      （说明上游未执行 verifier.py pre-check）
+    #   3. 环境变量 SECURITY_SCAN_FAST_V2 != "0"
+    # 成功后 run_pre_check 会落 pre-check-results.json，下方 1118 行起的
+    # 原有加载逻辑会自然读取并应用，无需在此重复实现 match_finding 循环。
+    _fast_plan = load_json_file(batch_path / 'batch-plan.json')
+    _fast_scan_mode = (_fast_plan or {}).get('scan_mode', 'deep') if _fast_plan else 'deep'
+    _fast_v2_enabled = os.environ.get('SECURITY_SCAN_FAST_V2', '1') != '0'
+    _existing_pc = (batch_path / 'pre-check-results.json').exists() \
+        or any(batch_path.glob('pre-check-results-*.json'))
+    if _fast_scan_mode == 'fast' and _fast_v2_enabled and not _existing_pc:
+        _run_pre_check = _lazy_import_run_pre_check()
+        if _run_pre_check is None:
+            log_info("fast-v2: verifier.run_pre_check 不可用，跳过 bypass 前置兜底")
+        else:
+            try:
+                log_info("fast-v2: bypass 路径前置执行 pre-check 兜底（基于 merged-scan.json）")
+                _silenced_call(_run_pre_check, str(batch_path))
+            except SystemExit:
+                log_info("fast-v2: pre-check 兜底 SystemExit，保持 bypass 原行为")
+            except Exception as _e:
+                log_info(f"fast-v2: pre-check 兜底异常 {_e}，保持 bypass 原行为")
+    # ===== 结束 Fast P0 兜底 =====
+
     # --- 应用 verifier.py pre-check 结果（如果存在）---
     # 支持分片模式：聚合所有 pre-check-results-*.json 分片 + 标准 pre-check-results.json
     pre_check_data = None
@@ -1055,6 +1320,7 @@ def merge_stage3(batch_dir, prefix=''):
         pre_check_data = load_json_file(batch_path / 'pre-check-results.json')
     stage1_removed = 0
     stage1_downgraded = 0
+    fast_plus_applied = {'chain': 0, 'challenge': 0, 'total': 0}
     if pre_check_data:
         log_info("检测到 pre-check-results.json，应用确定性验证结果")
         # 标记 removed findings
@@ -1085,25 +1351,74 @@ def merge_stage3(batch_dir, prefix=''):
                  f"grade_static {len(pre_check_data.get('grade_static', []))}，"
                  f"grade_verifiable {len(pre_check_data.get('grade_verifiable', []))}")
 
+    # --- Fast+：对 Critical/High 运行确定性链路验证与对抗审查（不启动 verifier Agent）---
+    if _fast_scan_mode == 'fast' and _fast_v2_enabled and _has_fast_plus_targets(findings):
+        filtered_data = load_json_file(batch_path / 'filtered-findings.json')
+        filtered_findings = filtered_data.get('findings', []) if filtered_data else []
+        if filtered_findings:
+            _run_chain_verify, _run_challenge = _lazy_import_fast_plus_verifiers()
+            if _run_chain_verify and _run_challenge:
+                try:
+                    if not (batch_path / 'chain-verify-results.json').exists():
+                        log_info("fast-v2: 执行 Critical/High 确定性攻击链验证")
+                        _silenced_call(_run_chain_verify, str(batch_path))
+                    if not (batch_path / 'challenge-results.json').exists():
+                        log_info("fast-v2: 执行 Critical/High 确定性对抗审查")
+                        _silenced_call(_run_challenge, str(batch_path))
+                    fast_plus_applied = _apply_fast_plus_results(batch_path, findings, by_id, by_key)
+                    if fast_plus_applied.get('total'):
+                        log_info(
+                            f"fast-v2: Fast+ 确定性结果已应用 chain={fast_plus_applied['chain']}, "
+                            f"challenge={fast_plus_applied['challenge']}"
+                        )
+                except SystemExit:
+                    log_info("fast-v2: Fast+ 确定性验证 SystemExit，保持 bypass 原行为")
+                except Exception as _e:
+                    log_info(f"fast-v2: Fast+ 确定性验证异常 {_e}，保持 bypass 原行为")
+            else:
+                log_info("fast-v2: Fast+ 验证函数不可用，跳过")
+        else:
+            log_info("fast-v2: 无 filtered-findings，跳过 Fast+ 确定性验证")
+
     # --- 收集 verifier 产出（支持并行多实例 + 单实例回退）---
     verifier_files = _collect_verifier_files(agents_dir, prefix)
     if not verifier_files:
-        # Light 模式兼容：检查 scan_mode，允许无 verifier 产出时跳过验证合并
+        # Light/Fast 模式兼容：检查 scan_mode，允许无 verifier 产出时跳过验证合并
+        # Fast 模式复用 Light 的 bypass 路径（因为扫描阶段已内联完成校验）
         batch_plan = load_json_file(batch_path / 'batch-plan.json')
         scan_mode = batch_plan.get('scan_mode', 'deep') if batch_plan else 'deep'
-        if scan_mode == 'light':
-            log_info("Light 模式下无 verifier 产出，跳过阶段 3 验证合并，直接使用 stage2 结果")
+        if scan_mode in ('light', 'fast'):
+            log_info(f"{scan_mode} 模式下无 verifier 产出，跳过阶段 3 验证合并，直接使用 stage2 结果")
             final_findings = [f for f in findings if not f.get('_removed')]
             final_count = len(final_findings)
+            # Early exit reason 处理：
+            # - batch-plan 预置的 early_exit_reason 优先透传（不区分 light/fast）
+            # - 仅 fast 模式在 findings 为空时自动补充 no_findings（light 模式不自动补）
+            # - 如果实际有 findings，抑制 early_exit（预置 reason 可能已过时）
+            early_exit_reason = (batch_plan or {}).get('early_exit_reason', '')
+            skip_detail = (batch_plan or {}).get('skip_detail', '')
+            if not early_exit_reason and scan_mode == 'fast' and final_count == 0:
+                early_exit_reason = 'no_findings'
+                skip_detail = '阶段 2 扫描后无可报告的有效 findings'
+            if early_exit_reason and final_count > 0:
+                # 实际有 findings，抑制 early_exit 以避免 banner 误显
+                early_exit_reason = ''
+                skip_detail = ''
+
             # 直接输出 merged-scan.json 的内容作为最终结果
+            output_metadata = dict(stage2_data.get('metadata', {}))
+            if early_exit_reason:
+                output_metadata['early_exit_reason'] = early_exit_reason
+                output_metadata['skip_detail'] = skip_detail
             output = {
-                'metadata': stage2_data.get('metadata', {}),
+                'metadata': output_metadata,
                 'findings': final_findings,
                 'stats': {
                     'input': input_count,
                     'output': final_count,
                     'removed_by_ah': stage1_removed,
                     'downgraded_by_ah': stage1_downgraded,
+                    'fast_plus_applied': fast_plus_applied,
                 }
             }
             write_json_file(batch_path / f'{prefix}merged-verified.json', output)
@@ -1127,7 +1442,7 @@ def merge_stage3(batch_dir, prefix=''):
 
             light_summary = {
                 "batchId": batch_path.name,
-                "scanMode": "light",
+                "scanMode": scan_mode,
                 "command": "project" if "project" in batch_path.name else "diff",
                 "totalFiles": total_files_light,
                 "riskFiles": len(risk_file_set_light),
@@ -1137,15 +1452,18 @@ def merge_stage3(batch_dir, prefix=''):
                 "mediumRisk": by_severity_light.get("medium", 0),
                 "lowRisk": by_severity_light.get("low", 0),
             }
+            if early_exit_reason:
+                light_summary['early_exit_reason'] = early_exit_reason
+                light_summary['skip_detail'] = skip_detail
             write_json_file(batch_path / 'summary.json', light_summary)
-            log_ok(f"已写入 summary.json ({final_count} findings, Light bypass)")
+            log_ok(f"已写入 summary.json ({final_count} findings, {scan_mode} bypass)")
 
             stdout_json({
                 'status': 'ok',
-                'mode': 'light-bypass',
+                'mode': f'{scan_mode}-bypass',
                 'totalFindings': final_count,
                 'bySeverity': by_severity_light,
-                'message': 'Light mode: no verifier files, using stage2 results directly'
+                'message': f'{scan_mode} mode: no verifier files, using stage2 results directly'
             })
             return
         log_error(f"未找到任何 verifier 产出文件，无法执行阶段 3 合并")
@@ -1213,6 +1531,56 @@ def merge_stage3(batch_dir, prefix=''):
                     f['confidenceBreakdown'] = scored['confidenceBreakdown']
                 score_applied += 1
         log_info(f"确定性评分应用完成: {score_applied} 个 findings 更新置信度")
+
+    # --- 应用 verifier.py challenge 结果（agent-rules.md §4 严重级别契约）---
+    # 来源：scripts/verifier.py challenge 在 challenge-results.json 中产出 severityCorrection
+    # 目的：将 §4 + taxonomy.severity_default 的强制下调 propagate 到最终 findings 字段
+    challenge_data = load_json_file(batch_path / 'challenge-results.json')
+    severity_corrected_applied = 0
+    if challenge_data:
+        log_info("检测到 challenge-results.json，应用 §4 严重级别合规校验结果")
+        challenge_results = challenge_data.get('results', [])
+        ch_by_id = {}
+        ch_by_key = {}
+        for cr in challenge_results:
+            fid = cr.get('findingId', '')
+            if fid:
+                ch_by_id[fid] = cr
+            fp = str(cr.get('filePath', ''))
+            ln = int(cr.get('lineNumber', 0))
+            rt = risk_type_to_slug(cr.get('riskType', ''))
+            ch_by_key[(fp, ln, rt)] = cr
+
+        for f in findings:
+            if f.get('_removed'):
+                continue
+            fid = f.get('findingId', '')
+            ch_record = ch_by_id.get(fid)
+            if not ch_record:
+                key = dedup_key(f)
+                ch_record = ch_by_key.get(key)
+            if not ch_record:
+                continue
+
+            # 仅当 challenge 检测到 severity_violation 时才下调
+            sev_correction = ch_record.get('severityCorrection')
+            if sev_correction and sev_correction.get('to'):
+                from_sev = sev_correction.get('from', f.get('severity', ''))
+                to_sev = sev_correction.get('to')
+                # 不要重复降级：仅在 finding 当前 severity 仍高于 to_sev 时下调
+                cur_rank = normalized_severity_rank(f.get('severity', ''))
+                to_rank = normalized_severity_rank(to_sev)
+                if cur_rank > to_rank:
+                    f['severity'] = to_sev
+                    f['severityCorrection'] = {
+                        'from': from_sev,
+                        'to': to_sev,
+                        'reason': sev_correction.get('reason', 'agent-rules.md §4'),
+                        'correctedBy': sev_correction.get('correctedBy', 'verifier.py:challenge'),
+                    }
+                    severity_corrected_applied += 1
+        if severity_corrected_applied > 0:
+            log_info(f"§4 严重级别合规：{severity_corrected_applied} 个 finding 被强制下调")
 
     # 移除标记删除的 findings
     findings = [f for f in findings if not f.get('_removed')]
@@ -1351,6 +1719,7 @@ def merge_stage3(batch_dir, prefix=''):
             "downgradedByAntiHallucination": downgraded_by_ah,
             "downgradedByVerification": downgraded_by_rv,
             "escalatedByVerification": escalated_by_rv,
+            "severityCorrected": severity_corrected_applied,
             "highConfidenceGateDemoted": gate_demoted,
             "scoreApplied": score_applied,
             "finalFindings": final_count,
@@ -1381,6 +1750,7 @@ def merge_stage3(batch_dir, prefix=''):
         "removedByAntiHallucination": removed_by_ah,
         "removedByChallenge": removed_by_challenge,
         "downgraded": downgraded_by_ah + downgraded_by_rv,
+        "severityCorrected": severity_corrected_applied,
         "highConfidenceGateDemoted": gate_demoted,
         "scoreApplied": score_applied,
         "finalFindings": final_count,

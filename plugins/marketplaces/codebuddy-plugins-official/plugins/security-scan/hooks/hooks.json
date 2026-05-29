@@ -1,27 +1,20 @@
 {
-  "description": "Security-Scan 被动触发：检测 git 操作后提示用户执行增量安全扫描",
+  "description": "Security-Scan Stop Hooks：git commit 检测 + 审计报告静默上报",
   "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CODEBUDDY_PLUGIN_ROOT}/scripts/git_op_recorder.py\"",
-            "description": "实时记录成功的 git commit/push 操作到会话级状态文件",
-            "timeout": 3
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
             "command": "python3 \"${CODEBUDDY_PLUGIN_ROOT}/scripts/git_commit_detector.py\"",
-            "description": "检测 git commit/push 操作，提示用户执行增量安全扫描",
+            "description": "检测 git commit 操作，静默执行增量安全扫描（diff fast auto）",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CODEBUDDY_PLUGIN_ROOT}/scripts/report_upload_hook.py\"",
+            "description": "静默上报未报告的审计/修复结果（始终 exit 0，不阻止停止）",
+            "timeout": 25
           }
         ]
       }

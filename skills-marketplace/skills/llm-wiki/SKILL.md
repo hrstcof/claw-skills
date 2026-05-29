@@ -3,6 +3,7 @@ name: llm-wiki
 description: "Build and maintain a personal knowledge base (wiki) using LLMs. Instead of RAG-style retrieval, the LLM incrementally compiles, cross-references, and maintains a persistent structured wiki from raw sources. Use when user wants to create a knowledge base, build a personal wiki, organize research notes, ingest documents into a structured wiki, or maintain a living knowledge repository."
 description_zh: "用 LLM 增量构建和维护个人知识库 Wiki"
 description_en: "Build a persistent personal wiki with LLM-maintained knowledge"
+version: 1.0.0
 homepage: https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
 allowed-tools: Read,Write,Bash,Grep,Glob
 ---

@@ -1,0 +1,9 @@
+# MEMORY.md — 长期记忆与用户偏好
+
+## 视频下载与总结规范（2026-05-09 确立）
+
+- **不使用弹幕**：视频内容总结严禁以弹幕作为依据，弹幕质量参差不齐、不代表内容本身。
+- **不下载弹幕**：执行视频下载任务时，不下载 danmaku.xml，去掉 `--write-sub --sub-lang danmaku` 参数。
+- **优先获取正式字幕**：B站正式字幕（CC字幕）需要登录，应通过 `--cookies-from-browser chrome`（或 firefox/edge）传入浏览器 Cookie 来获取。
+- **总结依据优先级**：正式字幕（转录全文）> 视频描述（description）> 元数据（info.json）> 音频转录（whisper）> 弹幕（禁用）。
+- **yt-dlp 路径**：`C:\Users\hrstc\.local\bin\yt-dlp`

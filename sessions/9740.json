@@ -1,0 +1,16 @@
+{
+  "pid": 9740,
+  "lastHeartbeat": 1779676543985,
+  "sessionId": "36087c9c-9404-4295-b92a-9ae26893f8c6",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\WorkBuddy产物总览",
+  "startedAt": 1779675043193,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:53976",
+  "endpoint": "http://127.0.0.1:53976",
+  "mode": "local",
+  "version": "2.94.2",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1779676543989
+}

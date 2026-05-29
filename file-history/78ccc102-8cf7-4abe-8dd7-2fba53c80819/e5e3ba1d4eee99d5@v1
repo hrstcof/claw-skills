@@ -1,0 +1,7 @@
+
+## 16:31 视频下载与摘要任务
+- 下载了B站视频 https://b23.tv/SStwLVV（BV1yX4y187xQ，UP主艾森巴赫，《一口气看完暗黑4之前的故事》，2983秒/10章）
+- yt-dlp安装于 ~/.local/bin/yt-dlp (v2026.03.17)，ffmpeg未装（音频为m4a格式）
+- 输出目录：C:\Users\hrstc\Desktop\diablo4_prestory\
+- 文件：音频60MB(.m4a)、弹幕XML(353KB)、视频85MB(.mp4)、重点摘要.md
+- 1080P需B站大会员Cookie，需ffmpeg转MP3可后续安装

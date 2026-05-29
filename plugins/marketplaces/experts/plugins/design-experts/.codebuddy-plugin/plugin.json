@@ -1,0 +1,7 @@
+{
+  "name": "design-experts",
+  "version": "1.0.0",
+  "description": "Design system architecture, UI design, and brand-referenced design delivery experts",
+  "agents": "./agents/",
+  "expertType": "agent"
+}

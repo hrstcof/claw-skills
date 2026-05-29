@@ -6,6 +6,26 @@
 
 ## 1. 条件规则加载
 
+### 1.1 项目类型检测（探索阶段 1.2 完成后执行）
+
+在技术栈识别完成后，立即检测项目类型：
+
+```bash
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/orchestration_helper.py" detect-project-type --project-path .
+```
+
+返回 `projectType`（`web`）和 `auditStrategy`。记录到编排器变量 `projectType` 和 `auditStrategy`。
+
+**项目类型判定规则**：
+
+| projectType | 判定条件 | 审计策略 |
+|-------------|---------|---------|
+| `web` | 检测到 Web 框架 | 标准 Web 审计（C1/C3/C7/Q1-Q3） |
+
+**Agent 维度条件触发传递**：编排器在启动 Deep 模式 Agent 时，将 `projectType` 和 `auditStrategy` 传入 Agent prompt，Agent 按策略决定执行的维度。
+
+### 1.2 框架知识加载
+
 按技术栈加载框架安全知识（未检测到的不加载）：
 
 | 触发条件 | 知识文件 |
@@ -18,6 +38,7 @@
 | Go + Gin/Echo/Fiber | `${CODEBUDDY_PLUGIN_ROOT}/resource/knowledge/go-web.yaml` |
 | 存在认证/鉴权入口 | `${CODEBUDDY_PLUGIN_ROOT}/resource/knowledge/authentication-bypass.yaml` |
 | hasPaymentLogic = true | `${CODEBUDDY_PLUGIN_ROOT}/resource/knowledge/payment-logic-rules.yaml` |
+| Java 技术栈 | `${CODEBUDDY_PLUGIN_ROOT}/resource/knowledge/ghost-bits-truncation.yaml` |
 
 知识文件路径记录到 `stage1-context.json > frameworkKnowledge[]`。Agent 按需 Read 相关章节。
 

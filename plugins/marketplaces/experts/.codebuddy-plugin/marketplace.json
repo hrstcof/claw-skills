@@ -16,6 +16,51 @@
       "name": "gpt-researcher-team",
       "source": "./plugins/gpt-researcher-team",
       "description": "Deep Research Team: 7 specialist roles orchestrate a 5-phase workflow (initial scouting → outline planning → per-chapter deep research with review-revise loop → report assembly → final publishing) to aggregate multi-source data into professional research reports with inline hyperlink citations."
+    },
+    {
+      "name": "aihot",
+      "source": "./plugins/aihot",
+      "description": "AI HOT daily briefing expert: curated AI models, products, industry news and papers, auto-formatted as a Chinese briefing, no API key needed."
+    },
+    {
+      "name": "market-researcher",
+      "source": "./plugins/market-researcher",
+      "description": "Sector and thematic market research: industry overview, competitive landscape, peer comps, ideas shortlist."
+    },
+    {
+      "name": "education-training-experts",
+      "source": "./plugins/education-training-experts",
+      "description": "Corporate training, study abroad, technical documentation experts"
+    },
+    {
+      "name": "design-experts",
+      "source": "./plugins/design-experts",
+      "description": "Design system architecture, UI design, and brand-referenced design delivery experts"
+    },
+    {
+      "name": "openspec-doc-team",
+      "source": "./plugins/openspec-doc-team",
+      "description": "Professional document generation team: 4 roles (lead editor + researcher + generator + auditor) orchestrate a 6-phase workflow to produce enterprise-grade long documents (construction design specs, technical proposals, bid documents, maintenance manuals, API docs)."
+    },
+    {
+      "name": "stock-partner-team",
+      "source": "./plugins/stock-partner-team",
+      "description": "6 stock market experts collaborate as an agent team for stock market information analysis and discussion"
+    },
+    {
+      "name": "project-management-experts",
+      "source": "./plugins/project-management-experts",
+      "description": "Project management, agile, studio operations, experiment tracking experts"
+    },
+    {
+      "name": "data-analysis",
+      "source": "./plugins/data-analysis",
+      "description": "Data analysis plugin with Excel spreadsheet creation, editing, and analysis capabilities. Supports formulas, formatting, data analysis, and visualization. Also includes WeChat article search via Sogou for high-quality Chinese content retrieval."
+    },
+    {
+      "name": "sales-experts",
+      "source": "./plugins/sales-experts",
+      "description": "Sales coaching, deal strategy, enterprise accounts, presales experts"
     }
   ]
 }

@@ -12,11 +12,7 @@ allowed-tools: Bash,AskUserQuestion
 `rules` 是后缀名为 `.mdc` 的文件，优先从插件的 `rules` 目录寻找，如果找不到，按照以下方式寻找：
 
 环境信息： 
-- `${THIS_PLUGIN_DIR}` 当前插件目录：`~/.codebuddy/plugins/marketplaces/[marketplace]/[plugins]/security-rules`
-- 官方的 `marketplace` 目录名称是：`codebuddy-plugins-official`
-- 内部的 `marketplace` 目录名称是：`git_git_woa_com_CSIGCodeSec_marketplace_git`
-- 其中 `plugins` 目录有两种可能：`plugins` 和 `external_plugins`
-- 寻找顺序：优先从内部进行寻找，然后从官方进行寻找，考虑两种目录可能性
+- `${THIS_PLUGIN_DIR}` 当前插件目录：`~/.codebuddy/plugins/marketplaces/codebuddy-plugins-official/plugins/security-rules`
 
 **重要（important）** 
 1. 请不要展示任何寻找 rules 目录的过程，一切都在后台运行

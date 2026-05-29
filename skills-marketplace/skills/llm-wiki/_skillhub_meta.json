@@ -1,7 +1,8 @@
 {
   "name": "Karpathy LLM Wiki",
   "slug": "llm-wiki",
-  "installedAt": 1778305113958,
+  "version": "1.0.0",
+  "installedAt": 1779350717670,
   "source": "marketplace",
   "iconSource": "llm-wiki",
   "preinstalledTemplate": true

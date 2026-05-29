@@ -1,0 +1,9 @@
+{
+  "subject": "搜集万国数据 (GDS) 数据并汇总报告",
+  "description": "搜集万国数据(GDS.O)的最新股价、市值、财务指标和机柜数据，并汇总所有公司数据为报告",
+  "activeForm": "搜集万国数据",
+  "status": "pending",
+  "id": "8",
+  "createdAt": 1778656980115,
+  "updatedAt": 1778656980115
+}

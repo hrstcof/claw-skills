@@ -408,6 +408,152 @@ def _coalesce(*values):
     return values[-1] if values else None
 
 
+# ---------------------------------------------------------------------------
+# 描述性字段（description / codeSnippet / fixedCode）的**组装器**
+#
+# 背景：不同 agent 用不同字段名承载风险描述（rationale/impact/attackNarrative/
+# evidence/...）。直接 coalesce 只能取第一个非空字段，导致报告层 RiskDetail
+# 经常丢失关键上下文。这里做**结构化拼装**：按预定义顺序收集所有非空字段，
+# 用中文小标题分段，既保留所有 agent 产出的信息，又能在报告里按段落阅读。
+#
+# 调用关系：
+#   agent 产出 → normalize_finding() → description/codeSnippet/fixedCode
+#   → to_report_format() → RiskDetail/RiskCode/FixedCode（报告层 PascalCase）
+# ---------------------------------------------------------------------------
+
+# 描述性字段来源：(字段名, 中文小标题)。顺序即最终展示顺序。
+_DESCRIPTION_SECTIONS = [
+    ('summary', '概述'),
+    ('rationale', '分析'),
+    ('impact', '影响'),
+    ('impactAnalysis', '影响分析'),
+    ('defenseAnalysis', '防御分析'),
+    ('attackNarrative', '攻击剧本'),
+    ('exploitComplexity', '利用难度'),
+    ('huntQuestion', '猎杀问题'),
+]
+
+
+def _format_attack_chain(chain):
+    """把 attackChain 对象格式化为可读多行文本。支持 dict 和字符串两种输入。"""
+    if isinstance(chain, str):
+        return chain.strip()
+    if not isinstance(chain, dict):
+        return ''
+    src = chain.get('source')
+    sink = chain.get('sink')
+    prop = chain.get('propagation') or []
+    lines = []
+    if src:
+        lines.append(f"source: {src}")
+    for step in prop:
+        lines.append(f"  → {step}")
+    if sink:
+        lines.append(f"sink: {sink}")
+    return '\n'.join(lines)
+
+
+def _format_evidence_for_detail(evidence):
+    """把 evidence 提取为描述文本。evidence 为列表（每个元素是 dict 或 str）或 str。"""
+    if not evidence:
+        return ''
+    if isinstance(evidence, str):
+        return evidence.strip()
+    if isinstance(evidence, dict):
+        for k in ('message', 'note', 'reason', 'detail', 'description'):
+            v = evidence.get(k)
+            if v:
+                return str(v)
+        return ''
+    if isinstance(evidence, list):
+        parts = []
+        for item in evidence:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                for k in ('message', 'note', 'reason', 'detail', 'description'):
+                    v = item.get(k)
+                    if v:
+                        parts.append(str(v))
+                        break
+        return '\n'.join(p for p in parts if p)
+    return ''
+
+
+def _extract_evidence_code(evidence):
+    """从 evidence 提取代码片段。evidence 可能是 str / dict / list。"""
+    if not evidence:
+        return ''
+    if isinstance(evidence, str):
+        return ''  # 字符串 evidence 是描述不是代码
+    candidates = evidence if isinstance(evidence, list) else [evidence]
+    for item in candidates:
+        if not isinstance(item, dict):
+            continue
+        for k in ('code', 'snippet', 'codeSnippet', 'code_snippet'):
+            v = item.get(k)
+            if v:
+                return str(v)
+    return ''
+
+
+def _extract_fixed_code_from_recommendation(text):
+    """从 recommendation/recommendedFix 文本里提取第一个 markdown 代码块作为 fixedCode。
+
+    red-team 的 recommendedFix 经常写成：
+        `描述... ``` 代码块 ``` 补充说明...`
+    我们只把代码块部分当作 fixedCode，描述部分仍保留在 recommendation 里。
+
+    如果 text 不含代码块，返回空串（意味着没有明确的修复代码，仅有建议文本）。
+    """
+    if not text:
+        return ''
+    s = str(text)
+    import re
+    m = re.search(r'```(?:[a-zA-Z0-9_+-]*)\n([\s\S]*?)```', s)
+    if m:
+        return m.group(1).strip()
+    return ''
+
+
+def _compose_description(f):
+    """把 agent 产物里的多个描述性字段拼装为结构化 description 文本。
+
+    优先级规则：
+    1. 如果已有 `description` 或 `RiskDetail`/`riskDetail`/`detail` 等显式字段，直接使用
+       （尊重 agent 已按规范填写的场景）
+    2. 否则，按 _DESCRIPTION_SECTIONS 顺序收集所有非空的描述字段，并附加
+       attackChain（格式化后）和 evidence（文本部分），用中文小标题分段
+
+    Args:
+        f: finding dict（原始字段保留）
+
+    Returns:
+        description 字符串（可能为空）
+    """
+    explicit = _coalesce(
+        f.get('description'), f.get('RiskDetail'), f.get('riskDetail'), f.get('detail'),
+    )
+    if explicit:
+        return str(explicit)
+
+    sections = []
+    for key, label in _DESCRIPTION_SECTIONS:
+        v = f.get(key)
+        if v:
+            sections.append(f"【{label}】{v}")
+
+    chain_text = _format_attack_chain(f.get('attackChain') or f.get('attackChains'))
+    if chain_text:
+        sections.append(f"【攻击链】\n{chain_text}")
+
+    evidence_text = _format_evidence_for_detail(f.get('evidence'))
+    if evidence_text:
+        sections.append(f"【证据】{evidence_text}")
+
+    return '\n\n'.join(sections).strip()
+
+
 def normalize_finding(raw, source_agent=''):
     """将 agent 输出的 finding 归一化为统一内部字段名。
 
@@ -467,7 +613,8 @@ def normalize_finding(raw, source_agent=''):
 
     # ---- severity ----
     raw_severity = _coalesce(
-        f.get('severity'), f.get('RiskLevel'), f.get('riskLevel'), f.get('risk_level'), f.get('level'),
+        f.get('severity'), f.get('Severity'),
+        f.get('RiskLevel'), f.get('riskLevel'), f.get('risk_level'), f.get('level'),
     ) or ''
     f['severity'] = get_risk_level_normalized(raw_severity)
 
@@ -482,25 +629,33 @@ def normalize_finding(raw, source_agent=''):
     f['confidence'] = int(raw_conf) if raw_conf else 0
 
     # ---- codeSnippet ----
+    # 优先级：显式代码字段 > PascalCase 兼容 > evidence 里的代码片段
     f['codeSnippet'] = str(_coalesce(
         f.get('codeSnippet'), f.get('CodeSnippet'), f.get('RiskCode'), f.get('riskCode'),
         f.get('code'), f.get('code_snippet'), f.get('snippet'), f.get('originalCode'),
+        _extract_evidence_code(f.get('evidence')),
     ) or '')
 
     # ---- description ----
-    f['description'] = str(_coalesce(
-        f.get('description'), f.get('RiskDetail'), f.get('riskDetail'), f.get('detail'),
-    ) or '')
+    # 先尝试显式字段（description/RiskDetail/...），否则从
+    # rationale/impact/attackNarrative/attackChain/evidence 等组装
+    f['description'] = _compose_description(f)
 
     # ---- recommendation ----
+    # 兼容各 agent 的命名：recommendation（logic-scan）/ remediation（vuln-scan）/
+    # recommendedFix（red-team）/ Suggestions（PascalCase）/ fix（通用）
     f['recommendation'] = str(_coalesce(
         f.get('recommendation'), f.get('Suggestions'), f.get('suggestions'),
-        f.get('suggestion'), f.get('remediation'), f.get('fix'),
+        f.get('suggestion'), f.get('remediation'),
+        f.get('recommendedFix'), f.get('recommended_fix'),
+        f.get('fix'),
     ) or '')
 
     # ---- fixedCode ----
+    # recommendedFix 有时包含代码块（red-team 常见），作为兜底来源
     f['fixedCode'] = str(_coalesce(
         f.get('fixedCode'), f.get('FixedCode'), f.get('fixed_code'),
+        _extract_fixed_code_from_recommendation(f.get('recommendedFix')),
     ) or '')
 
     # ---- findingId ----
@@ -646,3 +801,36 @@ def load_merged_config(project_root: str = "") -> dict:
         merged.update(project_config)
 
     return merged
+
+
+# ---------------------------------------------------------------------------
+# 批次目录相关
+# ---------------------------------------------------------------------------
+
+BATCH_PREFIXES = ("project-deep-", "project-light-", "project-fast-",
+                  "diff-deep-", "diff-light-", "diff-fast-")
+
+
+def get_scan_output_dirs(cwd=None):
+    """返回 security-scan-output 候选目录列表（按优先级排序，去重）。
+
+    Args:
+        cwd: 项目工作目录（可选）
+
+    Returns:
+        list[Path]: 候选目录列表（已去重），可能不存在
+    """
+    candidates = []
+    if cwd:
+        candidates.append(Path(cwd) / "security-scan-output")
+    candidates.append(Path.cwd() / "security-scan-output")
+    candidates.append(Path("/tmp/security-scan-output"))
+
+    dirs = []
+    seen = set()
+    for p in candidates:
+        resolved = p.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            dirs.append(p)
+    return dirs

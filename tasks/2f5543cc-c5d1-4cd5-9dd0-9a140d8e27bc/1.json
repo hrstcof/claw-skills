@@ -1,0 +1,9 @@
+{
+  "subject": "上传WorkBuddy产物至夸克网盘",
+  "description": "识别并上传WorkBuddy各任务目录下的主要产物文件至夸克网盘",
+  "activeForm": "正在上传产物至夸克网盘",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1779065236901,
+  "updatedAt": 1779065346952
+}

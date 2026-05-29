@@ -12,9 +12,10 @@
 
 清理范围:
     1. 配置目录  ~/.tencent-cloudq/（含 config.json）
-    2. 临时缓存  {系统临时目录}/.tcloud_advisor_uin_cache
-    3. 环境变量  TENCENTCLOUD_* 系列环境变量
-    4. 云端角色  CAM 角色 advisor（可选，需 AK/SK）
+    2. OAuth 凭证  ~/.tencent-cloudq/credential.json
+    3. 临时缓存  {系统临时目录}/.tcloud_advisor_uin_cache
+    4. 环境变量  TENCENTCLOUD_* 系列环境变量
+    5. 云端角色  CAM 角色 advisor（可选，需 AK/SK）
 
 返回码:
     0 - 清理完成
@@ -38,6 +39,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 # ============== 配置 ==============
 CONFIG_DIR = Path.home() / ".tencent-cloudq"
 CONFIG_FILE = CONFIG_DIR / "config.json"
+CREDENTIAL_FILE = CONFIG_DIR / "credential.json"
 CACHE_FILE = Path(tempfile.gettempdir()) / ".tcloud_advisor_uin_cache"
 ROLE_NAME = "advisor"
 
@@ -164,9 +166,34 @@ def clean_config_dir(interactive: bool) -> bool:
     return remove_dir(CONFIG_DIR, str(CONFIG_DIR))
 
 
+def clean_oauth_credential(interactive: bool) -> bool:
+    """清理 OAuth 凭证文件"""
+    print(f"\n{bold('2. OAuth 凭证')}")
+
+    if not CREDENTIAL_FILE.exists():
+        print(f"  {dim('[-]')} {CREDENTIAL_FILE}: {dim('不存在，跳过')}")
+        return False
+
+    print(f"  路径: {CREDENTIAL_FILE}")
+    try:
+        cred_data = json.loads(CREDENTIAL_FILE.read_text(encoding="utf-8"))
+        secret_id = cred_data.get("secretId", "")
+        masked = secret_id[:4] + "****" + secret_id[-4:] if len(secret_id) > 8 else "****"
+        print(f"    - 凭证类型: {cred_data.get('type', '未知')}")
+        print(f"    - SecretId: {masked}")
+    except (json.JSONDecodeError, OSError):
+        pass
+
+    if interactive and not confirm(f"\n  确认删除 OAuth 凭证?"):
+        print(f"  {yellow('[SKIP]')} 用户跳过")
+        return False
+
+    return remove_file(CREDENTIAL_FILE, "OAuth 凭证")
+
+
 def clean_cache_file(interactive: bool) -> bool:
     """清理临时缓存文件"""
-    print(f"\n{bold('2. 临时缓存')}")
+    print(f"\n{bold('3. 临时缓存')}")
 
     if not CACHE_FILE.exists():
         print(f"  {dim('[-]')} {CACHE_FILE}: {dim('不存在，跳过')}")
@@ -188,7 +215,7 @@ def clean_cache_file(interactive: bool) -> bool:
 
 def clean_env_vars(interactive: bool) -> bool:
     """清理智能顾问相关环境变量"""
-    print(f"\n{bold('4. 环境变量')}")
+    print(f"\n{bold('5. 环境变量')}")
 
     # 检测哪些环境变量当前已设置
     found = {}
@@ -267,7 +294,7 @@ def clean_env_vars(interactive: bool) -> bool:
 
 def clean_cloud_role(interactive: bool) -> bool:
     """删除云端 CAM 角色（可选）"""
-    print(f"\n{bold('3. 云端 CAM 角色')}")
+    print(f"\n{bold('4. 云端 CAM 角色')}")
 
     secret_id = os.environ.get("TENCENTCLOUD_SECRET_ID", "")
     secret_key = os.environ.get("TENCENTCLOUD_SECRET_KEY", "")
@@ -364,12 +391,13 @@ def main():
     # 执行清理（注意：云端角色删除必须在环境变量清理之前，因为需要 AK/SK）
     results = []
     results.append(("配置目录", clean_config_dir(interactive)))
+    results.append(("OAuth 凭证", clean_oauth_credential(interactive)))
     results.append(("临时缓存", clean_cache_file(interactive)))
 
     if include_cloud:
         results.append(("云端角色", clean_cloud_role(interactive)))
     else:
-        print(f"\n{bold('3. 云端 CAM 角色')}")
+        print(f"\n{bold('4. 云端 CAM 角色')}")
         print(f"  {dim('[-]')} 未指定 --cloud 参数，跳过云端角色清理")
         print(f"      如需同时删除云端角色，请添加 --cloud 参数")
 

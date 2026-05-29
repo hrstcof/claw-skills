@@ -1,6 +1,7 @@
 ---
 name: prompt-engineering-expert
 description: Advanced expert in prompt engineering, custom instructions design, and prompt optimization for AI agents
+version: 1.0.0
 ---
 
 # Prompt Engineering Expert Skill

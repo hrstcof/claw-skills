@@ -10,6 +10,7 @@
 **前置条件**：文档已开通**高级权限 / 内容权限**能力；否则可能返回业务错误。
 
 
+
 > 返回中的系统预置角色与自定义角色区分方式以接口约定为准。
 
 #### 调用示例
@@ -64,7 +65,7 @@
 {
   "file_id": "string",
   "task_id": "task_xxx",
-  "task_type": "unknown"
+  "task_type": "content_permission"
 }
 ```
 
@@ -73,7 +74,7 @@
 
 - `file_id` (string, 必填): 多维表格文件 ID
 - `task_id` (string, 必填): 异步任务 ID
-- `task_type` (unknown, 必填): 异步任务类型（query 参数）
+- `task_type` (content_permission, 必填): 异步任务类型（query 参数）
 
 **请求参数**
 
@@ -81,7 +82,7 @@
 |------|------|------|------|------|
 | Path | `file_id` | string | 是 | 文件 ID |
 | Path | `task_id` | string | 是 | 异步任务 ID |
-| Query | `task_type` | unknown | 是 | 异步任务类型 |
+| Query | `task_type` | content_permission | 是 | 异步任务类型 |
 
 异步类接口提交后须轮询本工具直至状态为完成或失败，勿用相同 body 盲目重试创建接口。
 
@@ -116,7 +117,8 @@
 #### 操作约束
 
 - **后置验证**：轮询 dbsheet.permission_query_task 直至结束
-- **幂等**：否 — 先 permission_query_task 再决定是否重试
+
+**幂等性**：否 — 先 permission_query_task 再决定是否重试
 
 #### 调用示例
 
@@ -251,7 +253,8 @@
 #### 操作约束
 
 - **后置验证**：轮询 permission_query_task
-- **幂等**：否
+
+**幂等性**：否 — 先 permission_query_task 确认状态再决定是否重试
 
 #### 调用示例
 
@@ -374,8 +377,10 @@
 
 #### 操作约束
 
+- **前置检查**：permission_list_roles 确认目标角色
 - **用户确认**：删除角色将影响已绑定成员的能力
-- **幂等**：否 — 先 query_task 确认状态
+
+**幂等性**：否 — 先 permission_query_task 确认状态再决定是否重试
 
 #### 调用示例
 
@@ -433,8 +438,8 @@
 **请求方式**：GET，请通过 query 传递 `cloud_permission_id`、`permission_type` 等参数。
 
 
+
 > 若业务未开通高级权限，接口可能失败，与参数是否完整无关。
-> 经 SkillHub 调用时可用本 Skill 的 snake_case；直连网关 JSON 请使用 camelCase 顶层键。
 
 #### 调用示例
 
@@ -465,9 +470,9 @@
 
 - `file_id` (string, 必填): 多维表格文件 ID
 - `cloud_permission_id` (integer, 必填): 云权限 ID（query 参数）
-- `permission_type` (string, 必填): 权限组类型（query 参数），枚举 system、team_custom、content_custom
-- `alias_name` (string, 可选): 权限别名（query 参数）；拿不到 permission_id 时可传，枚举 manageable、viewable、editable
-- `page_token` (string, 可选): 分页起始位置标识（query 参数），首页可不传，默认分页数量 20 个 item
+- `permission_type` (string, 必填): 权限组类型（query 参数），可选值：`system`、`team_custom`、`content_custom`
+- `alias_name` (string, 可选): 权限别名（query 参数）；拿不到 permission_id 时可传，可选值：`manageable`、`viewable`、`editable`
+- `page_token` (string, 可选): 分页起始位置标识（query 参数），首页可不传，默认每页约 20 条
 
 **请求参数**
 
