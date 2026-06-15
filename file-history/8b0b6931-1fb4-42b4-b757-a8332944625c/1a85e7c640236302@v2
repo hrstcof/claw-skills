@@ -1,0 +1,702 @@
+# 文档自动化集成方案
+
+> **版本**: v1.0.0 | **最后更新**: 2026-06-15
+
+---
+
+## 一、自动化全景图
+
+```
+┌──────────────────────────────────────────────────────────┐
+│                      代码仓库                              │
+│  ┌─────────┐  ┌──────────┐  ┌──────────┐                │
+│  │ 源代码   │  │ 测试代码  │  │ 配置文件  │                │
+│  └────┬────┘  └──────────┘  └──────────┘                │
+│       │                                                   │
+│       │ git push                                          │
+│       ▼                                                   │
+│  ┌──────────────────────────────────────────┐            │
+│  │              CI/CD Pipeline               │            │
+│  │                                           │            │
+│  │  ① 代码静态分析 → 提取API签名/模块结构     │            │
+│  │  ② 文档格式检查 (markdownlint + prettier) │            │
+│  │  ③ 文档链接有效性校验                      │            │
+│  │  ④ 文档-代码一致性检查                     │            │
+│  │  ⑤ 文档索引重建                            │            │
+│  │  ⑥ 健康检查报告                            │            │
+│  │  ⑦ 通知 (不一致 → 维护者 / 过期 → 负责人)   │            │
+│  └──────────────────────────────────────────┘            │
+│                                                           │
+│       ┌──────────────────────────┐                        │
+│       │   定时任务 (Cron)          │                        │
+│       │   - 每周一 09:00 进度提醒  │                        │
+│       │   - 每月1日 健康检查      │                        │
+│       │   - 过期文档扫描(每日)     │                        │
+│       └──────────────────────────┘                        │
+└──────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 二、核心脚本
+
+### 2.1 `doc-health-check.py` — 文档健康检查
+
+```python
+#!/usr/bin/env python3
+"""
+文档健康检查脚本
+检查项:
+  1. 所有文档是否有元数据头
+  2. 内部链接是否有效
+  3. 是否有过期文档（超过阈值未更新）
+  4. 文档编号是否连续（ADR）
+  5. 文档覆盖率（核心模块是否有对应文档）
+"""
+
+import os
+import re
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+# ---- 配置 ----
+DOCS_ROOT = Path(__file__).parent.parent
+CORE_DOCS = [
+    "core/PROJECT-OVERVIEW.md",
+    "core/TECH-ARCHITECTURE.md",
+    "core/DEV-PROGRESS.md",
+    "core/DECISION-LOG.md",
+]
+STALE_THRESHOLD_DAYS = {
+    "core": 30,      # 核心文档
+    "meetings": 90,  # 会议纪要
+    "changelogs": 90 # 变更日志
+}
+# ----------------
+
+
+def check_metadata(filepath: Path) -> list[str]:
+    """检查文档是否包含必需的元数据头"""
+    issues = []
+    content = filepath.read_text(encoding="utf-8")
+    required_fields = ["版本", "创建日期", "最后更新", "维护者", "状态"]
+    for field in required_fields:
+        if field not in content[:500]:  # 只检查前500字符
+            issues.append(f"[META] 缺少字段: {field}")
+    return issues
+
+
+def check_staleness(filepath: Path) -> list[str]:
+    """检查文档是否过期"""
+    issues = []
+    content = filepath.read_text(encoding="utf-8")
+
+    # 提取最后更新日期
+    match = re.search(r'最后更新[：:]\s*(\d{4}-\d{2}-\d{2})', content)
+    if not match:
+        return ["[STALE] 无法解析最后更新日期"]
+
+    last_update = datetime.strptime(match.group(1), "%Y-%m-%d")
+    days_since = (datetime.now() - last_update).days
+
+    # 根据文档目录判断阈值
+    rel_path = filepath.relative_to(DOCS_ROOT)
+    category = str(rel_path).split("/")[0]
+    threshold = STALE_THRESHOLD_DAYS.get(category, 60)
+
+    if days_since > threshold:
+        issues.append(
+            f"[STALE] 已过期 {days_since}天 (阈值: {threshold}天)"
+        )
+    return issues
+
+
+def check_internal_links(filepath: Path) -> list[str]:
+    """检查文档内部链接是否有效"""
+    issues = []
+    content = filepath.read_text(encoding="utf-8")
+
+    # 匹配 Markdown 相对链接
+    links = re.findall(r'\]\(([^)]+\.md(?:#[^)]*)?)\)', content)
+    for link in links:
+        anchor = ""
+        if "#" in link:
+            link, anchor = link.split("#", 1)
+
+        target = (filepath.parent / link).resolve()
+        if not target.exists():
+            issues.append(f"[LINK] 死链: {link}")
+
+    return issues
+
+
+def check_adr_sequence(filepath: Path) -> list[str]:
+    """检查ADR编号是否连续"""
+    issues = []
+    content = filepath.read_text(encoding="utf-8")
+    numbers = [
+        int(m) for m in re.findall(r'ADR-(\d{3})', content)
+    ]
+    if numbers:
+        expected = list(range(1, max(numbers) + 1))
+        missing = set(expected) - set(numbers)
+        if missing:
+            issues.append(f"[ADR] 编号缺失: {sorted(missing)}")
+    return issues
+
+
+def main():
+    all_issues = {}
+    is_ci = "--ci" in sys.argv
+
+    for root, dirs, files in os.walk(DOCS_ROOT):
+        # 跳过模板和归档目录
+        dirs[:] = [d for d in dirs if d not in ("templates", "archive")]
+        for file in files:
+            if not file.endswith(".md"):
+                continue
+            filepath = Path(root) / file
+            issues = (
+                check_metadata(filepath) +
+                check_staleness(filepath) +
+                check_internal_links(filepath) +
+                (check_adr_sequence(filepath)
+                 if file == "DECISION-LOG.md" else [])
+            )
+            if issues:
+                all_issues[str(filepath)] = issues
+
+    if all_issues:
+        print(f"\n{'='*60}")
+        print(f"文档健康检查报告 — {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+        print(f"{'='*60}")
+        total = sum(len(v) for v in all_issues.values())
+        print(f"\n发现 {total} 个问题，涉及 {len(all_issues)} 个文件:\n")
+        for fp, iss in all_issues.items():
+            rel = Path(fp).relative_to(DOCS_ROOT.parent)
+            print(f"  {rel}:")
+            for i in iss:
+                print(f"    {i}")
+        if is_ci:
+            sys.exit(1)
+    else:
+        print("✅ 所有文档健康检查通过。")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### 2.2 `doc-sync.py` — 代码-文档同步
+
+```python
+#!/usr/bin/env python3
+"""
+代码-文档同步检查脚本
+检查项:
+  1. API 路由与文档中的接口定义是否一致
+  2. 依赖版本与文档中的技术栈是否一致
+  3. 模块结构与技术架构文档是否对应
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Dict, List, Set, Tuple
+
+
+def extract_api_routes(code_root: Path) -> Set[str]:
+    """从代码中提取API路由定义"""
+    routes = set()
+    patterns = [
+        # Python Flask/FastAPI
+        r'@(?:app|router|bp)\.(?:get|post|put|delete|patch)\s*\(\s*[\'"]([^\'"]+)',
+        # Node.js Express
+        r'(?:app|router)\.(?:get|post|put|delete|patch)\s*\(\s*[\'"]([^\'"]+)',
+        # Java Spring
+        r'@(?:Get|Post|Put|Delete|Patch)Mapping\s*\(\s*[\'"]([^\'"]+)?',
+    ]
+
+    for py_file in code_root.rglob("*.py"):
+        try:
+            content = py_file.read_text(encoding="utf-8")
+            for pattern in patterns:
+                matches = re.findall(pattern, content)
+                routes.update(matches)
+        except Exception:
+            continue
+
+    return routes
+
+
+def extract_documented_routes(doc_path: Path) -> Set[str]:
+    """从技术架构文档中提取记录的API路由"""
+    routes = set()
+    if not doc_path.exists():
+        return routes
+
+    content = doc_path.read_text(encoding="utf-8")
+    # 匹配文档中的API路径描述
+    # 格式: `GET /api/v1/users` 或 `/api/v1/users`
+    pattern = r'(?:GET|POST|PUT|DELETE|PATCH)?\s*/api/[^\s`)]+'
+    matches = re.findall(pattern, content)
+    routes.update(m.strip() for m in matches)
+    return routes
+
+
+def extract_dependency_versions(code_root: Path) -> Dict[str, str]:
+    """从配置文件中提取依赖版本"""
+    deps = {}
+
+    # Python requirements.txt
+    req_file = code_root / "requirements.txt"
+    if req_file.exists():
+        for line in req_file.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                parts = re.split(r'[=<>~!]+', line)
+                if len(parts) >= 2:
+                    deps[parts[0].strip()] = parts[-1].strip()
+
+    # Node.js package.json
+    pkg_file = code_root / "package.json"
+    if pkg_file.exists():
+        pkg = json.loads(pkg_file.read_text())
+        for dep_type in ("dependencies", "devDependencies"):
+            if dep_type in pkg:
+                for name, ver in pkg[dep_type].items():
+                    deps[name] = ver.lstrip("^~")
+
+    return deps
+
+
+def extract_documented_versions(doc_path: Path) -> Dict[str, str]:
+    """从文档中提取记录的技术栈版本"""
+    versions = {}
+    if not doc_path.exists():
+        return versions
+
+    content = doc_path.read_text(encoding="utf-8")
+    # 匹配格式: Python 3.12 | React 18.2 | PostgreSQL 16
+    pattern = r'\|?\s*([A-Za-z][\w.-]+)\s*\|\s*([\d.]+)'
+    matches = re.findall(pattern, content)
+    for name, ver in matches:
+        versions[name.strip()] = ver.strip()
+    return versions
+
+
+def main():
+    code_root = Path(__file__).parent.parent.parent  # 项目根目录
+    arch_doc = Path(__file__).parent.parent / "core" / "TECH-ARCHITECTURE.md"
+    overview_doc = Path(__file__).parent.parent / "core" / "PROJECT-OVERVIEW.md"
+
+    issues = []
+
+    # 1. 检查API路由一致性
+    print("🔍 检查API路由一致性...")
+    code_routes = extract_api_routes(code_root)
+    doc_routes = extract_documented_routes(arch_doc)
+
+    missing_in_doc = code_routes - doc_routes
+    if missing_in_doc:
+        issues.append(f"代码中的路由未在文档中记录: {sorted(missing_in_doc)[:10]}")
+
+    extra_in_doc = doc_routes - code_routes
+    if extra_in_doc:
+        issues.append(f"文档中记录的路由在代码中未找到: {sorted(extra_in_doc)[:10]}")
+
+    # 2. 检查依赖版本一致性
+    print("🔍 检查依赖版本一致性...")
+    code_deps = extract_dependency_versions(code_root)
+    doc_versions = extract_documented_versions(overview_doc)
+
+    for dep, code_ver in code_deps.items():
+        if dep in doc_versions:
+            doc_ver = doc_versions[dep]
+            if doc_ver != code_ver:
+                issues.append(
+                    f"{dep}: 文档版本 {doc_ver} vs 实际版本 {code_ver}"
+                )
+
+    if issues:
+        print(f"\n{'='*60}")
+        print("代码-文档同步检查发现问题:")
+        for issue in issues:
+            print(f"  ❌ {issue}")
+        print(f"{'='*60}")
+        sys.exit(1)
+    else:
+        print("✅ 代码与文档一致性检查通过。")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### 2.3 `doc-indexer.py` — 文档索引
+
+```python
+#!/usr/bin/env python3
+"""
+文档全文索引构建与检索
+- 构建: 扫描 docs/ 目录，提取标题、关键词、摘要
+- 搜索: 支持关键词检索和高亮
+"""
+
+import json
+import os
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+
+def extract_metadata(content: str) -> dict:
+    """从文档内容提取元数据"""
+    meta = {}
+
+    # 提取标题
+    match = re.search(r'^#\s+(.+)$', content, re.MULTILINE)
+    if match:
+        meta["title"] = match.group(1).strip()
+
+    # 提取版本
+    match = re.search(r'版本[：:]\s*(v?[\d.]+)', content)
+    if match:
+        meta["version"] = match.group(1)
+
+    # 提取最后更新
+    match = re.search(r'最后更新[：:]\s*(\d{4}-\d{2}-\d{2})', content)
+    if match:
+        meta["last_update"] = match.group(1)
+
+    # 提取状态
+    match = re.search(r'状态[：:]\s*(\w+)', content)
+    if match:
+        meta["status"] = match.group(1)
+
+    return meta
+
+
+def extract_sections(content: str) -> list[dict]:
+    """提取文档章节结构"""
+    sections = []
+    for match in re.finditer(
+        r'^(#{2,4})\s+(.+)$', content, re.MULTILINE
+    ):
+        level = len(match.group(1))
+        title = match.group(2).strip()
+        # 获取该章节下的内容片段
+        start = match.end()
+        next_match = re.search(
+            rf'^#{{{level},{level + 2}}}\s+',
+            content[start:], re.MULTILINE
+        )
+        end = start + next_match.start() if next_match else len(content)
+        snippet = content[start:end].strip()[:200]
+        sections.append({
+            "level": level,
+            "title": title,
+            "snippet": snippet
+        })
+    return sections
+
+
+def extract_adrs(content: str) -> list[dict]:
+    """提取ADR决策记录"""
+    adrs = []
+    for match in re.finditer(
+        r'##\s+ADR-(\d{3}):\s+(.+?)\n.*?状态[：:]\s*(\w+)',
+        content, re.DOTALL
+    ):
+        adrs.append({
+            "id": f"ADR-{match.group(1)}",
+            "title": match.group(2).strip(),
+            "status": match.group(3).strip()
+        })
+    return adrs
+
+
+def build_index(docs_root: Path) -> dict:
+    """构建文档全文索引"""
+    index = {
+        "generated_at": datetime.now().isoformat(),
+        "documents": [],
+        "adrs": [],
+        "keywords": {}
+    }
+
+    # 收集所有关键词
+    keyword_docs = {}
+
+    for root, dirs, files in os.walk(docs_root):
+        dirs[:] = [d for d in dirs if d not in ("templates", "archive", "scripts")]
+        for file in files:
+            if not file.endswith(".md"):
+                continue
+
+            filepath = Path(root) / file
+            rel_path = filepath.relative_to(docs_root)
+            try:
+                content = filepath.read_text(encoding="utf-8")
+            except Exception:
+                continue
+
+            meta = extract_metadata(content)
+            sections = extract_sections(content)
+
+            doc_entry = {
+                "path": str(rel_path),
+                "title": meta.get("title", file),
+                "version": meta.get("version", ""),
+                "last_update": meta.get("last_update", ""),
+                "status": meta.get("status", ""),
+                "sections": sections
+            }
+            index["documents"].append(doc_entry)
+
+            # 提取ADR
+            if file == "DECISION-LOG.md":
+                index["adrs"] = extract_adrs(content)
+
+            # 构建关键词索引（从标题中提取）
+            title = meta.get("title", "")
+            for word in re.findall(r'[\w\u4e00-\u9fff]+', title.lower()):
+                if len(word) > 1:
+                    if word not in keyword_docs:
+                        keyword_docs[word] = []
+                    keyword_docs[word].append(str(rel_path))
+
+    # 只保留有区分度的关键词
+    index["keywords"] = {
+        k: v for k, v in keyword_docs.items()
+        if len(v) < len(index["documents"])  # 不是在所有文档中都出现
+    }
+
+    return index
+
+
+def search_index(index: dict, query: str) -> list[dict]:
+    """在索引中搜索"""
+    results = []
+    query_lower = query.lower()
+    query_words = set(re.findall(r'[\w\u4e00-\u9fff]+', query_lower))
+
+    for doc in index["documents"]:
+        score = 0
+        matches = []
+
+        # 标题匹配
+        title = doc.get("title", "").lower()
+        for word in query_words:
+            if word in title:
+                score += 10
+                matches.append(f"标题包含: {word}")
+
+        # 章节匹配
+        for section in doc.get("sections", []):
+            section_title = section["title"].lower()
+            for word in query_words:
+                if word in section_title:
+                    score += 5
+                    matches.append(f"章节匹配: {section['title']}")
+
+        # ADR匹配
+        for adr in index.get("adrs", []):
+            if any(word in adr["title"].lower() for word in query_words):
+                score += 8
+                matches.append(f"ADR匹配: {adr['id']} - {adr['title']}")
+
+        if score > 0:
+            results.append({
+                "doc": doc,
+                "score": score,
+                "matches": list(set(matches))
+            })
+
+    results.sort(key=lambda r: r["score"], reverse=True)
+    return results
+
+
+def main():
+    docs_root = Path(__file__).parent.parent
+    index_path = docs_root / ".doc-index.json"
+
+    if len(sys.argv) > 1 and sys.argv[1] == "--search":
+        if len(sys.argv) < 3:
+            print("用法: doc-indexer.py --search <关键词>")
+            return
+
+        if not index_path.exists():
+            print("索引尚未构建，请先运行: doc-indexer.py")
+            return
+
+        query = sys.argv[2]
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        results = search_index(index, query)
+
+        if results:
+            print(f"\n搜索 '{query}' 找到 {len(results)} 个结果:\n")
+            for r in results[:20]:
+                doc = r["doc"]
+                print(f"  [{r['score']}分] {doc['path']}")
+                print(f"     标题: {doc['title']}")
+                for m in r["matches"]:
+                    print(f"     ↳ {m}")
+                print()
+        else:
+            print(f"未找到与 '{query}' 匹配的文档。")
+    else:
+        # 构建索引
+        print("🔍 正在构建文档索引...")
+        index = build_index(docs_root)
+        index_path.write_text(
+            json.dumps(index, ensure_ascii=False, indent=2),
+            encoding="utf-8"
+        )
+        print(f"✅ 索引已保存到 {index_path}")
+        print(f"   文档数: {len(index['documents'])}")
+        print(f"   ADR数: {len(index['adrs'])}")
+        print(f"   关键词数: {len(index['keywords'])}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+---
+
+## 三、CI/CD 集成
+
+### 3.1 GitHub Actions 配置
+
+```yaml
+# .github/workflows/doc-ci.yml
+name: Document CI
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'src/**/*.py'      # 代码变更也触发文档检查
+      - 'package.json'
+      - 'requirements.txt'
+  schedule:
+    - cron: '0 1 * * 1'    # 每周一 09:00 北京时间
+
+jobs:
+  format-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Markdown Lint
+        run: |
+          npm install -g markdownlint-cli
+          markdownlint docs/**/*.md --ignore docs/templates
+      - name: Prettier Check
+        run: |
+          npm install -g prettier
+          prettier --check "docs/**/*.md"
+
+  link-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Check Internal Links
+        run: python docs/scripts/doc-health-check.py --ci
+
+  code-doc-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Check Code-Documentation Sync
+        run: python docs/scripts/doc-sync.py
+
+  build-index:
+    runs-on: ubuntu-latest
+    needs: [format-check, link-check]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build Document Index
+        run: python docs/scripts/doc-indexer.py
+      - name: Upload Index Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: doc-index
+          path: docs/.doc-index.json
+```
+
+### 3.2 Git Hooks (本地)
+
+```bash
+# .git/hooks/pre-commit
+#!/bin/bash
+# 提交前检查文档格式
+
+STAGED_DOCS=$(git diff --cached --name-only --diff-filter=ACM | grep '^docs/.*\.md$')
+
+if [ -n "$STAGED_DOCS" ]; then
+    echo "🔍 检查暂存的文档文件..."
+    for doc in $STAGED_DOCS; do
+        # 检查元数据头
+        if ! head -20 "$doc" | grep -q "最后更新"; then
+            echo "❌ $doc 缺少元数据头"
+            exit 1
+        fi
+        # 更新最后更新日期
+        TODAY=$(date +%Y-%m-%d)
+        sed -i "s/最后更新[：:].*/最后更新: $TODAY/" "$doc"
+    done
+    echo "✅ 文档检查通过"
+fi
+```
+
+---
+
+## 四、通知机制
+
+### 4.1 通知配置
+
+| 事件 | 通知渠道 | 接收人 |
+|------|----------|--------|
+| 文档过期 | 企业微信 / 邮件 | 文档维护者 |
+| CI 检查失败 | PR 评论区 | PR 作者 |
+| 周进度未更新 | 企业微信提醒 | 开发负责人 |
+| 月健康检查报告 | 邮件 | 全体成员 |
+| ADR 等待决策 | 企业微信 | 技术负责人 |
+
+### 4.2 通知模板（企业微信示例）
+
+```
+📋 文档过期提醒
+
+以下文档已超过更新阈值:
+
+• core/TECH-ARCHITECTURE.md — 最后更新 45天前 (阈值: 30天)
+• meetings/2026-04-20-周会.md — 最后更新 56天前 (阈值: 90天)
+
+请及时更新或归档: [查看详情](http://ci.example.com/doc-health/123)
+```
+
+---
+
+## 五、扩展建议
+
+### 5.1 进阶方向
+
+- **AI 辅助文档生成**: 从代码注释自动生成 API 文档骨架
+- **自动 Changelog**: 从 Git commit message 生成 CHANGELOG
+- **文档覆盖率仪表盘**: 可视化展示文档健康状态
+- **依赖版本自动同步**: 读取 `package.json` / `requirements.txt` 自动更新文档中的版本表
+
+### 5.2 工具推荐
+
+| 工具 | 用途 | 适用场景 |
+|------|------|----------|
+| [Mermaid](https://mermaid.js.org/) | 图表即代码 | 架构图、流程图 |
+| [Docusaurus](https://docusaurus.io/) | 文档站点 | 大型项目公开文档 |
+| [MkDocs](https://www.mkdocs.org/) | 文档站点 | Python 项目文档 |
+| [Storybook](https://storybook.js.org/) | 组件文档 | 前端组件库 |
+| [Swagger/OpenAPI](https://swagger.io/) | API 文档 | REST API |

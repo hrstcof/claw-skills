@@ -1,16 +1,16 @@
 {
   "pid": 6536,
-  "lastHeartbeat": 1778837156299,
-  "sessionId": "f73e2cff-677a-4fef-9131-7efe89b7281e",
-  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\每日一个为什么",
-  "startedAt": 1778835622582,
+  "lastHeartbeat": 1781146820180,
+  "sessionId": "745fba6e-9aa2-4f33-9d37-c45427cf49de",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-11-09-22-50",
+  "startedAt": 1781145917701,
   "kind": "interactive",
-  "url": "http://127.0.0.1:50126",
-  "endpoint": "http://127.0.0.1:50126",
+  "url": "http://127.0.0.1:55404",
+  "endpoint": "http://127.0.0.1:55404",
   "mode": "local",
-  "version": "2.94.2",
+  "version": "2.99.1",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1778837156303
+  "updatedAt": 1781146820181
 }

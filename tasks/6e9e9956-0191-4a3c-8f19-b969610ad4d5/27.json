@@ -1,0 +1,9 @@
+{
+  "subject": "Fix P0-2: 2.3.3 删除宁德时代/LG/中航锂电",
+  "description": "Delete unverifiable external partner references and replace with verifiable contract-based channel",
+  "activeForm": "Fixing P0-2: removing unverifiable partners",
+  "status": "completed",
+  "id": "27",
+  "createdAt": 1780562308128,
+  "updatedAt": 1780562374391
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "生成三份文档的全面审稿报告",
+  "description": "对申报书、合作协议、管理办法三份文档进行交叉审稿，输出结构化审稿报告",
+  "activeForm": "正在生成审稿报告",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1780880087667,
+  "updatedAt": 1780880167992
+}

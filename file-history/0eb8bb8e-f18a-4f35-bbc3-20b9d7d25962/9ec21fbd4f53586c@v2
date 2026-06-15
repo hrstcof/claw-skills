@@ -1,0 +1,103 @@
+"""列出夸克网盘 WorkBuddy 文件夹中所有文件"""
+import requests
+import json
+
+COOKIE_FILE = "config/cookie.txt"
+WORKBUDDY_FOLDER_ID = "ee6c05041ba3482e9c553bbe20186832"
+
+def main():
+    cookie = open(COOKIE_FILE).read().strip()
+    headers = {
+        "Cookie": cookie,
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.6.30 Chrome/100.0.4896.160 Electron/100.0.4896.160 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Referer": "https://pan.quark.cn/",
+    }
+
+    all_files = []
+    page = 1
+
+    while True:
+        params = {
+            "pdir_fid": WORKBUDDY_FOLDER_ID,
+            "_page": str(page),
+            "_size": "100",
+            "_fetch_total": "0",
+            "_fetch_sub_dirs": "1",
+            "_sort": "file_type:asc,updated_at:desc",
+            "pr": "ucpro",
+            "fr": "pc",
+            "uc_param_str": ""
+        }
+        resp = requests.get("https://drive-pc.quark.cn/1/clouddrive/file/sort", headers=headers, params=params)
+        data = resp.json()
+
+        if data.get("code") != 0:
+            print(f"Error: {data.get('message')}")
+            return
+
+        file_list = data.get("data", {}).get("list", [])
+        if not file_list:
+            break
+
+        all_files.extend(file_list)
+        if len(file_list) < 100:
+            break
+        page += 1
+
+    # Also list files in subdirectories
+    dirs = [f for f in all_files if f.get("file_type") == 0]
+    for d in dirs:
+        page2 = 1
+        while True:
+            params = {
+                "pdir_fid": d["fid"],
+                "_page": str(page2),
+                "_size": "100",
+                "_fetch_total": "0",
+                "_fetch_sub_dirs": "0",
+                "_sort": "file_type:asc,updated_at:desc",
+                "pr": "ucpro",
+                "fr": "pc",
+                "uc_param_str": ""
+            }
+            resp = requests.get("https://drive-pc.quark.cn/1/clouddrive/file/sort", headers=headers, params=params)
+            data = resp.json()
+            if data.get("code") != 0:
+                break
+            file_list = data.get("data", {}).get("list", [])
+            if not file_list:
+                break
+            for f in file_list:
+                f["_parent_dir"] = d["file_name"]
+                all_files.append(f)
+            if len(file_list) < 100:
+                break
+            page2 += 1
+
+    print(f"=== 夸克网盘 WorkBuddy 文件夹 ({len(all_files)} 项) ===")
+    for f in all_files:
+        ftype = "DIR " if f.get("file_type") == 0 else "FILE"
+        parent = f.get("_parent_dir", "")
+        prefix = f"  [{parent}]/" if parent else ""
+        name = f.get("file_name", "?")
+        size = f.get("size", 0)
+        if size > 1024 * 1024:
+            size_str = f"{size / 1024 / 1024:.1f}MB"
+        elif size > 1024:
+            size_str = f"{size / 1024:.1f}KB"
+        else:
+            size_str = f"{size}B"
+        print(f"  {ftype} {prefix}{name} ({size_str})")
+
+    # Output JSON for comparison
+    print("\n=== JSON_FILENAME_LIST ===")
+    names = set()
+    for f in all_files:
+        if f.get("file_type") != 0:  # only files, not dirs
+            names.add(f.get("file_name", ""))
+    for n in sorted(names):
+        print(n)
+
+if __name__ == "__main__":
+    main()

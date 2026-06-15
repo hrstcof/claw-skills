@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "lastUpdated": 1781054188393,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cmcp.json",
+      "name": "mcp.json",
+      "title": "mcp.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\mcp.json",
+        "changeType": "modified",
+        "additions": 7,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\mcp.json\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\mcp.json\n+++ C:\\Users\\hrstc\\.workbuddy\\mcp.json\n@@ -27,7 +27,14 @@\n       \"args\": [\n         \"@playwright/mcp@latest\"\n       ],\n       \"disabled\": false\n+    },\n+    \"my-coffee\": {\n+      \"type\": \"streamableHttp\",\n+      \"url\": \"https://gwmcp.lkcoffee.com/order/user/mcp\",\n+      \"headers\": {\n+        \"Authorization\": \"Bearer ${LUCKIN_MCP_TOKEN}\"\n+      }\n     }\n   }\n }\n\\ No newline at end of file\n"
+      },
+      "createdAt": 1781054188388,
+      "updatedAt": 1781054188388
+    }
+  ]
+}

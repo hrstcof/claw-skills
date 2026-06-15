@@ -14,7 +14,7 @@
             "linux": "cnb -v",
             "win32": "cnb.cmd -v"
         },
-        "minVersion": "1.9.1"
+        "minVersion": "1.9.6"
     },
     "auth": {
         "darwin": "cnb login --woa",
@@ -35,6 +35,12 @@
     "authUrlDomain": "cnb.woa.com",
     "authWaitForExit": true,
     "authSuppressBrowser": true,
+    "authDeviceFlow": {
+        "uriPattern": "(https?://[^\\s]*/oauth2/device[^\\s]*)",
+        "codePattern": "user_code=([^&\\s]+)",
+        "defaultExpiresInSeconds": 300,
+        "codeEmbeddedInUri": true
+    },
     "userProvidedData": [],
     "_sync": {
         "repo": "https://cnb.cool/cnb/skills/cnb-skill.git",

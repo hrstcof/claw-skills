@@ -1,0 +1,206 @@
+# -*- coding: utf-8 -*-
+"""Single file upload test with curl_cffi"""
+import sys, json, time, hashlib, base64, mimetypes
+from pathlib import Path
+from curl_cffi import requests as cf_requests
+
+cookie_path = Path(r'C:\Users\hrstc\WorkBuddy\quark-mcp\config\cookie.txt')
+cookie_str = cookie_path.read_text(encoding='utf-8').strip()
+if cookie_str.startswith('cookie='):
+    cookie_str = cookie_str[7:]
+
+parent_fid = 'ee6c05041ba3482e9c553bbe20186832'
+base_url = 'https://drive-pc.quark.cn/1/clouddrive'
+
+def get_headers():
+    return {
+        'Cookie': cookie_str,
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        'Accept': 'application/json, text/plain, */*',
+        'Content-Type': 'application/json',
+        'Origin': 'https://pan.quark.cn',
+        'Referer': 'https://pan.quark.cn/',
+    }
+
+def upload_file(file_path_str, parent_fid):
+    session = cf_requests.Session(impersonate='chrome')
+    try:
+        fp = Path(file_path_str)
+        if not fp.exists():
+            print(f"  SKIP: File not found: {file_path_str}")
+            return False
+
+        file_size = fp.stat().st_size
+        file_name = fp.name
+        mime_type = mimetypes.guess_type(str(fp))[0] or 'application/octet-stream'
+
+        # Hashes
+        md5_h = hashlib.md5()
+        sha1_h = hashlib.sha1()
+        with open(fp, 'rb') as f:
+            for chunk in iter(lambda: f.read(8192), b''):
+                md5_h.update(chunk)
+                sha1_h.update(chunk)
+
+        # Pre-upload
+        current_time = int(time.time() * 1000)
+        pre_data = {
+            'ccp_hash_update': True, 'parallel_upload': True,
+            'pdir_fid': parent_fid, 'dir_name': '', 'size': file_size,
+            'file_name': file_name, 'format_type': mime_type,
+            'l_updated_at': current_time, 'l_created_at': current_time
+        }
+        resp = session.post(f'{base_url}/file/upload/pre', json=pre_data,
+                           headers=get_headers(), params={'pr': 'ucpro', 'fr': 'pc', 'uc_param_str': ''}, timeout=30)
+        pre_result = resp.json()
+        if pre_result.get('code') != 0:
+            print(f"  FAIL Pre-upload: {pre_result.get('message', '')}")
+            return False
+
+        task_id = pre_result['data']['task_id']
+        auth_info = pre_result['data'].get('auth_info', '')
+        upload_id = pre_result['data'].get('upload_id', '')
+        obj_key = pre_result['data'].get('obj_key', '')
+        bucket = pre_result['data'].get('bucket', 'ul-zb')
+        callback_info = pre_result['data'].get('callback', {})
+
+        # Hash check (instant upload)
+        hash_resp = session.post(f'{base_url}/file/update/hash',
+            json={'task_id': task_id, 'md5': md5_h.hexdigest(), 'sha1': sha1_h.hexdigest()},
+            headers=get_headers(), params={'pr': 'ucpro', 'fr': 'pc', 'uc_param_str': ''}, timeout=30)
+        hash_result = hash_resp.json()
+        if hash_result.get('data', {}).get('finish'):
+            print(f"  OK (instant upload)")
+            return True
+
+        # Determine chunk strategy
+        chunk_size = 4 * 1024 * 1024  # 4MB
+        if file_size <= chunk_size:
+            parts_list = [(1, file_size)]
+        else:
+            parts_list = []
+            remaining = file_size
+            pn = 1
+            while remaining > 0:
+                cs = min(chunk_size, remaining)
+                parts_list.append((pn, cs))
+                remaining -= cs
+                pn += 1
+
+        uploaded_parts = []
+        for part_number, part_size in parts_list:
+            oss_date = time.strftime('%a, %d %b %Y %H:%M:%S GMT', time.gmtime())
+            auth_meta = (
+                f"PUT\n\n{mime_type}\n{oss_date}\n"
+                f"x-oss-date:{oss_date}\n"
+                f"x-oss-user-agent:aliyun-sdk-js/1.0.0 Chrome Mobile 139.0.0.0 on Google Nexus 5 (Android 6.0)\n"
+                f"/{bucket}/{obj_key}?partNumber={part_number}&uploadId={upload_id}"
+            )
+            auth_resp = session.post(f'{base_url}/file/upload/auth',
+                json={'task_id': task_id, 'auth_info': auth_info, 'auth_meta': auth_meta},
+                headers=get_headers(), params={'pr': 'ucpro', 'fr': 'pc', 'uc_param_str': ''}, timeout=30)
+            auth_result = auth_resp.json()
+            if auth_result.get('code') != 0:
+                print(f"  FAIL Auth part {part_number}: {auth_result.get('message', '')}")
+                return False
+
+            auth_data = auth_result['data']
+            upload_url = auth_data.get('upload_url', f'https://{bucket}.pds.quark.cn/{obj_key}?partNumber={part_number}&uploadId={upload_id}')
+            auth_key = auth_data.get('auth_key', '')
+
+            oss_headers = {
+                'Content-Type': mime_type,
+                'x-oss-date': oss_date,
+                'x-oss-user-agent': 'aliyun-sdk-js/1.0.0 Chrome Mobile 139.0.0.0 on Google Nexus 5 (Android 6.0)',
+                'authorization': auth_key,
+            }
+
+            offset = (part_number - 1) * chunk_size
+            with open(fp, 'rb') as f:
+                f.seek(offset)
+                file_data = f.read(part_size)
+
+            print(f"  Uploading part {part_number}/{len(parts_list)} ({part_size/1024/1024:.1f} MB)...")
+            put_resp = session.put(upload_url, data=file_data, headers=oss_headers, timeout=300)
+            if put_resp.status_code != 200:
+                print(f"  FAIL PUT part {part_number}: {put_resp.status_code} {put_resp.text[:100]}")
+                return False
+
+            etag = put_resp.headers.get('etag', '').strip('"')
+            uploaded_parts.append((part_number, etag))
+
+        # POST complete
+        time.sleep(0.1)
+        xml_parts = '\n'.join(f'<Part>\n<PartNumber>{pn}</PartNumber>\n<ETag>"{etag}"</ETag>\n</Part>' for pn, etag in uploaded_parts)
+        xml_data = f'<?xml version="1.0" encoding="UTF-8"?>\n<CompleteMultipartUpload>\n{xml_parts}\n</CompleteMultipartUpload>'
+        xml_md5 = base64.b64encode(hashlib.md5(xml_data.encode('utf-8')).digest()).decode('utf-8')
+        callback_b64 = base64.b64encode(json.dumps(callback_info, separators=(',', ':')).encode('utf-8')).decode('utf-8')
+
+        oss_date2 = time.strftime('%a, %d %b %Y %H:%M:%S GMT', time.gmtime())
+        post_auth_meta = (
+            f"POST\n{xml_md5}\napplication/xml\n{oss_date2}\n"
+            f"x-oss-callback:{callback_b64}\n"
+            f"x-oss-date:{oss_date2}\n"
+            f"x-oss-user-agent:aliyun-sdk-js/1.0.0 Chrome 139.0.0.0 on OS X 10.15.7 64-bit\n"
+            f"/{bucket}/{obj_key}?uploadId={upload_id}"
+        )
+        post_auth_resp = session.post(f'{base_url}/file/upload/auth',
+            json={'task_id': task_id, 'auth_meta': post_auth_meta, 'auth_info': auth_info},
+            headers=get_headers(), params={'pr': 'ucpro', 'fr': 'pc', 'uc_param_str': ''}, timeout=30)
+        post_auth = post_auth_resp.json()
+
+        if post_auth.get('code') == 0:
+            post_data = post_auth['data']
+            post_url = post_data.get('upload_url', f'https://{bucket}.pds.quark.cn/{obj_key}?uploadId={upload_id}')
+            post_key = post_data.get('auth_key', '')
+            post_headers = {
+                'Content-Type': 'application/xml',
+                'x-oss-date': oss_date2,
+                'x-oss-user-agent': 'aliyun-sdk-js/1.0.0 Chrome 139.0.0.0 on OS X 10.15.7 64-bit',
+                'authorization': post_key,
+                'x-oss-callback': callback_b64,
+                'Content-MD5': xml_md5,
+            }
+            post_resp = session.post(post_url, data=xml_data.encode('utf-8'), headers=post_headers, timeout=30)
+            if post_resp.status_code not in (200, 203):
+                print(f"  WARN POST complete: {post_resp.status_code} (file may still be ok)")
+        else:
+            print(f"  WARN POST auth failed: {post_auth.get('message', '')}")
+
+        # Finish
+        try:
+            session.post(f'{base_url}/file/upload/finish',
+                json={'task_id': task_id, 'obj_key': obj_key},
+                headers=get_headers(), params={'pr': 'ucpro', 'fr': 'pc', 'uc_param_str': ''}, timeout=30)
+        except Exception:
+            pass
+
+        print(f"  OK")
+        return True
+    except Exception as e:
+        print(f"  ERROR: {e}")
+        return False
+    finally:
+        session.close()
+
+
+if __name__ == '__main__':
+    import json
+    with open('/tmp/final_upload.json', 'r', encoding='utf-8') as f:
+        upload_list = json.load(f)
+
+    print(f"=== Quark Batch Upload ({len(upload_list)} files) ===\n")
+    success, failed = [], []
+    for i, item in enumerate(upload_list, 1):
+        print(f"[{i}/{len(upload_list)}] {item['name']} ({item['size_mb']:.2f} MB)")
+        ok = upload_file(item['path'], parent_fid)
+        if ok:
+            success.append(item['name'])
+        else:
+            failed.append(item['name'])
+        print()
+
+    print(f"=== Result: {len(success)} success, {len(failed)} failed ===")
+    if failed:
+        for n in failed:
+            print(f"  FAIL: {n}")

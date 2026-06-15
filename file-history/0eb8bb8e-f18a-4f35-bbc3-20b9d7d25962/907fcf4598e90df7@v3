@@ -1,0 +1,12 @@
+# 2026-06-01 工作日志
+
+## 夸克网盘产物上传
+- 11:20 网络恢复（drive-pc.quark.cn 可达）
+- Cookie 有效（config/cookie.txt），用 curl_cffi 成功调用 API
+- **已上传成功 10 个小文件**（docx/md，<4MB 单分片）：个人奖_自评报告、组织奖_自评报告、附件表格、竞品分析报告、sse-email-mcp配置指南、内容总结_寒战1994隐喻全拆解、个人奖_申报材料、xiaoheihe-favorites、小黑盒软件资源汇总、去AI化处理报告
+- **大文件分片上传**：解决了 NoHashContext 问题（需在 auth_meta 和 OSS PUT 请求头中添加 x-oss-hash-ctx，包含 SHA1 中间状态 h0-h4）
+- `不是，寒战1994…mp3` (44.6MB, 12分片) 全部成功上传
+- `寒战1994隐喻全拆解.mp3` (46.8MB) 上传到第6分片后脚本超时结束（部分数据可能在服务端）
+- 剩余未上传：d4_s13.mp3、暗黑4_S13_MP3
+- 已暂停自动化重试任务
+- 关键技术：curl_cffi 的 `session.put()` 用 `data=` 而非 `content=` 参数

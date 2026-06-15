@@ -1,6 +1,11 @@
 ---
 name: qq-mail
-description: "QQ邮箱(QQ Mail)全功能操作技能。触发场景：看邮箱、查邮件、收件箱、看看邮件、有没有新邮件、未读邮件、帮我看看邮箱、打开邮箱、最近的邮件、邮件列表、发邮件、写邮件、发一封邮件、回复邮件、转发邮件、删除邮件、搜邮件、找邮件、搜索邮箱、下载附件、邮件附件、check email、inbox、send email、reply、forward、search mail、attachments。覆盖：收发邮件、搜索、附件下载、回复转发删除等所有邮箱操作。All QQ Mail operations MUST go through the qq-mail MCP server tools."
+description: QQ邮箱(QQ
+  Mail)全功能操作技能。触发场景：看邮箱、查邮件、收件箱、看看邮件、有没有新邮件、未读邮件、帮我看看邮箱、打开邮箱、最近的邮件、邮件列表、发邮件、写邮件、发一封邮件、回复邮件、转发邮件、删除邮件、搜邮件、找邮件、搜索邮箱、下载附件、邮件附件、check
+  email、inbox、send email、reply、forward、search
+  mail、attachments。覆盖：收发邮件、搜索、附件下载、回复转发删除等所有邮箱操作。All QQ Mail operations MUST go
+  through the qq-mail MCP server tools.
+disable: true
 ---
 
 # QQ Mail Skill

@@ -1,0 +1,19 @@
+import sys, io
+sys.path.insert(0, 'C:/Users/hrstc/.workbuddy/binaries/python/envs/default/Lib/site-packages')
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
+import pdfplumber
+
+# Search in both PDFs
+for fname, pdf_path in [
+    ('SBM20261100055项目信息表', r'C:\Users\hrstc\Desktop\文件\省概念验证中心\验证中心\最终版\dayin\SBM20261100055项目信息表.pdf'),
+    ('SBM20261100055申报书', r'C:\Users\hrstc\Desktop\文件\省概念验证中心\验证中心\最终版\dayin\SBM20261100055申报书.pdf'),
+]:
+    print(f'===== {fname} =====')
+    with pdfplumber.open(pdf_path) as pdf:
+        for pi, page in enumerate(pdf.pages):
+            text = page.extract_text()
+            if text and ('王胜先' in text or '联系方式' in text or '电话' in text or '手机' in text):
+                print(f'--- Page {pi+1} ---')
+                print(text[:2000])
+                print()

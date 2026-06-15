@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "lastUpdated": 1780910685045,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 4,
+        "deletions": 2,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n@@ -1,7 +1,7 @@\n # MEMORY.md - 长期记忆\n \n-_最后更新：2026-06-04（17:10 定时触发）_\n+_最后更新：2026-06-08（17:10 定时触发）_\n \n ---\n \n ## 用户概况\n@@ -96,9 +96,9 @@\n   - 每日待办推送：PAUSED（用户手动暂停）\n   - 每日一个为什么（冷知识）：PAUSED（用户手动暂停）\n   - WorkBuddy 产物周报 HTML：PAUSED（用户手动暂停）\n   - 周一任务产物上传提醒：PAUSED（用户手动暂停）\n-  - 小黑盒收藏整理（每月）：PAUSED（用户手动暂停）\n+  - 小黑盒收藏整理（每月）：✅ 成功（ACTIVE）\n   - 夸克网盘产物上传：PAUSED（用户手动暂停）\n \n ### 自动化 429 配额超限（06-01 发生，06-02 已恢复）\n \n@@ -202,5 +202,7 @@\n - **【playwright-mcp 安装】**Microsoft playwright-mcp 安装请求（05-25 发起，AI 未响应），待完成（05-26 新增）\n - **【xiaoheihe.cn 网页总结】**CDP 提取收藏列表成功（28+条目），但网页正文内容提取连续 2 次失败（动态加载 + empty response），需排查渲染方案（05-27 新增）\n - ~~**Folo CLI skill 设置**~~ → **已完成**（05-28 安装 folo-cli skill，OAuth 登录成功，RSS 时间线可用）\n - **【Lightpanda 无头浏览器安装】**通过 WSL2 安装 Lightpanda，已启用 WSL2 功能，等待系统重启后安装 Ubuntu + Lightpanda + 配置 Playwright/Puppeteer 连接（05-27 新增）\n+- **【markitdown 安装】**Microsoft markitdown 文档转换工具安装（06-05 新增），进行中\n+- **【合同拟定与申报书修改】**江苏省前沿技术研发项目合作协议拟定，合同v3已交付；申报书模板修改待执行——将多个管理制度统一为仅保留《概念验证中心运行管理办法》（06-05 新增）\n \n"
+      },
+      "createdAt": 1780910685044,
+      "updatedAt": 1780910685044
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-06-08.md",
+      "name": "2026-06-08.md",
+      "title": "2026-06-08.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-06-08.md",
+        "changeType": "created",
+        "additions": 39,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-06-08.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-06-08.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-06-08.md\n@@ -0,0 +1,39 @@\n+# 2026-06-08 每日日志\n+\n+## Self-Improving 执行\n+\n+- 触发时间：17:10（周一，正常排期）\n+- 间隔：3 天（上次执行 06-05 周五，跨越周末 06-06/06-07）\n+\n+### 自动化状态\n+\n+活跃自动化全绿（last_error = None）：\n+- 每日领券（美团）：✅ ACTIVE（今日已执行）\n+- 经典电影推荐：✅ ACTIVE（今日已执行）\n+- Hotmail邮箱连接提醒：✅ ACTIVE\n+- 南京科技局-概念验证中心监控：✅ ACTIVE\n+- 小黑盒收藏整理（每月）：✅ ACTIVE（状态由 PAUSED 恢复为 ACTIVE）\n+- 每日 self-improving：✅ ACTIVE（本次执行）\n+\n+PAUSED（用户手动暂停）：\n+- 每日AI新闻推送、每日待办推送、每日一个为什么、周一任务产物上传提醒、WorkBuddy产物周报、夸克网盘产物上传\n+\n+### 会话回顾\n+\n+- conversation_search 06-05~06-08 范围：2 条命中（均在 06-05）\n+- 06-06/06-07（周末）：0 条\n+- 06-08 当日：索引延迟，0 条可检索\n+\n+**补录 06-05 未覆盖会话（2 条）**：\n+1. **markitdown 安装** 🔧 — Microsoft markitdown 文档转换工具从 GitHub 安装，进行中\n+2. **合同拟定与申报书修改** 📋 — 江苏省前沿技术研发项目合作协议合同v3已交付，申报书模板修改待执行（将多个管理制度统一为仅保留《概念验证中心运行管理办法》）\n+\n+### MEMORY.md 变更\n+\n+- 修正小黑盒收藏整理状态：PAUSED → ACTIVE\n+- 新增 2 项待跟进：markitdown 安装、合同拟定与申报书修改\n+- 时间戳更新至 06-08\n+\n+### 今日总结\n+\n+间隔 3 天（跨周末），无新故障。活跃自动化持续全绿运行。补录 06-05 两条工作会话，修正一项自动化状态偏差。\n"
+      },
+      "createdAt": 1780910685044,
+      "updatedAt": 1780910685044
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 2,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -1,7 +1,7 @@\n # Self-Improving Automation Memory\n \n-_最后更新：2026-06-05 17:10_\n+_最后更新：2026-06-08 17:10_\n \n ## 执行历史\n \n | 日期 | 状态 | 备注 |\n@@ -28,8 +28,9 @@\n | 2026-06-02 | ✅ 完成 | 周二正常排期执行，间隔1天。2项失败：待办推送 + self-improving 均因 orchestrator 重启中断（非代码错误）；领券 429 已自动恢复。回查06-01仅1条会话（夸克网盘扫码登录）。MEMORY.md新增 orchestrator 重启故障经验。⚠️ 后续DB确认 self-improving 06-02 实际 success=1，此前误标为失败。\n | 2026-06-03 | ✅ 完成 | 14:06 疑为手动触发（排期17:10）。系统性 ENAMETOOLONG 故障，多自动化 PAUSED。新发现2个未记录自动化。修正 self-improving 06-02 状态。无新用户会话。 |\n | 2026-06-04 | ✅ 完成 | 17:10 正常排期执行（周四）。领券✅、电影推荐✅ 正常运行。ENAMETOOLONG 根因确认：用户手动断连部分连接器后解决，非自行缓解。受影响的自动化均为用户手动 PAUSED。会话 0 条。MEMORY.md 更新根因+状态。 |\n | 2026-06-05 | ✅ 完成 | 17:10 正常排期执行（周五）。所有活跃自动化全绿（领券、电影推荐、概念验证中心）。PAUSED 项与昨日一致。06-04~06-05 会话 0 条。MEMORY.md 无变更。 |\n+| 2026-06-08 | ✅ 完成 | 17:10 正常排期执行（周一），间隔 3 天（跨周末）。活跃自动化全绿（领券+电影推荐今日均成功执行）。补录 06-05 两条会话：markitdown 安装进行中、合同拟定v3已交付+申报书修改待执行。修正小黑盒收藏整理状态 PAUSED→ACTIVE。MEMORY.md 更新 2 项待跟进 + 状态修正。 |\n \n ## 执行摘要\n \n - 2026-05-09（周六）异常触发，排期为工作日（MO/TU/WE/TH/FR），实为手动触发或特殊调度\n"
+      },
+      "createdAt": 1780910685044,
+      "updatedAt": 1780910685044
+    }
+  ]
+}

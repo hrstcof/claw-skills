@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "lastUpdated": 1781251188249,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-12-15-51-18%5C.workbuddy%5Cmemory%5C2026-06-12.md",
+      "name": "2026-06-12.md",
+      "title": "2026-06-12.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-12-15-51-18\\.workbuddy\\memory\\2026-06-12.md",
+        "changeType": "created",
+        "additions": 10,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-12-15-51-18\\.workbuddy\\memory\\2026-06-12.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-12-15-51-18\\.workbuddy\\memory\\2026-06-12.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-12-15-51-18\\.workbuddy\\memory\\2026-06-12.md\n@@ -0,0 +1,10 @@\n+# 2026-06-12 工作日志\n+\n+## Agently Mail CLI 安装与配置\n+- 按照 https://agent.qq.com/doc/cli-setup.md 文档完成安装\n+- 步骤 1：`npm install -g @tencent-qqmail/agently-cli` — 全局安装 CLI 成功\n+- 步骤 2：Skill 安装遇到 GitHub 直连超时（网络限制），通过 PowerShell 手动下载 ZIP → 解压 → 复制 SKILL.md 到 `~/.workbuddy/skills/agently-mail/` 完成手动安装\n+- 步骤 3：`agently-cli auth login` OAuth 授权完成\n+- 步骤 4：`agently-cli +me` 验证成功\n+- 授权邮箱：ebai2179@agent.qq.com\n+- 约束：每日发送配额 50 封，每小时 200 请求，附件上限 3 个/每封 1MB/总计 3MB\n"
+      },
+      "createdAt": 1781251188245,
+      "updatedAt": 1781251188245
+    }
+  ]
+}

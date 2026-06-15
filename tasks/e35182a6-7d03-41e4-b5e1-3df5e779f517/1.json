@@ -1,0 +1,9 @@
+{
+  "subject": "调研 alist/openlist 通过 WebDAV/SMB 连接夸克网盘",
+  "description": "调研通过 alist 或 openlist 工具，利用 WebDAV 或 SMB 协议连接夸克网盘的方案，包括原理、配置方法、优缺点对比，输出结构化调研文档。",
+  "activeForm": "调研夸克网盘 WebDAV/SMB 连接方案",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1780454664040,
+  "updatedAt": 1780455055376
+}

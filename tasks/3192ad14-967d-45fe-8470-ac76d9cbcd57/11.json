@@ -1,0 +1,9 @@
+{
+  "subject": "OCR提取SBF20260001199扫描件文字内容",
+  "description": "SBF20260001199扫描件PDF OCR提取——EasyOCR模型下载因网络限制失败。用户可提供PDF原文内容，或在网络条件改善后重试OCR。",
+  "activeForm": "OCR提取扫描件文字",
+  "status": "completed",
+  "id": "11",
+  "createdAt": 1781247401117,
+  "updatedAt": 1781248448337
+}

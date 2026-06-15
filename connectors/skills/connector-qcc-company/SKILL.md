@@ -1,10 +1,15 @@
 ---
 name: qcc-company
-description: "Query and verify corporate registration information. Supports shareholder structure, actual controllers, beneficial owners, executive teams, external investments, financial data, annual reports, and listing information."
-description_zh: "查询和核实企业工商登记信息。支持股东结构、实际控制人、受益所有人、高管团队、对外投资、财务数据、年报及上市信息查询。"
-description_en: "Query and verify corporate registration information. Supports shareholder structure, actual controllers, beneficial owners, executive teams, external investments, financial data, annual reports, and listing information."
-version: "1.0.0"
-author: "企查查"
+description: Query and verify corporate registration information. Supports
+  shareholder structure, actual controllers, beneficial owners, executive teams,
+  external investments, financial data, annual reports, and listing information.
+description_zh: 查询和核实企业工商登记信息。支持股东结构、实际控制人、受益所有人、高管团队、对外投资、财务数据、年报及上市信息查询。
+description_en: Query and verify corporate registration information. Supports
+  shareholder structure, actual controllers, beneficial owners, executive teams,
+  external investments, financial data, annual reports, and listing information.
+version: 1.0.0
+author: 企查查
+disable: true
 ---
 
 # 企查查（工商信息）Connector Skill

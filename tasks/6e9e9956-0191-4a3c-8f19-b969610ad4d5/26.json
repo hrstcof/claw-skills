@@ -1,0 +1,9 @@
+{
+  "subject": "Fix P1 items: 财务基线/组织架构/多项vs三项/经费冲突",
+  "description": "Add financial baseline to 2.1.1, unify 多项→三项, fix org structure mapping, resolve funding logic conflict",
+  "activeForm": "Fixing P1 issues",
+  "status": "completed",
+  "id": "26",
+  "createdAt": 1780562308123,
+  "updatedAt": 1780562553789
+}

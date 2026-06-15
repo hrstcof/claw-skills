@@ -1,0 +1,9 @@
+{
+  "subject": "发送概念验证中心匹配告警邮件",
+  "description": "公示公告页第2条匹配\"概念验证中心\"，需发送邮件告警到haor@londianwason.com",
+  "activeForm": "发送告警邮件",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1780382329154,
+  "updatedAt": 1780382732979
+}

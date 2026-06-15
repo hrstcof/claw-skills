@@ -42,5 +42,19 @@
     },
     "users": {},
     "legacyOwnerUid": "b802db34-2963-4954-b721-f65b1b85f62b"
+  },
+  "sandbox": {
+    "extraAllowWrite": [
+      "~/.tencent-cloudq",
+      "~/.andonq",
+      "~/.xiaoe-cloud",
+      "~/.config/wecom/",
+      "~/.lark-cli",
+      "~/.lark-channel/",
+      "~/.dws",
+      "/tmp/dws-cache",
+      "~/.tmeet",
+      "~/Library/Application Support/tmeet"
+    ]
   }
 }

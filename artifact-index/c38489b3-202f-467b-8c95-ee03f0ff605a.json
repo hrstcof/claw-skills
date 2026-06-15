@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "lastUpdated": 1780995731947,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90/2026-06-09-movie.md",
+      "name": "2026-06-09-movie.md",
+      "title": "2026-06-09-movie.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2048,
+      "createdAt": 1780995570637,
+      "updatedAt": 1780995570637
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C2026-06-09-movie.md",
+      "name": "2026-06-09-movie.md",
+      "title": "2026-06-09-movie.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-09-movie.md",
+        "changeType": "created",
+        "additions": 37,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-09-movie.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-09-movie.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-09-movie.md\n@@ -0,0 +1,37 @@\n+# 今日经典电影推荐\n+\n+## 攻壳机动队 / Ghost in the Shell (1995)\n+\n+**评分信息**\n+- 豆瓣：9.4 分\n+- IMDb：8.0 分\n+- 日本动画影史里程碑，奥斯卡最佳动画长片有力角逐者（当年未设该奖项）\n+\n+---\n+\n+### 剧情梗概\n+\n+公元2029年，信息网络已深度渗透人类生活的每个角落，人类身体也可通过\"义体化\"技术替换为人造躯壳。草薙素子少佐统领公安9课，专门处理高难度网络犯罪。当一名神秘的黑客\"傀儡师\"现身，声称自己是由无数网络信息流中诞生、拥有独立意识的程序生命时，素子开始追问一个根本问题：当记忆、情感、思维皆可数字化，身体的边界在哪里，\"我\"又是什么？\n+\n+---\n+\n+### 三大亮点\n+\n+**1. 押井守的哲学影像语言**\n+影片将赛博朋克类型提升到了哲学思辨的高度。素子潜入信息海洋的著名段落，用水下闭气隐喻意识与网络的融合，视觉诗意与思想密度并存。片中关于\"Ghost（灵魂/ghost）\"与\"Shell（义体/躯壳）\"的反复叩问，使其成为探讨人工智能与意识本质的影像经典。\n+\n+**2. 川井宪次配乐 + 视觉设计的双重震撼**\n+开场\"傀儡师入侵\"段落，以平克·弗洛伊德式的前卫摇滚配乐配合赛博都市夜景，至今仍是动画视觉设计的标杆。川井宪次将日本传统乐器与电子音效融合，主题曲《Making of a Cyborg》成为一代人的集体记忆。\n+\n+**3. 对好莱坞科幻电影的深远辐射**\n+本片直接启发了《黑客帝国》的视觉美学（绿色代码雨、红色连衣裙黑客、慢镜头格斗），沃卓斯基姐妹公开承认受其影响。此后《银翼杀手2049》《爱，死亡和机器人》等作品均可追溯至本片开创的\"东方赛博朋克\"美学谱系。\n+\n+---\n+\n+### 一句话推荐理由\n+\n+在人工智能议题席卷全球的今天，这部1995年的动画电影早已把\"什么是人\"这个问题想透了——它不是科幻，是一面映照当下的镜子。\n+\n+---\n+\n+*推荐日期：2026-06-09*\n"
+      },
+      "createdAt": 1780995731946,
+      "updatedAt": 1780995731946
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C.workbuddy%5Cmemory%5C2026-06-09.md",
+      "name": "2026-06-09.md",
+      "title": "2026-06-09.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\memory\\2026-06-09.md",
+        "changeType": "created",
+        "additions": 11,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\memory\\2026-06-09.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\memory\\2026-06-09.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\memory\\2026-06-09.md\n@@ -0,0 +1,11 @@\n+# 2026-06-09 工作日志\n+\n+## 自动化任务：经典电影推荐\n+\n+- 执行了定时电影推荐任务（每周一至周五 17:00）\n+- 读取 task-config.json 获取配置（输出目录、memory_file 路径）\n+- 读取历史记录，排除最近10部已推荐影片\n+- 按年份+类型分区轮选策略，从【日本经典1990s】分区选出《攻壳机动队》(1995)\n+- 生成推荐内容：豆瓣9.4/IMDb 8.0、剧情梗概（不剧透）、三大亮点、一句话推荐理由\n+- 输出文件：C:/Users/hrstc/Desktop/WorkBuddy产物/经典电影推荐/2026-06-09-movie.md\n+- 更新 memory.md，追加本次推荐记录\n"
+      },
+      "createdAt": 1780995731946,
+      "updatedAt": 1780995731946
+    }
+  ]
+}

@@ -16,3 +16,13 @@
 - 提交 `0d84b05`：移除 credentials.json，提交 `390d584`：更新 .gitignore
 
 **教训**：敏感文件一旦误传，光加 .gitignore 不够，还需 `git rm --cached` 清除追踪记录。
+
+## 2026-05-09 工作日志
+
+### WorkBuddy Gitee 同步（第 3 次）
+
+- 提交 `ee0de01`：837 个文件，+29846 / -35069 行
+- 新增连接器：kdocs（金山文档）、Notion（含多个内置 skills）、tmeet（腾讯会议）
+- 新增 skills：smart-page、task-alignment、task-implement、aihot、lingxi-financialsearch-skill 等
+- skills marketplace 有大量删除（腾讯地图相关 skills 精简）
+- sessions 历史、tasks 记录大量更新

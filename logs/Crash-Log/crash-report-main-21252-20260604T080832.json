@@ -1,0 +1,24 @@
+{
+  "launchedAt": "2026-06-04T08:08:32.499+08:00",
+  "pid": 21252,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "4.24.8",
+  "entries": [
+    {
+      "timestamp": "2026-06-04T14:23:34.991+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "Uncaught Error: Cannot resolve a DOM point from Slate point: {\"path\":[0,0],\"offset\":23}",
+      "stack": "Error: Cannot resolve a DOM point from Slate point: {\"path\":[0,0],\"offset\":23}\n    at Object.toDOMPoint (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-CDLc4q6R.js:14807:24)\n    at Object.toDOMRange (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-CDLc4q6R.js:14814:67)\n    at e.setFragmentData (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-CDLc4q6R.js:15447:28)\n    at Object.setFragmentData (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-CDLc4q6R.js:14770:57)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-CDLc4q6R.js:18758:17\n    at Object.Nb (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/floating-ui.utils-NKXk_eIV.js:948:6)\n    at Tb (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/floating-ui.utils-NKXk_eIV.js:960:6)\n    at Ub (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/floating-ui.utils-NKXk_eIV.js:963:6)\n    at nf (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/floating-ui.utils-NKXk_eIV.js:1989:3)\n    at se (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/floating-ui.utils-NKXk_eIV.js:2012:6)"
+    }
+  ],
+  "droppedCount": 0
+}

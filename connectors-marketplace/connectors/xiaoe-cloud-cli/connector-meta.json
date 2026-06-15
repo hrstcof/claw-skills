@@ -1,0 +1,20 @@
+{
+  "name": "小鹅通",
+  "description": "Manage Xiaoe Cloud course workflows with natural language.",
+  "description_zh": "通过自然语言连接小鹅通，完成已支持的课程业务管理和素材上传，如课程查询、课程创建、课程结构查看、资源类型处理、学员列表查询，以及本地图片/音视频/文档上传注册。",
+  "description_en": "Connect to Xiaoe Cloud with natural language to manage supported course workflows and material uploads, such as course queries, course creation, course structure lookup, resource type handling, student list queries, and local file upload registration.",
+  "source": "xiaoe-cloud-cli",
+  "type": "cli",
+  "examples_zh": [
+    "帮我创建一个新课程，并补齐基础信息",
+    "查询已上架课程列表",
+    "查看某门课程的学员列表",
+    "用这张本地图片作为课程封面"
+  ],
+  "examples_en": [
+    "Create a new course and fill in its basic information",
+    "List published courses",
+    "Show the student list for a course",
+    "Use this local image as the course cover"
+  ]
+}

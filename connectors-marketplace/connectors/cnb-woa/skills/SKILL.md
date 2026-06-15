@@ -19,8 +19,10 @@ issues:
 - `cnb issues add-labels --labels bug --labels feature` — 添加标签
 - `cnb issues list-assignees` — 查看处理人
 - `cnb issues add-assignees --assignees username` — 添加处理人
-- `cnb issues upload-file --file 文件路径` — 上传文件
-- `cnb issues upload-image --file 图片路径` — 上传图片
+- `cnb issues upload-file --file 文件路径` — 上传 issue 评论文件
+- `cnb issues upload-image --file 图片路径` — 上传 issue 评论图片
+- `cnb issues create-upload-file --file 文件路径` — 创建 issue 时上传文件
+- `cnb issues create-upload-image --file 图片路径` — 创建 issue 时上传图片
 
 pulls:
 - `cnb pulls get` — 获取详情

@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+深度提取V6文档完整内容
+"""
+
+from docx import Document
+import os
+import json
+
+def extract_full_document(file_path, output_path):
+    """提取文档完整内容到文本文件"""
+    doc = Document(file_path)
+
+    with open(output_path, 'w', encoding='utf-8') as f:
+        f.write(f"文档: {os.path.basename(file_path)}\n")
+        f.write(f"段落数: {len(doc.paragraphs)}\n")
+        f.write(f"表格数: {len(doc.tables)}\n")
+        f.write("="*100 + "\n\n")
+
+        # 提取段落
+        f.write("【段落内容】\n")
+        f.write("-"*100 + "\n")
+        for i, para in enumerate(doc.paragraphs):
+            text = para.text.strip()
+            if text:
+                # 标注特殊段落
+                tags = []
+                if '共建单位' in text: tags.append('★共建单位')
+                if '合作单位' in text: tags.append('◆合作单位')
+                if any(kw in text for kw in ['2026','2027','2028','2029','建设期','实施期']): tags.append('●时间')
+                if any(kw in text for kw in ['协议','签订','签约']): tags.append('○协议')
+
+                tag_str = ' | '.join(tags) if tags else ''
+                f.write(f"[P{i:03d}] {tag_str}\n{text}\n\n")
+
+        # 提取表格
+        f.write("\n【表格内容】\n")
+        f.write("-"*100 + "\n")
+        for t_idx, table in enumerate(doc.tables):
+            f.write(f"\n--- 表格 {t_idx} ({len(table.rows)}行 x {len(table.columns)}列) ---\n")
+            for r_idx, row in enumerate(table.rows):
+                for c_idx, cell in enumerate(row.cells):
+                    text = cell.text.strip()
+                    if text:
+                        tags = []
+                        if '共建单位' in text: tags.append('★共建单位')
+                        if '合作单位' in text: tags.append('◆合作单位')
+                        if any(kw in text for kw in ['2026','2027','2028','2029','建设期','实施期']): tags.append('●时间')
+                        tag_str = ' | '.join(tags) if tags else ''
+                        f.write(f"  [T{t_idx}:R{r_idx}:C{c_idx}] {tag_str}\n  {text[:300]}\n\n")
+
+    print(f"[OK] 提取完成: {os.path.basename(output_path)}")
+
+extract_full_document(
+    r"C:\Users\hrstc\Desktop\验证中心\v6\2026年度概念验证中心建设申报书模板v6.docx",
+    r"C:\Users\hrstc\WorkBuddy\2026-06-08-14-25-51\申报书v6_全文分析.txt"
+)
+
+extract_full_document(
+    r"C:\Users\hrstc\Desktop\验证中心\v6\概念验证中心运行管理办法_v6.docx",
+    r"C:\Users\hrstc\WorkBuddy\2026-06-08-14-25-51\管理办法v6_全文分析.txt"
+)

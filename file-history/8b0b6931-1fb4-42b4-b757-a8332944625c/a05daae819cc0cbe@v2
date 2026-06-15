@@ -1,0 +1,150 @@
+# 项目文档管理体系 · 总纲
+
+> **版本**: v1.0.0 | **生效日期**: 2026-06-15 | **维护者**: 项目负责人
+
+---
+
+## 一、设计动机
+
+传统开发流程中，项目上下文严重依赖即时通讯和冗长的对话记录。关键信息分散在聊天窗口、邮件、口头沟通中，导致：
+
+| 问题 | 后果 |
+|------|------|
+| 上下文碎片化 | 新人上手需要翻阅大量历史消息，耗时数天 |
+| 决策不可追溯 | "当时为什么选方案A而不是方案B"无据可查 |
+| 信息过期不作废 | 过时的架构描述仍然存在，误导后续开发者 |
+| 重复沟通 | 同一技术细节反复解释，效率低下 |
+
+**本方案目标**: 用结构化、可版本化、可检索的 Markdown 文档体系，替代对话作为项目上下文的主要载体。
+
+---
+
+## 二、文档体系架构
+
+```
+docs/
+├── 00-README.md                  # 本文档——体系总纲
+├── DOC-STANDARDS.md              # 文档编写规范
+├── VERSION-CONTROL.md            # 版本控制策略
+├── REVIEW-PROCESS.md             # 文档审查流程
+├── AUTOMATION.md                 # 自动化集成方案
+│
+├── core/                         # 核心上下文文档（高更新频率）
+│   ├── PROJECT-OVERVIEW.md       # 项目概述
+│   ├── TECH-ARCHITECTURE.md      # 技术架构
+│   ├── DEV-PROGRESS.md           # 开发进度
+│   └── DECISION-LOG.md           # 决策记录 (ADR)
+│
+├── meetings/                     # 会议记录（按日期归档）
+│   └── YYYY-MM-DD-主题.md
+│
+├── changelogs/                   # 变更日志
+│   └── CHANGELOG.md
+│
+├── templates/                    # 文档模板（只读参考）
+│   ├── PROJECT-OVERVIEW.md
+│   ├── TECH-ARCHITECTURE.md
+│   ├── DEV-PROGRESS.md
+│   ├── DECISION-LOG.md
+│   ├── MEETING-NOTES.md
+│   └── CHANGELOG.md
+│
+├── archive/                      # 历史归档（已过期的文档）
+│   └── README.md
+│
+└── scripts/                      # 自动化脚本
+    ├── doc-sync.py               # 代码-文档同步脚本
+    ├── doc-health-check.py       # 文档健康检查脚本
+    └── doc-indexer.py            # 文档索引构建脚本
+```
+
+---
+
+## 三、文档分层与更新策略
+
+| 层级 | 文档 | 更新频率 | 责任角色 | 审查强度 |
+|------|------|----------|----------|----------|
+| **L1 核心** | 项目概述 | 每次里程碑 | 项目负责人 | 强制审查 |
+| **L1 核心** | 技术架构 | 架构变更时 | 技术负责人 | 强制审查 |
+| **L1 核心** | 开发进度 | 每日/每周 | 开发负责人 | 抽查 |
+| **L1 核心** | 决策记录 | 每次决策 | 任意成员 | 事后归档审查 |
+| **L2 支撑** | 会议纪要 | 每次会议后24h | 会议主持人 | 参会人确认 |
+| **L2 支撑** | 变更日志 | 每次发布 | 发布负责人 | 技术负责人审核 |
+| **L3 体系** | 规范/流程 | 按需 | 项目负责人 | 全员Review |
+
+---
+
+## 四、快速开始
+
+### 4.1 新建项目时
+
+```bash
+# 1. 复制模板目录结构
+cp -r docs/templates/ docs/core/
+mv docs/core/PROJECT-OVERVIEW.md docs/core/
+# ... 其余模板文件同样处理
+
+# 2. 填充项目概述（必须优先完成）
+# 编辑 docs/core/PROJECT-OVERVIEW.md
+
+# 3. 运行健康检查确认体系就绪
+python docs/scripts/doc-health-check.py
+```
+
+### 4.2 日常使用
+
+```bash
+# 做技术决策后
+# → 在 docs/core/DECISION-LOG.md 追加一条 ADR 记录
+
+# 每周五
+# → 更新 docs/core/DEV-PROGRESS.md 进度表
+
+# 架构变更时
+# → 更新 docs/core/TECH-ARCHITECTURE.md 并标注版本号
+
+# 每次发布
+# → 更新 docs/changelogs/CHANGELOG.md
+
+# 每月初
+# → 运行 python docs/scripts/doc-health-check.py 检查过期文档
+```
+
+### 4.3 查找信息
+
+```bash
+# 全文搜索所有文档
+grep -rn "关键词" docs/core/ docs/meetings/ docs/changelogs/
+
+# 使用索引快速定位
+python docs/scripts/doc-indexer.py --search "缓存策略"
+
+# 查看最近30天的决策
+grep -l "status: accepted" docs/core/DECISION-LOG.md | head -30
+```
+
+---
+
+## 五、核心理念
+
+1. **文档是代码的镜子** — 代码变了，文档必须同步变。不允许"代码自解释"的神话。
+2. **最小可行文档** — 不过度文档化。能用一个表格说清的不用三段文字。
+3. **单一真相来源** — 每个事实只在文档中出现一次，通过引用而非复制来复用。
+4. **决策可追溯** — 每个重要技术选择都对应一条 ADR，包含上下文、选项、理由和后果。
+5. **过期即作废** — 过时的文档移入 `archive/`，比留着误导人更好。
+
+---
+
+## 六、度量指标
+
+| 指标 | 目标值 | 测量方式 |
+|------|--------|----------|
+| 文档覆盖率 | ≥90% 核心模块有对应文档 | `doc-health-check.py` 自动统计 |
+| 文档时效性 | 核心文档最后更新 < 14天 | CI 检查 `git log` 文档目录 |
+| 决策追溯率 | ≥80% 决策有 ADR | ADR 数量 / 重要决策数量 |
+| 新人上手时间 | < 2天可开始贡献代码 | 新人问卷 / 访谈 |
+| 过期文档比例 | < 5% | `doc-health-check.py` 扫描 |
+
+---
+
+> **下一步**: 阅读 [DOC-STANDARDS.md](./DOC-STANDARDS.md) 了解文档编写规范。

@@ -28,6 +28,13 @@
         "@playwright/mcp@latest"
       ],
       "disabled": false
+    },
+    "my-coffee": {
+      "type": "streamableHttp",
+      "url": "https://gwmcp.lkcoffee.com/order/user/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LUCKIN_MCP_TOKEN}"
+      }
     }
   }
 }

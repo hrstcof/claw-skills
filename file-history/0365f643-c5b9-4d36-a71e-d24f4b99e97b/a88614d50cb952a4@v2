@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+读取Word文档完整内容并输出
+"""
+
+from docx import Document
+import os
+
+def read_full_document(file_path):
+    """读取文档完整内容"""
+    print(f"\n{'='*80}")
+    print(f"文档: {os.path.basename(file_path)}")
+    print(f"{'='*80}")
+
+    try:
+        doc = Document(file_path)
+
+        print(f"\n完整内容:")
+        print(f"{'-'*80}")
+
+        for i, para in enumerate(doc.paragraphs):
+            if para.text.strip():
+                print(f"[{i:3d}] {para.text}")
+
+        print(f"{'-'*80}")
+        print(f"\n表格内容:")
+
+        for t_idx, table in enumerate(doc.tables):
+            print(f"\n表格 {t_idx}:")
+            for r_idx, row in enumerate(table.rows):
+                row_data = []
+                for cell in row.cells:
+                    row_data.append(cell.text.strip())
+                print(f"  行{r_idx}: {' | '.join(row_data)}")
+
+        print(f"\n{'='*80}")
+
+    except Exception as e:
+        print(f"错误: {e}")
+        import traceback
+        traceback.print_exc()
+
+def main():
+    """主函数"""
+    files = [
+        r"C:\Users\hrstc\WorkBuddy\2026-06-08-14-25-51\2026年度概念验证中心建设申报书模板v6_修订版.docx",
+        r"C:\Users\hrstc\WorkBuddy\2026-06-08-14-25-51\概念验证中心运行管理办法_v6_修订版.docx"
+    ]
+
+    for file_path in files:
+        if os.path.exists(file_path):
+            read_full_document(file_path)
+        else:
+            print(f"\n文件不存在: {file_path}")
+
+if __name__ == "__main__":
+    main()

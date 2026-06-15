@@ -1,0 +1,32 @@
+"""List files on Quark cloud drive WorkBuddy folder using new cookie."""
+import curl_cffi.requests as requests
+import json
+
+cookie_str = open(r'C:\Users\hrstc\WorkBuddy\quark-mcp\config\cookie.txt').read().strip()
+session = requests.Session(impersonate='chrome')
+session.headers['cookie'] = cookie_str
+
+fid = 'ee6c05041ba3482e9c553bbe20186832'
+resp = session.get(
+    f'https://drive-pc.quark.cn/1/clouddrive/file/search?pr=ucpro&fr=personal&pdir_fid={fid}&_page=1&_size=100',
+    headers={
+        'accept': 'application/json, text/plain, */*',
+        'referer': 'https://pan.quark.cn/',
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
+    }
+)
+
+print(f"Status: {resp.status_code}")
+if resp.status_code == 200:
+    data = resp.json()
+    files = data.get('data', {}).get('list', [])
+    print(f'Total files: {len(files)}')
+    print('-' * 80)
+    for f in files:
+        name = f.get('file_name', '')
+        size = f.get('size', 0)
+        fid_val = f.get('fid', '')
+        size_mb = size / (1024*1024)
+        print(f'{name}  ({size_mb:.1f}MB)  fid={fid_val}')
+else:
+    print(resp.text[:500])

@@ -1,0 +1,16 @@
+{
+  "pid": 8036,
+  "lastHeartbeat": 1781495721182,
+  "sessionId": "175e9464-8b03-4b8e-b40b-ff064ba19688",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-11-29-17",
+  "startedAt": 1781494159788,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:60958",
+  "endpoint": "http://127.0.0.1:60958",
+  "mode": "local",
+  "version": "2.103.3",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1781495721769
+}

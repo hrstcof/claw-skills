@@ -1,0 +1,50 @@
+{
+  "launchedAt": "2026-06-03T10:19:36.090+08:00",
+  "pid": 12556,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "4.24.8",
+  "entries": [
+    {
+      "timestamp": "2026-06-03T17:37:23.450+08:00",
+      "type": "child_process_crash",
+      "errorName": "ChildProcessCrash",
+      "errorMessage": "Child process gone (node.mojom.NodeService): reason=killed, exitCode=1073807364",
+      "stack": null,
+      "childProcess": {
+        "processType": "Utility",
+        "reason": "killed",
+        "exitCode": 1073807364,
+        "serviceName": "node.mojom.NodeService",
+        "name": "Node Utility Process"
+      }
+    },
+    {
+      "timestamp": "2026-06-03T17:37:29.395+08:00",
+      "type": "renderer_crash",
+      "errorName": "RendererCrash",
+      "errorMessage": "Renderer process gone: reason=killed, exitCode=1073807364",
+      "stack": null,
+      "renderer": {
+        "reason": "killed",
+        "exitCode": 1073807364,
+        "url": "file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/index.html#",
+        "webContentsId": 1
+      }
+    },
+    {
+      "timestamp": "2026-06-03T17:37:29.498+08:00",
+      "type": "gpu_crash",
+      "errorName": "NonError",
+      "stack": null
+    }
+  ],
+  "droppedCount": 0
+}

@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+智能替换Word文档中"南京龙鑫电子科技有限公司"相关内容为占位符
+区分：仅含公司名的文本 vs 整段描述公司的内容
+"""
+
+from docx import Document
+import os
+import re
+
+def is_paragraph_about_company(paragraph_text, company_name):
+    """判断段落是否主要是关于该公司的描述"""
+    # 如果段落中包含公司名称，并且段落较长（超过50字符），可能是描述性内容
+    if company_name in paragraph_text:
+        # 计算公司名称在段落中的占比
+        name_count = paragraph_text.count(company_name)
+        name_length = len(company_name) * name_count
+        total_length = len(paragraph_text)
+
+        # 如果公司名称占段落比例较高，或者段落包含描述性关键词
+        descriptive_keywords = ["成立于", "注册资本", "主营业务", "经营范围", "荣获", "年产", "产值",
+                              "担任", "作为", "参与", "负责", "提供", "具备", "拥有"]
+
+        has_descriptive = any(keyword in paragraph_text for keyword in descriptive_keywords)
+
+        # 如果段落较短且主要是名称引用，保留并替换名称
+        if total_length < 100 and name_count <= 2 and not has_descriptive:
+            return False  # 不是整段描述，只是引用
+
+        # 如果段落较长且包含描述性内容，认为是整段描述
+        if has_descriptive or total_length > 200:
+            return True
+
+    return False
+
+def replace_in_paragraph(paragraph, company_name):
+    """智能替换段落中的公司相关内容"""
+    text = paragraph.text
+
+    if company_name not in text:
+        return False
+
+    # 判断是否是整段描述
+    if is_paragraph_about_company(text, company_name):
+        # 整段描述：替换为占位符
+        runs = paragraph.runs
+        if runs:
+            # 清空所有runs
+            for run in runs:
+                run.text = ""
+            # 根据段落内容判断应该使用哪个占位符
+            if "简介" in text or "成立于" in text or "注册资本" in text or "主营业务" in text:
+                runs[0].text = "[共建单位简介]"
+            elif "Logo" in text or "logo" in text:
+                runs[0].text = "[共建单位Logo]"
+            elif "资质" in text or "证书" in text or "荣获" in text:
+                runs[0].text = "[共建单位资质]"
+            elif "协议" in text or "合作" in text:
+                runs[0].text = "[共建单位协议文件]"
+            else:
+                runs[0].text = "[共建单位简介]"
+        return True
+    else:
+        # 只是引用名称：仅替换公司名称
+        runs = paragraph.runs
+        if not runs:
+            paragraph.text = text.replace(company_name, "[共建单位名称]")
+        else:
+            # 合并所有runs的文本
+            full_text = paragraph.text
+            if company_name in full_text:
+                new_text = full_text.replace(company_name, "[共建单位名称]")
+                # 清空所有runs
+                for run in runs:
+                    run.text = ""
+                # 将新文本放入第一个run
+                runs[0].text = new_text
+        return True
+
+def replace_in_table(table, company_name):
+    """在表格中智能替换"""
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                replace_in_paragraph(paragraph, company_name)
+            # 递归处理嵌套表格
+            for nested_table in cell.tables:
+                replace_in_table(nested_table, company_name)
+
+def replace_in_document(doc, company_name):
+    """在文档中智能替换所有相关内容"""
+    # 替换正文段落
+    for paragraph in doc.paragraphs:
+        replace_in_paragraph(paragraph, company_name)
+
+    # 替换表格
+    for table in doc.tables:
+        replace_in_table(table, company_name)
+
+    # 替换页眉页脚
+    for section in doc.sections:
+        # 页眉
+        for paragraph in section.header.paragraphs:
+            replace_in_paragraph(paragraph, company_name)
+        for table in section.header.tables:
+            replace_in_table(table, company_name)
+
+        # 页脚
+        for paragraph in section.footer.paragraphs:
+            replace_in_paragraph(paragraph, company_name)
+        for table in section.footer.tables:
+            replace_in_table(table, company_name)
+
+def process_file(input_path, output_path, company_name):
+    """处理单个文件"""
+    print(f"\n处理文件: {os.path.basename(input_path)}")
+
+    try:
+        doc = Document(input_path)
+
+        print("  正在执行智能替换...")
+        replace_in_document(doc, company_name)
+
+        # 保存文档
+        doc.save(output_path)
+        print(f"  ✓ 成功保存到: {os.path.basename(output_path)}")
+        return True
+
+    except Exception as e:
+        print(f"  ✗ 处理失败: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return False
+
+def main():
+    """主函数"""
+    company_name = "南京龙鑫电子科技有限公司"
+
+    # 定义要处理的文件
+    files = [
+        {
+            "input": r"C:\Users\hrstc\Desktop\验证中心\2026年度概念验证中心建设申报书模板v5.docx",
+            "output": r"C:\Users\hrstc\Desktop\验证中心\2026年度概念验证中心建设申报书模板v5_已替换.docx"
+        },
+        {
+            "input": r"C:\Users\hrstc\Desktop\验证中心\概念验证中心共建合作协议_v4.docx",
+            "output": r"C:\Users\hrstc\Desktop\验证中心\概念验证中心共建合作协议_v4_已替换.docx"
+        },
+        {
+            "input": r"C:\Users\hrstc\Desktop\验证中心\概念验证中心运行管理办法_原则性版本.docx",
+            "output": r"C:\Users\hrstc\Desktop\验证中心\概念验证中心运行管理办法_原则性版本_已替换.docx"
+        }
+    ]
+
+    print("=" * 80)
+    print("Word文档智能替换工具")
+    print(f"目标公司: {company_name}")
+    print("=" * 80)
+
+    success_count = 0
+    for file_info in files:
+        if os.path.exists(file_info["input"]):
+            if process_file(file_info["input"], file_info["output"], company_name):
+                success_count += 1
+        else:
+            print(f"\n✗ 文件不存在: {file_info['input']}")
+
+    print("\n" + "=" * 80)
+    print(f"处理完成: {success_count}/{len(files)} 个文件成功")
+    print("=" * 80)
+
+if __name__ == "__main__":
+    main()

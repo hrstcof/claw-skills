@@ -1,0 +1,9 @@
+{
+  "subject": "读取全部四份审稿文件",
+  "description": "并行读取申报书模板、管理办法、两份通知文件，提取完整文本内容",
+  "activeForm": "读取四份审稿文件中",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1781079472365,
+  "updatedAt": 1781079683955
+}

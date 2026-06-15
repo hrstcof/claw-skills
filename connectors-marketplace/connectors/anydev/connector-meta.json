@@ -1,0 +1,22 @@
+{
+    "name": "云研发",
+    "name_en": "AnyDev Skill",
+    "description": "Cloud Dev environment management via CLI.",
+    "description_zh": "通过自然语言管理云研发环境：创建环境、部署项目、查看日志、开启SSH等",
+    "description_en": "Manage AnyDev cloud dev environments: create, deploy, view logs, SSH, etc.",
+    "source": "anydev",
+    "type": "cli",
+    "version": "0.9.0",
+    "examples_zh": [
+        "帮我创建一个云研发环境",
+        "查询我的云研发环境列表",
+        "开启云研发环境 SSH",
+        "部署项目到云研发环境"
+    ],
+    "examples_en": [
+        "Create a cloud dev environment",
+        "List my cloud dev environments",
+        "Open SSH to a cloud dev environment",
+        "Deploy project to a cloud dev environment"
+    ]
+}

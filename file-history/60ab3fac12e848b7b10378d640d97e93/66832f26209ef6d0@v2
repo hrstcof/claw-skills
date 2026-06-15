@@ -26,3 +26,15 @@
 - 新增 skills：smart-page、task-alignment、task-implement、aihot、lingxi-financialsearch-skill 等
 - skills marketplace 有大量删除（腾讯地图相关 skills 精简）
 - sessions 历史、tasks 记录大量更新
+
+## 2026-05-29 工作日志
+
+### WorkBuddy Gitee 同步（第 4 次）
+
+- 提交 `c69226b`：28078 个文件，+3768854 / -69556 行
+- 本次为全量同步，包含大量 vendor/PortableGit 文件（Vim 语法文件等）
+- 新增 `.neodata_token`、`MEMORY.md`（跨项目长期记忆）
+- 新增 `artifact-index/`、`automations/`、`blobs/` 目录
+- 从索引中清除 `app/` 目录（`git rm --cached -r app/`）
+- 使用 `git add --all -- ':!app' ':!*/.credentials.json'` 安全排除敏感路径
+- 推送耗时较长（28078 文件），已成功完成

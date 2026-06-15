@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "lastUpdated": 1780446134035,
+  "artifacts": [
+    {
+      "type": "tasks",
+      "uri": "agent:///08e5036e-97c8-4fad-b549-de0d021718be/tasks/08e5036e-97c8-4fad-b549-de0d021718be",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "发送概念验证中心匹配告警邮件",
+          "status": "in_progress"
+        },
+        {
+          "id": "2",
+          "content": "更新桌面监控记录文件",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "更新自动化记忆文件",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

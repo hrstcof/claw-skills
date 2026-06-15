@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "weisheng-scrm": {
+      "type": "stdio",
+      "timeout": 120000,
+      "command": "npx",
+      "args": [
+        "mcp-server-weisheng-scrm"
+      ],
+      "env": {
+        "SCRM_APP_KEY": "",
+        "SCRM_BASE_URL": "https://open.wshoto.com"
+      },
+      "disabled": false
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "lastUpdated": 1781256002911,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-05-26-11-43-17%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-05-26-11-43-17\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5CWorkBuddy%E4%BA%A7%E7%89%A9%E6%80%BB%E8%A7%88%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\WorkBuddy产物总览\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cdaily-todo%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\daily-todo\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20AI%20%E6%96%B0%E9%97%BB%E6%8E%A8%E9%80%81%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 AI 新闻推送\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E4%B8%80%E4%B8%AA%E4%B8%BA%E4%BB%80%E4%B9%88%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日一个为什么\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E9%A2%86%E5%88%B8%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日领券\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-05-08-task-9%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-05-08-task-9\\task-config.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1781256002885,
+      "updatedAt": 1781256002885
+    }
+  ]
+}

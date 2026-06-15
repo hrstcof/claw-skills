@@ -1,0 +1,9 @@
+{
+  "subject": "验证授权结果（agently-cli +me）",
+  "description": "运行验证命令确认邮箱授权成功",
+  "activeForm": "验证授权结果",
+  "status": "pending",
+  "id": "4",
+  "createdAt": 1781250717239,
+  "updatedAt": 1781250717239
+}

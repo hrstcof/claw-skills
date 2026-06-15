@@ -49,6 +49,13 @@ tmeet meeting create \
   --recurring-type 0 \
   --until-type 0 \
   --until-date "2026-05-10T00:00:00+08:00"
+
+# 创建会议并邀请成员（最多 100 人，openid 列表）
+tmeet meeting create \
+  --subject "需求评审" \
+  --start "2026-04-10T14:00:00+08:00" \
+  --end "2026-04-10T15:00:00+08:00" \
+  --invitees "open_id1,open_id2,open_id3"
 ```
 
 ### 参数
@@ -67,6 +74,7 @@ tmeet meeting create \
 | `--until-type <n>` | 周期性时使用 | `0` | 结束类型：`0`-按日期，`1`-按次数                             |
 | `--until-count <n>` | 周期性时使用 | `7` | 重复次数（每天/每个工作日/每周最大 500，每两周/每月最大 50）              |
 | `--until-date <date>` | 周期性按日期结束时使用 | — | 结束日期（ISO 8601，含时区，如 `2026-05-10T00:00:00+08:00`） |
+| `--invitees <ids>` | 否 | — | 邀请成员的 openid 列表，逗号分隔或重复传参，最多 100 人              |
 
 ---
 
@@ -96,9 +104,29 @@ tmeet meeting update \
   --recurring-type 2 \
   --until-type 1 \
   --until-count 20
+
+# 在原邀请列表上追加成员
+tmeet meeting update \
+  --meeting-id "100000000" \
+  --invitees "open_id4,open_id5" \
+  --invitees-type add
+
+# 从原邀请列表移除指定成员
+tmeet meeting update \
+  --meeting-id "100000000" \
+  --invitees "open_id1" \
+  --invitees-type remove
+
+# 整体覆盖邀请列表
+tmeet meeting update \
+  --meeting-id "100000000" \
+  --invitees "open_id1,open_id2,open_id3" \
+  --invitees-type replace
 ```
 
 > ⚠️ **周期性会议注意**：修改周期性会议时，如果没有修改会议类型，**必须传 `--meeting-type 1`**，否则系统会将其修改为普通会议，导致周期规则丢失。
+
+> ⚠️ **邀请变更**：`--invitees` 与 `--invitees-type` 必须同时使用。`--invitees` 单次最多 100 人。
 
 ### 参数
 
@@ -117,6 +145,8 @@ tmeet meeting update \
 | `--until-type <n>` | 周期性时使用 | `0` | 结束类型：`0`-按日期，`1`-按次数                             |
 | `--until-count <n>` | 周期性时使用 | `7` | 重复次数（每天/每个工作日/每周最大 500，每两周/每月最大 50）              |
 | `--until-date <date>` | 周期性按日期结束时使用 | — | 结束日期（ISO 8601，含时区，如 `2026-05-10T00:00:00+08:00`） |
+| `--invitees <ids>` | 与 `--invitees-type` 同时使用 | — | 待变更的邀请成员 openid 列表，逗号分隔或重复传参                |
+| `--invitees-type <s>` | 同上 | — | 邀请变更策略：`add` / `remove` / `replace`                |
 
 ---
 
@@ -252,6 +282,97 @@ tmeet meeting invitees-list \
 | `--page-token <token>` | 否 | — | 分页游标，首页不传；后续翻页传入上一次响应的 `next_page_token` |
 | `--page-size <n>` | 否 | `30` | 每页数量，默认 30，最大 30 |
 | `--pos <n>` | 否 | — | ⚠️ **已弃用**：分页起始位置，请改用 `--page-token` |
+
+---
+
+## invitees-add — 添加受邀成员
+
+> ⚠️ **写操作，执行前请确认用户意图。被邀请者会收到会议通知。**
+> ⚠️ **成功后必须按本文档末尾《成员变更后的回复模板》输出结果；「已邀请成员」**仅限展示通讯录姓名**，严禁直接展示 `open_id` / `userid` / `ms_open_id` / 花名 / 邮箱前缀等任何内部标识。
+
+向已存在的会议中追加受邀成员。受邀成员通过用户 `open_id` 指定，可通过 `contact search` 命令查询获得。
+
+```bash
+# 通过英文逗号分隔传入多个 open_id
+tmeet meeting invitees-add \
+  --meeting-id "100000000" \
+  --invitees "open_id1,open_id2"
+
+# 重复传入 --invitees 参数
+tmeet meeting invitees-add \
+  --meeting-id "100000000" \
+  --invitees "open_id1" \
+  --invitees "open_id2"
+```
+
+### 参数
+
+| 参数 | 必填 | 默认值 | 说明 |
+|------|------|--------|------|
+| `--meeting-id <id>` | ✅ | — | 会议 ID |
+| `--invitees <list>` | ✅ | — | 待添加的受邀成员 `open_id` 列表，支持英文逗号分隔或重复传入该参数，最多 100 个 |
+
+---
+
+## invitees-remove — 移除受邀成员
+
+> ⚠️ **写操作，执行前请确认用户意图。**
+> ⚠️ **成功后必须按本文档末尾《成员变更后的回复模板》输出结果；「已邀请成员」**仅限展示通讯录姓名**，严禁直接展示 `open_id` / `userid` / `ms_open_id` / 花名 / 邮箱前缀等任何内部标识。
+
+从已存在的会议中移除指定的受邀成员。
+
+```bash
+tmeet meeting invitees-remove \
+  --meeting-id "100000000" \
+  --invitees "open_id1,open_id2"
+```
+
+### 参数
+
+| 参数 | 必填 | 默认值 | 说明 |
+|------|------|--------|------|
+| `--meeting-id <id>` | ✅ | — | 会议 ID |
+| `--invitees <list>` | ✅ | — | 待移除的受邀成员 `open_id` 列表，支持英文逗号分隔或重复传入该参数，最多 100 个 |
+
+---
+
+## invitees-replace — 替换受邀成员列表
+
+> ⚠️ **高风险写操作：会以传入的列表整体覆盖当前受邀成员列表，未在 `--invitees` 中的成员会被移除。执行前必须向用户明确列出最终列表并获得确认。**
+> ⚠️ **成功后必须按本文档末尾《成员变更后的回复模板》输出结果；「已邀请成员」**仅限展示通讯录姓名**，严禁直接展示 `open_id` / `userid` / `ms_open_id` / 花名 / 邮箱前缀等任何内部标识。
+
+```bash
+tmeet meeting invitees-replace \
+  --meeting-id "100000000" \
+  --invitees "open_id1,open_id2,open_id3"
+```
+
+### 参数
+
+| 参数 | 必填 | 默认值 | 说明 |
+|------|------|--------|------|
+| `--meeting-id <id>` | ✅ | — | 会议 ID |
+| `--invitees <list>` | ✅ | — | 替换后的受邀成员 `open_id` 完整列表，支持英文逗号分隔或重复传入该参数，最多 100 个 |
+
+---
+
+## 成员变更后的回复模板（适用于 invitees-add / invitees-remove / invitees-replace）
+
+以上三个命令成功执行后，**必须**按下列模板回复用户，**字段顺序固定、不得增删**：
+
+- **会议主题**：<subject>
+- **会议时间**：<start> ~ <end>（含时区）
+- **会议号**：<meeting_code>（严禁展示 meeting_id）
+- **入会链接**：<join_url>
+- **已邀请成员**：<姓名1>、<姓名2>、…
+
+### 「已邀请成员」展示规则（强约束）
+
+1. **必须以通讯录中的姓名展示**（如 `张三`）；**严禁**直接展示 `open_id` / `userid` / `ms_open_id` / 花名（如 `zhangsan`） / 邮箱前缀等任何内部标识。
+2. **信息不足时的兑底动作**：若手头没有 `open_id → 姓名` 映射，先调用 `meeting invitees-list --meeting-id <id>` 拉取变更后的完整受邀列表，再依次使用 `contact search`（仅在该场景下允许，遵循 SKILL.md 中的「通讯录搜索仅限特定场景使用」规则）将每个 `open_id` 解析为姓名后再回复。
+3. **解析失败的兑底**：某个 `open_id` 无法解析为姓名时，标注为 `未知成员`，**禁止**回退到打印 `open_id` 本身。
+4. **仅在用户明确要求**“展示 ID / 原始字段”时，才可附带展示 `open_id`。
+5. **基础字段补齐**：会议主题 / 会议号 / 入会链接 若变更接口未返回，使用 `meeting get --meeting-id <id>` 补齐，不得遗漏字段或用 `-` / `N/A` 占位。
 
 ---
 

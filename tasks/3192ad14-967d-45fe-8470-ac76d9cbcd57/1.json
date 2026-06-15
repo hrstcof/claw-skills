@@ -1,0 +1,9 @@
+{
+  "subject": "读取并分析三份申报材料",
+  "description": "读取通知文件(.docx)、申请表(.docx)和计划书模板(.pptx)，提取申报条件、资质要求、关键指标等核心内容",
+  "activeForm": "读取并分析三份申报材料",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1781244959321,
+  "updatedAt": 1781245087117
+}

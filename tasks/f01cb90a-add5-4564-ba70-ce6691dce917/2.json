@@ -1,0 +1,9 @@
+{
+  "subject": "安装 AgentlyMail Skill（npx skills add）",
+  "description": "通过 npx skills add Tencent/AgentlyMail -g -y 安装全局 Skill",
+  "activeForm": "安装 AgentlyMail Skill",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1781250717229,
+  "updatedAt": 1781251049401
+}

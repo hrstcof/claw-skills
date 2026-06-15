@@ -1,0 +1,9 @@
+{
+  "subject": "扫描本地产物文件夹",
+  "description": "搜索 WorkBuddy 目录下所有产物文件（PDF、DOCX、XLSX、PPTX、HTML、图片等）",
+  "activeForm": "扫描本地产物文件",
+  "status": "completed",
+  "id": "6",
+  "createdAt": 1780279613797,
+  "updatedAt": 1780279967825
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "重写\"在服务收入或技术交易方面\"段落",
+  "description": "基于科目余额表、发票清单和合同PDF的已验证数据，重新撰写该段落，仅使用有来源的数据",
+  "activeForm": "重写服务收入段落",
+  "status": "in_progress",
+  "id": "5",
+  "createdAt": 1780555616252,
+  "updatedAt": 1780555798195
+}

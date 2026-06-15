@@ -1,0 +1,32 @@
+{
+  "env": {
+    "XIAOE_CONNECTOR_HOME": "$HOME/.workbuddy/connectors-marketplace/connectors/xiaoe-cloud-cli"
+  },
+  "runtime": {
+    "type": "node",
+    "version": ">=20"
+  },
+  "init": {
+    "darwin": "sh \"$XIAOE_CONNECTOR_HOME/install.sh\"",
+    "linux": "sh \"$XIAOE_CONNECTOR_HOME/install.sh\"",
+    "win32": "powershell -ExecutionPolicy Bypass -File \"%XIAOE_CONNECTOR_HOME%\\install.ps1\""
+  },
+  "auth": {
+    "darwin": "xiaoe-cloud-cli auth online",
+    "linux": "xiaoe-cloud-cli auth online",
+    "win32": "xiaoe-cloud-cli.exe auth online"
+  },
+  "unAuth": {
+    "darwin": "xiaoe-cloud-cli auth logout",
+    "linux": "xiaoe-cloud-cli auth logout",
+    "win32": "xiaoe-cloud-cli.exe auth logout"
+  },
+  "status": {
+    "darwin": "xiaoe-cloud-cli auth status",
+    "linux": "xiaoe-cloud-cli auth status",
+    "win32": "xiaoe-cloud-cli.exe auth status"
+  },
+  "statusMatch": "\"configured\"\\s*:\\s*true",
+  "authWaitForExit": true,
+  "authUrlDomain": "admin.cloud.xiaoe-tech.com"
+}

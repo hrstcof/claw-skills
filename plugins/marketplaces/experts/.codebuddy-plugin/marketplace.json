@@ -61,6 +61,11 @@
       "name": "sales-experts",
       "source": "./plugins/sales-experts",
       "description": "Sales coaching, deal strategy, enterprise accounts, presales experts"
+    },
+    {
+      "name": "gaokao-advisor",
+      "source": "./plugins/gaokao-advisor",
+      "description": "Evidence-grounded Gaokao assistant for knowledge retrieval, score lines, score-to-rank lookup, and admission planning references."
     }
   ]
 }

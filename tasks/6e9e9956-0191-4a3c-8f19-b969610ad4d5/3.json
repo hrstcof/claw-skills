@@ -1,0 +1,9 @@
+{
+  "subject": "从花名册提取研发人员数据",
+  "description": "读取23-25年花名册.xlsx，提取研发人员数量、学历分布、岗位构成等可验证数据",
+  "activeForm": "提取研发人员数据",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1780555616237,
+  "updatedAt": 1780555663896
+}

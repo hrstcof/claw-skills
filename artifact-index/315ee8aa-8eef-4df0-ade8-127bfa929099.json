@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "lastUpdated": 1781231376621,
+  "artifacts": [
+    {
+      "type": "ardot_canvas",
+      "uri": "ardot://canvas/692372190752366",
+      "name": "692372190752366",
+      "title": "移动端登录页",
+      "mimeType": "application/vnd.ardot.canvas+json",
+      "contentType": "ardot/canvas",
+      "createdAt": 1781231376106,
+      "updatedAt": 1781231376106,
+      "_meta": {
+        "kind": "ardot/canvas",
+        "provider": "ardot",
+        "fileId": "692372190752366",
+        "fileName": "移动端登录页",
+        "appInstanceId": "53d20a03-cee4-484e-851a-fd953aa46514",
+        "appId": "ardot/create_design"
+      }
+    }
+  ]
+}

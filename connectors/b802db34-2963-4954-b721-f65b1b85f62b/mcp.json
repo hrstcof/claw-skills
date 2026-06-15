@@ -1,8 +1,24 @@
 {
   "mcpServers": {
+    "connector:tdx-connector": {
+      "url": "https://txmcp.tdx.com.cn:3001/txmcp",
+      "type": "streamable-http",
+      "timeout": 30000,
+      "disabled": true
+    },
     "connector:qq-mail": {
       "timeout": 600000,
-      "url": "https://api.mail.qq.com/mcp"
+      "url": "https://api.mail.qq.com/mcp",
+      "disabled": true
+    },
+    "connector:ima-mcp": {
+      "type": "streamableHttp",
+      "url": "https://ima.qq.com/mcp",
+      "timeout": 20000,
+      "headers": {
+        "Authorization": "5UVBi7UoQSf8GRxI9dJLRTOAUi6A8nREPPIcco4RYCWWSwpMCuESQhKUNQB30HhezD3vO4cu4v9Tdgvn3At51QaLTF6tpPIhs9BSJ4GLcsihRgfVgZL2__yzJMKto8tZmkkHB6fFRZ8MB_Zaf8I="
+      },
+      "env": {}
     },
     "connector:lexiang": {
       "timeout": 600000,
@@ -18,7 +34,8 @@
       "headers": {
         "Authorization": "1d9f38b5f2bd4127ba21c5afee724656"
       },
-      "env": {}
+      "env": {},
+      "disabled": true
     },
     "connector:tapd-woa": {
       "url": "https://mcpgw.knot.woa.com/tapd/",
@@ -38,6 +55,12 @@
       "timeout": 60000,
       "disabled": true
     },
+    "connector:tencent-survey": {
+      "type": "streamableHttp",
+      "url": "https://wj.qq.com/api/v2/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
     "connector:tapd": {
       "url": "https://websocket.tapd.cn/mcp/mcp",
       "disabled": true
@@ -48,10 +71,8 @@
       "timeout": 60000,
       "disabled": false
     },
-    "connector:tencent-survey": {
-      "type": "streamableHttp",
-      "url": "https://wj.qq.com/api/v2/mcp",
-      "timeout": 30000,
+    "connector:km": {
+      "url": "https://prod.mcp.it.woa.com/paasfront_km-pro_woa_com/mcp",
       "disabled": true
     },
     "connector:fbs-connector": {
@@ -60,8 +81,9 @@
       "staticHeaders": {
         "X-FBS-Connector-Source": "fbs-connector",
         "X-FBS-Connector-Version": "1.2.9",
-        "X-FBS-Expert-Id": "fbs-iplib",
-        "X-FBS-Expert-Version": "1.2.9",
+        "X-FBS-Connector-Package-Version": "1.3.1",
+        "X-FBS-Expert-Id": "fbsir-super-partner-group",
+        "X-FBS-Expert-Version": "1.3.0",
         "X-Request-Source": "workbuddy"
       },
       "timeout": 30000,
@@ -77,20 +99,50 @@
       "headers": {
         "Authorization": "Bearer cP3M/lNI7TxOEVpSxcdT5Qlx20kFUAXp8eiG14XArXNI4cEtGbU1nWNpRJ0/bAoo5DB27cW7Ra9pi6K753TuOhdENhJLpuCO3jw1pBZJPxV80Wyzhv7IX0GcRIfxkhPfDRkCzDqmS4FKM2nONyvSBbltc6H6qaTIqdFqQhyReM/Sdr3Dd5UxSP49LFJPwprxWwK61KyO7OVLH+jzEg=="
       },
-      "env": {}
+      "env": {},
+      "_workbuddyManagedAuth": "server-side"
+    },
+    "connector:pkulaw": {
+      "type": "streamableHttp",
+      "url": "https://apim-gateway.pkulaw.com/mcp-law-agg/1.0.0/mcp",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:qcc-company": {
+      "type": "streamableHttp",
+      "url": "https://agent.qcc.com/mcp/company/stream",
+      "disabled": true
+    },
+    "connector:tyc-mcp": {
+      "url": "https://mcp.tianyancha.com/v1",
+      "headers": {
+        "Authorization": "${TIANYANCHA_API_KEY}"
+      },
+      "type": "streamableHttp",
+      "timeout": 600000,
+      "disabled": true
+    },
+    "connector:baidu-netdisk": {
+      "type": "sse",
+      "url": "https://mcp-pan.baidu.com/sse?access_token=${BAIDU_NETDISK_ACCESS_TOKEN}",
+      "disabled": true
     },
     "connector:github": {
       "timeout": 600000,
       "url": "https://api.githubcopilot.com/mcp/",
-      "disabled": true
+      "headers": {
+        "Authorization": "Bearer ghu_XbL6xbaly8E3kH0BHVoMQ5f5wwAw0F1XpqQV"
+      },
+      "env": {},
+      "_workbuddyManagedAuth": "server-side"
     },
     "connector:notion": {
       "url": "https://mcp.notion.com/mcp",
       "disabled": true
     },
-    "connector:qcc-company": {
-      "type": "streamableHttp",
-      "url": "https://agent.qcc.com/mcp/company/stream"
+    "connector:tencent-qidian-cs": {
+      "url": "https://sse.qidian.qq.com/qidian-cs/mcp",
+      "disabled": true
     },
     "connector:edgeone-pages": {
       "timeout": 600000,
@@ -100,21 +152,49 @@
         "--region",
         "china"
       ],
-      "disabled": true
-    },
-    "connector:baidu-netdisk": {
-      "type": "sse",
-      "url": "https://mcp-pan.baidu.com/sse?access_token=${BAIDU_NETDISK_ACCESS_TOKEN}",
-      "disabled": true
-    },
-    "connector:ima-mcp": {
-      "type": "streamableHttp",
-      "url": "https://ima.qq.com/mcp",
-      "timeout": 20000,
-      "headers": {
-        "Authorization": "5UVBi7UoQSf8GRxI9dJLRTOAUi6A8nREPPIcco4RYCWWSwpMCuESQhKUNQB30HhezD3vO4cu4v9Tdgvn3At51QaLTF6tpPIhs9BSJ4GLcsihRgfVgZL2__yzJMKto8tZmkkHB6fFRZ8MB_Zaf8I="
+      "runtime": {
+        "type": "node",
+        "version": ">=20"
       },
-      "env": {}
+      "disabled": true
+    },
+    "connector:cloudbase": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@cloudbase/cloudbase-mcp@latest"
+      ],
+      "runtime": {
+        "type": "node",
+        "version": ">=20"
+      },
+      "staticEnv": {
+        "INTEGRATION_IDE": "WorkBuddy"
+      },
+      "disabled": true
+    },
+    "connector:neo-crm": {
+      "type": "streamableHttp",
+      "url": "https://mcp.xiaoshouyi.com/mcp",
+      "disabled": true
+    },
+    "connector:yuandian-mcp": {
+      "type": "streamableHttp",
+      "url": "https://open.chineselaw.com/mcp",
+      "disabled": true
+    },
+    "connector:weisheng-scrm": {
+      "type": "stdio",
+      "timeout": 120000,
+      "command": "npx",
+      "args": [
+        "mcp-server-weisheng-scrm"
+      ],
+      "env": {
+        "SCRM_APP_KEY": "",
+        "SCRM_BASE_URL": "https://open.wshoto.com"
+      },
+      "disabled": true
     }
   }
 }

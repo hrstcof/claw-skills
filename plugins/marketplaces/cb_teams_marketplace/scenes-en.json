@@ -18,6 +18,12 @@
       "Extract key information from these 3 competitive analysis PDFs, compile an Excel competitive comparison matrix (feature dimensions x competitors), and generate a Word competitive analysis report including: market positioning comparison, feature gap analysis, strengths/weaknesses summary, and recommended action items.",
       "Based on my uploaded weekly project report Excel, auto-generate a Word-format project status report including: project overview dashboard (progress percentage, risk level, milestone status), this week's completed items, next week's plan, risks and blockers, resource needs. Use a professional project report template layout."
     ],
+    "promptTitles": [
+      "Earnings Report Pipeline",
+      "Markdown to PDF",
+      "Competitor Comparison",
+      "Weekly Report to Word"
+    ],
     "target": "all"
   },
   {
@@ -68,18 +74,55 @@
       }
     ],
     "prompts": [
-      "Give me a deep analysis of Tencent Holdings (00700.HK) — should I buy it? Cover technical analysis, fundamentals, market sentiment, and risk, and give me a clear BUY/SELL/HOLD recommendation with a specific action plan.",
-      "Which is a better investment — BYD or CATL? Run a systematic bull vs bear debate analysis and give me a final position sizing recommendation.",
       "Build a comparable company analysis for Snowflake (SNOW), focusing on cloud data platform peers, including EV/Revenue, EV/GP, Rule of 40 and other key metrics.",
-      "Help me value NVIDIA with a full DCF model, considering Bear/Base/Bull scenarios for AI chip demand. Base case assumes 25% revenue CAGR over 5 years. Output an Excel with WACC sensitivity and terminal value sensitivity analysis.",
+      "Build a complete DCF model for NVIDIA considering Bear/Base/Bull scenarios for AI chip demand. Base case assumes 25% revenue CAGR over 5 years. Output an Excel with WACC sensitivity and terminal value sensitivity analysis.",
       "Analyze Meta's (META) latest quarterly earnings, focusing on: ad revenue vs street expectations, Reality Labs loss trends, AI investment ROI (Capex guidance), user growth and engagement data. Output an 8-10 page Earnings Update Report with charts.",
-      "Help me build a comprehensive financial plan: age 45, married, 2 children (ages 10 and 14), household income $800K, liquid assets $5M. Goals: early retirement at 55, college education funds for both children, estate planning. Risk tolerance: moderate-conservative. Cover retirement planning, education planning, tax optimization, and estate arrangements."
+      "We are preparing to sell 'DataFlow Analytics' (enterprise data platform, ARR $200M). Please prepare the full deal package: 1. Comparable company analysis to determine valuation range 2. Validate with DCF and LBO 3. Prepare an anonymous one-pager teaser 4. Write a complete CIM 5. Compile potential buyer list",
+      "Create a comprehensive financial plan for client Mr. Zhang: age 45, married, 2 children (ages 10 and 14), household income $800K, liquid assets $5M. Goals: early retirement at 55, college education funds for both children, estate planning. Risk tolerance: moderate-conservative. Cover retirement planning, education planning, tax optimization, and estate arrangements."
+    ],
+    "promptTitles": [
+      "Comparable Company Analysis",
+      "DCF Valuation Model",
+      "Meta Earnings Analysis",
+      "M&A Sale Materials",
+      "Personal Financial Plan"
     ],
     "target": "all"
   },
   {
-    "id": 9,
-    "name": "Data Analysis & Visualization",
+    "id": 51,
+    "name": "Gaokao Helper",
+    "icon": "education",
+    "mode": "working",
+    "plugins": [
+      {
+        "id": 0,
+        "name": "gaokao-advisor",
+        "marketplaceName": "cb_teams_marketplace",
+        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
+      }
+    ],
+    "prompts": [
+      "Help me find the 2026 Gaokao exam papers for [Province]",
+      "Help me organize the timeline of grade lookup and志愿 application for [Province]",
+      "Explain how to balance reach, match, and safety choices in Gaokao志愿 application",
+      "How to use the score-to-rank table to convert ranks to equivalent scores from previous years",
+      "Why is rank considered more reliable than score for college admission evaluation",
+      "Compare the cutoff score trends for [Province] over the past 3 years"
+    ],
+    "promptTitles": [
+      "Find Gaokao Papers",
+      "Volunteer Timeline",
+      "Reach Match Safety",
+      "Score-to-Rank",
+      "Why Rank Matters",
+      "Cutoff Score Trends"
+    ],
+    "target": "all"
+  },
+  {
+    "id": 42,
+    "name": "Visualization",
     "icon": "data-visualization",
     "mode": "working",
     "plugins": [
@@ -99,8 +142,16 @@
     "prompts": [
       "Please conduct a complete “E-commerce business health + customer value” analysis based on UCI’s Online Retail.xlsx dataset (line-item order transactions).\r\rObjectives:\r\r1. Build a data dictionary\r\r* Explain each field’s meaning\r* Identify the data granularity (what one row represents)\r* Propose potential primary keys / unique identifiers\r* Identify time fields, monetary fields, and country fields\r* Include your business-meaning hypotheses, and clearly label any uncertainties\r\r2. Data quality audit\r\r* Missingness and outliers (e.g., extreme values in Quantity and UnitPrice, negative values, cancelled invoices where InvoiceNo starts with “C”, etc.)\r* Duplicate records and abnormal country/time distributions\r* Produce a “cleaning rules checklist” where each rule includes: rationale, impact scope, and a rollback strategy\r\r3. Core KPI dashboard (monthly)\r\r* GMV (excluding cancelled orders), number of orders, AOV, number of active purchasing users, repeat purchase rate, refund/cancellation rate\r* Use Plotly to build interactive charts (trends, distributions, Top countries/products)\r\r4. Segmentation and LTV\r\r* RFM segmentation (including justification for parameter choices)\r* A simplified cohort-based LTV: first-purchase month → subsequent-month contributions\r\r5. Anomaly detection\r\r* Detect unusual fluctuations in GMV and/or order volume\r* For each anomaly, provide: the specific dates, plausible root-cause hypotheses, and how to validate them with additional data or checks\r\r6. Conclusions and actions\r\r* Provide 5 executable recommendations. For each recommendation include: expected impact metrics, an experiment/validation design, and key risks or caveats\r\rDeliverables:\r\r* A structured report (Executive Summary + key charts + conclusions)\r\rData download link:\r[https://archive.ics.uci.edu/static/public/352/online+retail.zip](https://archive.ics.uci.edu/static/public/352/online+retail.zip)\r",
       "Produce a complete analysis report on “macro labor market conditions + regional divergence” based on the USDA ERS county-level Unemployment & Median Household Income Excel dataset (2000–2023).\r\rPlease follow these steps in your output:\r\rData exploration\r\rData dictionary (field definitions)\r\rMissingness rate (overall and by key fields)\r\rTime span coverage\r\rAvailability and consistency checks for county/state identifiers (e.g., FIPS / state / county fields)\r\rMetric construction\r\rUnemployment rate: YoY, MoM, and 3-year moving average\r\rMedian household income: level vs YoY growth (if CPI is not provided, do a nominal analysis and explicitly state the limitation)\r\rRegional divergence: within-state percentile gap, and national Gini / Theil index (compute if feasible)\r\rIdentify “anomalous counties”\r\rTop N counties with the largest unemployment shock from 2020 to 2021\r\rTop N counties with the slowest recovery from 2022 to 2023 (define your own recovery metric and explain it clearly)\r\rVisualization (Plotly)\r\rNational trend with quantile bands\r\rState-level / county-level heatmaps (if geographic boundaries are unavailable, use Top-N tables + bar charts instead)\r\rPolicy / business implications\r\rProvide 5 actionable conclusions with clear reasoning grounded in the data\r\rDownload link:\rhttps://www.ers.usda.gov/media/5494/unemployment-and-median-household-income-for-the-united-states-states-and-counties-2000-23.xlsx?v=67259",
+      "Based on the USDA ERS county-level Poverty Estimates (2023) Excel dataset, please conduct an analysis on \"poverty distribution + anomalous-county diagnosis + hypotheses linking poverty with unemployment/income.\"\r\rRequirements:\r\r1) Field interpretation and definition checks\r\rClarify which fields are estimates vs. rates/percentages\r\rIdentify whether the dataset includes confidence intervals, standard errors, margins of error, or sample-size fields (and use them if available)\r\rConfirm key definitions/denominators (e.g., population groups, time period, geography)\r\r2) Distribution analysis\r\rNational distribution of poverty (levels and rates)\r\rWithin-state distributions: Top/Bottom states and outlier counties within each state\r\r3) Anomalous-county diagnosis\r\rIdentify counties where the poverty rate is high but the unemployment rate is not high\r\rYou must define the thresholding/method (e.g., percentile rules, z-scores, or joint-condition cutoffs) and explain it\r\rOutput the Top 20 counties meeting this condition\r\rProvide plausible root-cause hypotheses and recommended external data to validate them\r\r4) Output a \"minimum viable dashboard\" design\r\r4 KPI cards\r\r3 charts (if only 2023 is available, use comparisons/distributions/correlation charts instead of time trends)\r\r1 Top-N detail table\r\r5) Multi-year data pipeline plan\r\rPropose a star schema (fact table + dimension tables) suitable for multi-year updates\r\rOutline ETL steps: ingestion, validation, cleaning, normalization, and incremental updates\r\rData download link: https://www.ers.usda.gov/media/5493/poverty-estimates-for-the-united-states-states-and-counties-2023.xlsx?v=78848",
       "Using World Bank World Development Indicators data (fetchable online), conduct a 'Global GDP per Capita vs. Human Development Index (HDI) Correlation Analysis' covering 2000–2023.\r\rRequirements:\r1) Data acquisition and cleaning: Retrieve GDP per capita (PPP) and HDI data from the World Bank API or UNDP data sources; handle missing countries/years and report data coverage rates\r2) Interactive scatter plot: X-axis GDP per capita (log scale), Y-axis HDI, colored by continent (Asia/Europe/Africa/Americas/Oceania), bubble size representing population; hover to show country name and exact values\r3) Time slider animation: Draggable slider to view the global distribution for each year from 2000 to 2023\r4) Trend line analysis: HDI trend comparison for the Top 10 fastest-improving countries vs. the Bottom 10 stagnating/declining countries\r5) Correlation quantification: Calculate GDP–HDI correlation coefficients by income group (low/lower-middle/upper-middle/high income); analyze the 'diminishing HDI returns at higher income' phenomenon\r6) Output 3 policy recommendations based on data findings, tailored to countries at different development stages",
       "Using United Nations Population Division data (fetchable online), conduct a 'Global Population Structure Transition' visualization analysis covering 1950–2100 (including projections).\r\rRequirements:\r1) Data acquisition: Retrieve age-structure, fertility rate, and urbanization data from the UN Population Division; document data sources and projection methodology\r2) Population pyramid animation: One frame per decade (1950/1960/.../2050/2100), with China/India/USA/Japan displayed side by side, showing the structural shift from 'pyramid' to 'inverted pyramid'\r3) Aging rate trend lines: Percentage of population aged 65+, grouped by country, with key inflection points annotated (e.g., Japan crossing into super-aged society in 2005, China projected to enter deep aging by 2035)\r4) Fertility rate vs. urbanization scatter plot: Analyze the correlation between the two, colored by development level, with anomalous countries labeled (e.g., Israel: high income yet high fertility)\r5) Demographic dividend window annotations: Define the dividend period as 'working-age population share > 65%', and mark each country's window opening and closing on the timeline\r6) Regional population growth contribution waterfall chart: Show each continent/region's share of global population growth from 2024 to 2050"
+    ],
+    "promptTitles": [
+      "E-commerce Value Analysis",
+      "Labor Market Analysis",
+      "County Poverty Analysis",
+      "GDP vs HDI Analysis",
+      "Global Population Analysis"
     ],
     "target": "all"
   },
@@ -122,6 +173,65 @@
       "Analyze how business models in the AI Coding industry have evolved from 2023 to the present, identifying key inflection points and the underlying drivers.",
       "Study the survival challenges and current conservation status of cheetah populations across the African savanna.",
       "Study global gold price trends over the past decade, identify key drivers and the outlook ahead, and analyze how geopolitics, monetary policy, inflation, and other factors influence gold prices."
+    ],
+    "promptTitles": [
+      "Top AI Models Review",
+      "AI Coding Business Model",
+      "Cheetah Conservation Study",
+      "Gold Price Study"
+    ],
+    "target": "all"
+  },
+  {
+    "id": 27,
+    "name": "Video Generation",
+    "icon": "video-generation",
+    "mode": "working",
+    "plugins": [
+      {
+        "id": 0,
+        "name": "remotion-video-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
+    ],
+    "prompts": [
+      "Create a 20-second vertical video (1080x1920, 30fps) showcasing the Global Top 10 AI Models leaderboard.\rData source: OpenRouter.\rRequirements:\r- Each entry 1.5–2s with a bar chart animating from 0 to its value\r- Rank changes should be smooth (no jumping), numbers should have a counting animation\r- Clean background, consistent fonts, restrained color palette (max 2 primary colors)\r- 2s intro: title + data source in small text\r- 2s outro: one key insight summary",
+      "Generate an introduction video for OpenClaw",
+      "Create a 20-second 'Weekly AI News Roundup' video (1920x1080, 30fps).\rContent: 5 important AI news items from this week, fetched from real sources online.\rRequirements:\r- 2s intro: 'AI Weekly' title + this week's date range, title bounces in from top (spring effect)\r- Each news item 3s: headline slides in from the left, source and date in small text fades in from the bottom, a theme-related emoji or icon scales up on the right side\r- News items connected by a vertical timeline, timeline nodes light up as transition animation\r- 2s outro: 'Follow for more' CTA text with breathing animation\r- Dark solid background, white text, headlines use a bright accent color (e.g. #00D4FF) to highlight keywords\r- Overall pacing should be tight and information-dense",
+      "Create a 30-second programming language popularity decade-of-change video (1920x1080, 30fps).\rData source: TIOBE or GitHub Octoverse, fetch real data online.\rRequirements:\r- Use a dynamic bar chart race to show Top 10 programming language ranking changes from 2015 to 2025\r- Each year stays for 2.5s, bars smoothly slide to their new positions (no jump cuts)\r- Bar colors match each language's official brand color (Python blue-yellow, JavaScript yellow, Rust orange, etc.)\r- Language name + real-time score with counting animation shown at the end of each bar\r- Year number in the top-right corner uses a flip transition effect\r- 2s intro: title 'Programming Language Trends' + data source in small text\r- 2s outro: freeze on the final ranking + one trend summary sentence (e.g. 'Python tops the chart for N consecutive years')\r- Dark gradient background (#0D1117 to #161B22), white text, overall style similar to GitHub dark theme"
+    ],
+    "promptTitles": [
+      "Top Models Video",
+      "OpenClaw Intro Video",
+      "AI News Video",
+      "Language Trends Video"
+    ],
+    "target": "all"
+  },
+  {
+    "id": 1,
+    "name": "Slides Creation",
+    "icon": "slides-creation",
+    "mode": "working",
+    "plugins": [
+      {
+        "id": 0,
+        "name": "ppt-implement",
+        "marketplaceName": "cb_teams_marketplace",
+        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
+      }
+    ],
+    "prompts": [
+      "Create a PowerPoint presentation on the development history of artificial intelligence (AI).",
+      "Create a PowerPoint presentation on 2026 trends in AI agents.",
+      "Create a minimalist-style PowerPoint presentation forCodeBuddy's 2025 year-end summary.",
+      "Create a PowerPoint presentation on POP MART's development history, with one IP character featured on every slide."
+    ],
+    "promptTitles": [
+      "AI History PPT",
+      "AI Trends PPT",
+      "Year-end Summary PPT",
+      "POP MART PPT"
     ],
     "target": "all"
   },
@@ -150,47 +260,11 @@
       "We're planning a new feature: 'AI Auto-Generated Weekly Reports.' Help me create a comprehensive competitive analysis report.\r\rAnalyze 5 competitors: Notion AI, Coda AI, ClickUp AI, Monday.com AI, Linear.\r\rOutput:\r- Feature comparison matrix (dimensions: auto-generation capability, data source integration, custom templates, collaboration features, pricing)\r- User review summary (collect positive/negative feedback from G2, ProductHunt, etc.)\r- Differentiation strategy analysis for each product\r- Our opportunity areas: which needs are competitors not serving well?\r- Recommended differentiation direction (with rationale and validation suggestions)",
       "Help me write quarterly product OKRs for Q3.\r\rBackground:\r- We are a B2B collaboration tool\r- Q2 results: ARR $2M, 150 enterprise customers, NPS 42\r- Board mandate for Q3: double enterprise customer count, raise NPS to 50+\r\rOutput:\r- 3 Objectives, each with 3-4 Key Results (following the SMART principle)\r- Responsible team and key initiatives for each KR\r- Risk factors and mitigation plans\r- Dependencies between OKRs"
     ],
-    "target": "all"
-  },
-  {
-    "id": 1,
-    "name": "Slides Creation",
-    "icon": "slides-creation",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "ppt-implement",
-        "marketplaceName": "cb_teams_marketplace",
-        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
-      }
-    ],
-    "prompts": [
-      "Create a PowerPoint presentation on the development history of artificial intelligence (AI).",
-      "Create a PowerPoint presentation on 2026 trends in AI agents.",
-      "Create a minimalist-style PowerPoint presentation forCodeBuddy's 2025 year-end summary.",
-      "Create a PowerPoint presentation on POP MART's development history, with one IP character featured on every slide."
-    ],
-    "target": "all"
-  },
-  {
-    "id": 13,
-    "name": "Design",
-    "icon": "design",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "design-to-code",
-        "marketplaceName": "cb_teams_marketplace",
-        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
-      }
-    ],
-    "prompts": [
-      "Generate a page from this Figma component (Next.js App Router).\rConstraints:\rReuse existing design tokens if provided (colors/type/spacing)\rNo new dependencies unless necessary\rHandle states: default / hover / disabled / loading\rOutput: one page file + the related component file structure",
-      "Implement this Figma component as a production-ready UI section (React + TypeScript).\rMatch layout/spacing/typography/radius/shadows/colors 1:1\rSplit into semantic subcomponents (Container / Header / Content / Actions)\rOutput: component code + required styles + a small usage example",
-      "Turn this Figma component into a runnable page (React).\rFill with mock data (lists/titles/buttons as needed)\rImplement minimal interactions: click/selection/form validation (if present)\rKeep accessibility (ARIA + keyboard support)",
-      "Implement this Figma design as a responsive login page (React + Tailwind CSS). Requirements: pixel-perfect adaptation across three breakpoints (desktop/tablet/mobile), dark mode toggle, form validation (email format check, password strength indicator), social login buttons (Google/GitHub/WeChat), loading states, and error notification animations"
+    "promptTitles": [
+      "Write PRD",
+      "Roadmap Prioritization",
+      "Competitor Analysis Report",
+      "Quarterly Product OKRs"
     ],
     "target": "all"
   },
@@ -215,29 +289,64 @@
     ],
     "prompts": [
       "Draft a customer satisfaction survey email for [Product Name].",
-      "Write a churned-user win-back email for [Product Name].",
-      "Write a new feature launch announcement email for our SaaS product. The feature is 'AI Smart Assistant.' Requirements: eye-catching subject line, body highlighting 3 core selling points, GIF demo placeholder area, CTA guiding users to try it immediately, early-bird offer (free 30-day trial for the first 1,000 users).",
-      "Write a partner recruitment email — we're building a technology partner ecosystem for CodeBuddy. Requirements: describe partnership models (API integration / joint marketing / channel distribution), partner benefits (technical support, revenue sharing, co-branded exposure), success stories, application process, and contact information."
+      "Write a churned-user win-back email for [Product Name]."
+    ],
+    "promptTitles": [
+      "Satisfaction Survey Email",
+      "Win-back Email"
     ],
     "target": "all"
   },
   {
-    "id": 27,
-    "name": "Video Generation",
-    "icon": "video-generation",
+    "id": 13,
+    "name": "Design",
+    "icon": "design",
     "mode": "working",
     "plugins": [
       {
         "id": 0,
-        "name": "remotion-video-generator",
+        "name": "design-to-code",
+        "marketplaceName": "cb_teams_marketplace",
+        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
+      }
+    ],
+    "prompts": [
+      "Generate a page from this Figma component (Next.js App Router).\rConstraints:\rReuse existing design tokens if provided (colors/type/spacing)\rNo new dependencies unless necessary\rHandle states: default / hover / disabled / loading\rOutput: one page file + the related component file structure",
+      "Implement this Figma component as a production-ready UI section (React + TypeScript).\rMatch layout/spacing/typography/radius/shadows/colors 1:1\rSplit into semantic subcomponents (Container / Header / Content / Actions)\rOutput: component code + required styles + a small usage example",
+      "Turn this Figma component into a runnable page (React).\rFill with mock data (lists/titles/buttons as needed)\rImplement minimal interactions: click/selection/form validation (if present)\rKeep accessibility (ARIA + keyboard support)",
+      "Implement this Figma design as a responsive login page (React + Tailwind CSS). Requirements: pixel-perfect adaptation across three breakpoints (desktop/tablet/mobile), dark mode toggle, form validation (email format check, password strength indicator), social login buttons (Google/GitHub/WeChat), loading states, and error notification animations"
+    ],
+    "promptTitles": [
+      "Figma to Page",
+      "Implement Figma Component",
+      "Figma Runnable Page",
+      "Figma Login Page"
+    ],
+    "target": "all"
+  },
+  {
+    "id": 41,
+    "name": "Data Analysis",
+    "icon": "data-analysis",
+    "mode": "working",
+    "plugins": [
+      {
+        "id": 0,
+        "name": "data-analysis",
         "marketplaceName": "cb_teams_marketplace"
       }
     ],
     "prompts": [
-      "Create a 20-second vertical video (1080x1920, 30fps) showcasing the Global Top 10 AI Models leaderboard.\rData source: OpenRouter.\rRequirements:\r- Each entry 1.5–2s with a bar chart animating from 0 to its value\r- Rank changes should be smooth (no jumping), numbers should have a counting animation\r- Clean background, consistent fonts, restrained color palette (max 2 primary colors)\r- 2s intro: title + data source in small text\r- 2s outro: one key insight summary",
-      "Generate an introduction video for OpenClaw",
-      "Create a 20-second 'Weekly AI News Roundup' video (1920x1080, 30fps).\rContent: 5 important AI news items from this week, fetched from real sources online.\rRequirements:\r- 2s intro: 'AI Weekly' title + this week's date range, title bounces in from top (spring effect)\r- Each news item 3s: headline slides in from the left, source and date in small text fades in from the bottom, a theme-related emoji or icon scales up on the right side\r- News items connected by a vertical timeline, timeline nodes light up as transition animation\r- 2s outro: 'Follow for more' CTA text with breathing animation\r- Dark solid background, white text, headlines use a bright accent color (e.g. #00D4FF) to highlight keywords\r- Overall pacing should be tight and information-dense",
-      "Create a 30-second programming language popularity decade-of-change video (1920x1080, 30fps).\rData source: TIOBE or GitHub Octoverse, fetch real data online.\rRequirements:\r- Use a dynamic bar chart race to show Top 10 programming language ranking changes from 2015 to 2025\r- Each year stays for 2.5s, bars smoothly slide to their new positions (no jump cuts)\r- Bar colors match each language's official brand color (Python blue-yellow, JavaScript yellow, Rust orange, etc.)\r- Language name + real-time score with counting animation shown at the end of each bar\r- Year number in the top-right corner uses a flip transition effect\r- 2s intro: title 'Programming Language Trends' + data source in small text\r- 2s outro: freeze on the final ranking + one trend summary sentence (e.g. 'Python tops the chart for N consecutive years')\r- Dark gradient background (#0D1117 to #161B22), white text, overall style similar to GitHub dark theme"
+      "Analyze [Upload your Excel file] and generate a professional Excel analysis report that includes data insights and visual charts.",
+      "Research the 10-year trend (2015–2025) of China's cross-border e-commerce transaction value and export share. Compile the data based on authoritative public sources and generate an Excel file. The Excel must include: Year, Cross-border e-commerce transaction value (CNY trillion), YoY growth rate (calculated via formulas), Cross-border e-commerce export value, Exports as a share of China's total exports (%), and Data source notes. Create trend charts in the Excel: Dual-axis line chart (transaction value vs export share) Export value column chart or area chart. All calculated fields must use formulas. Charts should be clear and presentation-ready. Add 2–3 key trend takeaways in the table.",
+      "Create an easy-to-use retirement planning tool that is beginner-friendly and includes compound interest calculations.",
+      "Create a project management spreadsheet to track tasks across the full project lifecycle, with an elegant and minimalist visual style."
+    ],
+    "promptTitles": [
+      "Excel Data Analysis",
+      "Cross-border E-commerce Trend",
+      "Retirement Planning Tool",
+      "Project Tracking Sheet"
     ],
     "target": "all"
   },
@@ -254,6 +363,14 @@
       "Help me optimize the performance of this feature. Current issue: [Performance issue description].",
       "Help me add unit tests to this module, covering core logic.",
       "Help me investigate this error: [Error message], find the cause and fix it."
+    ],
+    "promptTitles": [
+      "Add New Feature",
+      "Refactor Code",
+      "Fix Bug",
+      "Optimize Performance",
+      "Add Unit Tests",
+      "Debug Error"
     ],
     "target": "all"
   },
@@ -274,6 +391,12 @@
       "Help me develop an admin dashboard for managing [Content to manage]. Requirements: Include login page, data dashboard, list management, and form editing with responsive layout.",
       "Help me develop a personal blog website. Blog theme: [Blog theme]. Requirements: Include article list, article detail, tag categories, and about page with Markdown rendering support.",
       "Help me develop an e-commerce homepage selling [Product type]. Requirements: Include carousel, product categories, featured products, and promotional sections."
+    ],
+    "promptTitles": [
+      "Corporate Website",
+      "Admin Dashboard",
+      "Personal Blog",
+      "E-commerce Homepage"
     ],
     "target": "all"
   },
@@ -300,6 +423,12 @@
       "Use CodeBuddy SDK to create a client-side Agent Web application that implements [Describe project functionality]. (Please use skill codebuddy-chat-web, create a web app wrapped with Electron, ensuring it can be developed using a web browser)",
       "Use CodeBuddy SDK to create an 'Intelligent Customer Service Agent' Web application. Requirements: multi-turn conversation support, FAQ knowledge base retrieval, automatic intent recognition (refund / order inquiry / technical support), auto-escalation to human agents when unresolved, persistent conversation history storage, and an admin dashboard to view chat logs and satisfaction statistics (Please use skill codebuddy-chat-web)"
     ],
+    "promptTitles": [
+      "Agent Web App",
+      "Init Chat App",
+      "Client-side Agent App",
+      "Customer Service Agent"
+    ],
     "target": "all"
   },
   {
@@ -320,6 +449,12 @@
       "Help me develop a code generation Skill that auto-generates code based on [Describe input, e.g., database schema, API definitions].",
       "Help me develop an automation Skill that implements [Describe automation task, e.g., scheduled backup, batch deployment]."
     ],
+    "promptTitles": [
+      "Create Skill",
+      "File Processing Skill",
+      "Code Generation Skill",
+      "Automation Skill"
+    ],
     "target": "all"
   },
   {
@@ -332,6 +467,11 @@
       "Analyze the current project architecture and help me write a GitHub Actions workflow for automated build, test, and deployment.",
       "Analyze the current project architecture and help me write a Dockerfile with optimized image size and multi-stage builds.",
       "Analyze the current project architecture and help me write a Kubernetes Helm Chart including Deployment, Service, and ConfigMap."
+    ],
+    "promptTitles": [
+      "GitHub Actions Workflow",
+      "Write Dockerfile",
+      "K8s Helm Chart"
     ],
     "target": "all"
   },
@@ -346,6 +486,11 @@
       "Analyze the current project and help me improve the README documentation with installation steps, usage examples, and contribution guidelines.",
       "Analyze the current project architecture and help me create system architecture diagrams and design docs explaining core modules and data flow."
     ],
+    "promptTitles": [
+      "Generate OpenAPI Spec",
+      "Improve README",
+      "Architecture Docs"
+    ],
     "target": "all"
   },
   {
@@ -354,16 +499,21 @@
     "icon": "web",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Design a guitar brand website page, using two primary colors plus neutrals to build the entire page and strengthen brand recognition and contrast. Scene positioning: brand landing page, poster-style marketing, portfolio cover. Users expect a unified and distinctive two-color language. Visual design concept: pick one dark and one light or one warm and one cool primary color, and restrict core elements to this combination only; backgrounds can use gradients or large block divisions, with text kept in high contrast (use white/black strokes when necessary). Avoid introducing a third primary color that would break the purity. Material and texture: smooth gradients, simple geometry, low noise; buttons and cards echo the two-color scheme with solid fills or wireframes. Overall mood: unified, eye-catching, and strongly branded. The two-color palette delivers a clear tone, with clean visuals and memorable impact.",
-        "Design a sneaker culture introduction website page.",
-        "Design a creative design website page from a Neo-Brutalism designer's perspective, combining brutalism's hard edges with saturated candy color blocks, bold outlines, and offset shadows. Visual design concept: thick borders, large rounded corners or hard-angled blocks, saturated pink/yellow/blue/green, bold sans-serif or monospace fonts; prominent offset shadows. Use stickers/hand-drawn elements to add playfulness while keeping layout divisions clear. Material and texture: solid fills, noise/stripe backgrounds, sticker/graffiti symbols; shadows are short but with clear offset, borders 2-4px. Avoid excessive glass and gradients. Overall mood: bold, playful yet orderly, like an interface made of colorful building blocks."
+      "Design a cyberpunk-style personal portfolio website. The primary palette is pure black background plus neon pink (#FF2E93) and neon cyan (#00F0FF), with headings featuring a glitch-art animation effect. The hero section is a large '> HELLO_WORLD' typewriter effect, with 6 projects shown below in a grid of cards. On hover, card borders emit a neon glow. The overall atmosphere should feel like Blade Runner 2049.",
+      "Design a sneaker culture introduction website page, including a Hero section, a timeline of iconic sneaker evolution, street culture stories, and signature brand collaborations — streetwear, bold, and full of attitude.",
+      "Design a creative design website page from a Neo-Brutalism designer's perspective, combining brutalism's hard edges with saturated candy color blocks, bold outlines, and offset shadows. Visual design concept: thick borders, large rounded corners or hard-angled blocks, saturated pink/yellow/blue/green, bold sans-serif or monospace fonts; prominent offset shadows. Use sticker/hand-drawn elements to add playfulness while keeping layout divisions clear. Material and texture: solid fills, noise/stripe backgrounds, sticker/graffiti symbols; shadows are short but with clear offset, borders 2-4px. Avoid excessive glass and gradients. Overall mood: bold, playful yet orderly, like an interface made of colorful building blocks."
+    ],
+    "promptTitles": [
+      "Cyberpunk Portfolio",
+      "Sneaker Culture Website",
+      "Neo-Brutalism Website"
     ],
     "target": "all"
   },
@@ -373,16 +523,21 @@
     "icon": "phone",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Design a fitness App. Create a complete user registration flow and a workout data dashboard page for a fitness tracking App, with charts that display daily exercise data.",
-        "Referencing Xiaohongshu's (Little Red Book) design style, help me design a discovery page for a content community App, featuring a waterfall card layout and search/filter functionality.",
-        "Referencing Instagram's style, design a login page mockup for a social App."
+      "Design a fitness App. Create a complete user registration flow and a workout data dashboard page for a fitness tracking App, with charts that display daily exercise data.",
+      "Referencing Xiaohongshu's (Little Red Book) design style, help me design a discovery page for a content community App, featuring a waterfall card layout and search/filter functionality.",
+      "Design a youth-oriented city check-in social App called 'CityGo' with a bold, vibrant, Y2K retro-futuristic style. The primary colors are fluorescent green, electric purple, and bright yellow, with extensive use of bold sans-serif fonts and irregular sticker elements. The home page features a city map scattered with bubbles marking user-captured check-in spots; tapping a bubble opens a 3x3 photo grid. The post interface supports adding hand-drawn doodles, stickers, and glitch-art filters to photos. All buttons are large rounded pill shapes with a bouncy tap animation. The overall feel is like a digital doodle-and-sticker book."
+    ],
+    "promptTitles": [
+      "Fitness App Design",
+      "Community Discovery Page",
+      "Y2K Social App"
     ],
     "target": "all"
   },
@@ -392,16 +547,21 @@
     "icon": "paint",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Help me build a complete Design System, including a color system, typography hierarchy, spacing rules, and foundational component specification documentation.",
-        "Referencing Ant Design's style, design a component library specification for my admin management system, including button, form, table, and modal components.",
-        "Create a Design Token system for a mobile App that supports light/dark theme switching, and output a complete variable table for colors, border radii, and shadows."
+      "Help me build a complete Design System, including a color system, typography hierarchy, spacing rules, and foundational component specification documentation.",
+      "Referencing Ant Design's style, design a component library specification for my admin management system, including button, form, table, and modal components.",
+      "Create a Design Token system for a mobile App that supports light/dark theme switching, and output a complete variable table for colors, border radii, and shadows."
+    ],
+    "promptTitles": [
+      "Complete Design System",
+      "Admin Component Library",
+      "Design Token System"
     ],
     "target": "all"
   },
@@ -411,16 +571,21 @@
     "icon": "tools",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Design a complete interface for a project management WebApp, including a dashboard overview, task kanban, team member management, and project settings pages. Style inspired by Linear—clean and efficient.",
-        "Design an online collaborative whiteboard WebApp, including a canvas editing area, toolbar, layers panel, and multi-user collaboration status indicators. Supports light and dark themes with a modern minimalist style.",
-        "Design a SaaS data analytics platform WebApp interface, including data source connections, a visualization chart editor, report generation, and permission management modules. Professional business color scheme."
+      "Design a complete interface for a project management WebApp, including a dashboard overview, task kanban, team member management, and project settings pages. Style inspired by Linear—clean and efficient.",
+      "Design a resume-building Web App called 'Resume.io' with a clean, efficient, WYSIWYG style. Use a split-screen layout: the left side is the form editing area (collapsible panels for personal info, education, work experience, skills, etc.), and the right side displays a live preview of an A4-sized resume (with realistic shadows). The top bar allows switching between 6 template styles (minimalist black-and-white, business blue, designer colorful, academic serif, etc.), and the top-right corner has 'Download PDF' and 'Share Link' buttons. The preview on the right updates in real time as users edit, with modified fields briefly highlighted. The overall goal is to let users produce a high-quality resume within 10 minutes.",
+      "Design a SaaS data analytics platform WebApp interface, including data source connections, a visualization chart editor, report generation, and permission management modules. Professional business color scheme."
+    ],
+    "promptTitles": [
+      "Project Management WebApp",
+      "Resume Builder WebApp",
+      "Data Analytics Platform"
     ],
     "target": "all"
   },
@@ -430,16 +595,27 @@
     "icon": "slide",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Help me generate a set of launch event slide mockups for a Chinese-style wuxia open-world exploration game, including multiple main pages. The layout should be large and suitable for big-screen playback at the venue. Boldly use SVG decorations on the slides, keep page elements rich and refined, and showcase the game's art design, UI design, rich content, and other elements. Use \"ai\" mode wherever images need to be generated.",
-        "Create a 6-page PPT introducing Minecraft, with a cool and rich pixel-style layout and a pixel-themed design style.",
-        "Help me design a presentation deck for internal training on the topic of new employee onboarding, covering company culture, workflows, and commonly used tools."
+      "Help me generate a set of launch event slide mockups for a Chinese-style wuxia open-world exploration game, including 6 main pages. The layout should be large and suitable for big-screen playback at the venue. Boldly use SVG decorations on the slides, keep page elements rich and refined, and showcase the game's art design, UI design, rich content, and other elements. Use \"ai\" mode wherever images need to be generated.",
+      "Create a 6-page PPT introducing Minecraft, with a cool and rich pixel-style layout and a pixel-themed design style.",
+      "Create a master's thesis defense PPT, 10 pages total, in a rigorous academic style. The main colors use dark navy (#0F172A) for titles, charcoal gray (#334155) for body text, and academic red (#B91C1C) to highlight key findings, with a pure white background. The page structure is: cover, research background and significance, literature review, research questions and hypotheses, research methodology, experimental design, data analysis, main conclusions, limitations and future work, and acknowledgments. Charts use classic black-white-gray colors, with no gradients. Each page has a chapter number in the top-right corner to help the defense committee navigate quickly. Chinese fonts use SimSun; English uses Times New Roman. The footer includes the school logo, name, student ID, and date. The overall feel is restrained and professional, highlighting the academic value of the research.",
+      "Create a streamlined roadshow PPT for a Web3 NFT project, 9 pages total, in a 'Cyberpunk × Y2K Retro-Future' style. Use pure black (#000000) as the background, with acid fluorescent green (#C6FF00) and electric magenta (#FF006E) as the dual primary accent colors, and metallic silver (#C0C0C0) as a supporting color. The cover uses ASCII character art to spell out the project name, with a background of grid perspective lines extending toward a vanishing point to create a cyberspace feel. Title characters are randomly offset and split into RGB chromatic-aberration layers. Inner page layouts break the conventional grid, with text carried on 45-degree skewed color blocks, and data displayed using seven-segment digital-tube fonts like an old calculator. The roadmap page uses a subway-map style with hexagonal nodes outlined with glowing strokes. On the team page, each member is shown as a 3D low-poly avatar placeholder (labeled 'Pixel Avatar') with an abbreviated wallet address below the name. The footer has a scrolling ticker showing '//TRANSMITTING DATA//' on loop. The overall vibe is rebellious, gritty, and rooted in internet underground culture.",
+      "Create an investment pitch PPT for an Omakase Japanese cuisine franchise, 10 pages total, in a 'Wabi-sabi aesthetic × Extreme negative space' style. Use rice-white washi paper color (#F5F0E8) as the main background, with ink black (#1A1A1A) and cinnabar red (#B8292E) accents in key positions. Negative space occupies more than 70% of each page; text is sparse and restrained, often with just a single line plus a stamp-like mark per page. The cover features only a hand-brushed calligraphy character '鮨' (in cinnabar red) in the bottom-left corner, with a vertical line of small text in the top-right noting the brand name — the rest is blank. Titles use a Japanese calligraphy style mixing kana and kanji; body text uses an ultra-thin sans-serif. All divider lines are replaced with hand-drawn ink brushstrokes. Data pages break conventional charts, presenting key numbers as haiku-style short phrases arranged vertically, such as '一期一会 / 八席 / 三十六道'. The franchise policy page unfolds as a Japanese scroll, read from right to left. Image placeholders use Japanese square-seal styles and irregular ink-blot shapes (labeled 'Dish Photo', 'Chef Portrait'). The overall feel is tranquil, restrained, and zen-like, conveying brand tone over information density.",
+      "Create a PPT for an AI hardware product launch event, 10 pages total, in a 'Minimalist Futurism × Dieter Rams homage' style. Use pure light gray-white (#F5F5F7) as the main background, near-black (#1D1D1F) for text, and the product's signature bright orange (#FF5C1A) as the sole accent color used only for key data. The entire deck follows the 'less is more' principle: each page has at most 7 characters as the title, with body text under 20 characters. The cover shows only the three-letter product name 'ORB' centered, at a font size occupying 1/3 of the screen height, with a small '2026 - 04 - 15' line below. The product showcase page uses a fully centered single-element composition: the product image placeholder is a perfect circle at the center (labeled 'Product Hero Shot'), surrounded by abundant breathing space, with a small model number line at the bottom. The spec comparison page uses ultra-fine 1px divider lines to split the page into an equal grid, with each cell containing only one number and one word (such as '12h' and 'Battery Life'). The overall feel is calm, premium, and full of breathing space, making the product itself the sole protagonist."
+    ],
+    "promptTitles": [
+      "Game Launch Slides",
+      "Pixel-style Minecraft PPT",
+      "Thesis Defense PPT",
+      "NFT Roadshow PPT",
+      "Omakase Pitch PPT",
+      "AI Hardware Launch PPT"
     ],
     "target": "all"
   },
@@ -449,35 +625,45 @@
     "icon": "mouse",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Help me design an interactive prototype for a task management tool, including switching between board view and list view, as well as task drag-and-drop reordering.",
-        "Design an interactive prototype for an online collaborative document, focusing on multi-user real-time editing cursors, comments/annotations, and version history rollback.",
-        "Design an interactive prototype for a data visualization large-screen display, supporting time-range filtering, chart drill-down, and full-screen display mode switching."
+      "Help me design an interactive prototype for a task management tool, including switching between board view and list view, as well as task drag-and-drop reordering.",
+      "Design a personal health data Dashboard with a minimalist medical style. Use pale cyan-white (#F0F7F7) as the main background, with tech blue (#0EA5E9) and vibrant green (#22C55E) as accent colors to indicate positive health metrics. The top section is a 'Today Overview' card with four circular progress rings for steps, heart rate, sleep, and calories. Below are a weekly trend line chart and a monthly calendar check-in view that can be toggled. Cards are uniformly white with a light blue border and 12px rounded corners. Use a clear sans-serif font, with large prominent type for data values. The overall feel is fresh and trustworthy, emphasizing clear data presentation.",
+      "Design an interactive prototype for a data visualization large-screen display, supporting time-range filtering, chart drill-down, and full-screen display mode switching."
+    ],
+    "promptTitles": [
+      "Task Management Prototype",
+      "Health Data Dashboard",
+      "Data Wall Prototype"
     ],
     "target": "all"
-},
+  },
   {
     "id": 36,
     "name": "Brand Design",
     "icon": "mouse",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Design a tech-style brand Logo with deep blue as the primary color, suitable for an AI product. It should be simple and recognizable, and also provide standard color values and usage guidelines.",
-        "Design a complete visual identity system for my coffee brand, including Logo, color palette, typography guidelines, and business card style, with a warm and artistic style.",
-        "Referencing the design styles of Apple and Stripe, design the brand identity for my SaaS product, including the main Logo, icon variations, and brand color palette."
+      "Design a tech-style brand Logo with deep blue as the primary color, suitable for an AI product. It should be simple and recognizable, and also provide standard color values and usage guidelines.",
+      "Design a complete visual identity system for my coffee brand, including Logo, color palette, typography guidelines, and business card style, with a warm and artistic style.",
+      "Referencing the design styles of Apple and Stripe, design the brand identity for my SaaS product, including the main Logo, icon variations, and brand color palette."
+    ],
+    "promptTitles": [
+      "Tech Brand Logo",
+      "Coffee Brand Identity",
+      "SaaS Brand Identity"
     ],
     "target": "all"
   },
@@ -487,16 +673,21 @@
     "icon": "mouse",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Help me design a set of 24 linear-style general-purpose icons suitable for a backend management system, covering common scenarios such as Home, Users, Settings, and Data.",
-        "Design a set of cute-style illustrated icons for a children's education App, covering 12 scenes across the themes of reading, math, music, and science.",
-        "Design a set of flat-style financial icons covering 16 scenarios such as payment, billing, wallet, transfer, and wealth management, with a unified color scheme."
+      "Help me design a set of 24 linear-style general-purpose icons suitable for a backend management system, covering common scenarios such as Home, Users, Settings, and Data.",
+      "Design a set of cute-style illustrated icons for a children's education App, covering 12 scenes across the themes of reading, math, music, and science.",
+      "Design a set of flat-style financial icons covering 16 scenarios such as payment, billing, wallet, transfer, and wealth management, with a unified color scheme."
+    ],
+    "promptTitles": [
+      "Admin Line Icons",
+      "Kids Education Illustrations",
+      "Flat Finance Icons"
     ],
     "target": "all"
   },
@@ -506,16 +697,21 @@
     "icon": "mouse",
     "mode": "design",
     "plugins": [
-        {
-            "id": 0,
-            "name": "ardot-design-generator",
-            "marketplaceName": "cb_teams_marketplace"
-        }
+      {
+        "id": 0,
+        "name": "ardot-design-generator",
+        "marketplaceName": "cb_teams_marketplace"
+      }
     ],
     "prompts": [
-        "Help me design a promotional poster for a product launch event with the theme of AI innovation, size 1080x1920, highlighting the launch date and product highlights.",
-        "Design a set of e-commerce Banners for the Double 11 sales event, 3 banners in different sizes with a unified style, emphasizing discount information and a limited-time flash sale atmosphere.",
-        "Design an event poster for a tech summit, highlighting the headshots of three speakers, the event time and location, and the registration QR code."
+      "Help me design a promotional poster for a product launch event with the theme of AI innovation, size 1080x1920, highlighting the launch date and product highlights.",
+      "Design a set of e-commerce Banners for the Double 11 sales event, 3 banners in different sizes with a unified style, emphasizing discount information and a limited-time flash sale atmosphere.",
+      "Design an event poster for a tech summit, highlighting the headshots of three speakers, the event time and location, and the registration QR code."
+    ],
+    "promptTitles": [
+      "Product Launch Poster",
+      "Double 11 Banners",
+      "Tech Summit Poster"
     ],
     "target": "all"
   }

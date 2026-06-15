@@ -1,0 +1,9 @@
+{
+  "subject": "从2023-2024年度财务报表PDF提取数据",
+  "description": "尝试读取2023年.pdf和2024年.pdf财务报表，补充财务数据验证链",
+  "activeForm": "读取财务报表PDF",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1780555616225,
+  "updatedAt": 1780555663910
+}

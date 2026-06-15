@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+修订概念验证中心建设申报书和管理办法
+1. 删除所有"共建单位"相关内容
+2. 保留"合作单位"并明确其非共建性质
+3. 统一项目实施期为2026年7月1日—2028年6月30日
+"""
+
+from docx import Document
+import os
+import re
+
+def remove_gongjian_content(doc):
+    """
+    删除文档中所有"共建单位"相关内容
+    """
+    modifications = []
+
+    # 1. 处理段落 - 删除包含"共建单位"的段落
+    paras_to_remove = []
+    for i, para in enumerate(doc.paragraphs):
+        if '共建单位' in para.text:
+            # 检查段落是否主要关于共建单位
+            # 如果是标题或短句，可能只是引用，需要判断
+            if len(para.text) < 50 or '共建单位' in para.text[:20]:
+                paras_to_remove.append(i)
+                modifications.append(f"删除段落 {i}: {para.text[:50]}...")
+
+    # 从后往前删除段落，避免索引错乱
+    for i in sorted(paras_to_remove, reverse=True):
+        p = doc.paragraphs[i]._p
+        p.getparent().remove(p)
+
+    # 2. 处理表格 - 清空包含"共建单位"的单元格或删除整行
+    for table_idx, table in enumerate(doc.tables):
+        rows_to_remove = []
+        for row_idx, row in enumerate(table.rows):
+            row_has_gongjian = False
+            for cell in row.cells:
+                if '共建单位' in cell.text:
+                    row_has_gongjian = True
+                    break
+            if row_has_gongjian:
+                rows_to_remove.append(row_idx)
+
+        # 从后往前删除行
+        for row_idx in sorted(rows_to_remove, reverse=True):
+            try:
+                tr = table.rows[row_idx]._tr
+                tr.getparent().remove(tr)
+                modifications.append(f"删除表格{table_idx} 行{row_idx}")
+            except:
+                pass
+
+    return modifications
+
+def clarify_hezuo_units(doc):
+    """
+    保留"合作单位"内容，并明确其非共建性质
+    """
+    modifications = []
+
+    for i, para in enumerate(doc.paragraphs):
+        if '合作单位' in para.text and '共建单位' not in para.text:
+            # 在包含"合作单位"的段落后面添加说明
+            # 明确合作单位不参与共建，无需签订合作协议
+            new_text = para.text + "（注：合作单位参与概念验证中心建设，但不作为共建单位，无需签订共建合作协议。）"
+
+            # 替换文本
+            if para.runs:
+                for run in para.runs:
+                    run.text = ""
+                para.runs[0].text = new_text
+            else:
+                para.text = new_text
+
+            modifications.append(f"澄清合作单位性质 段落 {i}")
+
+    return modifications
+
+def update_project_timeline(doc):
+    """
+    统一项目实施期为：2026年7月1日—2028年6月30日
+    """
+    modifications = []
+    target_period = "2026年7月1日—2028年6月30日"
+
+    # 时间替换规则
+    time_replacements = [
+        ('2026年6月—2029年5月', target_period),
+        ('2026年6月—2029年6月', target_period),
+        ('2026年7月—2029年6月', target_period),
+        ('建设期三年', '建设期二年'),
+        ('建设期3年', '建设期2年'),
+        ('三年建设期', '二年建设期'),
+    ]
+
+    for i, para in enumerate(doc.paragraphs):
+        original_text = para.text
+        new_text = original_text
+
+        for old, new in time_replacements:
+            if old in new_text:
+                new_text = new_text.replace(old, new)
+
+        # 如果有修改
+        if new_text != original_text:
+            if para.runs:
+                for run in para.runs:
+                    run.text = ""
+                para.runs[0].text = new_text
+            else:
+                para.text = new_text
+
+            modifications.append(f"更新时间 段落 {i}: {original_text[:30]}... -> {new_text[:30]}...")
+
+    return modifications
+
+def process_document(input_path, output_path, doc_name):
+    """
+    处理单个文档
+    """
+    print(f"\n{'='*80}")
+    print(f"处理文档: {doc_name}")
+    print(f"{'='*80}")
+
+    try:
+        doc = Document(input_path)
+
+        all_modifications = []
+
+        # 1. 删除共建单位内容
+        print(f"\n[1/3] 删除'共建单位'相关内容...")
+        mods1 = remove_gongjian_content(doc)
+        all_modifications.extend(mods1)
+        print(f"  完成！共删除 {len(mods1)} 处")
+
+        # 2. 澄清合作单位性质
+        print(f"\n[2/3] 澄清'合作单位'性质...")
+        mods2 = clarify_hezuo_units(doc)
+        all_modifications.extend(mods2)
+        print(f"  完成！共修改 {len(mods2)} 处")
+
+        # 3. 更新项目实施期
+        print(f"\n[3/3] 更新项目实施期...")
+        mods3 = update_project_timeline(doc)
+        all_modifications.extend(mods3)
+        print(f"  完成！共修改 {len(mods3)} 处")
+
+        # 保存文档
+        doc.save(output_path)
+        print(f"\n✓ 成功保存到: {os.path.basename(output_path)}")
+
+        # 输出修改摘要
+        if all_modifications:
+            print(f"\n修改摘要（共{len(all_modifications)}处）:")
+            for i, mod in enumerate(all_modifications[:10], 1):  # 只显示前10条
+                print(f"  {i}. {mod}")
+            if len(all_modifications) > 10:
+                print(f"  ... 还有 {len(all_modifications)-10} 处修改")
+        else:
+            print(f"\n⚠ 未找到需要修改的内容")
+
+        return True, all_modifications
+
+    except Exception as e:
+        print(f"\n✗ 错误: {e}")
+        import traceback
+        traceback.print_exc()
+        return False, []
+
+def main():
+    """
+    主函数
+    """
+    # 定义输入输出文件
+    files = [
+        {
+            "input": r"C:\Users\hrstc\Desktop\验证中心\v6\2026年度概念验证中心建设申报书模板v6.docx",
+            "output": r"C:\Users\hrstc\WorkBuddy\2026-06-08-14-25-51\2026年度概念验证中心建设申报书模板v6_修订版.docx",
+            "name": "2026年度概念验证中心建设申报书模板v6"
+        },
+        {
+            "input": r"C:\Users\hrstc\Desktop\验证中心\v6\概念验证中心运行管理办法_v6.docx",
+            "output": r"C:\Users\hrstc\WorkBuddy\2026-06-08-14-25-51\概念验证中心运行管理办法_v6_修订版.docx",
+            "name": "概念验证中心运行管理办法_v6"
+        }
+    ]
+
+    print(f"\n{'='*80}")
+    print(f"概念验证中心文档修订工具")
+    print(f"{'='*80}")
+    print(f"\n修订内容:")
+    print(f"  1. 删除所有'共建单位'相关内容")
+    print(f"  2. 保留'合作单位'并明确其非共建性质")
+    print(f"  3. 统一项目实施期为：2026年7月1日—2028年6月30日")
+
+    all_results = []
+
+    for file_info in files:
+        if os.path.exists(file_info["input"]):
+            success, modifications = process_document(
+                file_info["input"],
+                file_info["output"],
+                file_info["name"]
+            )
+            all_results.append({
+                "name": file_info["name"],
+                "success": success,
+                "modifications": modifications,
+                "output": file_info["output"]
+            })
+        else:
+            print(f"\n✗ 文件不存在: {file_info['input']}")
+            all_results.append({
+                "name": file_info["name"],
+                "success": False,
+                "modifications": [],
+                "output": None
+            })
+
+    # 输出总结
+    print(f"\n{'='*80}")
+    print(f"修订完成总结")
+    print(f"{'='*80}")
+
+    success_count = sum(1 for r in all_results if r["success"])
+    print(f"\n成功: {success_count}/{len(files)} 个文档")
+
+    if success_count > 0:
+        print(f"\n输出文件:")
+        for r in all_results:
+            if r["success"]:
+                print(f"  - {os.path.basename(r['output'])}")
+
+    print(f"\n{'='*80}")
+
+if __name__ == "__main__":
+    main()

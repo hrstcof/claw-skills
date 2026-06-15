@@ -6,7 +6,7 @@
 #   bash query.sh --token "<token>" "贵州茅台股价"
 #   bash query.sh --save-token "<token>"
 #
-# 鉴权优先级: --token 参数 > ~/.workbuddy/.neodata_token 缓存文件（12 小时有效期）
+# 鉴权优先级: --token 参数 > skills 目录下 .neodata_token 缓存文件（12 小时有效期）
 #
 # 环境变量 (可选):
 #   NEODATA_ENDPOINT  - 代理 URL (可选，默认 https://copilot.tencent.com/agenttool/v1/neodata)
@@ -15,8 +15,25 @@
 set -euo pipefail
 
 DEFAULT_ENDPOINT="https://copilot.tencent.com/agenttool/v1/neodata"
-TOKEN_FILE="$HOME/.workbuddy/.neodata_token"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILLS_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")"
+TOKEN_FILE="$SKILLS_DIR/.neodata_token"
+LEGACY_TOKEN_FILE="$HOME/.workbuddy/.neodata_token"
 TOKEN_TTL=43200  # 12 小时 = 43200 秒
+
+# 跨平台 Python 解释器探测：python3 → python → py。
+# Windows 上 python3 可能是应用商店存根（不可用），故逐个验证可执行。
+detect_python() {
+    local c
+    for c in python3 python py; do
+        if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys" >/dev/null 2>&1; then
+            echo "$c"
+            return 0
+        fi
+    done
+    return 1
+}
+PYTHON_BIN="$(detect_python || true)"
 
 # 解析参数
 CLI_TOKEN=""
@@ -42,10 +59,11 @@ done
 
 # --save-token 模式：保存后退出（JSON 格式，含时间戳）
 if [[ -n "$SAVE_TOKEN" ]]; then
-    mkdir -p "$(dirname "$TOKEN_FILE")"
     NOW=$(date +%s)
     printf '{"token":"%s","saved_at":%s}' "$SAVE_TOKEN" "$NOW" > "$TOKEN_FILE"
     chmod 600 "$TOKEN_FILE"
+    # 清理旧路径
+    [[ -f "$LEGACY_TOKEN_FILE" ]] && rm -f "$LEGACY_TOKEN_FILE"
     echo "Token 已保存到 $TOKEN_FILE（有效期 12 小时）"
     exit 0
 fi
@@ -61,20 +79,29 @@ DATA_TYPE="${NEODATA_DATA_TYPE:-}"
 
 # Token 优先级: --token 参数 > 缓存文件（需检查过期）
 TOKEN="$CLI_TOKEN"
-if [[ -z "$TOKEN" && -f "$TOKEN_FILE" ]]; then
-    # 读取 JSON 缓存，检查 12 小时过期
-    SAVED_AT=$(python3 -c "import json; print(json.load(open('$TOKEN_FILE')).get('saved_at', 0))" 2>/dev/null || echo "0")
-    NOW=$(date +%s)
-    ELAPSED=$((NOW - SAVED_AT))
-    if [[ "$ELAPSED" -lt "$TOKEN_TTL" ]]; then
-        TOKEN=$(python3 -c "import json; print(json.load(open('$TOKEN_FILE')).get('token', ''))" 2>/dev/null || echo "")
+if [[ -z "$TOKEN" ]]; then
+    # 旧路径存在且新路径不存在时，自动迁移
+    if [[ -f "$LEGACY_TOKEN_FILE" && ! -f "$TOKEN_FILE" ]]; then
+        mv "$LEGACY_TOKEN_FILE" "$TOKEN_FILE"
+        chmod 600 "$TOKEN_FILE"
+    fi
+
+    if [[ -f "$TOKEN_FILE" ]]; then
+        # 读取 JSON 缓存，检查 12 小时过期
+        SAVED_AT=$(${PYTHON_BIN:-python3} -c "import json; print(json.load(open('$TOKEN_FILE')).get('saved_at', 0))" 2>/dev/null || echo "0")
+        NOW=$(date +%s)
+        ELAPSED=$((NOW - SAVED_AT))
+        if [[ "$ELAPSED" -lt "$TOKEN_TTL" ]]; then
+            TOKEN=$(${PYTHON_BIN:-python3} -c "import json; print(json.load(open('$TOKEN_FILE')).get('token', ''))" 2>/dev/null || echo "")
+        else
+            echo "TOKEN_EXPIRED" >&2
+        fi
     else
-        echo "Token 缓存已过期（超过 12 小时），需要重新获取" >&2
+        echo "TOKEN_MISSING" >&2
     fi
 fi
 
 if [[ -z "$TOKEN" ]]; then
-    echo "错误: 未找到有效 token。请先运行 --save-token 保存，或使用 --token 参数传入" >&2
     exit 1
 fi
 
@@ -101,4 +128,4 @@ if [[ "$HTTP_CODE" -ne 200 ]]; then
     exit 1
 fi
 
-echo "$BODY_RESP" | python3 -m json.tool 2>/dev/null || echo "$BODY_RESP"
+echo "$BODY_RESP" | ${PYTHON_BIN:-python3} -m json.tool 2>/dev/null || echo "$BODY_RESP"

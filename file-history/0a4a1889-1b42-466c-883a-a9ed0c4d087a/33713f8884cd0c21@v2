@@ -1,0 +1,7 @@
+{
+  "task_name": "Hotmail邮箱连接提醒",
+  "output_dir": null,
+  "output_file": null,
+  "notify": false,
+  "notes": "一次性提醒任务，无产物"
+}

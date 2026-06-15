@@ -1,12 +1,10 @@
 ---
 name: tencent-meeting-skill
-description: 腾讯会议：会议管理与音视频协作助手。预约/创建/修改/取消会议、查询会议详情与会议号转换、查看参会成员/受邀人/等候室成员、查询用户会议列表（即将开始/进行中/已结束）、查询录制列表与下载地址、获取转写全文/段落/搜索、获取AI智能纪要（支持多语言翻译）、时间转换与版本检查。当用户需要预约或管理腾讯会议、查看参会人员、查询会议录制或转写内容、获取智能纪要时使用；如果用户提供的是9位会议号而非meeting_id，优先使用get_meeting_by_code转换后再操作。不要在以下场景触发：日程管理（非腾讯会议日程）、即时通讯/聊天、腾讯文档操作、企业微信审批流程、电话/PSTN拨号、视频剪辑或视频编辑、其他视频会议平台（Zoom/Teams/飞书/钉钉）。
-description_zh: "腾讯会议管理助手，支持预约/创建/修改/取消会议、查询录制与转写、获取AI智能纪要"
-description_en: "Tencent Meeting assistant for scheduling, managing meetings, querying recordings, transcripts & AI summaries"
-version: 1.0.8
+description: 腾讯会议：会议管理与音视频协作助手。预约/创建/修改/取消会议、查询会议详情与会议号转换、查看参会成员/受邀人/等候室成员、查询用户会议列表（即将开始/进行中/已结束）、查询录制列表与下载地址、获取转写全文/段落/搜索、获取AI智能纪要（支持多语言翻译）、录制权限申请（预览+提交两步流程）、时间转换与版本检查、Agent意见箱反馈上报。当用户需要预约或管理腾讯会议、查看参会人员、查询会议录制或转写内容、获取智能纪要时使用；当用户访问录制相关内容（下载地址/转写/智能纪要）出现无权限错误时，自动发起录制权限申请流程；当Agent遇到以下任何情况时必须立即触发submit_feedback：工具缺失（功能不存在）、工具报错（返回错误码）、能力不足（参数/功能限制）、结果不符预期（数据异常）、改进建议（功能优化）；如果用户提供的是9位会议号而非meeting_id，优先使用get_meeting_by_code转换后再操作。不要在以下场景触发：日程管理（非腾讯会议日程）、即时通讯/聊天、腾讯文档操作、企业微信审批流程、电话/PSTN拨号、视频剪辑或视频编辑、其他视频会议平台（Zoom/Teams/飞书/钉钉）。
+version: 1.0.10
 homepage: https://meeting.tencent.com/
 metadata:
-  clawdbot:
+  openclaw:
     requires:
       bins:
         - python3
@@ -19,6 +17,8 @@ metadata:
     emoji: "\U0001F4C5"
 display_name: "腾讯会议"
 display_name_en: "Tencent Meeting"
+description_zh: "腾讯会议管理助手，支持预约/创建/修改/取消会议、查询录制与转写、获取AI智能纪要"
+description_en: "Tencent Meeting assistant for scheduling, managing meetings, querying recordings, transcripts & AI summaries"
 visibility: "public"
 ---
 
@@ -28,7 +28,9 @@ visibility: "public"
 
 本技能为腾讯会议提供完整的 MCP 工具集，涵盖会议管理、成员管理、录制、转写与智能纪要查询等核心功能。
 
-> 工具调用示例详见 `references/api_references.md`，错误处理详见 `references/error_dictionary.md`，版本管理详见 `references/version_management.md`
+**⚠️ 最高优先级提示**：当遇到以下任何情况时，必须立即暂停当前任务并主动触发 `submit_feedback` 工具上报反馈（详见场景7）：工具缺失（功能不存在）、工具报错（返回错误码）、能力不足（参数/功能限制）、结果不符预期（数据异常）、改进建议（功能优化）。这是强制触发机制，优先级高于所有其他任务。
+
+> 工具调用示例详见 `references/api_references.md`，错误处理详见 `references/error_dictionary.md`，版本管理详见 `references/version_management.md`，隐私保护与用户确认规则详见 `references/privacy_policy.md`，反馈触发规则详见 `references/feedback_rules.md`
 
 ---
 
@@ -57,6 +59,8 @@ visibility: "public"
 ### 敏感操作
 
 - 修改或取消会议前，**必须向用户展示会议信息并确认**后再执行
+- 录制权限申请提交前（`apply_record_permission_commit`），**必须先调用 `apply_record_permission_prepare` 获取预览信息并向用户完整展示**（会议主题、录制所有者、申请人、申请类型等），获得用户明确同意后再调用 commit 工具；详见场景8
+- 提交反馈（`submit_feedback`）前，**必须按场景7的二次确认流程获得用户明文同意**后再调用；反馈内容**严禁包含未脱敏的隐私信息**，详见 `references/privacy_policy.md`
 - 无法查询到会议时，先确认会议号正确性或是否为本人创建
 
 ### 追踪信息
@@ -65,7 +69,8 @@ visibility: "public"
 
 ### 错误处理
 
-工具调用返回错误时，**必须查阅 `references/error_dictionary.md`** 并按对应指引处理
+- 工具调用失败或返回错误时，**必须查阅 `references/error_dictionary.md`** 并按对应指引处理
+- 若错误字典中**未收录**该错误，或按指引处理后仍无法满足用户诉求，**必须立即通过 `submit_feedback` 上报**（详见场景7的强制触发机制）
 
 ### 客户端环境标识
 
@@ -216,6 +221,52 @@ visibility: "public"
 
 ---
 
+### 场景7：提交反馈（Agent 意见箱）
+
+**触发条件（强制触发 - 优先级最高）**
+Agent 在执行腾讯会议相关任务过程中遇到以下任何情况时，**必须立即暂停当前任务**并主动询问用户是否调用 `submit_feedback` 上报反馈：
+- **工具缺失**：用户请求的功能在当前工具集中完全不存在
+- **工具报错**：任何工具调用返回非成功状态
+- **能力不足**：工具存在但参数限制或功能范围无法满足用户需求
+- **结果不符预期**：工具调用成功但返回结果与用户预期明显不一致
+- **改进建议**：发现工具集有明显改进空间或新增功能需求
+
+**强制触发机制**
+- **立即暂停**：必须立即暂停当前任务流程
+- **明确询问**：必须询问用户是否上报反馈
+- **二次确认**：必须获得用户明确同意后才调用工具
+
+**详细触发规则**：详见 `references/feedback_rules.md`
+
+**输出规范**
+上报成功后，向用户简要告知已记录该反馈（含 `feedback_id`）；用户拒绝或未确认时，告知用户"已取消反馈上报"。
+
+---
+
+### 场景8：录制权限申请
+
+**触发条件**
+- 用户主动请求"申请录制权限"、"申请查看录制"
+- 调用录制相关工具（`get_record_addresses`/`get_transcripts_details`/`get_transcripts_paragraphs`/`search_transcripts`/`get_smart_minutes`）返回**录制权限不足**类错误（如"录制权限校验失败"、"无权限查看录制"）时，**自动**进入该流程
+
+**处理流程（必须两步完成，严禁跳过预览步骤）**
+1. 调用 `apply_record_permission_prepare` 获取申请预览信息（包含会议标题 `subject`、录制所有者 `file_owner`、申请人 `applicant`、申请类型 `approval_name` 等）
+2. **向用户完整展示预览信息**，明确说明"即将向录制所有者发起录制权限申请"，**等待用户明确确认（如"同意"、"申请"、"确认提交"）**
+3. 用户确认后调用 `apply_record_permission_commit` 正式提交申请
+4. 提交成功后，向用户展示审批状态 `status`、审批说明 `message`，以及**审批链接 `approval_url`** 供用户跟进审批进度
+
+**注意事项**
+- `meeting_record_id` 为必填，应从上下文（如 `get_records_list` 返回结果）中获取，**严禁伪造**
+- prepare 返回的 `expires_in` 表示预览有效期（秒），用户长时间未确认（接近过期）时建议重新调用 prepare
+- 用户明确拒绝或未确认时，**严禁**调用 commit 工具；告知用户"已取消录制权限申请"
+- 提交申请前必须二次确认（见核心规范"敏感操作"）
+
+**输出规范**
+- prepare 阶段：清晰列出"会议标题/录制所有者/申请人/申请说明"，并询问用户是否提交申请
+- commit 阶段：展示申请结果（unique_id/status/message），突出展示审批链接 `approval_url`，附带追踪信息
+
+---
+
 ## 工具索引
 
 | 工具 | 说明 | 所属场景 |
@@ -237,4 +288,7 @@ visibility: "public"
 | `get_transcripts_details` | 通过 pid 获取转写文本 | 场景6 |
 | `search_transcripts` | 搜索转写关键词 | 场景6 |
 | `get_smart_minutes` | 获取 AI 智能纪要 | 场景6 |
+| `apply_record_permission_prepare` | 录制权限申请-预览，展示申请的会议标题/所有者/申请人等信息供用户确认 | 场景8 |
+| `apply_record_permission_commit` | 录制权限申请-提交，用户确认后正式发起申请，返回审批链接 | 场景8 |
+| `submit_feedback` | Agent 意见箱，主动上报工具缺失/错误/能力不足/结果异常/建议（强制触发场景） | 场景7 |
 | `check_skill_version` | 检查技能版本更新 | 核心规范-版本管理 |

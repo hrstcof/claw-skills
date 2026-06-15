@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "lastUpdated": 1780996958471,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-06-09.md",
+      "name": "2026-06-09.md",
+      "title": "2026-06-09.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-06-09.md",
+        "changeType": "created",
+        "additions": 41,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-06-09.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-06-09.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-06-09.md\n@@ -0,0 +1,41 @@\n+# 2026-06-09 每日日志\n+\n+## Self-Improving 执行\n+\n+- 触发时间：17:05（周二，正常排期，略早于 17:10）\n+- 间隔：1 天（上次执行 06-08 周一）\n+\n+### 自动化状态\n+\n+活跃自动化全绿（last_error = None）：\n+- 每日领券（美团）：✅ ACTIVE（今日已执行）\n+- 经典电影推荐：✅ ACTIVE（今日已执行）\n+- Hotmail邮箱连接提醒：✅ ACTIVE\n+- 南京科技局-概念验证中心监控：✅ ACTIVE\n+- 小黑盒收藏整理（每月）：✅ ACTIVE\n+- 每日 self-improving：✅ ACTIVE（本次执行）\n+\n+PAUSED（用户手动暂停，与昨日一致）：\n+- 每日AI新闻推送、每日待办推送、每日一个为什么、周一任务产物上传提醒、WorkBuddy产物周报、夸克网盘产物上传\n+\n+### 会话回顾\n+\n+- conversation_search 06-09 当日：0 条命中（索引延迟，符合规律）\n+- 回查 06-08 发现 2 条未覆盖会话（昨日 self-improving 因索引延迟未捕获）：\n+\n+**补录 06-08 未覆盖会话（2 条）**：\n+1. **概念验证中心申报书审查** 📋 — 审查3份申报文档（申报书、合作协议、管理办法），发现30个问题（含3个critical风险），问题12（数据重复）需详细修改方案；涉及龙鑫电子、省科技厅等关键实体\n+2. **文档占位符替换** 🔄 — 将3个Word文档中的南京龙鑫电子科技有限公司相关信息（名称、地址、联系方式、简介、Logo等）替换为占位符，进行中\n+\n+### ⚠️ 关键提醒\n+\n+**省概念验证中心申报截止：6月11日（周四）17:00**，距今仅剩 2 天。当前正处于冲刺阶段——申报书审查+占位符替换并行进行中。\n+\n+### MEMORY.md 变更\n+\n+- 新增 2 项待跟进（06-08 未覆盖会话）：申报书审查修改方案、占位符替换完成情况\n+- 时间戳更新至 06-09\n+\n+### 今日总结\n+\n+间隔 1 天，自动化持续全绿。补录 06-08 两条关键会话——均指向省概念验证中心申报冲刺（截止6月11日），需密切关注进度。\n"
+      },
+      "createdAt": 1780996958464,
+      "updatedAt": 1780996958464
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 3,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n@@ -1,7 +1,7 @@\n # MEMORY.md - 长期记忆\n \n-_最后更新：2026-06-08（17:10 定时触发）_\n+_最后更新：2026-06-09（17:05 定时触发）_\n \n ---\n \n ## 用户概况\n@@ -204,5 +204,7 @@\n - ~~**Folo CLI skill 设置**~~ → **已完成**（05-28 安装 folo-cli skill，OAuth 登录成功，RSS 时间线可用）\n - **【Lightpanda 无头浏览器安装】**通过 WSL2 安装 Lightpanda，已启用 WSL2 功能，等待系统重启后安装 Ubuntu + Lightpanda + 配置 Playwright/Puppeteer 连接（05-27 新增）\n - **【markitdown 安装】**Microsoft markitdown 文档转换工具安装（06-05 新增），进行中\n - **【合同拟定与申报书修改】**江苏省前沿技术研发项目合作协议拟定，合同v3已交付；申报书模板修改待执行——将多个管理制度统一为仅保留《概念验证中心运行管理办法》（06-05 新增）\n+- **【概念验证中心申报书审查】**06-08 审查3份申报文档（申报书/合作协议/管理办法），发现30个问题含3个critical风险，问题12数据重复需详细修改方案（06-09 补录）\n+- **【文档占位符替换】**06-08 将3个Word文档中的龙鑫电子相关信息替换为占位符，进行中（06-09 补录）\n \n"
+      },
+      "createdAt": 1780996958464,
+      "updatedAt": 1780996958464
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 10,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -1,7 +1,7 @@\n # Self-Improving Automation Memory\n \n-_最后更新：2026-06-08 17:10_\n+_最后更新：2026-06-09 17:05_\n \n ## 执行历史\n \n | 日期 | 状态 | 备注 |\n@@ -30,8 +30,10 @@\n | 2026-06-04 | ✅ 完成 | 17:10 正常排期执行（周四）。领券✅、电影推荐✅ 正常运行。ENAMETOOLONG 根因确认：用户手动断连部分连接器后解决，非自行缓解。受影响的自动化均为用户手动 PAUSED。会话 0 条。MEMORY.md 更新根因+状态。 |\n | 2026-06-05 | ✅ 完成 | 17:10 正常排期执行（周五）。所有活跃自动化全绿（领券、电影推荐、概念验证中心）。PAUSED 项与昨日一致。06-04~06-05 会话 0 条。MEMORY.md 无变更。 |\n | 2026-06-08 | ✅ 完成 | 17:10 正常排期执行（周一），间隔 3 天（跨周末）。活跃自动化全绿（领券+电影推荐今日均成功执行）。补录 06-05 两条会话：markitdown 安装进行中、合同拟定v3已交付+申报书修改待执行。修正小黑盒收藏整理状态 PAUSED→ACTIVE。MEMORY.md 更新 2 项待跟进 + 状态修正。 |\n \n+| 2026-06-09 | ✅ 完成 | 17:05 正常排期执行（周二），间隔 1 天。活跃自动化全绿。06-09 当日 0 条（索引延迟）。补录 06-08 未覆盖会话 2 条：①概念验证中心申报书审查（30个问题含3个critical，问题12数据重复需修改方案）②文档占位符替换（龙鑫电子→占位符，进行中）。⚠️ 省概念验证中心申报截止6月11日17:00，仅剩2天。MEMORY.md 新增 2 项待跟进。 |\n+\n ## 执行摘要\n \n - 2026-05-09（周六）异常触发，排期为工作日（MO/TU/WE/TH/FR），实为手动触发或特殊调度\n - conversation_search 今日会话 0 条（索引延迟 + 周末因素）\n@@ -129,4 +131,11 @@\n - 新发现 2 个未记录自动化：Hotmail邮箱连接提醒（ACTIVE）、夸克网盘产物上传（PAUSED）\n - **修正**：self-improving 06-02 状态从 ❌ 修正为 ✅（DB 确认 success=1）\n - conversation_search 06-02~06-03 范围 0 条命中（索引延迟）\n - MEMORY.md 更新：ENAMETOOLONG 系统性故障经验 + 自动化状态全面刷新\n+\n+- 2026-06-09（周二）正常排期执行，间隔 1 天\n+- 数据库确认：活跃自动化全绿（领券、电影推荐均今日执行成功）\n+- 06-09 当日会话 0 条（索引延迟，符合规律）\n+- 补录 06-08 未覆盖会话 2 条：概念验证中心申报书审查（30问题/3 critical）、文档占位符替换（进行中）\n+- ⚠️ 省概念验证中心申报截止 6 月 11 日 17:00，仅剩 2 天冲刺\n+- MEMORY.md 新增 2 项待跟进\n"
+      },
+      "createdAt": 1780996958464,
+      "updatedAt": 1780996958464
+    }
+  ]
+}

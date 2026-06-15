@@ -1,0 +1,7 @@
+{
+  "task_name": "周一任务产物上传提醒",
+  "output_dir": "C:/Users/hrstc/Desktop/WorkBuddy产物/周一任务产物上传提醒",
+  "output_file": null,
+  "notify": true,
+  "notes": "此为提醒类任务，无产物文件，通过微信推送提醒消息"
+}

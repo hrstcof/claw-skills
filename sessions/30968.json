@@ -1,0 +1,16 @@
+{
+  "pid": 30968,
+  "lastHeartbeat": 1780360239046,
+  "sessionId": "ac7db76a-62a2-4951-a8c0-1d21207745b9",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\daily-todo",
+  "startedAt": 1780360118773,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:61801",
+  "endpoint": "http://127.0.0.1:61801",
+  "mode": "local",
+  "version": "2.97.2",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1780360239047
+}

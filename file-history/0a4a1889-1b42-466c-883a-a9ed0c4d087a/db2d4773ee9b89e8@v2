@@ -1,0 +1,9 @@
+{
+  "task_name": "每日待办推送",
+  "output_dir": "C:/Users/hrstc/Desktop/WorkBuddy产物/每日待办推送",
+  "output_file": "YYYY-MM-DD-daily-todo.md",
+  "notify": true,
+  "notify_title": "每日待办推送",
+  "sendkey": "SCT349624TbwTf3UoTrfvedAirsA2SFBJX",
+  "notes": "读取 todo-list.json，输出待办摘要，可选微信推送"
+}

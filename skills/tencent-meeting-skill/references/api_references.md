@@ -25,6 +25,11 @@
   - [查询转写段落](#14-get_transcripts_paragraphs--查询转写段落)
   - [搜索转写内容](#15-search_transcripts--搜索转写内容)
   - [获取智能纪要](#16-get_smart_minutes--获取智能纪要)
+- [录制权限申请](#录制权限申请)
+  - [申请录制权限-预览](#17-apply_record_permission_prepare--申请录制权限-预览)
+  - [申请录制权限-提交](#18-apply_record_permission_commit--申请录制权限-提交)
+- [反馈](#反馈)
+  - [提交反馈（Agent 意见箱）](#19-submit_feedback--提交反馈agent-意见箱)
 
 ---
 
@@ -442,6 +447,156 @@ python3 scripts/tencent_meeting.py tools/call '{
   "arguments": {
     "record_file_id": "xxx",
     "pwd": "123456"
+  }
+}'
+```
+
+---
+
+## 录制权限申请
+
+> 录制权限申请采用 **两步流程**：先调用 `apply_record_permission_prepare` 获取预览信息向用户展示并确认，
+> 用户明确同意后再调用 `apply_record_permission_commit` 正式提交。**严禁跳过预览阶段直接提交申请。**
+> 触发场景：用户访问录制相关内容（下载地址/转写/智能纪要）出现无权限错误，或用户主动请求申请录制权限。
+
+### 17. `apply_record_permission_prepare` — 申请录制权限-预览
+
+#### 调用示例
+
+```bash
+# 基础调用：仅传 meeting_record_id
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "apply_record_permission_prepare",
+  "arguments": {
+    "meeting_record_id": "xxx"
+  }
+}'
+
+# 同时携带 meeting_id（推荐，便于服务端校验）
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "apply_record_permission_prepare",
+  "arguments": {
+    "meeting_record_id": "xxx",
+    "meeting_id": "yyy"
+  }
+}'
+```
+
+#### 返回字段说明
+
+| 字段 | 说明 |
+|------|------|
+| `preview.meeting_record_id` | 会议录制 ID |
+| `preview.approval_name` | 申请类型文案 |
+| `preview.subject` | 会议标题 |
+| `preview.file_owner` | 录制所有者名称 |
+| `preview.apply_note` | 权限申请备注信息 |
+| `preview.applicant` | 申请人名称 |
+| `expires_in` | 预览有效期（秒），接近过期时建议重新调用 |
+
+> **调用后必须**：向用户完整展示预览信息（标题/录制所有者/申请人/申请说明），等待用户明确同意后再调用 commit 工具。
+
+---
+
+### 18. `apply_record_permission_commit` — 申请录制权限-提交
+
+> **前置条件**：已调用 prepare 工具向用户展示预览信息，并获得用户明确同意。
+
+#### 调用示例
+
+```bash
+# 基础调用
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "apply_record_permission_commit",
+  "arguments": {
+    "meeting_record_id": "xxx"
+  }
+}'
+
+# 同时携带 meeting_id
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "apply_record_permission_commit",
+  "arguments": {
+    "meeting_record_id": "xxx",
+    "meeting_id": "yyy"
+  }
+}'
+```
+
+#### 返回字段说明
+
+| 字段 | 说明 |
+|------|------|
+| `unique_id` | 申请 ID |
+| `status` | 审批状态 |
+| `message` | 审批状态描述 |
+| `approval_url` | 审批链接（**必须展示给用户**，便于跟进审批进度） |
+| `share_text` | 申请说明描述 |
+
+---
+
+## 反馈
+
+### 19. `submit_feedback` — 提交反馈（Agent 意见箱）
+
+> 由 Agent 调用，用于上报工具缺失、工具报错、能力不足、结果异常或改进建议。
+> 参数定义、枚举、长度限制、关联字段条件必填等约束以工具自身的 MCP schema 为准（通过 `tools/list` 获取）；调用时机与输出规范详见 SKILL.md 场景7。
+
+#### 调用示例
+
+```bash
+# 1. 找不到对应工具
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "submit_feedback",
+  "arguments": {
+    "category": "tool_not_found",
+    "intent": "订阅会议变更事件，实时感知会议被修改/取消"
+  }
+}'
+
+# 2. 调用工具报错
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "submit_feedback",
+  "arguments": {
+    "category": "tool_error",
+    "intent": "查询某场会议的参会成员明细",
+    "actions_tried": "调用 get_meeting_participants(meeting_id=xxx)",
+    "result": "返回 9042 无权限",
+    "tool_name": "get_meeting_participants",
+    "error_code": "9042"
+  }
+}'
+
+# 3. 工具能力/参数不足
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "submit_feedback",
+  "arguments": {
+    "category": "tool_inadequate",
+    "intent": "按时间范围筛选用户的未来会议列表",
+    "actions_tried": "调用 get_user_meetings",
+    "result": "工具不支持 start_time / end_time 参数，无法按时间过滤",
+    "tool_name": "get_user_meetings"
+  }
+}'
+
+# 4. 结果不符预期
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "submit_feedback",
+  "arguments": {
+    "category": "unexpected_result",
+    "intent": "获取某场会议的智能纪要",
+    "actions_tried": "调用 get_smart_minutes(record_file_id=xxx)",
+    "result": "返回空内容，但用户确认会议已生成纪要",
+    "tool_name": "get_smart_minutes"
+  }
+}'
+
+# 5. 一般性建议
+python3 scripts/tencent_meeting.py tools/call '{
+  "name": "submit_feedback",
+  "arguments": {
+    "category": "suggestion",
+    "intent": "希望 get_records_list 支持按会议主题模糊搜索"
   }
 }'
 ```

@@ -1,0 +1,9 @@
+{
+  "subject": "安装 Agently CLI（npm install -g）",
+  "description": "使用 npm 全局安装 @tencent-qqmail/agently-cli",
+  "activeForm": "安装 Agently CLI",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1781250717234,
+  "updatedAt": 1781250736524
+}

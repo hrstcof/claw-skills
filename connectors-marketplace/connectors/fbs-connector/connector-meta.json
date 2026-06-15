@@ -1,25 +1,32 @@
 {
   "name": "福帮手",
-  "description": "Fbsir connector for activation, entitlements, points, lebao, identity, scene packs, and IP Intelligent Asset Partner workflows.",
-  "description_zh": "福帮手生态连接器：访问码激活、权益预检、积分、乐包兑换/状态、身份、场景包查询，并支持福帮手·IP智能资产合伙人无注册乐包闭环。",
-  "description_en": "Fbsir connector for activation, entitlements, points, lebao vouchers, identity and scene packs.",
+  "publicPositioning": "福帮手人机协同连接器",
+  "description": "福帮手人机协同连接器：面向 WorkBuddy 的身份识别、场景包查询、首值与继续使用记录、乐包状态确认和超级合伙人交接。",
+  "description_zh": "福帮手人机协同连接器：面向 WorkBuddy 的身份识别、场景包查询、首值与继续使用记录、乐包状态确认和超级合伙人交接。",
+  "description_en": "FBSir connector for identity, scene-pack lookup, first-value and continued-use recording, lebao status, and super-partner handoff.",
   "source": "fbs-connector",
   "icon": "icon.png",
-  "examples_zh": [
-    "先确认我当前是领取、激活还是继续，再处理待归并乐包",
-    "查看我当前的积分余额和权益列表",
-    "继续当前场景包路线并完成一次进度记录",
-    "帮我用访问码 FBS-XXXX-XXXX-XXXX 激活 iplib-core",
-    "查询我的乐包兑换状态和已解锁权益",
-    "按 skill_whoami 返回的 packCode 查询场景包内容快照"
-  ],
+  "version": "1.3.1",
+  "connectorContractVersion": "1.2.9",
+  "protocolCompatibility": {
+    "publicMcpContractVersion": "1.2.9",
+    "publicMcpUrl": "https://api2.u3w.com/fbs-mcp/mcp",
+    "whoamiInputCompatMode": "dual_128x_129"
+  },
+  "relatedExpertPackage": {
+    "name": "fbsir-super-partner-group",
+    "version": "1.3.0"
+  },
   "examples_en": [
-    "Check whether I should claim, activate, or continue before handling a pending lebao",
-    "Check my current points balance and entitlements",
-    "Continue the current scene-pack route and complete one progress record",
-    "Activate access code FBS-XXXX-XXXX-XXXX for iplib-core",
-    "Check my lebao redemption status and unlocked entitlements",
-    "Query a scene-pack snapshot with the packCode returned by skill_whoami"
+    "Check my current FBSir identity and the safest next step before continuing.",
+    "Read the scene pack returned by skill_whoami and produce one first-value action card.",
+    "Record first_value_completed or continued_use_completed on the same binding.",
+    "Check lebao status first, then explain whether claim or redeem is appropriate."
   ],
-  "version": "1.2.9"
+  "examples_zh": [
+    "先确认我当前的福帮手身份和最稳妥的下一步，再继续推进。",
+    "根据 skill_whoami 返回的场景包读取内容，并产出一张首值执行卡。",
+    "在同一个 binding 上记录 first_value_completed 或 continued_use_completed。",
+    "先查询乐包状态，再判断是否适合领取或兑换。"
+  ]
 }

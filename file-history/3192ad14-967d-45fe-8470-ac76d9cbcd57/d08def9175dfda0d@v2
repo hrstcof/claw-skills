@@ -1,0 +1,27 @@
+import sys
+import io
+sys.path.insert(0, 'C:/Users/hrstc/.workbuddy/binaries/python/envs/default/Lib/site-packages')
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
+from docx import Document
+
+doc = Document(r'C:\Users\hrstc\Desktop\文件\省市联动概念验证基金项目\附件1：江苏省产业技术研究院南京概念验证项目申请表【已填写】.docx')
+
+for ti, table in enumerate(doc.tables):
+    print(f'=== TABLE {ti} ({len(table.rows)} rows x {len(table.columns)} cols) ===')
+    for ri, row in enumerate(table.rows):
+        for ci, cell in enumerate(row.cells):
+            text = cell.text.strip()
+            if text:
+                tc = cell._tc
+                tcPr = tc.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}tcPr')
+                span_info = ''
+                if tcPr is not None:
+                    gs = tcPr.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}gridSpan')
+                    vm = tcPr.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}vMerge')
+                    if gs is not None:
+                        span_info += f' [gridSpan={gs.get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val")}]'
+                    if vm is not None:
+                        vval = vm.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val')
+                        span_info += f' [vMerge={"continue" if vval is None else vval}]'
+                print(f'  Row {ri} Col {ci}{span_info}: {text[:300]}')

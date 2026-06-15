@@ -1,0 +1,9 @@
+{
+  "subject": "Fix P0-3: 2.3.7 替换250万陷阱数据",
+  "description": "Replace SBF-sourced 250万 with verifiable financial figures",
+  "activeForm": "Fixing P0-3: replacing 250万 trap data",
+  "status": "completed",
+  "id": "22",
+  "createdAt": 1780562308090,
+  "updatedAt": 1780562374395
+}

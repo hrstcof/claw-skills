@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "lastUpdated": 1781506108383,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://c%3A%5CUsers%5Chrstc%5CWorkBuddy%5C20260428080346%5C.workbuddy%5Cmemory%5Cworkbuddy-migration-guide.md",
+      "name": "workbuddy-migration-guide.md",
+      "title": "workbuddy-migration-guide.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "c:\\Users\\hrstc\\WorkBuddy\\20260428080346\\.workbuddy\\memory\\workbuddy-migration-guide.md",
+        "changeType": "modified",
+        "additions": 144,
+        "deletions": 0,
+        "diff": "Index: c:\\Users\\hrstc\\WorkBuddy\\20260428080346\\.workbuddy\\memory\\workbuddy-migration-guide.md\n===================================================================\n--- c:\\Users\\hrstc\\WorkBuddy\\20260428080346\\.workbuddy\\memory\\workbuddy-migration-guide.md\n+++ c:\\Users\\hrstc\\WorkBuddy\\20260428080346\\.workbuddy\\memory\\workbuddy-migration-guide.md\n@@ -0,0 +1,144 @@\n+# WorkBuddy 配置迁移清单\n+\n+> 当你在新电脑上重装 WorkBuddy 后，按此清单恢复配置。\n+> 目标：将 `~/.workbuddy/` 目录克隆/恢复到新电脑的同一位置。\n+\n+---\n+\n+## ✅ 必须迁移（核心配置）\n+\n+这些是必须恢复的内容，没有它们 WorkBuddy 就是\"出厂状态\"。\n+\n+| 文件/目录 | 说明 | 敏感度 |\n+|-----------|------|--------|\n+| `IDENTITY.md` | 身份配置（名字、Emoji、行事风格） | 无 |\n+| `SOUL.md` | 灵魂配置（核心原则、沟通风格） | 无 |\n+| `USER.md` | 用户档案（工作背景、工具偏好、兴趣爱好） | 低 |\n+| `settings.json` | 应用设置 | 无 |\n+| `mcp.json` / `.mcp.json` | MCP 服务器配置 | 中 |\n+| `skills/` | 所有自定义 skills（你安装的 kdocs、腾讯ima 等） | 无 |\n+| `skills-marketplace/` | skills 市场元数据 | 无 |\n+| `workspace-state.json` | 工作区状态 | 无 |\n+| `user-state.json` | 用户状态 | 无 |\n+| `argv.json` | 启动参数 | 无 |\n+\n+**迁移方式：**\n+```bash\n+git clone https://gitee.com/hrstcof/claw-skills.git ~/.workbuddy\n+```\n+\n+---\n+\n+## ⚠️ 可选迁移（看个人需求）\n+\n+这些可以迁移，但大多数情况下不迁移也没关系，新电脑重新配置也不费事。\n+\n+### 数据类（会话/任务/记忆）\n+\n+| 文件/目录 | 说明 | 建议 |\n+|-----------|------|------|\n+| `sessions/` | 会话历史（聊天记录） | ✅ 迁移，保留对话上下文 |\n+| `memory/` | 工作记忆（每日记录、MEMORY.md） | ✅ 迁移，历史上下文 |\n+| `memery/` | 另一个记忆存储 | ✅ 迁移 |\n+| `tasks/` | 任务管理记录 | ✅ 迁移 |\n+| `plans/` | 计划文件 | ✅ 迁移 |\n+| `teams/` | 团队协作数据 | ⚠️ 按需 |\n+| `traces/` | 追踪日志 | ❌ 不迁移，太大且价值低 |\n+\n+### 工作内容类\n+\n+| 文件/目录 | 说明 | 建议 |\n+|-----------|------|------|\n+| `projects/` | 工作空间目录 | ✅ 迁移（包含你的项目） |\n+| `artifact-index/` | 产物索引 | ⚠️ 可选 |\n+| `blobs/` | 产物 blob 数据 | ⚠️ 可选 |\n+| `file-history/` | 文件操作历史 | ❌ 不迁移 |\n+\n+### 工具配置类\n+\n+| 文件/目录 | 说明 | 建议 |\n+|-----------|------|------|\n+| `connectors/` | 连接器配置（腾讯乐享、QQ邮箱等） | ⚠️ 单独迁移（见下方） |\n+| `connectors-marketplace/` | 连接器市场元数据 | ✅ 迁移 |\n+| `plugins/` | 已安装插件 | ✅ 迁移 |\n+| `plugin` marketplace `known_marketplaces.json` | 插件市场数据 | ✅ 迁移 |\n+\n+### 其他\n+\n+| 文件/目录 | 说明 | 建议 |\n+|-----------|------|------|\n+| `workbuddy.db` | SQLite 数据库（自动化任务、schedules） | ⚠️ 可选 |\n+| `inspiration/` | 灵感数据 | ❌ 不迁移 |\n+| `local_storage/` | 本地存储 | ❌ 不迁移 |\n+| `binaries/` | 内置二进制文件 | ❌ 不迁移（新安装会自带） |\n+| `logs/` | 日志文件 | ❌ 不迁移 |\n+| `shell-snapshots/` | Shell 快照 | ❌ 不迁移 |\n+| `.migration-history/` | 迁移历史 | ✅ 迁移 |\n+\n+---\n+\n+## ❌ 禁止迁移\n+\n+以下内容包含机器-specific（机器相关）或敏感信息，**禁止放入云端**：\n+\n+| 文件/目录 | 原因 |\n+|-----------|------|\n+| `app/` | 浏览器会话数据，包含 Cookies、认证 Token、Local Storage |\n+| `app/session/Network/Cookies` | **高危**：登录凭证、Session Token |\n+| `app/session/Network/Trust Tokens` | **高危**：认证令牌 |\n+| `connectors/*/.credentials.json` | **极高危**：连接器账号密码/Token |\n+| `workbuddy.db-wal` | 临时 WAL 文件，机器相关 |\n+| `workbuddy.db-shm` | 临时共享内存文件，机器相关 |\n+\n+---\n+\n+## ⚠️ 连接器迁移注意事项\n+\n+`connectors/` 目录包含两类子目录：\n+\n+```\n+connectors/\n+├── default/          # 系统默认配置 ✅ 可迁移\n+└── <uuid>/\n+    └── .credentials.json   # ⚠️ 敏感凭证，单独处理\n+```\n+\n+**正确做法：**\n+1. 先迁移 `connectors/` 结构（`mcp.json`、`connector-states.json`）\n+2. `.credentials.json` **不要上传 Gitee**，在新电脑上重新授权连接器\n+3. 或者用密码管理器单独存储 `.credentials.json` 的内容\n+\n+---\n+\n+## 迁移脚本（推荐方式）\n+\n+在新电脑上执行：\n+\n+```bash\n+# 1. 安装 WorkBuddy\n+\n+# 2. 克隆你的配置仓库\n+git clone https://gitee.com/hrstcof/claw-skills.git ~/.workbuddy\n+\n+# 3. 进入目录并检查\n+cd ~/.workbuddy\n+git status\n+\n+# 4. 恢复后重启 WorkBuddy\n+```\n+\n+---\n+\n+## 验证清单\n+\n+恢复后检查以下内容是否正常：\n+\n+- [ ] `IDENTITY.md`、`SOUL.md`、`USER.md` 正确加载\n+- [ ] Skills 列表完整（kdocs、腾讯ima、金山文档等）\n+- [ ] 连接器需要重新授权（不要复用旧 Token）\n+- [ ] `memory/` 历史记忆正常读取\n+- [ ] 工作空间 `projects/` 内容完整\n+\n+---\n+\n+_最后更新：2026-04-29_\n"
+      },
+      "createdAt": 1781506108381,
+      "updatedAt": 1781506108381
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5C.gitignore",
+      "name": ".gitignore",
+      "title": ".gitignore",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\.gitignore",
+        "changeType": "modified",
+        "additions": 13,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\.gitignore\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\.gitignore\n+++ C:\\Users\\hrstc\\.workbuddy\\.gitignore\n@@ -1,5 +1,18 @@\n # ===================\r\n+# 连接器凭证（敏感）\r\n+# ===================\r\n+connectors/*/.credentials.json\r\n+connectors/*/credentials.json\r\n+\r\n+# ===================\r\n+# 浏览器会话数据（机器相关 + 敏感）\r\n+# ===================\r\n+app/\r\n+workbuddy.db-wal\r\n+workbuddy.db-shm\r\n+\r\n+# ===================\r\n # 敏感信息\r\n # ===================\r\n *.env\r\n .env\r\n"
+      },
+      "createdAt": 1781506108381,
+      "updatedAt": 1781506108381
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://c%3A%5CUsers%5Chrstc%5CWorkBuddy%5C20260428080346%5C.workbuddy%5Cmemory%5C2026-05-07.md",
+      "name": "2026-05-07.md",
+      "title": "2026-05-07.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "c:\\Users\\hrstc\\WorkBuddy\\20260428080346\\.workbuddy\\memory\\2026-05-07.md",
+        "changeType": "modified",
+        "additions": 40,
+        "deletions": 0,
+        "diff": "Index: c:\\Users\\hrstc\\WorkBuddy\\20260428080346\\.workbuddy\\memory\\2026-05-07.md\n===================================================================\n--- c:\\Users\\hrstc\\WorkBuddy\\20260428080346\\.workbuddy\\memory\\2026-05-07.md\n+++ c:\\Users\\hrstc\\WorkBuddy\\20260428080346\\.workbuddy\\memory\\2026-05-07.md\n@@ -0,0 +1,40 @@\n+# 2026-05-07 工作日志\n+\n+## WorkBuddy Gitee 同步\n+\n+- 执行 `.workbuddy` 目录第 2 次完整同步至 Gitee（`gitee.com/hrstcof/claw-skills`）\n+  - 提交 `985f4f5`：585 个文件，+33736 / -3014 行\n+  - 主要内容：skills marketplace 大量新增、sessions/tasks 更新、新增连接器（fbs-connector/github/tencent-survey）\n+\n+- 完善 `.gitignore`，新增规则防止敏感文件误传：\n+  ```\n+  connectors/*/.credentials.json    ← 连接器 Token\n+  app/                             ← 浏览器会话/Cookies\n+  workbuddy.db-wal / .db-shm      ← 机器相关临时文件\n+  ```\n+- 使用 `git rm --cached` 从 Git 追踪中移除已提交的 `.credentials.json`（保留本地文件）\n+- 提交 `0d84b05`：移除 credentials.json，提交 `390d584`：更新 .gitignore\n+\n+**教训**：敏感文件一旦误传，光加 .gitignore 不够，还需 `git rm --cached` 清除追踪记录。\n+\n+## 2026-05-09 工作日志\n+\n+### WorkBuddy Gitee 同步（第 3 次）\n+\n+- 提交 `ee0de01`：837 个文件，+29846 / -35069 行\n+- 新增连接器：kdocs（金山文档）、Notion（含多个内置 skills）、tmeet（腾讯会议）\n+- 新增 skills：smart-page、task-alignment、task-implement、aihot、lingxi-financialsearch-skill 等\n+- skills marketplace 有大量删除（腾讯地图相关 skills 精简）\n+- sessions 历史、tasks 记录大量更新\n+\n+## 2026-05-29 工作日志\n+\n+### WorkBuddy Gitee 同步（第 4 次）\n+\n+- 提交 `c69226b`：28078 个文件，+3768854 / -69556 行\n+- 本次为全量同步，包含大量 vendor/PortableGit 文件（Vim 语法文件等）\n+- 新增 `.neodata_token`、`MEMORY.md`（跨项目长期记忆）\n+- 新增 `artifact-index/`、`automations/`、`blobs/` 目录\n+- 从索引中清除 `app/` 目录（`git rm --cached -r app/`）\n+- 使用 `git add --all -- ':!app' ':!*/.credentials.json'` 安全排除敏感路径\n+- 推送耗时较长（28078 文件），已成功完成\n\\ No newline at end of file\n"
+      },
+      "createdAt": 1781506108381,
+      "updatedAt": 1781506108381
+    }
+  ]
+}

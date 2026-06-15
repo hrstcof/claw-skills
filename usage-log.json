@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "ima-skill": {
+      "id": "ima-skill",
+      "type": "skill",
+      "lastUsedDate": "2026-06-15",
+      "recentDates": [
+        "2026-06-15"
+      ],
+      "firstSeenDate": "2026-06-15"
+    }
+  },
+  "mcps": {
+    "ima-mcp": {
+      "id": "ima-mcp",
+      "type": "mcp",
+      "lastUsedDate": "2026-06-15",
+      "recentDates": [
+        "2026-06-15"
+      ],
+      "firstSeenDate": "2026-06-15"
+    }
+  },
+  "activeDays": [
+    "2026-06-15"
+  ],
+  "dismissedIdle": {}
+}

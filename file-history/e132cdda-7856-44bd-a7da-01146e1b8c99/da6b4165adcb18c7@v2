@@ -1,0 +1,157 @@
+<div style="font-family: 'Microsoft YaHei', 'SimSun', sans-serif; line-height: 1.6; color: #333; padding: 20px; max-width: 800px; margin: 0 auto;">
+<style>
+/* Professional PDF Style for Markdown Documents */
+body {
+    font-family: "Microsoft YaHei", "SimSun", "Arial Unicode MS", sans-serif;
+    font-size: 11pt;
+    line-height: 1.6;
+    color: #333;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #222;
+    font-weight: 600;
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+}
+
+h1 {
+    font-size: 2em;
+    border-bottom: 2px solid #222;
+    padding-bottom: 0.3em;
+    margin-top: 0;
+}
+
+h2 {
+    font-size: 1.5em;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 0.3em;
+}
+
+h3 { font-size: 1.25em; }
+h4 { font-size: 1.1em; }
+h5, h6 { font-size: 1em; }
+
+code {
+    background-color: #f4f4f4;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+}
+
+pre {
+    background-color: #f4f4f4;
+    padding: 10px;
+    border-radius: 5px;
+    overflow-x: auto;
+    border-left: 3px solid #0366d6;
+}
+
+pre code {
+    background-color: transparent;
+    padding: 0;
+    font-size: 0.85em;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+th {
+    background-color: #f4f4f4;
+    font-weight: 600;
+}
+
+blockquote {
+    border-left: 4px solid #ccc;
+    margin: 1em 0;
+    padding-left: 1em;
+    color: #666;
+    font-style: italic;
+}
+
+li {
+    margin: 0.3em 0;
+}
+
+hr {
+    border: none;
+    border-top: 2px solid #ddd;
+    margin: 2em 0;
+}
+
+p {
+    margin: 0.8em 0;
+}
+</style>
+<h2>一、政策文件概述</h2>
+<h3>支持的产业方向</h3>
+<p>两类共计12个方向。新兴支柱产业——集成电路、航空航天、生物医药、低空经济、新型储能、智能机器人；未来产业——量子科技、生物制造、绿色氢能及核聚变能、脑机接口、具身智能、6G。</p>
+<h2>二、申报条件</h2>
+<ol>
+<li><p>法人资格。申报单位须在江苏省内注册登记，具有独立法人资格。涵盖高校、科研机构、科技企业和医疗机构。</p></li>
+<li><p>前期工作基础。申报单位须已实际开展概念验证服务，具备一定基础。需提供前期验证项目案例。</p></li>
+<li><p>项目负责人。从事科技成果转化相关工作满5年，具有概念验证服务经验。注意此处要求的是成果转化经验，非一般科研经历。</p></li>
+<li><p>团队建设。已组建专职运营管理团队和专家顾问团队。专家顾问应覆盖技术、产业、投融资、法务等方向。</p></li>
+<li><p>固定场所与硬件设施。固定服务场所面积不少于500平方米，配备相应硬件平台。租赁场地的需提供有效协议。</p></li>
+<li><p>经费保障。该项含两个量化门槛：</p>
+<ul>
+<li>每年用于概念验证的专项工作经费不低于500万元</li>
+<li>申报书预算编制中新增经费投入不低于1000万元</li>
+<li>省拨经费上限为100万元</li>
+<li>自筹资金不得使用其他政府资助资金充抵</li>
+</ul>
+</li>
+<li><p>验证投资基金。申报单位须配有验证投资基金，可为自有资金或与合作方签署协议约定用于概念验证中心建设的资金。</p></li>
+</ol>
+<h3>建设类型选择</h3>
+<p>分综合型和专业型两种。省厅通知明确"重点支持建设专业型概念验证中心"。专业型研究院和龙头企业宜选专业型。</p>
+<p>此外，位于"双高协同"试点高新区内的单位，联合高校和园区共同申报，同等条件下优先支持。</p>
+<h2>三、申报流程与时间节点</h2>
+<h3>整体流程</h3>
+<p>材料准备 → 报送各区（园区）科技主管部门审核 → 区级出具推荐意见 → 报市科技局 → 市局遴选后报省厅。</p>
+<h3>推荐名额</h3>
+<p>南京市总计推荐3个项目。</p>
+<h3>时间节点</h3>
+<p>纸质材料提交 2026年6月11日17:00前 </p>
+<h2>四、申报材料清单</h2>
+<table>
+<thead>
+<tr><th>序号</th><th>材料名称</th><th>格式</th><th>备注</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>项目申报书</td><td>Word + PDF扫描件</td><td>按省厅模板填写</td></tr>
+<tr><td>2</td><td>单位信息表</td><td>附件表格</td><td>-</td></tr>
+<tr><td>3</td><td>项目信息表</td><td>附件表格</td><td>-</td></tr>
+<tr><td>4</td><td>项目负责人科研诚信承诺书</td><td>签字扫描PDF</td><td>负责人签字</td></tr>
+<tr><td>5</td><td>承担单位科研诚信承诺书</td><td>签字盖章PDF</td><td>法人代表签字、单位盖章</td></tr>
+<tr><td>6</td><td>主管部门科研诚信承诺书</td><td>签字盖章PDF</td><td>主管部门负责人签字盖章</td></tr>
+<tr><td>7</td><td>运营管理制度文件</td><td>PDF</td><td>含组织架构、管理制度、服务流程</td></tr>
+<tr><td>8</td><td>上年度财务报表</td><td>PDF</td><td>-</td></tr>
+<tr><td>9</td><td>合作共建协议（如涉及）</td><td>签字盖章PDF</td><td>独立申报无需提供</td></tr>
+<tr><td>10</td><td>其他证明材料</td><td>PDF</td><td>申报单位认为必要的补充材料</td></tr>
+<tr><td>11</td><td>推荐汇总表</td><td>Excel</td><td>区科技主管部门填写</td></tr>
+<tr><td>12</td><td>推荐函</td><td>纸质盖章</td><td>区科技主管部门出具</td></tr>
+</tbody>
+</table>
+<h2>五、限项要求与信用审核</h2>
+<h3>五项限制</h3>
+<ol>
+<li>同一企业同一年度仅可申报一项省科技计划项目（定向组织项目和"揭榜挂帅"项目除外）</li>
+<li>有省重大创新平台计划在建平台的企业，本年度不得申报</li>
+<li>已获批省科技厅概念验证中心项目的单位，不得重复申报</li>
+<li>同一项目负责人同一年度仅可申报一项省科技计划项目；有在研省科技计划项目（自然科学基金项目除外）的，不得担任本项目负责人</li>
+<li>同一内容不得同时向省科技厅、发改委、工信厅、商务厅、文旅厅、体育局等多个部门重复申报——属重复申报的，取消立项资格</li>
+</ol>
+</div>

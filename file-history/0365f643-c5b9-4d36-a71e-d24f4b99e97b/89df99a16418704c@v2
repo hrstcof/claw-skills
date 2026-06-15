@@ -1,0 +1,144 @@
+# -*- coding: utf-8 -*-
+"""
+还原申报书中被误删的模板字段
+仅还原申报书固有字段（封面字段、章节标题、审核表栏位、附件说明），不还原正文具体内容
+"""
+
+from docx import Document
+from lxml import etree
+import os
+import copy
+
+def restore_cover_field(doc):
+    """
+    还原封面"共建单位"字段
+    位置：在"单位地址："之后、"建设地点："之前
+    """
+    nsmap = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+    body = doc.element.body
+
+    target_text = "建设地点"
+    insert_text = "共建单位："
+
+    # 找到"建设地点："段落
+    for para_elem in body.findall('.//w:p', nsmap):
+        texts = para_elem.findall('.//w:t', nsmap)
+        para_text = ''.join(t.text or '' for t in texts)
+        if target_text in para_text and len(para_text) < 20:
+            # 创建新段落
+            ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+            new_p = etree.SubElement(etree.Element('dummy'), f'{{{ns}}}p')
+            # 简单起见，创建最小段落
+            new_p_final = etree.fromstring(
+                f'<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                f'<w:r><w:rPr><w:rFonts w:eastAsia="仿宋"/></w:rPr><w:t xml:space="preserve">{insert_text}</w:t></w:r>'
+                f'</w:p>'
+            )
+            para_elem.addprevious(new_p_final)
+            print(f'  [RESTORE] 封面字段: "{insert_text}" (在"{target_text}"之前)')
+            return True
+    return False
+
+def restore_section_header(doc):
+    """
+    还原"2.共建单位情况及..."章节标题
+    当前P070被改为"合作单位"，需还原为原始标题
+    """
+    target_text = "合作单位情况及在本概念验证中心建设中发挥的作用"
+
+    for i, para in enumerate(doc.paragraphs):
+        if target_text in para.text:
+            old = para.text
+            new = old.replace("合作单位情况及", "共建单位情况及").replace("签订合作协议情况", "签订合作共建协议情况")
+            # 还原末尾提示语
+            if "独立申报的不用填写" not in new:
+                new = new.rstrip() + "，独立申报的不用填写"
+
+            if para.runs:
+                for run in para.runs:
+                    run.text = ""
+                para.runs[0].text = new
+            else:
+                para.text = new
+
+            print(f'  [RESTORE] P{i:03d} 章节标题: 还原为"共建单位情况及..."')
+            return True
+    return False
+
+def restore_review_table_row(doc):
+    """
+    还原审核推荐表中"共建单位审核意见"行
+    该行在原始文档中是T0:R1，当前已被删除
+    """
+    table = doc.tables[0]
+
+    # 读取原始文档获取该行
+    orig_path = r"C:\Users\hrstc\Desktop\验证中心\v6\2026年度概念验证中心建设申报书模板v6.docx"
+    orig_doc = Document(orig_path)
+    orig_table = orig_doc.tables[0]
+    orig_row = orig_table.rows[1]  # R1 = 共建单位审核意见
+
+    # 找到当前表格中"主管部门推荐意见"行的位置
+    for ri, row in enumerate(table.rows):
+        first_cell_text = row.cells[0].text.strip()
+        if '主管部门' in first_cell_text:
+            # 在这行之前插入原始行
+            ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+            orig_tr = orig_row._tr
+
+            # 深拷贝原始行XML
+            new_tr = copy.deepcopy(orig_tr)
+            row._tr.addprevious(new_tr)
+            print(f'  [RESTORE] T0:R1 审核栏: "共建单位审核意见"行')
+            return True
+    return False
+
+def restore_attachment_note(doc):
+    """
+    还原附件说明 "3.合作共建的需附相关协议"
+    查找已修改的附件说明并还原
+    """
+    # 检查P104附近的段落
+    for i, para in enumerate(doc.paragraphs):
+        if '合作单位相关材料' in para.text or ('合作' in para.text and '协议' in para.text and i > 100):
+            old = para.text
+            new = old.replace("合作单位相关材料（如有）", "合作共建的需附相关协议")
+            new = new.replace("合作单位相关材料", "合作共建的需附相关协议")
+
+            if new != old:
+                if para.runs:
+                    for run in para.runs:
+                        run.text = ""
+                    para.runs[0].text = new
+                else:
+                    para.text = new
+                print(f'  [RESTORE] P{i:03d} 附件说明: 还原为"合作共建的需附相关协议"')
+                return True
+    return False
+
+def main():
+    input_path = r"C:\Users\hrstc\WorkBuddy\2026-06-08-14-25-51\申报书模板v6_修订版.docx"
+    output_path = input_path  # 覆盖保存
+
+    print("还原申报书模板中误删的固有字段...")
+    print("="*60)
+
+    doc = Document(input_path)
+
+    # 1. 还原封面"共建单位："字段
+    restore_cover_field(doc)
+
+    # 2. 还原"2.共建单位情况及..."章节标题
+    restore_section_header(doc)
+
+    # 3. 还原审核表"共建单位审核意见"行
+    restore_review_table_row(doc)
+
+    # 4. 还原附件说明
+    restore_attachment_note(doc)
+
+    doc.save(output_path)
+    print(f"\n[DONE] 已保存: {os.path.basename(output_path)}")
+
+if __name__ == "__main__":
+    main()

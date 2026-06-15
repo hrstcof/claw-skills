@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "lastUpdated": 1780985491458,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E9%A2%86%E5%88%B8/2026-06-09-coupons.md",
+      "name": "2026-06-09-coupons.md",
+      "title": "2026-06-09-coupons.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1051,
+      "createdAt": 1780985210554,
+      "updatedAt": 1780985210554
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E6%AF%8F%E6%97%A5%E9%A2%86%E5%88%B8%5C2026-06-09-coupons.md",
+      "name": "2026-06-09-coupons.md",
+      "title": "2026-06-09-coupons.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日领券\\2026-06-09-coupons.md",
+        "changeType": "created"
+      },
+      "createdAt": 1780985491446,
+      "updatedAt": 1780985491446
+    }
+  ]
+}

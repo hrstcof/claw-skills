@@ -1,0 +1,24 @@
+{
+  "launchedAt": "2026-06-09T08:38:46.607+08:00",
+  "pid": 26380,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "5.0.3",
+  "entries": [
+    {
+      "timestamp": "2026-06-09T13:51:21.893+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "Uncaught Error: Cannot resolve a DOM node from Slate node: {\"text\":\"​ 帮我搭建一个个人知识库，我想把读过的论文都整理进去\"}",
+      "stack": "Error: Cannot resolve a DOM node from Slate node: {\"text\":\"​ 帮我搭建一个个人知识库，我想把读过的论文都整理进去\"}\n    at Object.toDOMNode (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-m7T4EV47.js:14680:24)\n    at Object.toDOMPoint (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-m7T4EV47.js:14685:23)\n    at Object.toDOMRange (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-m7T4EV47.js:14719:30)\n    at Object.focus (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-m7T4EV47.js:14628:31)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/src-m7T4EV47.js:14619:16"
+    }
+  ],
+  "droppedCount": 0
+}

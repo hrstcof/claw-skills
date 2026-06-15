@@ -1,0 +1,64 @@
+import sys, io, copy
+sys.path.insert(0, 'C:/Users/hrstc/.workbuddy/binaries/python/envs/default/Lib/site-packages')
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
+from docx import Document
+from docx.shared import Pt
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from lxml import etree
+
+# Helper function to set cell text
+def set_cell_text(cell, text, font_name='宋体', font_size=Pt(10)):
+    """Clear cell and set text with specified font"""
+    for p in cell.paragraphs:
+        p.clear()
+    # Use first paragraph
+    p = cell.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    run = p.add_run(text)
+    run.font.name = font_name
+    run.font.size = font_size
+    run._element.rPr.rFonts.set('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}eastAsia', font_name)
+
+input_path = r'C:\Users\hrstc\Desktop\文件\省市联动概念验证基金项目\附件1：江苏省产业技术研究院南京概念验证项目申请表【已填写】.docx'
+output_path = r'C:\Users\hrstc\Desktop\文件\省市联动概念验证基金项目\附件1：江苏省产业技术研究院南京概念验证项目申请表【已填写】.docx'
+
+doc = Document(input_path)
+table = doc.tables[0]
+
+# ====== CHANGES ======
+
+# 1. Row 4 Col 1: 负责人姓名 → 王胜先
+set_cell_text(table.rows[4].cells[1], '王胜先')
+
+# 2. Row 4 Col 3: 联系方式 → need user to provide
+# Keep existing phone for now, user will update
+# set_cell_text(table.rows[4].cells[3], '待补充')
+
+# 3. Row 5 Col 1: 职务 → 技术总监/首席技术专家
+set_cell_text(table.rows[5].cells[1], '首席技术专家')
+
+# 4. Row 5 Col 3: 职称 → 正高（博士）
+set_cell_text(table.rows[5].cells[3], '正高（博士）')
+
+# 5. Row 8 (团队基础): Rewrite with 王胜先 as project leader
+team_text = """项目负责人王胜先博士，正高职称，高分子及金属材料专业，在电解铜箔电沉积机理与纳米结构调控方面具有深厚的学术造诣与产业化经验。长期从事电解铜箔的微观组织调控与力学性能优化研究，在电化学原子层沉积（E-ALD）精准控制晶粒尺寸、织构取向及孪晶密度等方向积累了系统性研究成果，曾作为项目负责人承担省级前沿技术研发计划项目"极高韧性铜箔精准结构原子层沉积技术研发"（SBF20260001199）。
+
+核心团队成员包括：王丽娜博士（中级，材料及电化学专业，围绕电化学与新材料领域发表SCI论文7篇，均为第一作者，其中JCR一区2篇，负责电化学体系设计与实验执行）、陈志辉博士（副高，金属材料方向，负责微观结构表征与分析）、陈洲文博士（副高，电化学方向，负责添加剂配方优化与电沉积工艺开发）、张潇硕士（副高，材料工程方向，负责性能测试与评价）。团队专业覆盖材料科学、电化学、金属材料等多学科交叉领域，具备从原理验证到应用测试的完整能力链条。"""
+
+# Row 8 Col 1 has gridSpan=3 merged. We need to write to the cell that contains the content.
+# The merged cells share the same XML element. Write to Col 1.
+set_cell_text(table.rows[8].cells[1], team_text)
+
+# Save
+doc.save(output_path)
+print("DONE - Modified successfully!")
+print(f"Saved to: {output_path}")
+print()
+print("Changes made:")
+print("1. Row 4 (负责人): 王丽娜 → 王胜先")
+print("2. Row 5 (职务): 新材料开发部部长 → 首席技术专家")
+print("3. Row 5 (职称): 中级（博士） → 正高（博士）")
+print("4. Row 8 (团队基础): rewritten with 王胜先 as project leader")
+print()
+print("NOTE: 联系方式 (phone) needs to be updated - keeping existing value, please update manually")

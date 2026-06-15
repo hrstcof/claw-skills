@@ -1,0 +1,9 @@
+{
+  "subject": "Fix P0-4: 全文\"已\"→\"拟\"统一修正",
+  "description": "Fix 已设立/已组建/已签订 etc. in build plan sections to 拟",
+  "activeForm": "Fixing P0-4: unifying 已→拟",
+  "status": "completed",
+  "id": "24",
+  "createdAt": 1780562308109,
+  "updatedAt": 1780562553744
+}

@@ -3,14 +3,14 @@
     "type": "zip",
     "source": {
       "source": "zip",
-      "url": "https://download.codebuddy.cn/plugin-marketplace/cb_teams_marketplace-dff28a33-586f-47bd-a949-cb52a69b926c.zip",
-      "path": "https://download.codebuddy.cn/plugin-marketplace/cb_teams_marketplace-dff28a33-586f-47bd-a949-cb52a69b926c.zip"
+      "url": "https://download.codebuddy.cn/plugin-marketplace/cb_teams_marketplace-2b5dd950-ce1f-4d80-934d-610500f8a03a.zip",
+      "path": "https://download.codebuddy.cn/plugin-marketplace/cb_teams_marketplace-2b5dd950-ce1f-4d80-934d-610500f8a03a.zip"
     },
     "installLocation": "C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\cb_teams_marketplace",
     "isBuiltIn": true,
     "autoUpdate": true,
     "description": "CodeBuddy Teams Marketplace - 团队协作与文档处理插件集合",
-    "lastUpdated": "2026-05-29T00:27:49.905Z",
+    "lastUpdated": "2026-06-15T06:06:29.462Z",
     "manifest": {
       "name": "cb_teams_marketplace",
       "description": "CodeBuddy Teams Marketplace - 团队协作与文档处理插件集合",
@@ -491,7 +491,7 @@
           "description": "金融数据检索插件，包含 neodata-financial-search 自然语言金融搜索和 westock-data 腾讯自选股结构化行情数据，覆盖股票、指数、期货、债券、基金、宏观经济等数据。",
           "description_en": "Financial data retrieval plugin with neodata-financial-search for natural-language financial search and westock-data for structured Tencent stock market data, covering stocks, indices, futures, bonds, funds, macroeconomics, and more.",
           "source": "./plugins/finance-data",
-          "version": "1.0.0",
+          "version": "1.1.0",
           "category": "finance",
           "author": {
             "name": "CodeBuddy Teams"
@@ -499,13 +499,10 @@
           "homepage": "",
           "license": "",
           "skills": [
+            "./plugins/finance-data/skills/wb-finance-skill",
             "./plugins/finance-data/skills/neodata-financial-search",
             "./plugins/finance-data/skills/westock-data"
-          ],
-          "rules": [
-            "./plugins/finance-data/rules/finance-data_rules.md"
-          ],
-          "hooks": "./plugins/finance-data/hooks/hooks.json"
+          ]
         },
         {
           "name": "trading-agent",
@@ -667,14 +664,14 @@
     "type": "zip",
     "source": {
       "source": "zip",
-      "url": "https://download.codebuddy.cn/plugin-marketplace/codebuddy-plugins-official-5af6d91d-036b-46cb-ad93-4f58650f229b.zip",
-      "path": "https://download.codebuddy.cn/plugin-marketplace/codebuddy-plugins-official-5af6d91d-036b-46cb-ad93-4f58650f229b.zip"
+      "url": "https://download.codebuddy.cn/plugin-marketplace/codebuddy-plugins-official-f6d6f990-5192-4cad-95c4-d9ea0a2e97e4.zip",
+      "path": "https://download.codebuddy.cn/plugin-marketplace/codebuddy-plugins-official-f6d6f990-5192-4cad-95c4-d9ea0a2e97e4.zip"
     },
     "installLocation": "C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\codebuddy-plugins-official",
     "isBuiltIn": true,
     "autoUpdate": true,
     "description": "CodeBuddy 官方插件市场",
-    "lastUpdated": "2026-05-29T00:31:05.799Z",
+    "lastUpdated": "2026-06-15T00:12:41.011Z",
     "manifest": {
       "name": "codebuddy-plugins-official",
       "description": "CodeBuddy 官方插件市场",

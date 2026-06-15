@@ -1,0 +1,9 @@
+{
+  "subject": "根据参考文档填写附件1申请表",
+  "description": "将两个PDF中的项目信息提炼后填入附件1的DOCX模板",
+  "activeForm": "填写DOCX申请表",
+  "status": "completed",
+  "id": "8",
+  "createdAt": 1781245477335,
+  "updatedAt": 1781245699119
+}

@@ -1,0 +1,80 @@
+# -*- coding: utf-8 -*-
+"""Pure Python SHA1 implementation for extracting intermediate hash state (h0-h4)"""
+import struct
+
+# SHA1 constants
+_K = [0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6]
+
+def _left_rotate(n, b):
+    return ((n << b) | (n >> (32 - b))) & 0xFFFFFFFF
+
+def sha1_process_block(block_bytes, h0, h1, h2, h3, h4):
+    """Process a single 64-byte SHA1 block. Returns updated (h0,h1,h2,h3,h4)."""
+    w = list(struct.unpack('>16I', block_bytes))
+    for i in range(16, 80):
+        w.append(_left_rotate(w[i-3] ^ w[i-8] ^ w[i-14] ^ w[i-16], 1))
+
+    a, b, c, d, e = h0, h1, h2, h3, h4
+
+    for i in range(80):
+        if 0 <= i <= 19:
+            f = (b & c) | ((~b) & d); k = _K[0]
+        elif 20 <= i <= 39:
+            f = b ^ c ^ d; k = _K[1]
+        elif 40 <= i <= 59:
+            f = (b & c) | (b & d) | (c & d); k = _K[2]
+        else:
+            f = b ^ c ^ d; k = _K[3]
+        temp = (_left_rotate(a, 5) + f + e + k + w[i]) & 0xFFFFFFFF
+        e = d; d = c; c = _left_rotate(b, 30); b = a; a = temp
+
+    return ((h0+a)&0xFFFFFFFF, (h1+b)&0xFFFFFFFF, (h2+c)&0xFFFFFFFF, (h3+d)&0xFFFFFFFF, (h4+e)&0xFFFFFFFF)
+
+def sha1_stream_state(file_path, bytes_to_process):
+    """Stream-process SHA1 from file, returns (h0,h1,h2,h3,h4,total_bytes) after processing bytes_to_process bytes."""
+    h0, h1, h2, h3, h4 = 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0
+    total = 0
+    buf = b''
+    with open(file_path, 'rb') as f:
+        while total < bytes_to_process:
+            chunk = f.read(min(65536, bytes_to_process - total))
+            if not chunk:
+                break
+            buf += chunk
+            while len(buf) >= 64:
+                block = buf[:64]
+                buf = buf[64:]
+                h0, h1, h2, h3, h4 = sha1_process_block(block, h0, h1, h2, h3, h4)
+                total += 64
+    return (h0, h1, h2, h3, h4, total)
+
+def compute_hash_ctx_for_file(file_path, part_number, chunk_size=4*1024*1024):
+    """Stream-process file up to (part_number-1) * chunk_size and return base64-encoded hash context JSON.
+    For part 1, no context needed (returns empty).
+    For part 2, processes first chunk_size bytes.
+    """
+    if part_number <= 1:
+        return "", None
+    bytes_to_read = (part_number - 1) * chunk_size
+    h0, h1, h2, h3, h4, total = sha1_stream_state(file_path, bytes_to_read)
+
+    import base64, json
+
+    processed_bytes = total  # bytes in complete blocks
+    processed_bits = processed_bytes * 8
+
+    hash_context = {
+        "hash_type": "sha1",
+        "h0": str(h0),
+        "h1": str(h1),
+        "h2": str(h2),
+        "h3": str(h3),
+        "h4": str(h4),
+        "Nl": str(processed_bits),
+        "Nh": "0",
+        "data": "",
+        "num": "0"
+    }
+
+    ctx_b64 = base64.b64encode(json.dumps(hash_context, separators=(',', ':')).encode('utf-8')).decode('utf-8')
+    return ctx_b64, None

@@ -1,0 +1,9 @@
+{
+  "subject": "读取SBF20260001199申报书和项目信息表",
+  "description": "提取两份新PDF的核心信息，用于补充和优化申请表内容",
+  "activeForm": "读取SBF20260001199两份参考文档",
+  "status": "in_progress",
+  "id": "9",
+  "createdAt": 1781247021854,
+  "updatedAt": 1781247024562
+}

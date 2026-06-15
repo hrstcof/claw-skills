@@ -1,0 +1,9 @@
+{
+  "subject": "读取SBM20261100055申报书、项目信息表和申请表模板",
+  "description": "读取两个PDF文档中的项目信息，并重新读取申请表.docx模板，为填写做准备",
+  "activeForm": "读取两个PDF参考文档和申请表模板",
+  "status": "completed",
+  "id": "7",
+  "createdAt": 1781245404486,
+  "updatedAt": 1781245473964
+}

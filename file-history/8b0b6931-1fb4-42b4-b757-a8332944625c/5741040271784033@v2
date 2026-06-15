@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""
+文档全文索引构建与检索
+- 构建: 扫描 docs/ 目录，提取标题、关键词、摘要
+- 搜索: 支持关键词检索和高亮
+"""
+
+import json
+import os
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+
+def extract_metadata(content: str) -> dict:
+    """从文档内容提取元数据"""
+    meta = {}
+    match = re.search(r"^#\s+(.+)$", content, re.MULTILINE)
+    if match:
+        meta["title"] = match.group(1).strip()
+    match = re.search(r"版本[：:]\s*(v?[\d.]+)", content)
+    if match:
+        meta["version"] = match.group(1)
+    match = re.search(r"最后更新[：:]\s*(\d{4}-\d{2}-\d{2})", content)
+    if match:
+        meta["last_update"] = match.group(1)
+    match = re.search(r"状态[：:]\s*(\w+)", content)
+    if match:
+        meta["status"] = match.group(1)
+    return meta
+
+
+def extract_sections(content: str) -> list[dict]:
+    """提取文档章节结构"""
+    sections = []
+    for match in re.finditer(r"^(#{2,4})\s+(.+)$", content, re.MULTILINE):
+        level = len(match.group(1))
+        title = match.group(2).strip()
+        start = match.end()
+        next_match = re.search(
+            rf"^#{{{level},{level + 2}}}\s+", content[start:], re.MULTILINE
+        )
+        end = start + next_match.start() if next_match else len(content)
+        snippet = content[start:end].strip()[:200]
+        sections.append({"level": level, "title": title, "snippet": snippet})
+    return sections
+
+
+def extract_adrs(content: str) -> list[dict]:
+    """提取ADR决策记录"""
+    adrs = []
+    for match in re.finditer(
+        r"##\s+ADR-(\d{3}):\s+(.+?)\n.*?状态[：:]\s*(\w+)", content, re.DOTALL
+    ):
+        adrs.append(
+            {
+                "id": f"ADR-{match.group(1)}",
+                "title": match.group(2).strip(),
+                "status": match.group(3).strip(),
+            }
+        )
+    return adrs
+
+
+def build_index(docs_root: Path) -> dict:
+    """构建文档全文索引"""
+    index = {
+        "generated_at": datetime.now().isoformat(),
+        "documents": [],
+        "adrs": [],
+        "keywords": {},
+    }
+    keyword_docs = {}
+
+    for root, dirs, files in os.walk(docs_root):
+        dirs[:] = [d for d in dirs if d not in ("templates", "archive", "scripts")]
+        for file in files:
+            if not file.endswith(".md"):
+                continue
+            filepath = Path(root) / file
+            rel_path = filepath.relative_to(docs_root)
+            try:
+                content = filepath.read_text(encoding="utf-8")
+            except Exception:
+                continue
+
+            meta = extract_metadata(content)
+            sections = extract_sections(content)
+            doc_entry = {
+                "path": str(rel_path),
+                "title": meta.get("title", file),
+                "version": meta.get("version", ""),
+                "last_update": meta.get("last_update", ""),
+                "status": meta.get("status", ""),
+                "sections": sections,
+            }
+            index["documents"].append(doc_entry)
+
+            if file == "DECISION-LOG.md":
+                index["adrs"] = extract_adrs(content)
+
+            title = meta.get("title", "")
+            for word in re.findall(r"[\w\u4e00-\u9fff]+", title.lower()):
+                if len(word) > 1:
+                    if word not in keyword_docs:
+                        keyword_docs[word] = []
+                    keyword_docs[word].append(str(rel_path))
+
+    index["keywords"] = {
+        k: v
+        for k, v in keyword_docs.items()
+        if len(v) < len(index["documents"])
+    }
+    return index
+
+
+def search_index(index: dict, query: str) -> list[dict]:
+    """在索引中搜索"""
+    results = []
+    query_lower = query.lower()
+    query_words = set(re.findall(r"[\w\u4e00-\u9fff]+", query_lower))
+
+    for doc in index["documents"]:
+        score = 0
+        matches = []
+        title = doc.get("title", "").lower()
+        for word in query_words:
+            if word in title:
+                score += 10
+                matches.append(f"title matched: {word}")
+
+        for section in doc.get("sections", []):
+            section_title = section["title"].lower()
+            for word in query_words:
+                if word in section_title:
+                    score += 5
+                    matches.append(f"section matched: {section['title']}")
+
+        for adr in index.get("adrs", []):
+            if any(word in adr["title"].lower() for word in query_words):
+                score += 8
+                matches.append(f"ADR matched: {adr['id']} - {adr['title']}")
+
+        if score > 0:
+            results.append(
+                {"doc": doc, "score": score, "matches": list(set(matches))}
+            )
+
+    results.sort(key=lambda r: r["score"], reverse=True)
+    return results
+
+
+def main():
+    docs_root = Path(__file__).parent.parent
+    index_path = docs_root / ".doc-index.json"
+
+    if len(sys.argv) > 1 and sys.argv[1] == "--search":
+        if len(sys.argv) < 3:
+            print("Usage: doc-indexer.py --search <keyword>")
+            return
+        if not index_path.exists():
+            print("Index not built. Run: doc-indexer.py")
+            return
+        query = sys.argv[2]
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        results = search_index(index, query)
+
+        if results:
+            print(f"\nSearch '{query}' - {len(results)} results:\n")
+            for r in results[:20]:
+                doc = r["doc"]
+                print(f"  [{r['score']}] {doc['path']}")
+                print(f"     Title: {doc['title']}")
+                for m in r["matches"]:
+                    print(f"     -> {m}")
+                print()
+        else:
+            print(f"No results for '{query}'.")
+    else:
+        print("Building document index...")
+        index = build_index(docs_root)
+        index_path.write_text(
+            json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(f"OK Index saved to {index_path}")
+        print(f"   Documents: {len(index['documents'])}")
+        print(f"   ADRs: {len(index['adrs'])}")
+        print(f"   Keywords: {len(index['keywords'])}")
+
+
+if __name__ == "__main__":
+    main()

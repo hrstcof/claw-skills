@@ -1,0 +1,56 @@
+# 变更日志
+
+> 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 规范。
+
+---
+
+## [未发布]
+
+### Added
+- {新功能描述}
+
+### Changed
+- {变更描述}
+
+### Deprecated
+- {即将移除的功能}
+
+### Removed
+- {已移除的功能}
+
+### Fixed
+- {修复描述}
+
+### Security
+- {安全修复描述}
+
+---
+
+## [v1.0.0] - YYYY-MM-DD
+
+### Added
+- 项目初始化
+- {首个版本包含的功能}
+
+---
+
+## 版本号规则
+
+版本号遵循语义化版本 (Semantic Versioning): `MAJOR.MINOR.PATCH`
+
+- **MAJOR**: 不兼容的 API 修改
+- **MINOR**: 向下兼容的功能新增
+- **PATCH**: 向下兼容的问题修复
+
+---
+
+## 变更类型图标
+
+| 类型 | 说明 |
+|------|------|
+| `Added` | 新增功能 |
+| `Changed` | 现有功能的变更 |
+| `Deprecated` | 即将移除的功能 |
+| `Removed` | 已移除的功能 |
+| `Fixed` | 任何 Bug 修复 |
+| `Security` | 安全漏洞修复 |

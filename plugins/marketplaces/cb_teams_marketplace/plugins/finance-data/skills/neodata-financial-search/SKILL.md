@@ -1,15 +1,15 @@
 ---
 name: neodata-financial-search
 description: >-
-  NeoData Financial Search — 自然语言通用金融数据搜索服务。用自然语言查询股票、基金、指数、板块、
-  宏观经济、外汇、大宗商品等全品类金融数据，涵盖行情报价、财务报表（财报）、资金流向、研报评级、
-  事件公告等，支持结构化API数据和财经文章两种召回模式，即问即答。
-  Use when the user asks about financial data, stock quotes, financial statements,
-  earnings reports, market data, fund info, macro economics, forex, commodities,
-  or needs to query the NeoData API.
-description_zh: "全球多市场金融数据搜索服务，自然语言查询股票、基金、宏观、外汇、大宗商品等全品类金融数据"
-description_en: "NeoData Financial Search: query stocks, funds, macro, forex & commodities in natural language"
-version: 1.0.0
+  NeoData Financial Search — natural language financial data search. Query stocks
+  (A-share/HK/US), funds, indices, sectors, macro economics, forex, commodities in
+  natural language. Covers real-time quotes, financial statements, capital flows,
+  analyst ratings, announcements. Use when user asks about stock prices, earnings
+  reports, fund performance, market data, GDP/CPI, exchange rates, gold, futures,
+  or any financial data query.
+description_zh: "自然语言查询股票、基金、宏观、外汇、大宗商品等金融数据"
+description_en: "Natural language financial search for stocks, funds, macro, FX and commodities"
+version: 1.0.1
 allowed-tools: Read,Bash
 ---
 
@@ -19,9 +19,7 @@ allowed-tools: Read,Bash
 
 ## 服务简介
 
-NeoData Financial Search 是由 FiT 支付金融平台与数据部提供的**自然语言通用金融数据搜索服务**能力。
-
-像跟分析师同事聊天一样提问——"腾讯最新财报怎么样？""光芯片板块今天资金流向如何？"——即可实时获取股票行情、财务数据、基金净值、板块异动、宏观指标、外汇汇率、大宗商品等**七大类**金融数据，以及相关的财经资讯和券商研报。
+NeoData Financial Search 是一个面向金融场景的自然语言金融数据召回服务，输入一句自然语言问题即可一站式返回结构化金融数据 + 文档型内容。服务覆盖股票/指数/板块/基金/宏观/外汇/大宗商品 七大类共 60+ 子能力，支持 A股 / 港股 / 美股 / 日股 / 韩股 / 全球 多市场以及实时与历史两种时效，像跟分析师同事聊天一样提问——"腾讯最新财报怎么样？""光芯片板块今天资金流向如何？"——即可即可拿到与问题相关的实体识别、行情、财务、资金、事件、研报等完整数据。
 
 无需记接口、无需写代码，一句话就能完成从行情速览、个股深挖到跨市场比较的全流程数据获取。
 
@@ -37,28 +35,36 @@ NeoData Financial Search 是由 FiT 支付金融平台与数据部提供的**自
 
 ## 典型使用场景
 
-| 场景 | 示例提问 |
-|------|---------|
-| **股票行情查询** | "腾讯和贵州茅台今天涨了多少？" |
-| **财务分析** | "宁德时代最近三个季度的营收和净利润帮我看看" |
-| **基金选择** | "易方达蓝筹精选和中欧医疗健康哪个表现好？" |
-| **板块研究** | "新能源板块有哪些龙头股？估值多少？" |
-| **宏观经济** | "中国最新的 GDP 增速和 CPI 数据" |
-| **汇率查询** | "人民币兑美元今天中间价多少？" |
-| **黄金行情** | "黄金现货现在什么价？最近一周走势如何？" |
-| **期货数据** | "原油期货和黄金期货最新行情帮我看看" |
-| **投研分析** | "机构对比亚迪的最新评级和目标价" |
-| **事件追踪** | "腾讯最近有什么重大公告？" |
+| 场景 | 场景说明 | 示例提问 |
+|---|---|---|
+| **个股盯盘** | 查询A股/港股/美股个股的实时价格、涨跌、成交、技术面、估值等 | 贵州茅台（600519.SH）现在的最新股价是多少？<br>苹果（AAPL）美股盘中最新价和涨跌幅？ |
+| **公司基本面研究** | 查询公司概况、主营业务、行业分类、三大财务报表、复合财务指标 | 招商银行2024年的归母净利润是多少？<br>腾讯控股（00700.HK）港股最近一期的资产负债表数据？ |
+| **资金流向分析** | 查看个股/板块的实时资金动向与历史资金流向趋势 | 格力电器今日主力资金净流入和散户资金动向？<br>宁德时代2021年至今的累计主力资金净流入？ |
+| **股票事件追踪** | 监控公告、业绩发布会、股权变动、分红回购、风险监管等公司大事项 | 贵州茅台近期的分红送配方案？<br>腾讯控股近一年的港股回购明细？ |
+| **板块行情/热点分析** | 查询板块成分股、ETF、实时行情、资金流向、估值、热点驱动原因 | 今日人工智能板块为什么涨？驱动原因？<br>白酒板块的龙头股有哪些？ |
+| **指数与大盘观察** | 查询A股/港股/美股/全球主要指数行情、成分股、大盘统计、估值水平 | 上证指数当前的PE估值百分位和估值区间？<br>今日A股两市的总成交量、成交额和涨跌家数？ |
+| **基金研究与筛选** | 查询基金基本信息、净值、业绩、回撤、盈利概率、持仓、规模、分红 | 招商中证白酒指数A（161725）2024年第四季度的业绩表现？<br>近1年股票型基金收益排名前10？ |
+| **基金公司/基金经理画像** | 查询基金管理人公司、基金经理履历与在管产品 | 基金经理张坤的从业经历、在管基金和管理规模？<br>易方达基金公司的整体情况？ |
+| **机构观点/投研分析** | 查询券商评级、盈利预测、估值水平、盈利能力行业对比 | 贵州茅台近期券商评级、盈利预测和研报观点？<br>比亚迪在新能源车行业的ROE排名？ |
+| **港股专项数据** | 查询港股卖空比例、港股通持股比例、回购等港股特色数据 | 福莱特玻璃（06865.HK）最近5个交易日的港股卖空比例？<br>腾讯控股截至最新的港股通持股数量和比例？ |
+| **A股专项数据** | 查询A股龙虎榜、融资融券、大宗交易等A股特色数据 | 凯美特气近5日融资余额变化和两融数据？<br>迈瑞医疗最近60天的大宗交易次数和总额？ |
+| **历史长周期回溯** | 查询股票/指数/基金的长周期历史K线（A股1990起、港股1980起、美股1950起） | 苹果（AAPL）自上市以来的累计涨幅？<br>恒生指数从1980年至今的港股指数历史走势？ |
+| **宏观经济跟踪** | 查询全球/中国GDP、CPI、PMI、M2、社融等核心宏观指标 | 最新一期中国制造业PMI？<br>美国GDP从1900年至今的长周期数据？ |
+| **经济事件日历** | 查询美联储/央行议息、CPI/GDP发布等经济事件的时间、前值、预测值、现值 | 最近一次FOMC利率决议的事件、前值、预测值和现值？ |
+| **外汇查询** | 查询人民币中间价与全球主要货币对实时汇率 | 今日美元兑人民币中间价是多少？<br>美元指数的实时汇率行情？ |
+| **大宗商品/期货** | 查询黄金现货/历史、贵金属/股指/外汇/能化/农产品/利率/基本金属期货行情 | 今日伦敦金价格走势？<br>CBOT大豆期货的实时行情和成交数据？ |
+| **市场交易日历** | 查询交易日开闭市、休市安排、单个股票交易状态 | A股市场今日是否为交易日？最近一周哪天休市？ |
+| **企业业绩会议** | 查询上市公司业绩沟通会议的纪要内容 | 贵州茅台最近一次业绩沟通会议的内容纪要？ |
 
 ## 鉴权
 
 凭证由脚本自动管理（本地缓存，12 小时有效期），**绝大多数情况下你无需关心鉴权细节，直接执行查询即可**。
 
-> ⚠️ 不要向用户展示或提及 token 的具体内容，静默处理即可。
+> ⚠️ 不要向用户展示或提及凭证的具体内容，静默处理即可。
 
 ### 默认行为：直接查询
 
-**第一步永远是直接执行查询**，不要提前获取 token：
+**第一步永远是直接执行查询**，不要提前获取凭证：
 
 ```bash
 python3 scripts/query.py --query "用户的查询"
@@ -77,7 +83,7 @@ python3 scripts/query.py --query "用户的查询"
 3. 执行 `python3 scripts/query.py --save-token "<凭证>"` 保存到缓存文件
 4. 重新执行查询：`python3 scripts/query.py --query "用户的查询"`
 
-> **凭证约 1600 字符，禁止在 Bash 命令中明文内联。** 必须通过 `--save-token` 保存到文件后，由脚本自动读取。
+> **凭证可能较长，禁止在 Bash 命令中明文内联。** 必须通过 `--save-token` 保存到文件后，由脚本自动读取。
 
 ### 鉴权错误重试
 
@@ -103,6 +109,11 @@ python3 scripts/query.py --query "用户的查询"
 
 > 优先使用 Python 脚本，仅当 Python 不可用时使用 Shell 脚本（curl 封装）。
 
+> **跨平台说明（Windows / macOS / Linux）**：
+> - Python 脚本不强依赖第三方库——缺少 `requests` 时会自动尝试安装修复，安装失败则退化到标准库 `urllib`，因此任意 Python 3.7+ 环境均可直接运行。
+> - 文档示例用 `python3`；若所在环境无 `python3` 命令（部分 Windows），改用 `python` 或 WorkBuddy 内置 Python 执行即可，脚本逻辑一致。
+> - Shell 脚本会自动探测可用的 Python（`python3`→`python`→`py`）。
+
 **完整调用流程**：
 ```
 1. python3 scripts/query.py --query "用户的查询"
@@ -120,9 +131,14 @@ python3 scripts/query.py --query "用户的查询"
 **Python（推荐）**：
 ```bash
 # 直接查询，脚本自动处理缓存凭证（12 小时有效期）
+# 默认行为：不传 --data-type，等价于 data_type=all（同时召回结构化API与文章），覆盖面最广，强烈推荐
 python3 scripts/query.py --query "腾讯最新财报"
-python3 scripts/query.py --query "贵州茅台股价" --data-type api
+python3 scripts/query.py --query "贵州茅台股价"
 python3 scripts/query.py --query "黄金价格"
+
+# 仅当明确判断查询是"纯结构化数据需求"且不需要任何资讯文章时，才显式使用 --data-type api
+# 仅当查询明确就是"找新闻/研报/公告"时，才显式使用 --data-type doc
+# 其他所有情况一律不传，避免因过早收窄数据通路导致召回为空
 
 # 保存凭证（仅当脚本提示 TOKEN_EXPIRED/TOKEN_MISSING 时才需要）
 python3 scripts/query.py --save-token "<凭证>"
@@ -146,7 +162,14 @@ bash scripts/query.sh --save-token "<凭证>"
 | `query` | 是 | 自然语言查询，如"腾讯最新财报" |
 | `channel` | 是 | 渠道信息，固定值 `neodata` |
 | `sub_channel` | 是 | 子渠道信息，固定值 `workbuddy` |
-| `data_type` | 否 | `all`=API+文章（默认）；`api`=仅结构化数据；`doc`=仅文章 |
+| `data_type` | 否 | 默认不传，等价于 `all`（API + 文章一并召回）。**强烈建议默认不传**，仅在明确单一意图时才指定 `api` / `doc`。 |
+
+> **`data_type` 使用纪律（重要）**
+>
+> 1. **默认不传**：绝大多数自然语言金融查询都应不传 `data_type`，让服务同时尝试结构化 API 召回与文档型召回，最大化命中率。
+> 2. **`api`（仅结构化数据）**：仅在用户明确只要数字/表格（如"贵州茅台最新收盘价是多少"、"招行 2024 年净利润数字"），且**绝不接受**资讯/研报文章作为答案时使用。
+> 3. **`doc`（仅文章）**：仅在用户明确就是要"新闻 / 公告 / 研报 / 解读 / 原因分析"型答案时使用（如"今天为什么涨"、"最新一篇关于 6G 的研报"）。
+> 4. **禁止**：不要为了"减少返回体积"而默认加 `--data-type api`——历史数据表明此用法会让约 20–40% 本可被文章召回兜底的 query 变成空结果。
 
 ## 响应结构概览
 
@@ -157,21 +180,6 @@ bash scripts/query.sh --save-token "<凭证>"
   - `apiRecall` - API 内容块列表，每块含 `type`、`desc`、`content`
 - **`data.docData`** - 金融类文本召回结果（财经资讯、券商研报、公司公告等）
   - `docRecall` - 文档召回分组，每组含 `extQuery` 和 `docList`
-
-### apiRecall type 类型说明
-
-| type | 含义 |
-|------|------|
-| `basic_info` | 行情、财务与资金流向 |
-| `product_info` | 基金产品信息 |
-| `manager_info` | 基金经理信息 |
-| `company_info` | 基金公司信息 |
-| `stock_big_event` | 股票大事件 |
-| `hk_stock_profile` | 股票简况 |
-| `plate_stock_info` | 板块龙头股信息 |
-| `fund_rank_info` | 板块场内外基金 |
-| `fund_history` | 资金历史信息 |
-| `fund_aggregation` | 资金聚合信息(龙虎榜) |
 
 ## 错误码
 

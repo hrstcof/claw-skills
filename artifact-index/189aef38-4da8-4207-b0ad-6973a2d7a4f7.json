@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "lastUpdated": 1780989039607,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E9%A2%86%E5%88%B8%5C.workbuddy%5Cautomations%5Cautomation%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\automations\\automation\\memory.md",
+        "changeType": "modified",
+        "additions": 8,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\automations\\automation\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\automations\\automation\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\automations\\automation\\memory.md\n@@ -184,4 +184,12 @@\n - 有效期：2026-06-05 至 2026-06-12\n - 备注：首次领取(is_first_issue=true)\n - 微信推送：✅ Server酱推送成功 (pushid: 39674347)\n - 技术备注：curl 中文编码失败，改用 Python urllib 发送推送\n+\n+## 2026-06-08 (周一) 14:00\n+- 状态：✅ 领券成功\n+- 券数量：5 张\n+- 券类型：Workbuddy外卖专享神券 x4（7元满25、20元满40、10元满30、18元满38）、闪购促消费神券 x1（10元满39）\n+- 有效期：2026-06-08 至 2026-06-15\n+- 备注：首次领取(is_first_issue=true)\n+- 微信推送：✅ Server酱推送成功 (pushid: 40096924)\n"
+      },
+      "createdAt": 1780989039606,
+      "updatedAt": 1780989039606
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E9%A2%86%E5%88%B8%5C.workbuddy%5Cmemory%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\memory\\MEMORY.md",
+        "changeType": "created",
+        "additions": 14,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\memory\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\memory\\MEMORY.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\memory\\MEMORY.md\n@@ -0,0 +1,14 @@\n+# 每日领券 - 项目长期记忆\n+\n+## 输出规范\n+\n+- **不生成 md 附件**：领券结果无需生成 Markdown 文件作为附件交付，详细券信息直接展示在对话文本中即可（2026-06-09 用户确认）。\n+- **微信推送**：SendKey 从 task-config.json 读取，领券完成后通过 Server酱 推送通知。\n+- **推送链接**：https://waquanquaner.cn/go\n+\n+## 技术备注\n+\n+- Skill 目录：`C:/Users/hrstc/.workbuddy/skills/美团生活助手`\n+- Python 解释器：`python3`（系统版）\n+- Windows 下路径需用绝对路径（如 `C:/Users/hrstc/...`），不可使用 `$HOME` shell 变量展开\n+- Server酱推送 curl 中文编码有问题，统一使用 Python urllib 发送\n"
+      },
+      "createdAt": 1780989039606,
+      "updatedAt": 1780989039606
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "subject": "设计系统化Markdown文档管理方案",
+  "description": "设计一套完整的项目上下文文档管理体系，包括：标准化模板、版本控制机制、更新策略、自动化工具集成、索引检索系统和审查流程",
+  "activeForm": "设计系统化Markdown文档管理方案",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1781496044152,
+  "updatedAt": 1781501796719,
+  "metadata": {
+    "cancelled": true,
+    "cancelReason": "cancelled",
+    "cancelledAt": 1781501414636
+  }
+}

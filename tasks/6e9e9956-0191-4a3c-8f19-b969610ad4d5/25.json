@@ -1,0 +1,9 @@
+{
+  "subject": "Fix P2 items: 重复段落/数量用词/括号/十余项",
+  "description": "Check and fix repeated paragraphs, harmonize quantity terms, clean up parentheticals",
+  "activeForm": "Fixing P2 issues",
+  "status": "completed",
+  "id": "25",
+  "createdAt": 1780562308116,
+  "updatedAt": 1780562553801
+}

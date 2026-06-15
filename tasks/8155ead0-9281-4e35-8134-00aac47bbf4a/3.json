@@ -1,0 +1,9 @@
+{
+  "subject": "输出审稿报告",
+  "description": "输出结构清晰的审稿报告，包含问题汇总与优先级排序",
+  "activeForm": "生成审稿报告中",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1781079478994,
+  "updatedAt": 1781079813291
+}

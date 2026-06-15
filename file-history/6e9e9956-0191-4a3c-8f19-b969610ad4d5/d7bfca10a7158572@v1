@@ -1,0 +1,17 @@
+# MEMORY.md - 跨项目长期记忆
+
+## 用户偏好与指令
+
+### 数据引用规范（2026-05-27）
+回答中涉及数据和比较时，引用需穿透网络百科，追溯至权威原始来源（如专业智库、官方统计、行业研究报告等），无法确证来源的内容不予引用。
+
+---
+
+### 浏览器自动化规范（2026-05-29）
+所有浏览器自动化任务，优先使用 LightPanda 方案：
+1. 先检测 LightPanda 是否已在 WSL2 中运行（CDP 端点 `ws://<WSL_IP>:9222/` 是否可连通）
+2. 若未运行，提示用户手动运行 `lightpanda.bat`（路径：`C:\Users\hrstc\lightpanda.bat`）
+3. LightPanda 方案执行失败后，再考虑 agent-browser / playwright-cli 等其他方案
+4. LightPanda CDP 端点通过运行 `lightpanda.bat` 输出的 `WSL IP` 获取，格式为 `ws://<WSL_IP>:9222/`
+
+---

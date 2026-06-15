@@ -1,0 +1,9 @@
+{
+  "subject": "整合SBF数据更新DOCX和PPT",
+  "description": "基于SBF20260001199 OCR提取数据，更新附件1申请表和附件2计划书：填充联系电话、丰富负责人履历、更新团队信息、细化技术内容",
+  "activeForm": "整合SBF数据更新申报材料",
+  "status": "completed",
+  "id": "14",
+  "createdAt": 1781248692642,
+  "updatedAt": 1781248755810
+}

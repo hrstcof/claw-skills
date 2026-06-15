@@ -1,0 +1,530 @@
+{
+  "version": 1,
+  "lastUpdated": 1781502101586,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/00-README.md",
+      "name": "00-README.md",
+      "title": "00-README.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 5337,
+      "createdAt": 1781501492378,
+      "updatedAt": 1781501492378,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b8ec7342db5e4ebf895d0919aa7b5346"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/DOC-STANDARDS.md",
+      "name": "DOC-STANDARDS.md",
+      "title": "DOC-STANDARDS.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 6683,
+      "createdAt": 1781501523610,
+      "updatedAt": 1781501523611,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b8ec7342db5e4ebf895d0919aa7b5346"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/VERSION-CONTROL.md",
+      "name": "VERSION-CONTROL.md",
+      "title": "VERSION-CONTROL.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 6331,
+      "createdAt": 1781501550776,
+      "updatedAt": 1781501550777,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b8ec7342db5e4ebf895d0919aa7b5346"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/REVIEW-PROCESS.md",
+      "name": "REVIEW-PROCESS.md",
+      "title": "REVIEW-PROCESS.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 7313,
+      "createdAt": 1781501576810,
+      "updatedAt": 1781501576813,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b8ec7342db5e4ebf895d0919aa7b5346"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/AUTOMATION.md",
+      "name": "AUTOMATION.md",
+      "title": "AUTOMATION.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 22378,
+      "createdAt": 1781501643356,
+      "updatedAt": 1781501643357,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b8ec7342db5e4ebf895d0919aa7b5346"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/templates/PROJECT-OVERVIEW.md",
+      "name": "PROJECT-OVERVIEW.md",
+      "title": "PROJECT-OVERVIEW.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2891,
+      "createdAt": 1781501656760,
+      "updatedAt": 1781501656760,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b8ec7342db5e4ebf895d0919aa7b5346"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/templates/TECH-ARCHITECTURE.md",
+      "name": "TECH-ARCHITECTURE.md",
+      "title": "TECH-ARCHITECTURE.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 4860,
+      "createdAt": 1781501677585,
+      "updatedAt": 1781501677585
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/templates/DEV-PROGRESS.md",
+      "name": "DEV-PROGRESS.md",
+      "title": "DEV-PROGRESS.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2620,
+      "createdAt": 1781501692877,
+      "updatedAt": 1781501692879
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/templates/DECISION-LOG.md",
+      "name": "DECISION-LOG.md",
+      "title": "DECISION-LOG.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2375,
+      "createdAt": 1781501704543,
+      "updatedAt": 1781501704544,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b8ec7342db5e4ebf895d0919aa7b5346"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/templates/MEETING-NOTES.md",
+      "name": "MEETING-NOTES.md",
+      "title": "MEETING-NOTES.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1668,
+      "createdAt": 1781501713476,
+      "updatedAt": 1781501713476
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/templates/CHANGELOG.md",
+      "name": "CHANGELOG.md",
+      "title": "CHANGELOG.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 915,
+      "createdAt": 1781501719655,
+      "updatedAt": 1781501719655
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/archive/README.md",
+      "name": "README.md",
+      "title": "README.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 591,
+      "createdAt": 1781501770743,
+      "updatedAt": 1781501770743
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/CI-EXAMPLE.md",
+      "name": "CI-EXAMPLE.md",
+      "title": "CI-EXAMPLE.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2292,
+      "createdAt": 1781501785767,
+      "updatedAt": 1781501785767
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/scripts/doc-health-check.py",
+      "name": "doc-health-check.py",
+      "title": "doc-health-check.py",
+      "mimeType": "text/x-py",
+      "contentType": "code",
+      "size": 4103,
+      "createdAt": 1781501736821,
+      "updatedAt": 1781501736822,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b8ec7342db5e4ebf895d0919aa7b5346"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-15-12-00-26/docs/APPLICATION-GUIDE.md",
+      "name": "APPLICATION-GUIDE.md",
+      "title": "APPLICATION-GUIDE.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 14876,
+      "createdAt": 1781502087263,
+      "updatedAt": 1781502087263,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "795c999ccf4249d09be2aef1dca41ead"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5C00-README.md",
+      "name": "00-README.md",
+      "title": "00-README.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\00-README.md",
+        "changeType": "modified",
+        "additions": 150,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\00-README.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\00-README.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\00-README.md\n@@ -0,0 +1,150 @@\n+# 项目文档管理体系 · 总纲\n+\n+> **版本**: v1.0.0 | **生效日期**: 2026-06-15 | **维护者**: 项目负责人\n+\n+---\n+\n+## 一、设计动机\n+\n+传统开发流程中，项目上下文严重依赖即时通讯和冗长的对话记录。关键信息分散在聊天窗口、邮件、口头沟通中，导致：\n+\n+| 问题 | 后果 |\n+|------|------|\n+| 上下文碎片化 | 新人上手需要翻阅大量历史消息，耗时数天 |\n+| 决策不可追溯 | \"当时为什么选方案A而不是方案B\"无据可查 |\n+| 信息过期不作废 | 过时的架构描述仍然存在，误导后续开发者 |\n+| 重复沟通 | 同一技术细节反复解释，效率低下 |\n+\n+**本方案目标**: 用结构化、可版本化、可检索的 Markdown 文档体系，替代对话作为项目上下文的主要载体。\n+\n+---\n+\n+## 二、文档体系架构\n+\n+```\n+docs/\n+├── 00-README.md                  # 本文档——体系总纲\n+├── DOC-STANDARDS.md              # 文档编写规范\n+├── VERSION-CONTROL.md            # 版本控制策略\n+├── REVIEW-PROCESS.md             # 文档审查流程\n+├── AUTOMATION.md                 # 自动化集成方案\n+│\n+├── core/                         # 核心上下文文档（高更新频率）\n+│   ├── PROJECT-OVERVIEW.md       # 项目概述\n+│   ├── TECH-ARCHITECTURE.md      # 技术架构\n+│   ├── DEV-PROGRESS.md           # 开发进度\n+│   └── DECISION-LOG.md           # 决策记录 (ADR)\n+│\n+├── meetings/                     # 会议记录（按日期归档）\n+│   └── YYYY-MM-DD-主题.md\n+│\n+├── changelogs/                   # 变更日志\n+│   └── CHANGELOG.md\n+│\n+├── templates/                    # 文档模板（只读参考）\n+│   ├── PROJECT-OVERVIEW.md\n+│   ├── TECH-ARCHITECTURE.md\n+│   ├── DEV-PROGRESS.md\n+│   ├── DECISION-LOG.md\n+│   ├── MEETING-NOTES.md\n+│   └── CHANGELOG.md\n+│\n+├── archive/                      # 历史归档（已过期的文档）\n+│   └── README.md\n+│\n+└── scripts/                      # 自动化脚本\n+    ├── doc-sync.py               # 代码-文档同步脚本\n+    ├── doc-health-check.py       # 文档健康检查脚本\n+    └── doc-indexer.py            # 文档索引构建脚本\n+```\n+\n+---\n+\n+## 三、文档分层与更新策略\n+\n+| 层级 | 文档 | 更新频率 | 责任角色 | 审查强度 |\n+|------|------|----------|----------|----------|\n+| **L1 核心** | 项目概述 | 每次里程碑 | 项目负责人 | 强制审查 |\n+| **L1 核心** | 技术架构 | 架构变更时 | 技术负责人 | 强制审查 |\n+| **L1 核心** | 开发进度 | 每日/每周 | 开发负责人 | 抽查 |\n+| **L1 核心** | 决策记录 | 每次决策 | 任意成员 | 事后归档审查 |\n+| **L2 支撑** | 会议纪要 | 每次会议后24h | 会议主持人 | 参会人确认 |\n+| **L2 支撑** | 变更日志 | 每次发布 | 发布负责人 | 技术负责人审核 |\n+| **L3 体系** | 规范/流程 | 按需 | 项目负责人 | 全员Review |\n+\n+---\n+\n+## 四、快速开始\n+\n+### 4.1 新建项目时\n+\n+```bash\n+# 1. 复制模板目录结构\n+cp -r docs/templates/ docs/core/\n+mv docs/core/PROJECT-OVERVIEW.md docs/core/\n+# ... 其余模板文件同样处理\n+\n+# 2. 填充项目概述（必须优先完成）\n+# 编辑 docs/core/PROJECT-OVERVIEW.md\n+\n+# 3. 运行健康检查确认体系就绪\n+python docs/scripts/doc-health-check.py\n+```\n+\n+### 4.2 日常使用\n+\n+```bash\n+# 做技术决策后\n+# → 在 docs/core/DECISION-LOG.md 追加一条 ADR 记录\n+\n+# 每周五\n+# → 更新 docs/core/DEV-PROGRESS.md 进度表\n+\n+# 架构变更时\n+# → 更新 docs/core/TECH-ARCHITECTURE.md 并标注版本号\n+\n+# 每次发布\n+# → 更新 docs/changelogs/CHANGELOG.md\n+\n+# 每月初\n+# → 运行 python docs/scripts/doc-health-check.py 检查过期文档\n+```\n+\n+### 4.3 查找信息\n+\n+```bash\n+# 全文搜索所有文档\n+grep -rn \"关键词\" docs/core/ docs/meetings/ docs/changelogs/\n+\n+# 使用索引快速定位\n+python docs/scripts/doc-indexer.py --search \"缓存策略\"\n+\n+# 查看最近30天的决策\n+grep -l \"status: accepted\" docs/core/DECISION-LOG.md | head -30\n+```\n+\n+---\n+\n+## 五、核心理念\n+\n+1. **文档是代码的镜子** — 代码变了，文档必须同步变。不允许\"代码自解释\"的神话。\n+2. **最小可行文档** — 不过度文档化。能用一个表格说清的不用三段文字。\n+3. **单一真相来源** — 每个事实只在文档中出现一次，通过引用而非复制来复用。\n+4. **决策可追溯** — 每个重要技术选择都对应一条 ADR，包含上下文、选项、理由和后果。\n+5. **过期即作废** — 过时的文档移入 `archive/`，比留着误导人更好。\n+\n+---\n+\n+## 六、度量指标\n+\n+| 指标 | 目标值 | 测量方式 |\n+|------|--------|----------|\n+| 文档覆盖率 | ≥90% 核心模块有对应文档 | `doc-health-check.py` 自动统计 |\n+| 文档时效性 | 核心文档最后更新 < 14天 | CI 检查 `git log` 文档目录 |\n+| 决策追溯率 | ≥80% 决策有 ADR | ADR 数量 / 重要决策数量 |\n+| 新人上手时间 | < 2天可开始贡献代码 | 新人问卷 / 访谈 |\n+| 过期文档比例 | < 5% | `doc-health-check.py` 扫描 |\n+\n+---\n+\n+> **下一步**: 阅读 [DOC-STANDARDS.md](./DOC-STANDARDS.md) 了解文档编写规范。\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5CDOC-STANDARDS.md",
+      "name": "DOC-STANDARDS.md",
+      "title": "DOC-STANDARDS.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\DOC-STANDARDS.md",
+        "changeType": "modified",
+        "additions": 251,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\DOC-STANDARDS.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\DOC-STANDARDS.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\DOC-STANDARDS.md\n@@ -0,0 +1,251 @@\n+# 文档编写规范\n+\n+> **版本**: v1.0.0 | **适用范围**: 本仓库所有 Markdown 文档\n+\n+---\n+\n+## 一、通用规范\n+\n+### 1.1 文件命名\n+\n+| 规则 | 示例 |\n+|------|------|\n+| 核心文档: 英文大写 + 连字符 | `PROJECT-OVERVIEW.md`, `TECH-ARCHITECTURE.md` |\n+| 会议纪要: `YYYY-MM-DD-主题.md` | `2026-06-15-架构评审.md` |\n+| 不允许空格、中文文件名 | ❌ `技术 架构.md` ✅ `TECH-ARCHITECTURE.md` |\n+| 模板文件: 与核心文档同名 | `templates/PROJECT-OVERVIEW.md` |\n+\n+### 1.2 元数据头\n+\n+每个文档开头必须包含 YAML front matter 风格的元数据块：\n+\n+```markdown\n+> **版本**: v{major}.{minor}.{patch} | **创建日期**: YYYY-MM-DD | **最后更新**: YYYY-MM-DD\n+> **维护者**: {姓名} | **审查者**: {姓名} | **状态**: {draft|review|accepted|deprecated}\n+```\n+\n+状态流转: `draft` → `review` → `accepted` → `deprecated`\n+\n+### 1.3 标题层级\n+\n+- `#` 一级标题: 文档标题（每文档仅一个）\n+- `##` 二级标题: 主要章节\n+- `###` 三级标题: 子章节\n+- `####` 四级标题: 细节项（尽量不超过此层级）\n+\n+### 1.4 引用与链接\n+\n+- 内部引用使用相对路径: `[决策记录](./DECISION-LOG.md#adr-001)`\n+- 外部引用标注来源和访问日期:\n+  ```markdown\n+  > 来源: [RFC 7231](https://datatracker.ietf.org/doc/html/rfc7231), 访问于 2026-06-15\n+  ```\n+- 禁止使用 \"如上所述\"、\"见上文\" 等模糊引用，改用锚点链接\n+\n+---\n+\n+## 二、各文档类型编写规范\n+\n+### 2.1 项目概述 (PROJECT-OVERVIEW.md)\n+\n+**核心原则**: 一个新人读完此文档后，应能理解项目是做什么的、怎么运行、如何参与。\n+\n+**必填字段**:\n+- 项目名称、代号、一句话描述\n+- 业务背景与目标\n+- 技术栈一览（含版本号）\n+- 本地开发环境搭建步骤（可复现）\n+- 关键联系人表\n+\n+**禁止**:\n+- ❌ 过度详细的业务背景（另写业务文档）\n+- ❌ 过时的环境搭建步骤\n+\n+**更新触发条件**: 任一必填字段发生变化时\n+\n+### 2.2 技术架构 (TECH-ARCHITECTURE.md)\n+\n+**核心原则**: 用图表 + 说明，而非长篇文字。一图胜千言。\n+\n+**必填字段**:\n+- 架构全景图（Mermaid 或链接）\n+- 模块职责划分\n+- 数据流图\n+- 技术选型理由（简述，详细理由在 ADR）\n+- 关键接口定义\n+- 非功能性约束（性能/安全/可用性）\n+\n+**禁止**:\n+- ❌ 将代码注释复制粘贴为文档\n+- ❌ 描述实现细节（那是代码的职责）\n+\n+### 2.3 开发进度 (DEV-PROGRESS.md)\n+\n+**核心原则**: 表格化，可量化，一眼看清进度。\n+\n+```markdown\n+| ID | 任务 | 负责人 | 开始日期 | 预计完成 | 状态 | 阻塞项 |\n+|----|------|--------|----------|----------|------|--------|\n+| T-001 | 用户认证模块 | 张三 | 06-10 | 06-20 | 🟡 进行中 | 无 |\n+| T-002 | 数据库迁移 | 李四 | 06-12 | 06-18 | 🟢 已完成 | - |\n+| T-003 | API文档 | 王五 | 06-15 | 06-22 | 🔴 阻塞 | 等待T-001完成 |\n+```\n+\n+状态: 🟢 已完成 | 🟡 进行中 | 🔴 阻塞 | ⚪ 未开始 | ⚫ 已取消\n+\n+**更新频率**: 每日站会后更新（≤24h）\n+\n+### 2.4 决策记录 (DECISION-LOG.md)\n+\n+采用 ADR (Architecture Decision Record) 格式。\n+\n+```markdown\n+## ADR-{NNN}: {简短标题}\n+\n+> **状态**: {proposed|accepted|deprecated|superseded-by-ADR-XXX}\n+> **日期**: YYYY-MM-DD | **决策者**: {姓名}\n+\n+### 背景\n+\n+{为什么需要做这个决策？当前面临什么问题？}\n+\n+### 决策\n+\n+{我们决定做什么？}\n+\n+### 考虑的方案\n+\n+| 方案 | 优点 | 缺点 |\n+|------|------|------|\n+| 方案A | ... | ... |\n+| 方案B | ... | ... |\n+| 方案C（选中） | ... | ... |\n+\n+### 后果\n+\n+{决策实施后带来的正面和负面影响}\n+```\n+\n+**编号规则**: ADR-001 起递增，永不重用。废弃时标注 `superseded-by-ADR-XXX`。\n+\n+### 2.5 会议纪要 (MEETING-NOTES.md)\n+\n+```markdown\n+# 会议纪要: {主题}\n+\n+> **日期**: YYYY-MM-DD | **时间**: HH:MM-HH:MM | **地点/方式**: {线上/线下}\n+> **主持人**: {姓名} | **记录人**: {姓名}\n+\n+## 参会人员\n+\n+- {姓名} ({角色})\n+- ...\n+\n+## 议程\n+\n+1. ...\n+2. ...\n+\n+## 讨论要点\n+\n+### 议题1: ...\n+\n+**结论**: ...\n+\n+### 议题2: ...\n+\n+**结论**: ...\n+\n+## 决议\n+\n+| # | 决议内容 | 责任人 | 截止日期 |\n+|---|----------|--------|----------|\n+| 1 | ... | ... | ... |\n+\n+## 待办事项\n+\n+| # | 事项 | 责任人 | 截止日期 | 状态 |\n+|---|------|--------|----------|------|\n+| 1 | ... | ... | ... | ⚪ |\n+\n+## 下次会议\n+\n+- **时间**: YYYY-MM-DD HH:MM\n+- **议题**: ...\n+```\n+\n+### 2.6 变更日志 (CHANGELOG.md)\n+\n+遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 规范。\n+\n+```markdown\n+## [v1.2.0] - 2026-06-15\n+\n+### Added\n+- 新增用户权限管理模块\n+\n+### Changed\n+- 数据库连接池从HikariCP迁移到Druid\n+\n+### Deprecated\n+- `/api/v1/users` 接口将于v1.4.0移除\n+\n+### Fixed\n+- 修复高并发下session丢失问题 (#234)\n+```\n+\n+---\n+\n+## 三、Markdown 写作规范\n+\n+### 3.1 格式要求\n+\n+| 规则 | 正确 | 错误 |\n+|------|------|------|\n+| 标题前后空行 | `\\n## 章节\\n\\n内容` | `## 章节\\n内容` |\n+| 代码块标注语言 | ` ```python ` | ` ``` ` |\n+| 表格对齐 | 用 `:--` `:--:` `--:` | 所有列默认左对齐 |\n+| 列表缩进 | 2空格 | Tab或4空格 |\n+| 每行 ≤ 120字符 | 手动换行 | 超长单行 |\n+\n+### 3.2 禁止事项\n+\n+- ❌ 使用 HTML 标签（`<div>`, `<table>` 等），除非绝对必要\n+- ❌ 在文档中嵌入 Base64 图片（用链接代替）\n+- ❌ 使用 `===` 或 `---` 作为二级标题下划线（用 `##` 代替）\n+- ❌ 在同一个文件中混用有序列表和无序列表作为同级\n+\n+### 3.3 推荐实践\n+\n+- ✅ 使用 `<!-- 注释 -->` 标记待办或临时说明\n+- ✅ 用 Mermaid 绘制流程图、时序图（GitHub 原生支持）\n+- ✅ 复杂数据用表格而非列表展示\n+- ✅ 外部链接使用描述性文字而非裸 URL\n+\n+---\n+\n+## 四、责任分工\n+\n+| 角色 | 职责 | 审查权限 |\n+|------|------|----------|\n+| **项目负责人** | 项目概述、审查流程维护 | 所有文档最终批准 |\n+| **技术负责人** | 技术架构、决策记录 | 技术文档批准 |\n+| **开发负责人** | 开发进度、变更日志 | 进度文档批准 |\n+| **全体成员** | 会议纪要、ADR 提案 | 无批准权 |\n+\n+---\n+\n+## 五、工具链\n+\n+| 工具 | 用途 | 安装 |\n+|------|------|------|\n+| `markdownlint` | 格式检查 | `npm install -g markdownlint-cli` |\n+| `prettier` | 自动格式化 | `npm install -g prettier` |\n+| `docs/scripts/doc-health-check.py` | 健康检查 | 内置项目脚本 |\n+| `docs/scripts/doc-indexer.py` | 全文索引 | 内置项目脚本 |\n+\n+```bash\n+# CI 中运行的格式检查命令\n+markdownlint docs/**/*.md\n+prettier --check docs/**/*.md\n+```\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5CVERSION-CONTROL.md",
+      "name": "VERSION-CONTROL.md",
+      "title": "VERSION-CONTROL.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\VERSION-CONTROL.md",
+        "changeType": "modified",
+        "additions": 175,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\VERSION-CONTROL.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\VERSION-CONTROL.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\VERSION-CONTROL.md\n@@ -0,0 +1,175 @@\n+# 文档版本控制策略\n+\n+> **版本**: v1.0.0 | **最后更新**: 2026-06-15\n+\n+---\n+\n+## 一、版本号规范\n+\n+采用语义化版本 (Semantic Versioning):\n+\n+```\n+v{major}.{minor}.{patch}\n+```\n+\n+| 变更类型 | 版本号变化 | 示例 |\n+|----------|------------|------|\n+| 文档结构重大重构、章节增删 | major +1 | v1.2.3 → v2.0.0 |\n+| 新增内容、补充章节 | minor +1 | v1.2.3 → v1.3.0 |\n+| 修正错误、格式调整、措辞优化 | patch +1 | v1.2.3 → v1.2.4 |\n+\n+---\n+\n+## 二、Git 工作流\n+\n+### 2.1 分支策略\n+\n+```\n+main\n+  └── docs/update-architecture    # 文档变更使用独立分支\n+  └── docs/add-adr-012            # ADR 单独分支\n+  └── docs/weekly-progress        # 进度更新分支\n+```\n+\n+### 2.2 Commit 规范\n+\n+```\n+docs(core): 更新技术架构-添加缓存层说明\n+docs(adr): ADR-012 选择Redis替代Memcached\n+docs(progress): 第25周开发进度更新\n+docs(meeting): 2026-06-15 架构评审会议纪要\n+docs(changelog): v1.3.0 发布说明\n+```\n+\n+结构: `docs({分类}): {简短描述}`\n+\n+### 2.3 PR 审查要求\n+\n+| 文档类别 | 最少审查人数 | 必须包含角色 |\n+|----------|-------------|-------------|\n+| 核心文档 (L1) | 2人 | 技术负责人 + 任一成员 |\n+| 支撑文档 (L2) | 1人 | 相关责任人 |\n+| 体系文档 (L3) | 2人 | 项目负责人 + 技术负责人 |\n+| ADR 新增 | 1人 | 技术负责人（或指定代理人） |\n+| 会议纪要 | 1人 | 参会任一成员确认 |\n+\n+### 2.4 禁止的操作\n+\n+- ❌ **禁止 force push 到 main 分支的 docs/ 路径**\n+- ❌ **禁止直接在 main 上编辑核心文档**（必须走 PR）\n+- ❌ **禁止删除文档后不更新索引**\n+\n+---\n+\n+## 三、文档生命周期\n+\n+```\n+┌──────────┐    审查通过    ┌──────────┐    过期/替代   ┌────────────┐\n+│  draft   │ ────────────→ │ accepted │ ────────────→ │ deprecated │\n+│ (草稿)   │               │ (生效)   │               │  (已废弃)  │\n+└──────────┘               └──────────┘               └─────┬──────┘\n+     ↑                          │                           │\n+     │ 打回修改                  │ 更新内容                   │ 移入\n+     │                          ↓                           ↓\n+     │                     minor/patch               ┌────────────┐\n+     └──────────────────── 版本递增                   │  archive/  │\n+                                                      │  (归档)    │\n+                                                      └────────────┘\n+```\n+\n+### 状态转换规则\n+\n+| 从 | 到 | 触发条件 | 操作 |\n+|----|-----|----------|------|\n+| - | draft | 新建文档 | 创建文件，状态标记为 draft |\n+| draft | accepted | 通过审查 | PR merged，状态改为 accepted，版本号初始为 v1.0.0 |\n+| draft | draft | 审查不通过 | PR 打回修改，不改状态 |\n+| accepted | accepted | 内容更新 | 版本号 minor/patch +1 |\n+| accepted | deprecated | 不再适用 | 文档头标注 deprecated + 替代文档链接 |\n+| deprecated | archive | 归档 | 移动文件到 `archive/` 目录 |\n+\n+---\n+\n+## 四、定期更新机制\n+\n+### 4.1 时间驱动更新\n+\n+| 文档 | 触发时间 | 执行人 | 检查项 |\n+|------|----------|--------|--------|\n+| DEV-PROGRESS.md | 每日 09:30 | 开发负责人 | 更新昨日进度、今日计划 |\n+| DEV-PROGRESS.md | 每周五 17:00 | 开发负责人 | 周报汇总、下周计划 |\n+| 全部核心文档 | 每月第1个工作日 | 项目负责人 | 运行健康检查、清理过期内容 |\n+| CHANGELOG.md | 每次发布 | 发布负责人 | 记录所有 Added/Changed/Fixed |\n+\n+### 4.2 事件驱动更新\n+\n+| 事件 | 需更新的文档 | 操作 |\n+|------|-------------|------|\n+| 技术决策 | DECISION-LOG.md | 追加 ADR 记录 |\n+| 架构变更 | TECH-ARCHITECTURE.md | 更新架构图 + 版本号 |\n+| 人员变动 | PROJECT-OVERVIEW.md | 更新联系人表 |\n+| 会议结束 | meetings/YYYY-MM-DD-主题.md | 24h内完成纪要 |\n+| Bug修复/Critical | DEV-PROGRESS.md + CHANGELOG.md | 更新进度 + 记录修复 |\n+\n+### 4.3 自动化触发\n+\n+```\n+┌──────────────┐     git push      ┌──────────────────┐\n+│  开发者提交   │ ────────────────→ │  CI Pipeline      │\n+│  代码变更     │                   │                   │\n+└──────────────┘                   │ 1. markdownlint   │\n+                                   │ 2. prettier检查   │\n+                                   │ 3. 文档链接校验   │\n+                                   │ 4. 索引重建       │\n+                                   │ 5. 健康检查       │\n+                                   └──────────────────┘\n+```\n+\n+---\n+\n+## 五、过期文档处理\n+\n+### 5.1 判定标准\n+\n+文档满足以下任一条件即视为过期:\n+- 最后更新距今 > 30天（L1核心文档）\n+- 最后更新距今 > 90天（L2支撑文档）\n+- 描述的技术栈版本与实际代码不符\n+- 包含已废弃的 API 接口说明\n+- 引用的文件路径已不存在\n+\n+### 5.2 处理流程\n+\n+```\n+1. doc-health-check.py 扫描标记过期文档\n+2. 通知文档维护者 review\n+3. 维护者选择: 更新 / 废弃 / 归档\n+4. 废弃文档移动至 archive/ 并添加废弃说明\n+5. 更新索引\n+```\n+\n+### 5.3 归档规则\n+\n+```\n+archive/\n+├── README.md              # 归档索引（为什么归档、替代文档）\n+├── 2025/\n+│   └── Q4/\n+│       ├── old-arch-v1.md\n+│       └── ...\n+└── 2026/\n+    └── Q1/\n+        └── ...\n+```\n+\n+归档文件命名: `{原文件名}-{归档日期}.md`\n+\n+---\n+\n+## 六、回滚机制\n+\n+如发现文档错误需要回滚:\n+1. 通过 `git log -- docs/` 找到上一个正确版本\n+2. `git revert` 错误的 commit（而非 reset，保留历史）\n+3. 在 commit message 中说明回滚原因\n+4. 如回滚的是废弃替代，需恢复原文档的 deprecated 状态\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5CREVIEW-PROCESS.md",
+      "name": "REVIEW-PROCESS.md",
+      "title": "REVIEW-PROCESS.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\REVIEW-PROCESS.md",
+        "changeType": "modified",
+        "additions": 197,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\REVIEW-PROCESS.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\REVIEW-PROCESS.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\REVIEW-PROCESS.md\n@@ -0,0 +1,197 @@\n+# 文档审查流程\n+\n+> **版本**: v1.0.0 | **最后更新**: 2026-06-15\n+\n+---\n+\n+## 一、审查层级\n+\n+```\n+┌────────────────────────────────────────────┐\n+│                L3: 全员审查                  │\n+│  DOC-STANDARDS.md / VERSION-CONTROL.md 等   │\n+│  审查人: 全体成员 | 周期: 按需              │\n+├────────────────────────────────────────────┤\n+│                L2: 角色审查                  │\n+│  变更日志 / 会议纪要                         │\n+│  审查人: 指定角色 | 周期: 每次变更           │\n+├────────────────────────────────────────────┤\n+│                L1: 强制审查                  │\n+│  项目概述 / 技术架构 / 开发进度 / 决策记录     │\n+│  审查人: 技术负责人+另一成员 | 周期: 每次PR   │\n+└────────────────────────────────────────────┘\n+```\n+\n+---\n+\n+## 二、审查清单 (Checklist)\n+\n+### 2.1 通用检查项（所有文档）\n+\n+- [ ] 元数据头完整（版本号、日期、状态、维护者）\n+- [ ] 无拼写/语法错误\n+- [ ] 内部链接可访问（无死链）\n+- [ ] 外部引用标注来源和访问日期\n+- [ ] 无过期信息（API版本、依赖版本、人员信息）\n+- [ ] 格式符合 [DOC-STANDARDS.md](./DOC-STANDARDS.md)\n+\n+### 2.2 项目概述专项\n+\n+- [ ] 技术栈版本与实际 `package.json` / `requirements.txt` 一致\n+- [ ] 本地开发环境搭建步骤可复现（在干净环境验证）\n+- [ ] 关键联系人信息最新\n+- [ ] 项目状态（开发中/维护中/已归档）准确\n+\n+### 2.3 技术架构专项\n+\n+- [ ] 架构图与实际代码结构一致\n+- [ ] 模块职责描述无歧义\n+- [ ] 接口定义与代码中的 API 路由一致\n+- [ ] 技术选型理由链接到对应 ADR\n+- [ ] 非功能性约束（QPS/延迟/可用性）有数据支撑\n+\n+### 2.4 开发进度专项\n+\n+- [ ] 状态标记准确（完成/进行中/阻塞）\n+- [ ] 阻塞项明确描述阻塞原因和依赖\n+- [ ] 预计完成日期合理（无过期未更新的预估）\n+- [ ] 负责人与当前分工一致\n+\n+### 2.5 决策记录专项\n+\n+- [ ] ADR 编号连续无跳跃\n+- [ ] 考虑至少2个备选方案\n+- [ ] 每个备选方案列出客观的优/缺点\n+- [ ] 决策者具备相应权限\n+- [ ] 状态标记准确（proposed/accepted/deprecated/superseded）\n+\n+### 2.6 会议纪要专项\n+\n+- [ ] 24小时内完成并提交\n+- [ ] 参会人员名单完整\n+- [ ] 每个议题有明确结论\n+- [ ] 待办事项有责任人和截止日期\n+- [ ] 下次会议时间已确定\n+\n+---\n+\n+## 三、审查角色与权限\n+\n+| 角色 | 可审查范围 | 批准权限 | 否决权限 |\n+|------|-----------|----------|----------|\n+| 项目负责人 | 全部文档 | ✅ | ✅ |\n+| 技术负责人 | 技术文档、ADR、架构 | ✅ | ✅ (技术相关) |\n+| 开发负责人 | 进度、变更日志 | ✅ | ✅ (进度相关) |\n+| 任意成员 | 会议纪要（确认） | ✅ (自己参与的) | ❌ |\n+\n+---\n+\n+## 四、审查流程\n+\n+### 4.1 标准流程\n+\n+```\n+┌─────────┐  提交PR    ┌──────────┐  分配审查人  ┌──────────┐\n+│  作者    │ ────────→ │ GitHub PR │ ──────────→ │  审查人   │\n+└─────────┘            └──────────┘              └────┬─────┘\n+                                                      │\n+                                         ┌─────────────┴──────────────┐\n+                                         ↓                            ↓\n+                                    ┌─────────┐                  ┌─────────┐\n+                                    │  通过    │                  │ 需修改   │\n+                                    └────┬────┘                  └────┬────┘\n+                                         │                            │\n+                                         ↓                            ↓\n+                                    ┌─────────┐                  ┌─────────┐\n+                                    │  Merge   │                 │ 作者修改  │\n+                                    └─────────┘                  │ 重新提交  │\n+                                                                  └─────────┘\n+```\n+\n+### 4.2 审查时限\n+\n+| 文档类别 | 审查响应时限 | 超时处理 |\n+|----------|-------------|----------|\n+| 紧急修复文档 | ≤ 4小时 | 通知项目负责人介入 |\n+| 一般变更 | ≤ 1个工作日 | 自动提醒审查人 |\n+| 重大架构文档 | ≤ 3个工作日 | 安排专门审查会议 |\n+\n+### 4.3 审查意见规范\n+\n+审查意见分为三级:\n+\n+| 级别 | 标记 | 含义 | 处理要求 |\n+|------|------|------|----------|\n+| **🔴 阻塞** | `[blocking]` | 必须修改才能合并 | 作者必须处理 |\n+| **🟡 建议** | `[suggestion]` | 强烈建议但不强制 | 作者自主决定，不处理需说明理由 |\n+| **🟢 可选** | `[nit]` | 锦上添花 | 可忽略 |\n+\n+示例:\n+```\n+[blocking] ADR-012 缺少对方案C的分析，补充后方可合并\n+[suggestion] 建议将架构图从 PNG 改为 Mermaid 以便版本对比\n+[nit] \"utilize\" 建议改为更简洁的 \"use\"\n+```\n+\n+---\n+\n+## 五、自动化检查\n+\n+### 5.1 CI 流水线检查项\n+\n+```yaml\n+# .github/workflows/doc-check.yml (示例)\n+name: Document Check\n+\n+on:\n+  pull_request:\n+    paths:\n+      - 'docs/**'\n+\n+jobs:\n+  lint:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Markdown Lint\n+        run: npx markdownlint-cli docs/**/*.md\n+      - name: Link Check\n+        run: python docs/scripts/doc-link-check.py\n+      - name: Health Check\n+        run: python docs/scripts/doc-health-check.py --ci\n+```\n+\n+### 5.2 检查失败的处理\n+\n+- CI 失败 → PR 自动标记 `needs-fix`\n+- 作者修复后 → 重新触发 CI\n+- 3次 CI 失败后 → 通知技术负责人介入\n+\n+---\n+\n+## 六、定期审查日历\n+\n+| 周期 | 审查内容 | 责任人 | 产出 |\n+|------|----------|--------|------|\n+| 每月第1周 | 核心文档整体健康检查 | 项目负责人 | 健康报告 |\n+| 每季度末 | 过期文档清理 | 技术负责人 | 归档清单 |\n+| 每半年 | 文档体系回顾改进 | 全体成员 | 改进计划 |\n+| 每年 | 文档规范修订 | 项目负责人 | 新版 DOC-STANDARDS.md |\n+\n+---\n+\n+## 七、例外与紧急流程\n+\n+### 7.1 紧急文档修复\n+\n+生产事故等紧急情况，可跳过常规审查流程:\n+1. 修复者直接提交到 `main` 分支\n+2. Commit message 以 `[HOTFIX]` 开头 + 说明原因\n+3. 事后 24 小时内补充 PR，走补审流程\n+\n+### 7.2 文档冻结\n+\n+重大发布前 3 天:\n+- 冻结核心文档变更（仅允许修正错误）\n+- 所有文档 PR 需项目负责人批准\n+- 发布后解冻\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5CAUTOMATION.md",
+      "name": "AUTOMATION.md",
+      "title": "AUTOMATION.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\AUTOMATION.md",
+        "changeType": "modified",
+        "additions": 702,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\AUTOMATION.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\AUTOMATION.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\AUTOMATION.md\n@@ -0,0 +1,702 @@\n+# 文档自动化集成方案\n+\n+> **版本**: v1.0.0 | **最后更新**: 2026-06-15\n+\n+---\n+\n+## 一、自动化全景图\n+\n+```\n+┌──────────────────────────────────────────────────────────┐\n+│                      代码仓库                              │\n+│  ┌─────────┐  ┌──────────┐  ┌──────────┐                │\n+│  │ 源代码   │  │ 测试代码  │  │ 配置文件  │                │\n+│  └────┬────┘  └──────────┘  └──────────┘                │\n+│       │                                                   │\n+│       │ git push                                          │\n+│       ▼                                                   │\n+│  ┌──────────────────────────────────────────┐            │\n+│  │              CI/CD Pipeline               │            │\n+│  │                                           │            │\n+│  │  ① 代码静态分析 → 提取API签名/模块结构     │            │\n+│  │  ② 文档格式检查 (markdownlint + prettier) │            │\n+│  │  ③ 文档链接有效性校验                      │            │\n+│  │  ④ 文档-代码一致性检查                     │            │\n+│  │  ⑤ 文档索引重建                            │            │\n+│  │  ⑥ 健康检查报告                            │            │\n+│  │  ⑦ 通知 (不一致 → 维护者 / 过期 → 负责人)   │            │\n+│  └──────────────────────────────────────────┘            │\n+│                                                           │\n+│       ┌──────────────────────────┐                        │\n+│       │   定时任务 (Cron)          │                        │\n+│       │   - 每周一 09:00 进度提醒  │                        │\n+│       │   - 每月1日 健康检查      │                        │\n+│       │   - 过期文档扫描(每日)     │                        │\n+│       └──────────────────────────┘                        │\n+└──────────────────────────────────────────────────────────┘\n+```\n+\n+---\n+\n+## 二、核心脚本\n+\n+### 2.1 `doc-health-check.py` — 文档健康检查\n+\n+```python\n+#!/usr/bin/env python3\n+\"\"\"\n+文档健康检查脚本\n+检查项:\n+  1. 所有文档是否有元数据头\n+  2. 内部链接是否有效\n+  3. 是否有过期文档（超过阈值未更新）\n+  4. 文档编号是否连续（ADR）\n+  5. 文档覆盖率（核心模块是否有对应文档）\n+\"\"\"\n+\n+import os\n+import re\n+import sys\n+from datetime import datetime, timedelta\n+from pathlib import Path\n+\n+# ---- 配置 ----\n+DOCS_ROOT = Path(__file__).parent.parent\n+CORE_DOCS = [\n+    \"core/PROJECT-OVERVIEW.md\",\n+    \"core/TECH-ARCHITECTURE.md\",\n+    \"core/DEV-PROGRESS.md\",\n+    \"core/DECISION-LOG.md\",\n+]\n+STALE_THRESHOLD_DAYS = {\n+    \"core\": 30,      # 核心文档\n+    \"meetings\": 90,  # 会议纪要\n+    \"changelogs\": 90 # 变更日志\n+}\n+# ----------------\n+\n+\n+def check_metadata(filepath: Path) -> list[str]:\n+    \"\"\"检查文档是否包含必需的元数据头\"\"\"\n+    issues = []\n+    content = filepath.read_text(encoding=\"utf-8\")\n+    required_fields = [\"版本\", \"创建日期\", \"最后更新\", \"维护者\", \"状态\"]\n+    for field in required_fields:\n+        if field not in content[:500]:  # 只检查前500字符\n+            issues.append(f\"[META] 缺少字段: {field}\")\n+    return issues\n+\n+\n+def check_staleness(filepath: Path) -> list[str]:\n+    \"\"\"检查文档是否过期\"\"\"\n+    issues = []\n+    content = filepath.read_text(encoding=\"utf-8\")\n+\n+    # 提取最后更新日期\n+    match = re.search(r'最后更新[：:]\\s*(\\d{4}-\\d{2}-\\d{2})', content)\n+    if not match:\n+        return [\"[STALE] 无法解析最后更新日期\"]\n+\n+    last_update = datetime.strptime(match.group(1), \"%Y-%m-%d\")\n+    days_since = (datetime.now() - last_update).days\n+\n+    # 根据文档目录判断阈值\n+    rel_path = filepath.relative_to(DOCS_ROOT)\n+    category = str(rel_path).split(\"/\")[0]\n+    threshold = STALE_THRESHOLD_DAYS.get(category, 60)\n+\n+    if days_since > threshold:\n+        issues.append(\n+            f\"[STALE] 已过期 {days_since}天 (阈值: {threshold}天)\"\n+        )\n+    return issues\n+\n+\n+def check_internal_links(filepath: Path) -> list[str]:\n+    \"\"\"检查文档内部链接是否有效\"\"\"\n+    issues = []\n+    content = filepath.read_text(encoding=\"utf-8\")\n+\n+    # 匹配 Markdown 相对链接\n+    links = re.findall(r'\\]\\(([^)]+\\.md(?:#[^)]*)?)\\)', content)\n+    for link in links:\n+        anchor = \"\"\n+        if \"#\" in link:\n+            link, anchor = link.split(\"#\", 1)\n+\n+        target = (filepath.parent / link).resolve()\n+        if not target.exists():\n+            issues.append(f\"[LINK] 死链: {link}\")\n+\n+    return issues\n+\n+\n+def check_adr_sequence(filepath: Path) -> list[str]:\n+    \"\"\"检查ADR编号是否连续\"\"\"\n+    issues = []\n+    content = filepath.read_text(encoding=\"utf-8\")\n+    numbers = [\n+        int(m) for m in re.findall(r'ADR-(\\d{3})', content)\n+    ]\n+    if numbers:\n+        expected = list(range(1, max(numbers) + 1))\n+        missing = set(expected) - set(numbers)\n+        if missing:\n+            issues.append(f\"[ADR] 编号缺失: {sorted(missing)}\")\n+    return issues\n+\n+\n+def main():\n+    all_issues = {}\n+    is_ci = \"--ci\" in sys.argv\n+\n+    for root, dirs, files in os.walk(DOCS_ROOT):\n+        # 跳过模板和归档目录\n+        dirs[:] = [d for d in dirs if d not in (\"templates\", \"archive\")]\n+        for file in files:\n+            if not file.endswith(\".md\"):\n+                continue\n+            filepath = Path(root) / file\n+            issues = (\n+                check_metadata(filepath) +\n+                check_staleness(filepath) +\n+                check_internal_links(filepath) +\n+                (check_adr_sequence(filepath)\n+                 if file == \"DECISION-LOG.md\" else [])\n+            )\n+            if issues:\n+                all_issues[str(filepath)] = issues\n+\n+    if all_issues:\n+        print(f\"\\n{'='*60}\")\n+        print(f\"文档健康检查报告 — {datetime.now().strftime('%Y-%m-%d %H:%M')}\")\n+        print(f\"{'='*60}\")\n+        total = sum(len(v) for v in all_issues.values())\n+        print(f\"\\n发现 {total} 个问题，涉及 {len(all_issues)} 个文件:\\n\")\n+        for fp, iss in all_issues.items():\n+            rel = Path(fp).relative_to(DOCS_ROOT.parent)\n+            print(f\"  {rel}:\")\n+            for i in iss:\n+                print(f\"    {i}\")\n+        if is_ci:\n+            sys.exit(1)\n+    else:\n+        print(\"✅ 所有文档健康检查通过。\")\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n+```\n+\n+### 2.2 `doc-sync.py` — 代码-文档同步\n+\n+```python\n+#!/usr/bin/env python3\n+\"\"\"\n+代码-文档同步检查脚本\n+检查项:\n+  1. API 路由与文档中的接口定义是否一致\n+  2. 依赖版本与文档中的技术栈是否一致\n+  3. 模块结构与技术架构文档是否对应\n+\"\"\"\n+\n+import json\n+import re\n+import sys\n+from pathlib import Path\n+from typing import Dict, List, Set, Tuple\n+\n+\n+def extract_api_routes(code_root: Path) -> Set[str]:\n+    \"\"\"从代码中提取API路由定义\"\"\"\n+    routes = set()\n+    patterns = [\n+        # Python Flask/FastAPI\n+        r'@(?:app|router|bp)\\.(?:get|post|put|delete|patch)\\s*\\(\\s*[\\'\"]([^\\'\"]+)',\n+        # Node.js Express\n+        r'(?:app|router)\\.(?:get|post|put|delete|patch)\\s*\\(\\s*[\\'\"]([^\\'\"]+)',\n+        # Java Spring\n+        r'@(?:Get|Post|Put|Delete|Patch)Mapping\\s*\\(\\s*[\\'\"]([^\\'\"]+)?',\n+    ]\n+\n+    for py_file in code_root.rglob(\"*.py\"):\n+        try:\n+            content = py_file.read_text(encoding=\"utf-8\")\n+            for pattern in patterns:\n+                matches = re.findall(pattern, content)\n+                routes.update(matches)\n+        except Exception:\n+            continue\n+\n+    return routes\n+\n+\n+def extract_documented_routes(doc_path: Path) -> Set[str]:\n+    \"\"\"从技术架构文档中提取记录的API路由\"\"\"\n+    routes = set()\n+    if not doc_path.exists():\n+        return routes\n+\n+    content = doc_path.read_text(encoding=\"utf-8\")\n+    # 匹配文档中的API路径描述\n+    # 格式: `GET /api/v1/users` 或 `/api/v1/users`\n+    pattern = r'(?:GET|POST|PUT|DELETE|PATCH)?\\s*/api/[^\\s`)]+'\n+    matches = re.findall(pattern, content)\n+    routes.update(m.strip() for m in matches)\n+    return routes\n+\n+\n+def extract_dependency_versions(code_root: Path) -> Dict[str, str]:\n+    \"\"\"从配置文件中提取依赖版本\"\"\"\n+    deps = {}\n+\n+    # Python requirements.txt\n+    req_file = code_root / \"requirements.txt\"\n+    if req_file.exists():\n+        for line in req_file.read_text().splitlines():\n+            line = line.strip()\n+            if line and not line.startswith(\"#\"):\n+                parts = re.split(r'[=<>~!]+', line)\n+                if len(parts) >= 2:\n+                    deps[parts[0].strip()] = parts[-1].strip()\n+\n+    # Node.js package.json\n+    pkg_file = code_root / \"package.json\"\n+    if pkg_file.exists():\n+        pkg = json.loads(pkg_file.read_text())\n+        for dep_type in (\"dependencies\", \"devDependencies\"):\n+            if dep_type in pkg:\n+                for name, ver in pkg[dep_type].items():\n+                    deps[name] = ver.lstrip(\"^~\")\n+\n+    return deps\n+\n+\n+def extract_documented_versions(doc_path: Path) -> Dict[str, str]:\n+    \"\"\"从文档中提取记录的技术栈版本\"\"\"\n+    versions = {}\n+    if not doc_path.exists():\n+        return versions\n+\n+    content = doc_path.read_text(encoding=\"utf-8\")\n+    # 匹配格式: Python 3.12 | React 18.2 | PostgreSQL 16\n+    pattern = r'\\|?\\s*([A-Za-z][\\w.-]+)\\s*\\|\\s*([\\d.]+)'\n+    matches = re.findall(pattern, content)\n+    for name, ver in matches:\n+        versions[name.strip()] = ver.strip()\n+    return versions\n+\n+\n+def main():\n+    code_root = Path(__file__).parent.parent.parent  # 项目根目录\n+    arch_doc = Path(__file__).parent.parent / \"core\" / \"TECH-ARCHITECTURE.md\"\n+    overview_doc = Path(__file__).parent.parent / \"core\" / \"PROJECT-OVERVIEW.md\"\n+\n+    issues = []\n+\n+    # 1. 检查API路由一致性\n+    print(\"🔍 检查API路由一致性...\")\n+    code_routes = extract_api_routes(code_root)\n+    doc_routes = extract_documented_routes(arch_doc)\n+\n+    missing_in_doc = code_routes - doc_routes\n+    if missing_in_doc:\n+        issues.append(f\"代码中的路由未在文档中记录: {sorted(missing_in_doc)[:10]}\")\n+\n+    extra_in_doc = doc_routes - code_routes\n+    if extra_in_doc:\n+        issues.append(f\"文档中记录的路由在代码中未找到: {sorted(extra_in_doc)[:10]}\")\n+\n+    # 2. 检查依赖版本一致性\n+    print(\"🔍 检查依赖版本一致性...\")\n+    code_deps = extract_dependency_versions(code_root)\n+    doc_versions = extract_documented_versions(overview_doc)\n+\n+    for dep, code_ver in code_deps.items():\n+        if dep in doc_versions:\n+            doc_ver = doc_versions[dep]\n+            if doc_ver != code_ver:\n+                issues.append(\n+                    f\"{dep}: 文档版本 {doc_ver} vs 实际版本 {code_ver}\"\n+                )\n+\n+    if issues:\n+        print(f\"\\n{'='*60}\")\n+        print(\"代码-文档同步检查发现问题:\")\n+        for issue in issues:\n+            print(f\"  ❌ {issue}\")\n+        print(f\"{'='*60}\")\n+        sys.exit(1)\n+    else:\n+        print(\"✅ 代码与文档一致性检查通过。\")\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n+```\n+\n+### 2.3 `doc-indexer.py` — 文档索引\n+\n+```python\n+#!/usr/bin/env python3\n+\"\"\"\n+文档全文索引构建与检索\n+- 构建: 扫描 docs/ 目录，提取标题、关键词、摘要\n+- 搜索: 支持关键词检索和高亮\n+\"\"\"\n+\n+import json\n+import os\n+import re\n+import sys\n+from datetime import datetime\n+from pathlib import Path\n+\n+\n+def extract_metadata(content: str) -> dict:\n+    \"\"\"从文档内容提取元数据\"\"\"\n+    meta = {}\n+\n+    # 提取标题\n+    match = re.search(r'^#\\s+(.+)$', content, re.MULTILINE)\n+    if match:\n+        meta[\"title\"] = match.group(1).strip()\n+\n+    # 提取版本\n+    match = re.search(r'版本[：:]\\s*(v?[\\d.]+)', content)\n+    if match:\n+        meta[\"version\"] = match.group(1)\n+\n+    # 提取最后更新\n+    match = re.search(r'最后更新[：:]\\s*(\\d{4}-\\d{2}-\\d{2})', content)\n+    if match:\n+        meta[\"last_update\"] = match.group(1)\n+\n+    # 提取状态\n+    match = re.search(r'状态[：:]\\s*(\\w+)', content)\n+    if match:\n+        meta[\"status\"] = match.group(1)\n+\n+    return meta\n+\n+\n+def extract_sections(content: str) -> list[dict]:\n+    \"\"\"提取文档章节结构\"\"\"\n+    sections = []\n+    for match in re.finditer(\n+        r'^(#{2,4})\\s+(.+)$', content, re.MULTILINE\n+    ):\n+        level = len(match.group(1))\n+        title = match.group(2).strip()\n+        # 获取该章节下的内容片段\n+        start = match.end()\n+        next_match = re.search(\n+            rf'^#{{{level},{level + 2}}}\\s+',\n+            content[start:], re.MULTILINE\n+        )\n+        end = start + next_match.start() if next_match else len(content)\n+        snippet = content[start:end].strip()[:200]\n+        sections.append({\n+            \"level\": level,\n+            \"title\": title,\n+            \"snippet\": snippet\n+        })\n+    return sections\n+\n+\n+def extract_adrs(content: str) -> list[dict]:\n+    \"\"\"提取ADR决策记录\"\"\"\n+    adrs = []\n+    for match in re.finditer(\n+        r'##\\s+ADR-(\\d{3}):\\s+(.+?)\\n.*?状态[：:]\\s*(\\w+)',\n+        content, re.DOTALL\n+    ):\n+        adrs.append({\n+            \"id\": f\"ADR-{match.group(1)}\",\n+            \"title\": match.group(2).strip(),\n+            \"status\": match.group(3).strip()\n+        })\n+    return adrs\n+\n+\n+def build_index(docs_root: Path) -> dict:\n+    \"\"\"构建文档全文索引\"\"\"\n+    index = {\n+        \"generated_at\": datetime.now().isoformat(),\n+        \"documents\": [],\n+        \"adrs\": [],\n+        \"keywords\": {}\n+    }\n+\n+    # 收集所有关键词\n+    keyword_docs = {}\n+\n+    for root, dirs, files in os.walk(docs_root):\n+        dirs[:] = [d for d in dirs if d not in (\"templates\", \"archive\", \"scripts\")]\n+        for file in files:\n+            if not file.endswith(\".md\"):\n+                continue\n+\n+            filepath = Path(root) / file\n+            rel_path = filepath.relative_to(docs_root)\n+            try:\n+                content = filepath.read_text(encoding=\"utf-8\")\n+            except Exception:\n+                continue\n+\n+            meta = extract_metadata(content)\n+            sections = extract_sections(content)\n+\n+            doc_entry = {\n+                \"path\": str(rel_path),\n+                \"title\": meta.get(\"title\", file),\n+                \"version\": meta.get(\"version\", \"\"),\n+                \"last_update\": meta.get(\"last_update\", \"\"),\n+                \"status\": meta.get(\"status\", \"\"),\n+                \"sections\": sections\n+            }\n+            index[\"documents\"].append(doc_entry)\n+\n+            # 提取ADR\n+            if file == \"DECISION-LOG.md\":\n+                index[\"adrs\"] = extract_adrs(content)\n+\n+            # 构建关键词索引（从标题中提取）\n+            title = meta.get(\"title\", \"\")\n+            for word in re.findall(r'[\\w\\u4e00-\\u9fff]+', title.lower()):\n+                if len(word) > 1:\n+                    if word not in keyword_docs:\n+                        keyword_docs[word] = []\n+                    keyword_docs[word].append(str(rel_path))\n+\n+    # 只保留有区分度的关键词\n+    index[\"keywords\"] = {\n+        k: v for k, v in keyword_docs.items()\n+        if len(v) < len(index[\"documents\"])  # 不是在所有文档中都出现\n+    }\n+\n+    return index\n+\n+\n+def search_index(index: dict, query: str) -> list[dict]:\n+    \"\"\"在索引中搜索\"\"\"\n+    results = []\n+    query_lower = query.lower()\n+    query_words = set(re.findall(r'[\\w\\u4e00-\\u9fff]+', query_lower))\n+\n+    for doc in index[\"documents\"]:\n+        score = 0\n+        matches = []\n+\n+        # 标题匹配\n+        title = doc.get(\"title\", \"\").lower()\n+        for word in query_words:\n+            if word in title:\n+                score += 10\n+                matches.append(f\"标题包含: {word}\")\n+\n+        # 章节匹配\n+        for section in doc.get(\"sections\", []):\n+            section_title = section[\"title\"].lower()\n+            for word in query_words:\n+                if word in section_title:\n+                    score += 5\n+                    matches.append(f\"章节匹配: {section['title']}\")\n+\n+        # ADR匹配\n+        for adr in index.get(\"adrs\", []):\n+            if any(word in adr[\"title\"].lower() for word in query_words):\n+                score += 8\n+                matches.append(f\"ADR匹配: {adr['id']} - {adr['title']}\")\n+\n+        if score > 0:\n+            results.append({\n+                \"doc\": doc,\n+                \"score\": score,\n+                \"matches\": list(set(matches))\n+            })\n+\n+    results.sort(key=lambda r: r[\"score\"], reverse=True)\n+    return results\n+\n+\n+def main():\n+    docs_root = Path(__file__).parent.parent\n+    index_path = docs_root / \".doc-index.json\"\n+\n+    if len(sys.argv) > 1 and sys.argv[1] == \"--search\":\n+        if len(sys.argv) < 3:\n+            print(\"用法: doc-indexer.py --search <关键词>\")\n+            return\n+\n+        if not index_path.exists():\n+            print(\"索引尚未构建，请先运行: doc-indexer.py\")\n+            return\n+\n+        query = sys.argv[2]\n+        index = json.loads(index_path.read_text(encoding=\"utf-8\"))\n+        results = search_index(index, query)\n+\n+        if results:\n+            print(f\"\\n搜索 '{query}' 找到 {len(results)} 个结果:\\n\")\n+            for r in results[:20]:\n+                doc = r[\"doc\"]\n+                print(f\"  [{r['score']}分] {doc['path']}\")\n+                print(f\"     标题: {doc['title']}\")\n+                for m in r[\"matches\"]:\n+                    print(f\"     ↳ {m}\")\n+                print()\n+        else:\n+            print(f\"未找到与 '{query}' 匹配的文档。\")\n+    else:\n+        # 构建索引\n+        print(\"🔍 正在构建文档索引...\")\n+        index = build_index(docs_root)\n+        index_path.write_text(\n+            json.dumps(index, ensure_ascii=False, indent=2),\n+            encoding=\"utf-8\"\n+        )\n+        print(f\"✅ 索引已保存到 {index_path}\")\n+        print(f\"   文档数: {len(index['documents'])}\")\n+        print(f\"   ADR数: {len(index['adrs'])}\")\n+        print(f\"   关键词数: {len(index['keywords'])}\")\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n+```\n+\n+---\n+\n+## 三、CI/CD 集成\n+\n+### 3.1 GitHub Actions 配置\n+\n+```yaml\n+# .github/workflows/doc-ci.yml\n+name: Document CI\n+\n+on:\n+  pull_request:\n+    paths:\n+      - 'docs/**'\n+      - 'src/**/*.py'      # 代码变更也触发文档检查\n+      - 'package.json'\n+      - 'requirements.txt'\n+  schedule:\n+    - cron: '0 1 * * 1'    # 每周一 09:00 北京时间\n+\n+jobs:\n+  format-check:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Markdown Lint\n+        run: |\n+          npm install -g markdownlint-cli\n+          markdownlint docs/**/*.md --ignore docs/templates\n+      - name: Prettier Check\n+        run: |\n+          npm install -g prettier\n+          prettier --check \"docs/**/*.md\"\n+\n+  link-check:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Check Internal Links\n+        run: python docs/scripts/doc-health-check.py --ci\n+\n+  code-doc-sync:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Check Code-Documentation Sync\n+        run: python docs/scripts/doc-sync.py\n+\n+  build-index:\n+    runs-on: ubuntu-latest\n+    needs: [format-check, link-check]\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Build Document Index\n+        run: python docs/scripts/doc-indexer.py\n+      - name: Upload Index Artifact\n+        uses: actions/upload-artifact@v3\n+        with:\n+          name: doc-index\n+          path: docs/.doc-index.json\n+```\n+\n+### 3.2 Git Hooks (本地)\n+\n+```bash\n+# .git/hooks/pre-commit\n+#!/bin/bash\n+# 提交前检查文档格式\n+\n+STAGED_DOCS=$(git diff --cached --name-only --diff-filter=ACM | grep '^docs/.*\\.md$')\n+\n+if [ -n \"$STAGED_DOCS\" ]; then\n+    echo \"🔍 检查暂存的文档文件...\"\n+    for doc in $STAGED_DOCS; do\n+        # 检查元数据头\n+        if ! head -20 \"$doc\" | grep -q \"最后更新\"; then\n+            echo \"❌ $doc 缺少元数据头\"\n+            exit 1\n+        fi\n+        # 更新最后更新日期\n+        TODAY=$(date +%Y-%m-%d)\n+        sed -i \"s/最后更新[：:].*/最后更新: $TODAY/\" \"$doc\"\n+    done\n+    echo \"✅ 文档检查通过\"\n+fi\n+```\n+\n+---\n+\n+## 四、通知机制\n+\n+### 4.1 通知配置\n+\n+| 事件 | 通知渠道 | 接收人 |\n+|------|----------|--------|\n+| 文档过期 | 企业微信 / 邮件 | 文档维护者 |\n+| CI 检查失败 | PR 评论区 | PR 作者 |\n+| 周进度未更新 | 企业微信提醒 | 开发负责人 |\n+| 月健康检查报告 | 邮件 | 全体成员 |\n+| ADR 等待决策 | 企业微信 | 技术负责人 |\n+\n+### 4.2 通知模板（企业微信示例）\n+\n+```\n+📋 文档过期提醒\n+\n+以下文档已超过更新阈值:\n+\n+• core/TECH-ARCHITECTURE.md — 最后更新 45天前 (阈值: 30天)\n+• meetings/2026-04-20-周会.md — 最后更新 56天前 (阈值: 90天)\n+\n+请及时更新或归档: [查看详情](http://ci.example.com/doc-health/123)\n+```\n+\n+---\n+\n+## 五、扩展建议\n+\n+### 5.1 进阶方向\n+\n+- **AI 辅助文档生成**: 从代码注释自动生成 API 文档骨架\n+- **自动 Changelog**: 从 Git commit message 生成 CHANGELOG\n+- **文档覆盖率仪表盘**: 可视化展示文档健康状态\n+- **依赖版本自动同步**: 读取 `package.json` / `requirements.txt` 自动更新文档中的版本表\n+\n+### 5.2 工具推荐\n+\n+| 工具 | 用途 | 适用场景 |\n+|------|------|----------|\n+| [Mermaid](https://mermaid.js.org/) | 图表即代码 | 架构图、流程图 |\n+| [Docusaurus](https://docusaurus.io/) | 文档站点 | 大型项目公开文档 |\n+| [MkDocs](https://www.mkdocs.org/) | 文档站点 | Python 项目文档 |\n+| [Storybook](https://storybook.js.org/) | 组件文档 | 前端组件库 |\n+| [Swagger/OpenAPI](https://swagger.io/) | API 文档 | REST API |\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Ctemplates%5CPROJECT-OVERVIEW.md",
+      "name": "PROJECT-OVERVIEW.md",
+      "title": "PROJECT-OVERVIEW.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\PROJECT-OVERVIEW.md",
+        "changeType": "modified",
+        "additions": 140,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\PROJECT-OVERVIEW.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\PROJECT-OVERVIEW.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\PROJECT-OVERVIEW.md\n@@ -0,0 +1,140 @@\n+# 项目概述\n+\n+> **版本**: v1.0.0 | **创建日期**: YYYY-MM-DD | **最后更新**: YYYY-MM-DD\n+> **维护者**: {姓名} | **状态**: draft\n+\n+---\n+\n+## 一、项目简介\n+\n+### 1.1 基本信息\n+\n+| 项目 | 详情 |\n+|------|------|\n+| **项目名称** | {项目中文名} |\n+| **项目代号** | {英文代号} |\n+| **一句话描述** | {一句话说清项目是什么、解决什么问题} |\n+| **项目类型** | {Web应用 / 移动App / 后端服务 / 工具库 / 其他} |\n+| **项目状态** | {规划中 / 开发中 / 测试中 / 已上线 / 维护中 / 已归档} |\n+\n+### 1.2 业务背景\n+\n+> {为什么要做这个项目？解决什么业务痛点？目标用户是谁？}\n+\n+### 1.3 核心目标\n+\n+1. {目标1: 可量化的业务目标}\n+2. {目标2}\n+3. {目标3}\n+\n+---\n+\n+## 二、技术栈\n+\n+| 类别 | 技术 | 版本 | 选型理由 |\n+|------|------|------|----------|\n+| 语言 | {Python/TypeScript/Go/...} | x.x | {简述} |\n+| 框架 | {FastAPI/Next.js/...} | x.x | {简述} |\n+| 数据库 | {PostgreSQL/MySQL/...} | x.x | {简述} |\n+| 缓存 | {Redis/...} | x.x | {简述} |\n+| 消息队列 | {RabbitMQ/Kafka/...} | x.x | {简述} |\n+| 部署 | {Docker/K8s/...} | x.x | {简述} |\n+| 监控 | {Prometheus/Grafana/...} | x.x | {简述} |\n+| CI/CD | {GitHub Actions/...} | - | {简述} |\n+\n+---\n+\n+## 三、快速开始\n+\n+### 3.1 环境要求\n+\n+- {操作系统}: {版本要求}\n+- {语言运行时}: ≥ x.x\n+- {数据库}: ≥ x.x\n+- {其他依赖}\n+\n+### 3.2 本地开发\n+\n+```bash\n+# 1. 克隆仓库\n+git clone {仓库地址}\n+cd {项目目录}\n+\n+# 2. 安装依赖\n+{安装命令}\n+\n+# 3. 配置环境变量\n+cp .env.example .env\n+# 编辑 .env 填写必要配置\n+\n+# 4. 初始化数据库\n+{数据库迁移命令}\n+\n+# 5. 启动开发服务器\n+{启动命令}\n+\n+# 6. 访问\n+# Web: http://localhost:{端口}\n+# API: http://localhost:{端口}/api\n+```\n+\n+### 3.3 运行测试\n+\n+```bash\n+{运行测试命令}\n+```\n+\n+---\n+\n+## 四、团队与联系人\n+\n+| 角色 | 姓名 | 邮箱 | 备注 |\n+|------|------|------|------|\n+| 项目负责人 | ... | ... | ... |\n+| 技术负责人 | ... | ... | ... |\n+| 前端开发 | ... | ... | ... |\n+| 后端开发 | ... | ... | ... |\n+| 测试 | ... | ... | ... |\n+| 产品 | ... | ... | ... |\n+\n+---\n+\n+## 五、相关链接\n+\n+| 资源 | 链接 |\n+|------|------|\n+| 代码仓库 | {URL} |\n+| 需求文档 | {URL} |\n+| 设计稿 | {URL} |\n+| 线上环境 | {URL} |\n+| 测试环境 | {URL} |\n+| CI/CD | {URL} |\n+| 监控面板 | {URL} |\n+| Wiki | {URL} |\n+\n+---\n+\n+## 六、项目约定\n+\n+### 6.1 分支策略\n+\n+```\n+main        — 生产环境代码\n+develop     — 开发分支\n+feature/*   — 功能分支\n+fix/*       — 修复分支\n+release/*   — 发布分支\n+```\n+\n+### 6.2 Commit 规范\n+\n+```\n+{type}({scope}): {描述}\n+\n+类型: feat / fix / docs / style / refactor / test / chore\n+```\n+\n+### 6.3 代码审查要求\n+\n+- 所有合并到 main 的代码至少需 1 人审查\n+- 涉及核心模块变更需技术负责人审查\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Ctemplates%5CTECH-ARCHITECTURE.md",
+      "name": "TECH-ARCHITECTURE.md",
+      "title": "TECH-ARCHITECTURE.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\TECH-ARCHITECTURE.md",
+        "changeType": "modified",
+        "additions": 241,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\TECH-ARCHITECTURE.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\TECH-ARCHITECTURE.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\TECH-ARCHITECTURE.md\n@@ -0,0 +1,241 @@\n+# 技术架构\n+\n+> **版本**: v1.0.0 | **创建日期**: YYYY-MM-DD | **最后更新**: YYYY-MM-DD\n+> **维护者**: {技术负责人} | **状态**: draft\n+\n+---\n+\n+## 一、架构全景\n+\n+```mermaid\n+graph TB\n+    subgraph \"客户端层\"\n+        A[Web App]\n+        B[Mobile App]\n+    end\n+\n+    subgraph \"网关层\"\n+        C[API Gateway / Nginx]\n+    end\n+\n+    subgraph \"应用层\"\n+        D[核心服务A]\n+        E[核心服务B]\n+        F[任务队列 Worker]\n+    end\n+\n+    subgraph \"数据层\"\n+        G[(主数据库)]\n+        H[(缓存)]\n+        I[消息队列]\n+    end\n+\n+    subgraph \"基础设施\"\n+        J[监控 & 日志]\n+        K[CI/CD]\n+    end\n+\n+    A --> C\n+    B --> C\n+    C --> D\n+    C --> E\n+    D --> G\n+    D --> H\n+    E --> G\n+    F --> I\n+    F --> G\n+    D --> J\n+    E --> J\n+```\n+\n+---\n+\n+## 二、模块职责\n+\n+### 2.1 核心模块\n+\n+| 模块 | 职责 | 技术实现 | 对外接口 |\n+|------|------|----------|----------|\n+| {模块A} | {一句话职责} | {框架/库} | {REST/gRPC/消息} |\n+| {模块B} | {一句话职责} | {框架/库} | {REST/gRPC/消息} |\n+\n+### 2.2 模块详细说明\n+\n+#### 模块A: {名称}\n+\n+**职责**: {详细描述}\n+\n+**核心实体**:\n+\n+| 实体 | 关键字段 | 说明 |\n+|------|----------|------|\n+| {实体1} | {字段列表} | {说明} |\n+\n+**关键流程**:\n+\n+{描述核心业务流程，可附带流程图}\n+\n+```mermaid\n+sequenceDiagram\n+    participant Client\n+    participant Gateway\n+    participant Service\n+    participant DB\n+\n+    Client->>Gateway: 请求\n+    Gateway->>Service: 转发\n+    Service->>DB: 查询\n+    DB-->>Service: 结果\n+    Service-->>Gateway: 响应\n+    Gateway-->>Client: 返回\n+```\n+\n+---\n+\n+## 三、数据流\n+\n+```mermaid\n+flowchart LR\n+    A[用户请求] --> B{路由}\n+    B --> C[读操作]\n+    B --> D[写操作]\n+    C --> E[(缓存)]\n+    C --> F[(主库)]\n+    D --> G[消息队列]\n+    G --> H[异步处理]\n+    H --> F\n+```\n+\n+### 3.1 读写策略\n+\n+| 场景 | 策略 | 说明 |\n+|------|------|------|\n+| 高频读 | Cache-Aside | 先查缓存，未命中查DB并回填 |\n+| 写操作 | Write-Behind | 先写缓存，异步写DB |\n+| 一致性要求高 | Read-Through / Write-Through | 缓存与DB强一致 |\n+\n+---\n+\n+## 四、接口定义\n+\n+### 4.1 REST API\n+\n+| 方法 | 路径 | 说明 | 认证 |\n+|------|------|------|------|\n+| GET | `/api/v1/{资源}` | {说明} | {JWT/API Key/无} |\n+| POST | `/api/v1/{资源}` | {说明} | {JWT/API Key/无} |\n+\n+### 4.2 关键接口详述\n+\n+#### `POST /api/v1/{资源}`\n+\n+```json\n+// 请求\n+{\n+    \"field1\": \"string (必填)\",\n+    \"field2\": 123\n+}\n+\n+// 响应 200\n+{\n+    \"code\": 0,\n+    \"data\": {\n+        \"id\": \"uuid\",\n+        \"field1\": \"...\",\n+        \"created_at\": \"2026-01-01T00:00:00Z\"\n+    }\n+}\n+\n+// 响应 400\n+{\n+    \"code\": 40001,\n+    \"message\": \"参数错误: field1不能为空\"\n+}\n+```\n+\n+---\n+\n+## 五、非功能性约束\n+\n+### 5.1 性能\n+\n+| 指标 | 目标值 | 测量方式 |\n+|------|--------|----------|\n+| API P99延迟 | ≤ 200ms | Prometheus + Grafana |\n+| QPS峰值 | ≥ 1000 | 压测报告 |\n+| 页面首屏加载 | ≤ 2s | Lighthouse |\n+\n+### 5.2 可用性\n+\n+| 指标 | 目标值 |\n+|------|--------|\n+| 服务可用性 | ≥ 99.9% |\n+| 数据备份频率 | 每日全量 + 每小时增量 |\n+| RTO (恢复时间目标) | ≤ 30分钟 |\n+| RPO (恢复点目标) | ≤ 5分钟 |\n+\n+### 5.3 安全\n+\n+- [ ] 所有API接口需认证（除白名单接口）\n+- [ ] 敏感数据传输使用 HTTPS\n+- [ ] 密码使用 bcrypt/argon2 哈希存储\n+- [ ] SQL 查询使用参数化防注入\n+- [ ] 定期安全审计（每季度）\n+\n+### 5.4 扩展性\n+\n+- 无状态服务设计，支持水平扩展\n+- 数据库读写分离\n+- 热点数据多级缓存\n+\n+---\n+\n+## 六、技术选型决策索引\n+\n+| 决策 | ADR编号 | 简述 |\n+|------|---------|------|\n+| 选择{技术A}而非{技术B} | [ADR-001](../core/DECISION-LOG.md#adr-001) | {一句话理由} |\n+| {决策描述} | [ADR-XXX](../core/DECISION-LOG.md#adr-xxx) | {一句话理由} |\n+\n+---\n+\n+## 七、部署架构\n+\n+```mermaid\n+graph TB\n+    subgraph \"生产环境\"\n+        L[负载均衡]\n+        subgraph \"服务集群\"\n+            S1[实例1]\n+            S2[实例2]\n+            S3[实例3]\n+        end\n+        M[(主数据库)]\n+        R[(只读副本)]\n+        C[(Redis集群)]\n+    end\n+    L --> S1 & S2 & S3\n+    S1 & S2 & S3 --> M\n+    S1 & S2 & S3 --> R\n+    S1 & S2 & S3 --> C\n+```\n+\n+### 7.1 资源配置\n+\n+| 服务 | CPU | 内存 | 实例数 |\n+|------|-----|------|--------|\n+| {服务A} | 2核 | 4GB | 3 |\n+| {数据库} | 4核 | 16GB | 1+1只读 |\n+| {缓存} | 2核 | 8GB | 3节点集群 |\n+\n+---\n+\n+## 八、监控与告警\n+\n+| 监控项 | 告警条件 | 通知方式 |\n+|--------|----------|----------|\n+| 服务存活 | 连续3次健康检查失败 | 企业微信 + 电话 |\n+| API延迟 | P99 > 500ms 持续5分钟 | 企业微信 |\n+| 错误率 | > 1% 持续5分钟 | 企业微信 |\n+| 磁盘使用 | > 80% | 邮件 |\n+| 内存使用 | > 90% 持续10分钟 | 企业微信 |\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Ctemplates%5CDEV-PROGRESS.md",
+      "name": "DEV-PROGRESS.md",
+      "title": "DEV-PROGRESS.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\DEV-PROGRESS.md",
+        "changeType": "modified",
+        "additions": 88,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\DEV-PROGRESS.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\DEV-PROGRESS.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\DEV-PROGRESS.md\n@@ -0,0 +1,88 @@\n+# 开发进度\n+\n+> **版本**: v1.0.0 | **创建日期**: YYYY-MM-DD | **最后更新**: YYYY-MM-DD\n+> **维护者**: {开发负责人} | **状态**: accepted\n+\n+---\n+\n+## 一、里程碑总览\n+\n+| 里程碑 | 目标日期 | 状态 | 完成度 | 说明 |\n+|--------|----------|------|--------|------|\n+| M1: {名称} | YYYY-MM-DD | 🟢 已完成 | 100% | {简要说明} |\n+| M2: {名称} | YYYY-MM-DD | 🟡 进行中 | 60% | {简要说明} |\n+| M3: {名称} | YYYY-MM-DD | ⚪ 未开始 | 0% | {简要说明} |\n+\n+状态: 🟢 已完成 | 🟡 进行中 | 🔴 延期 | ⚪ 未开始 | ⚫ 已取消\n+\n+---\n+\n+## 二、本周进度 (Week {NN})\n+\n+> **周期**: YYYY-MM-DD ~ YYYY-MM-DD\n+\n+### 2.1 完成任务\n+\n+| ID | 任务 | 负责人 | 完成日期 | 备注 |\n+|----|------|--------|----------|------|\n+| T-001 | {任务描述} | {姓名} | ... | ... |\n+\n+### 2.2 进行中任务\n+\n+| ID | 任务 | 负责人 | 开始日期 | 预计完成 | 进度 | 状态 |\n+|----|------|--------|----------|----------|------|------|\n+| T-002 | {任务描述} | {姓名} | ... | ... | 70% | 🟡 |\n+| T-003 | {任务描述} | {姓名} | ... | ... | 30% | 🔴 阻塞 |\n+\n+阻塞说明:\n+- T-003: {阻塞原因及依赖}\n+\n+### 2.3 下周计划\n+\n+| ID | 任务 | 负责人 | 预计开始 | 预计完成 |\n+|----|------|--------|----------|----------|\n+| T-004 | {任务描述} | {姓名} | ... | ... |\n+\n+---\n+\n+## 三、任务明细\n+\n+### 当前迭代 (Sprint {N})\n+\n+| ID | 任务 | 类型 | 优先级 | 负责人 | 开始 | 预计完成 | 实际完成 | 状态 |\n+|----|------|------|--------|--------|------|----------|----------|------|\n+| T-001 | {任务} | feature | P0 | ... | ... | ... | ... | 🟢 |\n+| T-002 | {任务} | bug | P1 | ... | ... | ... | ... | 🟡 |\n+| T-003 | {任务} | tech-debt | P2 | ... | ... | ... | ... | ⚪ |\n+\n+类型: feature / bug / tech-debt / docs / infra\n+优先级: P0 (紧急) / P1 (高) / P2 (中) / P3 (低)\n+\n+### 已完成迭代\n+\n+#### Sprint {N-1} (YYYY-MM-DD ~ YYYY-MM-DD)\n+\n+| 指标 | 数值 |\n+|------|------|\n+| 计划任务数 | N |\n+| 完成任务数 | N |\n+| 完成率 | XX% |\n+| 新增Bug数 | N |\n+| 修复Bug数 | N |\n+\n+---\n+\n+## 四、阻塞与风险\n+\n+| # | 描述 | 影响范围 | 严重程度 | 提出日期 | 责任人 | 预计解决 |\n+|---|------|----------|----------|----------|--------|----------|\n+| 1 | {阻塞描述} | {影响哪些任务} | 🔴 高 | ... | ... | ... |\n+| 2 | {风险描述} | {潜在影响} | 🟡 中 | ... | ... | ... |\n+\n+---\n+\n+## 五、变更记录\n+\n+| 日期 | 变更内容 | 变更原因 | 操作人 |\n+|------|----------|----------|--------|\n+| YYYY-MM-DD | {新增/修改/删除} T-XXX | {原因} | {姓名} |\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Ctemplates%5CDECISION-LOG.md",
+      "name": "DECISION-LOG.md",
+      "title": "DECISION-LOG.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\DECISION-LOG.md",
+        "changeType": "modified",
+        "additions": 86,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\DECISION-LOG.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\DECISION-LOG.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\DECISION-LOG.md\n@@ -0,0 +1,86 @@\n+# 架构决策记录 (ADR)\n+\n+> **版本**: v1.0.0 | **创建日期**: YYYY-MM-DD | **最后更新**: YYYY-MM-DD\n+> **维护者**: {技术负责人} | **状态**: accepted\n+\n+---\n+\n+## ADR 索引\n+\n+| 编号 | 标题 | 日期 | 状态 |\n+|------|------|------|------|\n+| ADR-XXX | {标题} | YYYY-MM-DD | accepted |\n+\n+---\n+\n+## ADR-{NNN}: {简短标题}\n+\n+> **状态**: {proposed|accepted|deprecated|superseded-by-ADR-XXX}\n+> **日期**: YYYY-MM-DD | **决策者**: {姓名}\n+> **相关**: {链接到相关ADR、文档、Issue}\n+\n+### 背景\n+\n+{为什么需要做这个决策？当前面临什么问题或限制？尽可能提供量化的上下文。}\n+\n+### 决策\n+\n+{我们决定做什么？用一两句话明确陈述。}\n+\n+### 考虑的方案\n+\n+| 方案 | 描述 | 优点 | 缺点 |\n+|------|------|------|------|\n+| 方案A | {简要描述} | {优点1, 优点2} | {缺点1, 缺点2} |\n+| 方案B | {简要描述} | {优点1, 优点2} | {缺点1, 缺点2} |\n+| **方案C** (选中) | {简要描述} | {优点1, 优点2} | {缺点1, 缺点2} |\n+\n+### 方案评估维度\n+\n+| 维度 | 方案A | 方案B | 方案C |\n+|------|-------|-------|-------|\n+| 性能 | {评分/描述} | {评分/描述} | {评分/描述} |\n+| 可维护性 | {评分/描述} | {评分/描述} | {评分/描述} |\n+| 学习成本 | {评分/描述} | {评分/描述} | {评分/描述} |\n+| 社区活跃度 | {评分/描述} | {评分/描述} | {评分/描述} |\n+| 团队熟悉度 | {评分/描述} | {评分/描述} | {评分/描述} |\n+\n+### 后果\n+\n+**正面影响**:\n+- {实施后带来的好处}\n+\n+**负面影响**:\n+- {需要承担的代价、限制、风险}\n+\n+**后续行动**:\n+- [ ] {需要跟进的事项}\n+- [ ] {需要关注的技术债务}\n+\n+---\n+\n+## ADR 编写指南\n+\n+### 什么时候需要写ADR？\n+\n+- 选择一个新的技术栈/框架/库\n+- 决定一个重要的架构模式（单体 vs 微服务、同步 vs 异步等）\n+- 放弃一个现有的技术方案\n+- 制定一条影响多个模块的编码规范\n+- 引入一个新的第三方服务\n+\n+### 什么时候不需要ADR？\n+\n+- 日常代码重构（不改变架构）\n+- 修 Bug\n+- 纯粹的风格偏好选择\n+- 可逆的小改动\n+\n+### ADR 状态说明\n+\n+| 状态 | 含义 |\n+|------|------|\n+| `proposed` | 提案中，等待讨论和审查 |\n+| `accepted` | 已通过，当前正在遵循 |\n+| `deprecated` | 已废弃，不再适用 |\n+| `superseded-by-ADR-XXX` | 被另一个ADR取代 |\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Ctemplates%5CMEETING-NOTES.md",
+      "name": "MEETING-NOTES.md",
+      "title": "MEETING-NOTES.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\MEETING-NOTES.md",
+        "changeType": "modified",
+        "additions": 86,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\MEETING-NOTES.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\MEETING-NOTES.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\MEETING-NOTES.md\n@@ -0,0 +1,86 @@\n+# 会议纪要: {主题}\n+\n+> **日期**: YYYY-MM-DD | **时间**: HH:MM-HH:MM | **地点/方式**: {线上/线下/会议室}\n+> **主持人**: {姓名} | **记录人**: {姓名} | **状态**: draft\n+\n+---\n+\n+## 参会人员\n+\n+| 姓名 | 角色 | 出席 |\n+|------|------|------|\n+| {姓名} | {角色} | ✅ |\n+| {姓名} | {角色} | ✅ |\n+| {姓名} | {角色} | ❌ (请假) |\n+\n+---\n+\n+## 议程\n+\n+1. {议题1 - 预计时间}\n+2. {议题2 - 预计时间}\n+3. {议题3 - 预计时间}\n+\n+---\n+\n+## 讨论要点\n+\n+### 议题1: {标题}\n+\n+**背景**: {简要背景}\n+\n+**讨论**:\n+- {要点1} — {发言人}\n+- {要点2} — {发言人}\n+\n+**结论**: {明确的结论}\n+\n+**分歧点**: {如有，记录未达成一致的内容}\n+\n+---\n+\n+### 议题2: {标题}\n+\n+...\n+\n+---\n+\n+## 决议\n+\n+| # | 决议内容 | 表决 | 责任人 |\n+|---|----------|------|--------|\n+| 1 | {决议描述} | 一致通过 | {姓名} |\n+| 2 | {决议描述} | 4:1 通过 | {姓名} |\n+\n+---\n+\n+## 待办事项\n+\n+| # | 事项 | 责任人 | 截止日期 | 优先级 | 状态 |\n+|---|------|--------|----------|--------|------|\n+| 1 | {待办描述} | {姓名} | YYYY-MM-DD | P1 | ⚪ |\n+| 2 | {待办描述} | {姓名} | YYYY-MM-DD | P2 | ⚪ |\n+\n+优先级: P0 (紧急) / P1 (高) / P2 (中) / P3 (低)\n+状态: ⚪ 未开始 | 🟡 进行中 | 🟢 已完成 | 🔴 阻塞\n+\n+---\n+\n+## 下次会议\n+\n+| 项目 | 内容 |\n+|------|------|\n+| **时间** | YYYY-MM-DD HH:MM |\n+| **地点** | {线上链接 / 会议室} |\n+| **暂定议题** | {议题1}, {议题2} |\n+\n+---\n+\n+## 附件 / 参考资料\n+\n+- {链接}: {说明}\n+- {文件路径}: {说明}\n+\n+---\n+\n+> **会议纪要提交要求**: 会议结束后 24 小时内完成并发送给参会人员确认。\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Ctemplates%5CCHANGELOG.md",
+      "name": "CHANGELOG.md",
+      "title": "CHANGELOG.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\CHANGELOG.md",
+        "changeType": "modified",
+        "additions": 56,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\CHANGELOG.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\CHANGELOG.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\templates\\CHANGELOG.md\n@@ -0,0 +1,56 @@\n+# 变更日志\n+\n+> 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 规范。\n+\n+---\n+\n+## [未发布]\n+\n+### Added\n+- {新功能描述}\n+\n+### Changed\n+- {变更描述}\n+\n+### Deprecated\n+- {即将移除的功能}\n+\n+### Removed\n+- {已移除的功能}\n+\n+### Fixed\n+- {修复描述}\n+\n+### Security\n+- {安全修复描述}\n+\n+---\n+\n+## [v1.0.0] - YYYY-MM-DD\n+\n+### Added\n+- 项目初始化\n+- {首个版本包含的功能}\n+\n+---\n+\n+## 版本号规则\n+\n+版本号遵循语义化版本 (Semantic Versioning): `MAJOR.MINOR.PATCH`\n+\n+- **MAJOR**: 不兼容的 API 修改\n+- **MINOR**: 向下兼容的功能新增\n+- **PATCH**: 向下兼容的问题修复\n+\n+---\n+\n+## 变更类型图标\n+\n+| 类型 | 说明 |\n+|------|------|\n+| `Added` | 新增功能 |\n+| `Changed` | 现有功能的变更 |\n+| `Deprecated` | 即将移除的功能 |\n+| `Removed` | 已移除的功能 |\n+| `Fixed` | 任何 Bug 修复 |\n+| `Security` | 安全漏洞修复 |\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Cscripts%5Cdoc-health-check.py",
+      "name": "doc-health-check.py",
+      "title": "doc-health-check.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-health-check.py",
+        "changeType": "modified",
+        "additions": 130,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-health-check.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-health-check.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-health-check.py\n@@ -0,0 +1,130 @@\n+#!/usr/bin/env python3\n+\"\"\"\n+文档健康检查脚本\n+检查项:\n+  1. 所有文档是否有元数据头\n+  2. 内部链接是否有效\n+  3. 是否有过期文档（超过阈值未更新）\n+  4. 文档编号是否连续（ADR）\n+  5. 文档覆盖率（核心模块是否有对应文档）\n+\"\"\"\n+\n+import os\n+import re\n+import sys\n+from datetime import datetime\n+from pathlib import Path\n+\n+# ---- 配置 ----\n+DOCS_ROOT = Path(__file__).parent.parent\n+CORE_DOCS = [\n+    \"core/PROJECT-OVERVIEW.md\",\n+    \"core/TECH-ARCHITECTURE.md\",\n+    \"core/DEV-PROGRESS.md\",\n+    \"core/DECISION-LOG.md\",\n+]\n+STALE_THRESHOLD_DAYS = {\n+    \"core\": 30,\n+    \"meetings\": 90,\n+    \"changelogs\": 90,\n+}\n+STATUS_ORDER = [\"draft\", \"review\", \"accepted\", \"deprecated\"]\n+\n+\n+def check_metadata(filepath: Path) -> list[str]:\n+    \"\"\"检查文档是否包含必需的元数据头\"\"\"\n+    issues = []\n+    content = filepath.read_text(encoding=\"utf-8\")\n+    required_fields = [\"版本\", \"创建日期\", \"最后更新\", \"维护者\", \"状态\"]\n+    for field in required_fields:\n+        if field not in content[:500]:\n+            issues.append(f\"[META] 缺少字段: {field}\")\n+    return issues\n+\n+\n+def check_staleness(filepath: Path) -> list[str]:\n+    \"\"\"检查文档是否过期\"\"\"\n+    issues = []\n+    content = filepath.read_text(encoding=\"utf-8\")\n+    match = re.search(r\"最后更新[：:]\\s*(\\d{4}-\\d{2}-\\d{2})\", content)\n+    if not match:\n+        return [\"[STALE] 无法解析最后更新日期\"]\n+\n+    last_update = datetime.strptime(match.group(1), \"%Y-%m-%d\")\n+    days_since = (datetime.now() - last_update).days\n+\n+    rel_path = filepath.relative_to(DOCS_ROOT)\n+    category = str(rel_path).split(\"/\")[0]\n+    threshold = STALE_THRESHOLD_DAYS.get(category, 60)\n+\n+    if days_since > threshold:\n+        issues.append(f\"[STALE] 已过期 {days_since}天 (阈值: {threshold}天)\")\n+    return issues\n+\n+\n+def check_internal_links(filepath: Path) -> list[str]:\n+    \"\"\"检查文档内部链接是否有效\"\"\"\n+    issues = []\n+    content = filepath.read_text(encoding=\"utf-8\")\n+    links = re.findall(r\"\\]\\(([^)]+\\.md(?:#[^)]*)?)\\)\", content)\n+    for link in links:\n+        anchor = \"\"\n+        if \"#\" in link:\n+            link, anchor = link.split(\"#\", 1)\n+        target = (filepath.parent / link).resolve()\n+        if not target.exists():\n+            issues.append(f\"[LINK] 死链: {link}\")\n+    return issues\n+\n+\n+def check_adr_sequence(filepath: Path) -> list[str]:\n+    \"\"\"检查ADR编号是否连续\"\"\"\n+    issues = []\n+    content = filepath.read_text(encoding=\"utf-8\")\n+    numbers = [int(m) for m in re.findall(r\"ADR-(\\d{3})\", content)]\n+    if numbers:\n+        expected = list(range(1, max(numbers) + 1))\n+        missing = set(expected) - set(numbers)\n+        if missing:\n+            issues.append(f\"[ADR] 编号缺失: {sorted(missing)}\")\n+    return issues\n+\n+\n+def main():\n+    all_issues = {}\n+    is_ci = \"--ci\" in sys.argv\n+\n+    for root, dirs, files in os.walk(DOCS_ROOT):\n+        dirs[:] = [d for d in dirs if d not in (\"templates\", \"archive\", \"scripts\")]\n+        for file in files:\n+            if not file.endswith(\".md\"):\n+                continue\n+            filepath = Path(root) / file\n+            issues = (\n+                check_metadata(filepath)\n+                + check_staleness(filepath)\n+                + check_internal_links(filepath)\n+                + (check_adr_sequence(filepath) if file == \"DECISION-LOG.md\" else [])\n+            )\n+            if issues:\n+                all_issues[str(filepath)] = issues\n+\n+    if all_issues:\n+        print(f\"\\n{'=' * 60}\")\n+        print(f\"文档健康检查报告 — {datetime.now().strftime('%Y-%m-%d %H:%M')}\")\n+        print(f\"{'=' * 60}\")\n+        total = sum(len(v) for v in all_issues.values())\n+        print(f\"\\n发现 {total} 个问题，涉及 {len(all_issues)} 个文件:\\n\")\n+        for fp, iss in all_issues.items():\n+            rel = Path(fp).relative_to(DOCS_ROOT.parent)\n+            print(f\"  {rel}:\")\n+            for i in iss:\n+                print(f\"    {i}\")\n+        if is_ci:\n+            sys.exit(1)\n+    else:\n+        print(\"OK 所有文档健康检查通过。\")\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Cscripts%5Cdoc-sync.py",
+      "name": "doc-sync.py",
+      "title": "doc-sync.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-sync.py",
+        "changeType": "modified",
+        "additions": 116,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-sync.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-sync.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-sync.py\n@@ -0,0 +1,116 @@\n+#!/usr/bin/env python3\n+\"\"\"\n+代码-文档同步检查脚本\n+检查项:\n+  1. API 路由与文档中的接口定义是否一致\n+  2. 依赖版本与文档中的技术栈是否一致\n+  3. 模块结构与技术架构文档是否对应\n+\"\"\"\n+\n+import json\n+import re\n+import sys\n+from pathlib import Path\n+\n+\n+def extract_api_routes(code_root: Path) -> set[str]:\n+    \"\"\"从代码中提取API路由定义\"\"\"\n+    routes = set()\n+    patterns = [\n+        r'@(?:app|router|bp)\\.(?:get|post|put|delete|patch)\\s*\\(\\s*[\\'\"]([^\\'\"]+)',\n+        r'(?:app|router)\\.(?:get|post|put|delete|patch)\\s*\\(\\s*[\\'\"]([^\\'\"]+)',\n+        r'@(?:Get|Post|Put|Delete|Patch)Mapping\\s*\\(\\s*[\\'\"]([^\\'\"]+)?',\n+    ]\n+    for py_file in code_root.rglob(\"*.py\"):\n+        try:\n+            content = py_file.read_text(encoding=\"utf-8\")\n+            for pattern in patterns:\n+                matches = re.findall(pattern, content)\n+                routes.update(matches)\n+        except Exception:\n+            continue\n+    return routes\n+\n+\n+def extract_documented_routes(doc_path: Path) -> set[str]:\n+    \"\"\"从技术架构文档中提取记录的API路由\"\"\"\n+    routes = set()\n+    if not doc_path.exists():\n+        return routes\n+    content = doc_path.read_text(encoding=\"utf-8\")\n+    pattern = r\"(?:GET|POST|PUT|DELETE|PATCH)?\\s*/api/[^\\s`)]+\"\n+    matches = re.findall(pattern, content)\n+    routes.update(m.strip() for m in matches)\n+    return routes\n+\n+\n+def extract_dependency_versions(code_root: Path) -> dict[str, str]:\n+    \"\"\"从配置文件中提取依赖版本\"\"\"\n+    deps = {}\n+    req_file = code_root / \"requirements.txt\"\n+    if req_file.exists():\n+        for line in req_file.read_text().splitlines():\n+            line = line.strip()\n+            if line and not line.startswith(\"#\"):\n+                parts = re.split(r\"[=<>~!]+\", line)\n+                if len(parts) >= 2:\n+                    deps[parts[0].strip()] = parts[-1].strip()\n+    pkg_file = code_root / \"package.json\"\n+    if pkg_file.exists():\n+        pkg = json.loads(pkg_file.read_text())\n+        for dep_type in (\"dependencies\", \"devDependencies\"):\n+            if dep_type in pkg:\n+                for name, ver in pkg[dep_type].items():\n+                    deps[name] = ver.lstrip(\"^~\")\n+    return deps\n+\n+\n+def extract_documented_versions(doc_path: Path) -> dict[str, str]:\n+    \"\"\"从文档中提取记录的技术栈版本\"\"\"\n+    versions = {}\n+    if not doc_path.exists():\n+        return versions\n+    content = doc_path.read_text(encoding=\"utf-8\")\n+    pattern = r\"\\|?\\s*([A-Za-z][\\w.-]+)\\s*\\|\\s*([\\d.]+)\"\n+    matches = re.findall(pattern, content)\n+    for name, ver in matches:\n+        versions[name.strip()] = ver.strip()\n+    return versions\n+\n+\n+def main():\n+    code_root = Path(__file__).parent.parent.parent\n+    arch_doc = Path(__file__).parent.parent / \"core\" / \"TECH-ARCHITECTURE.md\"\n+    overview_doc = Path(__file__).parent.parent / \"core\" / \"PROJECT-OVERVIEW.md\"\n+    issues = []\n+\n+    print(\"Check API routes...\")\n+    code_routes = extract_api_routes(code_root)\n+    doc_routes = extract_documented_routes(arch_doc)\n+    missing_in_doc = code_routes - doc_routes\n+    if missing_in_doc:\n+        issues.append(f\"Unmapped API routes: {sorted(missing_in_doc)[:10]}\")\n+    extra_in_doc = doc_routes - code_routes\n+    if extra_in_doc:\n+        issues.append(f\"Docs-recorded routes not found in code: {sorted(extra_in_doc)[:10]}\")\n+\n+    print(\"Check dependency versions...\")\n+    code_deps = extract_dependency_versions(code_root)\n+    doc_versions = extract_documented_versions(overview_doc)\n+    for dep, code_ver in code_deps.items():\n+        if dep in doc_versions and doc_versions[dep] != code_ver:\n+            issues.append(f\"{dep}: documented {doc_versions[dep]} vs actual {code_ver}\")\n+\n+    if issues:\n+        print(f\"\\n{'=' * 60}\")\n+        print(\"Code-doc sync issues:\")\n+        for issue in issues:\n+            print(f\"  FAIL {issue}\")\n+        print(f\"{'=' * 60}\")\n+        sys.exit(1)\n+    else:\n+        print(\"OK Code-doc sync passed.\")\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Cscripts%5Cdoc-indexer.py",
+      "name": "doc-indexer.py",
+      "title": "doc-indexer.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-indexer.py",
+        "changeType": "modified",
+        "additions": 193,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-indexer.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-indexer.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\scripts\\doc-indexer.py\n@@ -0,0 +1,193 @@\n+#!/usr/bin/env python3\n+\"\"\"\n+文档全文索引构建与检索\n+- 构建: 扫描 docs/ 目录，提取标题、关键词、摘要\n+- 搜索: 支持关键词检索和高亮\n+\"\"\"\n+\n+import json\n+import os\n+import re\n+import sys\n+from datetime import datetime\n+from pathlib import Path\n+\n+\n+def extract_metadata(content: str) -> dict:\n+    \"\"\"从文档内容提取元数据\"\"\"\n+    meta = {}\n+    match = re.search(r\"^#\\s+(.+)$\", content, re.MULTILINE)\n+    if match:\n+        meta[\"title\"] = match.group(1).strip()\n+    match = re.search(r\"版本[：:]\\s*(v?[\\d.]+)\", content)\n+    if match:\n+        meta[\"version\"] = match.group(1)\n+    match = re.search(r\"最后更新[：:]\\s*(\\d{4}-\\d{2}-\\d{2})\", content)\n+    if match:\n+        meta[\"last_update\"] = match.group(1)\n+    match = re.search(r\"状态[：:]\\s*(\\w+)\", content)\n+    if match:\n+        meta[\"status\"] = match.group(1)\n+    return meta\n+\n+\n+def extract_sections(content: str) -> list[dict]:\n+    \"\"\"提取文档章节结构\"\"\"\n+    sections = []\n+    for match in re.finditer(r\"^(#{2,4})\\s+(.+)$\", content, re.MULTILINE):\n+        level = len(match.group(1))\n+        title = match.group(2).strip()\n+        start = match.end()\n+        next_match = re.search(\n+            rf\"^#{{{level},{level + 2}}}\\s+\", content[start:], re.MULTILINE\n+        )\n+        end = start + next_match.start() if next_match else len(content)\n+        snippet = content[start:end].strip()[:200]\n+        sections.append({\"level\": level, \"title\": title, \"snippet\": snippet})\n+    return sections\n+\n+\n+def extract_adrs(content: str) -> list[dict]:\n+    \"\"\"提取ADR决策记录\"\"\"\n+    adrs = []\n+    for match in re.finditer(\n+        r\"##\\s+ADR-(\\d{3}):\\s+(.+?)\\n.*?状态[：:]\\s*(\\w+)\", content, re.DOTALL\n+    ):\n+        adrs.append(\n+            {\n+                \"id\": f\"ADR-{match.group(1)}\",\n+                \"title\": match.group(2).strip(),\n+                \"status\": match.group(3).strip(),\n+            }\n+        )\n+    return adrs\n+\n+\n+def build_index(docs_root: Path) -> dict:\n+    \"\"\"构建文档全文索引\"\"\"\n+    index = {\n+        \"generated_at\": datetime.now().isoformat(),\n+        \"documents\": [],\n+        \"adrs\": [],\n+        \"keywords\": {},\n+    }\n+    keyword_docs = {}\n+\n+    for root, dirs, files in os.walk(docs_root):\n+        dirs[:] = [d for d in dirs if d not in (\"templates\", \"archive\", \"scripts\")]\n+        for file in files:\n+            if not file.endswith(\".md\"):\n+                continue\n+            filepath = Path(root) / file\n+            rel_path = filepath.relative_to(docs_root)\n+            try:\n+                content = filepath.read_text(encoding=\"utf-8\")\n+            except Exception:\n+                continue\n+\n+            meta = extract_metadata(content)\n+            sections = extract_sections(content)\n+            doc_entry = {\n+                \"path\": str(rel_path),\n+                \"title\": meta.get(\"title\", file),\n+                \"version\": meta.get(\"version\", \"\"),\n+                \"last_update\": meta.get(\"last_update\", \"\"),\n+                \"status\": meta.get(\"status\", \"\"),\n+                \"sections\": sections,\n+            }\n+            index[\"documents\"].append(doc_entry)\n+\n+            if file == \"DECISION-LOG.md\":\n+                index[\"adrs\"] = extract_adrs(content)\n+\n+            title = meta.get(\"title\", \"\")\n+            for word in re.findall(r\"[\\w\\u4e00-\\u9fff]+\", title.lower()):\n+                if len(word) > 1:\n+                    if word not in keyword_docs:\n+                        keyword_docs[word] = []\n+                    keyword_docs[word].append(str(rel_path))\n+\n+    index[\"keywords\"] = {\n+        k: v\n+        for k, v in keyword_docs.items()\n+        if len(v) < len(index[\"documents\"])\n+    }\n+    return index\n+\n+\n+def search_index(index: dict, query: str) -> list[dict]:\n+    \"\"\"在索引中搜索\"\"\"\n+    results = []\n+    query_lower = query.lower()\n+    query_words = set(re.findall(r\"[\\w\\u4e00-\\u9fff]+\", query_lower))\n+\n+    for doc in index[\"documents\"]:\n+        score = 0\n+        matches = []\n+        title = doc.get(\"title\", \"\").lower()\n+        for word in query_words:\n+            if word in title:\n+                score += 10\n+                matches.append(f\"title matched: {word}\")\n+\n+        for section in doc.get(\"sections\", []):\n+            section_title = section[\"title\"].lower()\n+            for word in query_words:\n+                if word in section_title:\n+                    score += 5\n+                    matches.append(f\"section matched: {section['title']}\")\n+\n+        for adr in index.get(\"adrs\", []):\n+            if any(word in adr[\"title\"].lower() for word in query_words):\n+                score += 8\n+                matches.append(f\"ADR matched: {adr['id']} - {adr['title']}\")\n+\n+        if score > 0:\n+            results.append(\n+                {\"doc\": doc, \"score\": score, \"matches\": list(set(matches))}\n+            )\n+\n+    results.sort(key=lambda r: r[\"score\"], reverse=True)\n+    return results\n+\n+\n+def main():\n+    docs_root = Path(__file__).parent.parent\n+    index_path = docs_root / \".doc-index.json\"\n+\n+    if len(sys.argv) > 1 and sys.argv[1] == \"--search\":\n+        if len(sys.argv) < 3:\n+            print(\"Usage: doc-indexer.py --search <keyword>\")\n+            return\n+        if not index_path.exists():\n+            print(\"Index not built. Run: doc-indexer.py\")\n+            return\n+        query = sys.argv[2]\n+        index = json.loads(index_path.read_text(encoding=\"utf-8\"))\n+        results = search_index(index, query)\n+\n+        if results:\n+            print(f\"\\nSearch '{query}' - {len(results)} results:\\n\")\n+            for r in results[:20]:\n+                doc = r[\"doc\"]\n+                print(f\"  [{r['score']}] {doc['path']}\")\n+                print(f\"     Title: {doc['title']}\")\n+                for m in r[\"matches\"]:\n+                    print(f\"     -> {m}\")\n+                print()\n+        else:\n+            print(f\"No results for '{query}'.\")\n+    else:\n+        print(\"Building document index...\")\n+        index = build_index(docs_root)\n+        index_path.write_text(\n+            json.dumps(index, ensure_ascii=False, indent=2), encoding=\"utf-8\"\n+        )\n+        print(f\"OK Index saved to {index_path}\")\n+        print(f\"   Documents: {len(index['documents'])}\")\n+        print(f\"   ADRs: {len(index['adrs'])}\")\n+        print(f\"   Keywords: {len(index['keywords'])}\")\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5Carchive%5CREADME.md",
+      "name": "README.md",
+      "title": "README.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\archive\\README.md",
+        "changeType": "modified",
+        "additions": 20,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\archive\\README.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\archive\\README.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\archive\\README.md\n@@ -0,0 +1,20 @@\n+# 文档归档\n+\n+> 此目录存放已废弃的历史文档，仅供追溯参考。**内容可能已过时，请勿作为当前项目的依据。**\n+\n+---\n+\n+## 归档索引\n+\n+| 原文件 | 归档日期 | 废弃原因 | 替代文档 |\n+|--------|----------|----------|----------|\n+| _（待归档内容）_ | - | - | - |\n+\n+---\n+\n+## 归档规则\n+\n+1. 仅当文档已被明确替代或确认不再需要时方可归档\n+2. 归档前必须在原文档中标注 `deprecated` 状态并说明原因\n+3. 归档文件按 `{年份}/{季度}/` 目录组织\n+4. 归档文件命名: `{原文件名}-{归档日期}.md`\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5C.markdownlint.json",
+      "name": ".markdownlint.json",
+      "title": ".markdownlint.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\.markdownlint.json",
+        "changeType": "modified",
+        "additions": 17,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\.markdownlint.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\.markdownlint.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\.markdownlint.json\n@@ -0,0 +1,17 @@\n+{\n+  \"default\": true,\n+  \"MD001\": false,\n+  \"MD003\": { \"style\": \"atx\" },\n+  \"MD004\": { \"style\": \"dash\" },\n+  \"MD007\": { \"indent\": 2 },\n+  \"MD013\": { \"line_length\": 120, \"tables\": false, \"code_blocks\": false },\n+  \"MD024\": { \"siblings_only\": true },\n+  \"MD025\": { \"front_matter_title\": \"\" },\n+  \"MD026\": { \"punctuation\": \".,;:!?。，；：！？\" },\n+  \"MD029\": { \"style\": \"ordered\" },\n+  \"MD033\": false,\n+  \"MD036\": false,\n+  \"MD041\": false,\n+  \"MD046\": { \"style\": \"fenced\" },\n+  \"MD048\": { \"style\": \"backtick\" }\n+}\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5CCI-EXAMPLE.md",
+      "name": "CI-EXAMPLE.md",
+      "title": "CI-EXAMPLE.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\CI-EXAMPLE.md",
+        "changeType": "modified",
+        "additions": 88,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\CI-EXAMPLE.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\CI-EXAMPLE.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\CI-EXAMPLE.md\n@@ -0,0 +1,88 @@\n+# 示例 CI 配置\n+\n+> 将此文件内容复制到 `.github/workflows/doc-ci.yml` 以启用自动化文档检查。\n+\n+```yaml\n+# .github/workflows/doc-ci.yml\n+name: Document CI\n+\n+on:\n+  pull_request:\n+    paths:\n+      - 'docs/**'\n+      - 'src/**/*.py'\n+      - 'package.json'\n+      - 'requirements.txt'\n+  schedule:\n+    - cron: '0 1 * * 1'    # 每周一 09:00 北京时间\n+\n+jobs:\n+  format-check:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Markdown Lint\n+        run: |\n+          npm install -g markdownlint-cli\n+          markdownlint docs/**/*.md --config docs/.markdownlint.json --ignore docs/templates\n+      - name: Prettier Check\n+        run: |\n+          npm install -g prettier\n+          prettier --check \"docs/**/*.md\"\n+\n+  link-check:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Check Internal Links\n+        run: python docs/scripts/doc-health-check.py --ci\n+\n+  code-doc-sync:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Check Code-Documentation Sync\n+        run: python docs/scripts/doc-sync.py\n+\n+  build-index:\n+    runs-on: ubuntu-latest\n+    needs: [format-check, link-check]\n+    steps:\n+      - uses: actions/checkout@v3\n+      - name: Build Document Index\n+        run: python docs/scripts/doc-indexer.py\n+      - name: Upload Index Artifact\n+        uses: actions/upload-artifact@v3\n+        with:\n+          name: doc-index\n+          path: docs/.doc-index.json\n+```\n+\n+## 使用方式\n+\n+1. 在项目仓库中创建 `.github/workflows/` 目录\n+2. 将上述 YAML 保存为 `doc-ci.yml`\n+3. 提交并推送到 GitHub\n+4. 在 GitHub Actions 页面查看运行状态\n+\n+## 本地 Git Hook（可选）\n+\n+将以下脚本保存为 `.git/hooks/pre-commit`：\n+\n+```bash\n+#!/bin/bash\n+# 提交前检查文档格式\n+STAGED_DOCS=$(git diff --cached --name-only --diff-filter=ACM | grep '^docs/.*\\.md$')\n+if [ -n \"$STAGED_DOCS\" ]; then\n+    echo \"Checking staged doc files...\"\n+    for doc in $STAGED_DOCS; do\n+        if ! head -20 \"$doc\" | grep -q \"最后更新\"; then\n+            echo \"FAIL $doc missing metadata header\"\n+            exit 1\n+        fi\n+        TODAY=$(date +%Y-%m-%d)\n+        sed -i \"s/最后更新[：:].*/最后更新: $TODAY/\" \"$doc\"\n+    done\n+    echo \"OK Docs check passed\"\n+fi\n+```\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5C.workbuddy%5Cmemory%5C2026-06-15.md",
+      "name": "2026-06-15.md",
+      "title": "2026-06-15.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\.workbuddy\\memory\\2026-06-15.md",
+        "changeType": "modified",
+        "additions": 42,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\.workbuddy\\memory\\2026-06-15.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\.workbuddy\\memory\\2026-06-15.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\.workbuddy\\memory\\2026-06-15.md\n@@ -0,0 +1,42 @@\n+## 2026-06-15\n+\n+### 系统化Markdown文档管理方案设计\n+\n+完成了一套完整的项目文档管理体系设计，产出物位于 `docs/` 目录。\n+\n+**体系文件（5份）**:\n+- `00-README.md` — 体系总纲：架构设计、分层策略、快速开始指南、度量指标\n+- `DOC-STANDARDS.md` — 文档编写规范：通用规范、6类文档专项规范、Markdown写作规范、责任分工\n+- `VERSION-CONTROL.md` — 版本控制策略：语义化版本、Git工作流、生命周期管理、定期更新机制、过期处理\n+- `REVIEW-PROCESS.md` — 审查流程：三层审查体系、专项检查清单、角色权限、自动化CI检查\n+- `AUTOMATION.md` — 自动化集成：3个Python脚本（健康检查、代码同步、全文索引）、CI配置、通知机制\n+\n+**标准化模板（6套）**:\n+- `PROJECT-OVERVIEW.md` — 项目概述模板（技术栈、快速开始、团队联系人）\n+- `TECH-ARCHITECTURE.md` — 技术架构模板（Mermaid架构图、模块职责、接口定义、非功能约束）\n+- `DEV-PROGRESS.md` — 开发进度模板（里程碑、周进度、任务明细、阻塞与风险）\n+- `DECISION-LOG.md` — 决策记录模板（ADR格式：背景、对比方案、评估维度、后果）\n+- `MEETING-NOTES.md` — 会议纪要模板（议程、讨论要点、决议、待办事项）\n+- `CHANGELOG.md` — 变更日志模板（Keep a Changelog规范）\n+\n+**自动化脚本（3个，已通过语法验证）**:\n+- `doc-health-check.py` — 元数据完整性、内部链接有效性、过期检测、ADR编号连续性\n+- `doc-sync.py` — API路由一致性、依赖版本与文档同步检查\n+- `doc-indexer.py` — 全文索引构建（含标题/章节/ADR提取）与关键词检索\n+\n+**配套配置**:\n+- `.markdownlint.json` — Markdown格式检查规则\n+- `CI-EXAMPLE.md` — GitHub Actions CI流水线配置示例\n+- `archive/README.md` — 归档索引与归档规则\n+\n+### 文档管理体系应用指南\n+\n+新增 `APPLICATION-GUIDE.md`，覆盖 8 个实操板块：\n+- **初始化流程**: 4步从零到可用（模板复制 → 填写项目概述 → 健康检查 → 提交）\n+- **6大日常场景**: 技术决策(ADR) / 架构变更 / 会议纪要 / 每日进度 / 新版本发布\n+- **3个工具用法**: health-check / doc-sync / doc-indexer 的详细命令和输出解读\n+- **Git工作流集成**: pre-commit Hook 自动更新日期、GitHub Actions CI 配置\n+- **迁移策略**: 3种现有情况（零散MD / 聊天记录 / Wiki）的迁移路径\n+- **团队推广**: 4阶段渐进式推广方案（第1周自己做 → 第2-4周引入轻规范 → 第2月自动化 → 长期优化）\n+- **常见问题**: 维护成本、模板字段过多、单人维护的实际回答\n+- **速查卡**: 15种常见操作的一键查询表\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-15-12-00-26%5Cdocs%5CAPPLICATION-GUIDE.md",
+      "name": "APPLICATION-GUIDE.md",
+      "title": "APPLICATION-GUIDE.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\APPLICATION-GUIDE.md",
+        "changeType": "created",
+        "additions": 469,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\APPLICATION-GUIDE.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\APPLICATION-GUIDE.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-15-12-00-26\\docs\\APPLICATION-GUIDE.md\n@@ -0,0 +1,469 @@\n+# 文档管理体系 · 应用指南\n+\n+> **版本**: v1.0.0 | **创建日期**: 2026-06-15\n+\n+---\n+\n+## 一、初始化：从零到可用（10 分钟）\n+\n+### 步骤 1: 复制模板到工作目录\n+\n+```bash\n+# 进入项目根目录\n+cd /path/to/your-project\n+\n+# 复制整个 docs 框架（保留本指南的 docs/ 作为参考源）\n+cp -r /path/to/reference/docs/ ./docs/\n+\n+# 从模板创建核心文档\n+cp docs/templates/PROJECT-OVERVIEW.md   docs/core/\n+cp docs/templates/TECH-ARCHITECTURE.md  docs/core/\n+cp docs/templates/DEV-PROGRESS.md       docs/core/\n+cp docs/templates/DECISION-LOG.md       docs/core/\n+cp docs/templates/CHANGELOG.md          docs/changelogs/\n+```\n+\n+### 步骤 2: 填写项目概述（最优先）\n+\n+打开 `docs/core/PROJECT-OVERVIEW.md`，按顺序填写：\n+\n+```markdown\n+> **版本**: v1.0.0 | **创建日期**: 2026-06-15 | **最后更新**: 2026-06-15\n+> **维护者**: 张三 | **状态**: draft\n+\n+## 一、项目简介\n+\n+| 项目 | 详情 |\n+|------|------|\n+| **项目名称** | 电解铜箔MES系统 |\n+| **项目代号** | copper-mes |\n+| **一句话描述** | 锂电铜箔生产全流程数字化管控平台 |\n+| **项目类型** | Web应用 |\n+\n+... （依次填写技术栈、环境搭建、团队联系人）\n+```\n+\n+**填写原则**：先写你现在 100% 确定的内容，不确定的字段标注 `<!-- TODO: 待确认 -->`，不要为了\"完整\"而编造。\n+\n+### 步骤 3: 运行健康检查确认就绪\n+\n+```bash\n+python docs/scripts/doc-health-check.py\n+```\n+\n+预期输出：\n+```\n+OK 所有文档健康检查通过。\n+```\n+\n+### 步骤 4: 提交到 Git\n+\n+```bash\n+git add docs/\n+git commit -m \"docs: 初始化项目文档管理体系\"\n+```\n+\n+---\n+\n+## 二、日常使用指南\n+\n+### 场景 A: 做了一个技术决策\n+\n+**触发条件**：选择了某个技术方案（框架、库、架构模式），且该决策会影响后续开发。\n+\n+**操作**：\n+\n+1. 打开 `docs/core/DECISION-LOG.md`\n+2. 找到最新一条 ADR 的编号，新编号 +1\n+3. 按模板追加：\n+\n+```markdown\n+## ADR-001: 使用 SQLAlchemy 作为 ORM 框架\n+\n+> **状态**: accepted\n+> **日期**: 2026-06-15 | **决策者**: 张三\n+\n+### 背景\n+\n+项目需要对 PostgreSQL 进行复杂查询，团队此前在 Django ORM 中遇到过 N+1 查询问题，需要一个更灵活的 ORM。\n+\n+### 决策\n+\n+采用 SQLAlchemy 2.0 + asyncpg 驱动。\n+\n+### 考虑的方案\n+\n+| 方案 | 优点 | 缺点 |\n+|------|------|------|\n+| Django ORM | 团队熟悉 | N+1 问题、异步支持弱 |\n+| Peewee | 轻量 | 社区较小、文档不足 |\n+| **SQLAlchemy 2.0** | 异步原生支持、社区活跃、文档完善 | 学习曲线较陡 |\n+\n+### 后果\n+\n+**正面影响**: 支持原生异步查询，性能预期提升 30%+。\n+**负面影响**: 团队需要 1-2 周学习期。\n+**后续行动**:\n+- [ ] 编写 SQLAlchemy 使用规范文档\n+- [ ] 安排一次内部培训\n+```\n+\n+**耗时**: 5-10 分钟。**投入产出比极高**：3 个月后有新人问\"为什么用 SQLAlchemy\"，你直接发 ADR-001 链接。\n+\n+### 场景 B: 架构发生了变更\n+\n+**触发条件**：新增了模块、调整了数据流、修改了部署方式。\n+\n+**操作**：\n+\n+1. 打开 `docs/core/TECH-ARCHITECTURE.md`\n+2. 更新受影响的部分（架构图、模块职责、接口定义）\n+3. **关键**：同步更新版本号（如 v1.2.0 → v1.3.0）\n+\n+```markdown\n+> **版本**: v1.3.0 | **最后更新**: 2026-06-15\n+```\n+\n+4. 如果变更是某个决策的结果，在\"技术选型决策索引\"表中添加 ADR 链接\n+\n+5. 提交时在 commit message 中说明：\n+\n+```bash\n+git commit -m \"docs(arch): v1.3.0 新增缓存层架构（见ADR-005）\"\n+```\n+\n+### 场景 C: 开了个会\n+\n+**触发条件**：任何有决议或待办的会议。\n+\n+**操作**（24 小时内完成）：\n+\n+1. 复制模板：\n+\n+```bash\n+cp docs/templates/MEETING-NOTES.md docs/meetings/2026-06-15-架构评审.md\n+```\n+\n+2. 填写会议纪要。**最重要的是决议表和待办事项表**——这是会议的产出。\n+3. 发送给参会人确认（可在 PR 中 @ 他们）\n+4. 将决议中涉及技术决策的内容，同步追加到 `DECISION-LOG.md`\n+\n+### 场景 D: 每天写进度\n+\n+**触发条件**：每个工作日。\n+\n+**操作**：\n+\n+打开 `docs/core/DEV-PROGRESS.md`，更新\"本周进度\"部分：\n+\n+```markdown\n+### 2.2 进行中任务\n+\n+| ID | 任务 | 负责人 | 开始日期 | 预计完成 | 进度 | 状态 |\n+|----|------|--------|----------|----------|------|------|\n+| T-005 | 用户认证模块 | 张三 | 06-14 | 06-18 | 60% | 🟡 |\n+| T-007 | 数据库迁移脚本 | 李四 | 06-15 | 06-16 | 90% | 🟡 |\n+```\n+\n+**更新内容**：\n+- 将完成的任务从\"进行中\"移到\"已完成\"\n+- 更新进度百分比\n+- 标注阻塞项及原因\n+\n+**小技巧**：配合站会使用。站会前 1 分钟更新，站会上直接引用进度表。\n+\n+---\n+\n+## 三、工具使用指南\n+\n+### 3.1 健康检查\n+\n+```bash\n+# 完整检查（本地使用）\n+python docs/scripts/doc-health-check.py\n+\n+# CI模式（发现问题以非零退出码返回）\n+python docs/scripts/doc-health-check.py --ci\n+```\n+\n+**什么时候运行**：\n+- 提交 PR 之前（本地手动或 Git Hook 自动）\n+- 每月 1 日（检查整体健康状态）\n+- CI 流水线自动触发\n+\n+**读懂输出**：\n+\n+```\n+文档健康检查报告 — 2026-06-15 14:30\n+============================================================\n+发现 3 个问题，涉及 2 个文件:\n+\n+  docs/core/TECH-ARCHITECTURE.md:\n+    [STALE] 已过期 45天 (阈值: 30天)    ← 超过30天没更新，需要review\n+    [LINK] 死链: ../OLD-SPEC.md         ← 内部链接指向不存在的文件\n+\n+  docs/core/DECISION-LOG.md:\n+    [ADR] 编号缺失: [4, 7]              ← ADR-004和ADR-007被删除或跳号\n+```\n+\n+### 3.2 代码-文档同步检查\n+\n+```bash\n+python docs/scripts/doc-sync.py\n+```\n+\n+**检查内容**：\n+- 代码中定义的 API 路由是否在架构文档中有记录\n+- `requirements.txt` / `package.json` 的版本号是否与项目概述一致\n+\n+**输出示例**：\n+\n+```\n+Check API routes...\n+Check dependency versions...\n+\n+============================================================\n+Code-doc sync issues:\n+  FAIL Unmapped API routes: ['/api/v2/orders', '/api/v2/reports']\n+  FAIL FastAPI: documented 0.100.0 vs actual 0.115.0\n+============================================================\n+```\n+\n+**处理方式**：\n+- API 路由不一致 → 更新 `TECH-ARCHITECTURE.md` 中的接口定义表\n+- 版本号不一致 → 更新 `PROJECT-OVERVIEW.md` 中的技术栈表\n+\n+### 3.3 文档索引与检索\n+\n+```bash\n+# 构建索引（通常在CI中自动执行）\n+python docs/scripts/doc-indexer.py\n+\n+# 搜索\n+python docs/scripts/doc-indexer.py --search \"缓存策略\"\n+python docs/scripts/doc-indexer.py --search \"ADR\"\n+python docs/scripts/doc-indexer.py --search \"部署\"\n+```\n+\n+**输出示例**：\n+\n+```\n+Search '缓存策略' - 3 results:\n+\n+  [15] core/TECH-ARCHITECTURE.md\n+     Title: 技术架构\n+     -> section matched: 读写策略\n+     -> title matched: 技术架构\n+\n+  [10] core/DECISION-LOG.md\n+     Title: 架构决策记录\n+     -> ADR matched: ADR-005 - 选择Redis作为缓存层\n+\n+  [5] changelogs/CHANGELOG.md\n+     Title: 变更日志\n+     -> section matched: 新增缓存层\n+```\n+\n+**效率提升**：不用逐个打开文件 `grep`，一次搜索定位所有相关文档和具体章节。\n+\n+### 3.4 格式自动检查\n+\n+```bash\n+# 安装工具（一次性）\n+npm install -g markdownlint-cli prettier\n+\n+# 检查格式\n+markdownlint docs/**/*.md --config docs/.markdownlint.json --ignore docs/templates\n+\n+# 自动格式化\n+prettier --write \"docs/**/*.md\"\n+```\n+\n+---\n+\n+## 四、集成到现有工作流\n+\n+### 4.1 Git Hook（提交前自动检查）\n+\n+创建 `.git/hooks/pre-commit`：\n+\n+```bash\n+#!/bin/bash\n+STAGED_DOCS=$(git diff --cached --name-only --diff-filter=ACM | grep '^docs/.*\\.md$')\n+\n+if [ -n \"$STAGED_DOCS\" ]; then\n+    echo \"Checking staged docs...\"\n+    for doc in $STAGED_DOCS; do\n+        if ! head -20 \"$doc\" | grep -q \"最后更新\"; then\n+            echo \"FAIL $doc: missing metadata header\"\n+            exit 1\n+        fi\n+        # 自动更新日期\n+        TODAY=$(date +%Y-%m-%d)\n+        sed -i \"s/最后更新[：:].*/最后更新: $TODAY/\" \"$doc\"\n+        git add \"$doc\"\n+    done\n+    echo \"OK Docs check passed (dates auto-updated)\"\n+fi\n+```\n+\n+```bash\n+chmod +x .git/hooks/pre-commit\n+```\n+\n+效果：每次提交修改过的文档，自动更新\"最后更新\"日期，无需手动维护。\n+\n+### 4.2 GitHub Actions（PR 自动检查）\n+\n+将 `docs/CI-EXAMPLE.md` 中的 YAML 复制到 `.github/workflows/doc-ci.yml`。\n+\n+效果：\n+- 每次 PR 包含 docs/ 变更时，自动运行格式检查 + 链接检查 + 代码同步检查\n+- 检查不通过时 PR 被标记为 `needs-fix`，阻止合并\n+- 每周一自动构建文档索引\n+\n+### 4.3 定时提醒（替代方案）\n+\n+如果不使用 GitHub Actions，可以设置 cron 任务：\n+\n+```bash\n+# 每周一早 9:00 发送进度更新提醒\n+0 9 * * 1 echo \"本周请更新 docs/core/DEV-PROGRESS.md\" | mail -s \"文档更新提醒\" team@example.com\n+\n+# 每月1号运行健康检查\n+0 9 1 * * cd /path/to/project && python docs/scripts/doc-health-check.py > /tmp/doc-health-report.txt\n+```\n+\n+---\n+\n+## 五、从现有文档迁移\n+\n+### 情况 1: 已有零散的 Markdown 文件\n+\n+```\n+现有文件:\n+  README.md      → 拆分到 docs/core/PROJECT-OVERVIEW.md（提取项目概述部分）\n+  ARCH.md        → 重命名为 docs/core/TECH-ARCHITECTURE.md，补充模板缺失字段\n+  会议记录/        → 逐个转换为 docs/meetings/YYYY-MM-DD-主题.md 格式\n+  各种决策讨论.md   → 按 ADR 格式整理到 docs/core/DECISION-LOG.md\n+```\n+\n+**迁移策略**：\n+1. 先建 `docs/` 框架\n+2. 将现有内容**移动**（而非复制）到对应位置\n+3. 在旧文件位置添加重定向：\n+\n+```markdown\n+# 此文件已迁移\n+\n+项目概述 → [docs/core/PROJECT-OVERVIEW.md](docs/core/PROJECT-OVERVIEW.md)\n+```\n+\n+4. 逐步删除旧文件\n+\n+### 情况 2: 依赖聊天记录 / 口头沟通\n+\n+**这是本方案要解决的核心痛点**。迁移策略：\n+\n+1. **不要试图一次性整理所有历史**——这不可行\n+2. 从今天起，新的决策/会议/变更必须走文档\n+3. 当需要回溯某个历史决策时，当场补写一条 ADR（标注\"事后补录\"）\n+4. 3 个月后，大部分活跃上下文已迁移到文档体系\n+\n+```markdown\n+## ADR-003: 选择 gRPC 而非 REST 用于服务间通信\n+\n+> **状态**: accepted | **日期**: 2026-03-10 (2026-06-15 补录)\n+> **决策者**: 张三（事后补录，部分细节可能不准确）\n+```\n+\n+### 情况 3: 已有 Wiki / 语雀 / Notion\n+\n+```\n+Wiki / 语雀 / Notion → 用于团队协作和长期知识沉淀\n+docs/                 → 用于代码仓库内的开发者上下文\n+```\n+\n+二者不冲突。建议策略：\n+- 面向全公司的产品文档 → Wiki / 语雀\n+- 开发者的技术上下文 → docs/（因为和代码一起版本管理）\n+\n+---\n+\n+## 六、团队推广策略\n+\n+### 第 1 周：自己做\n+\n+- 项目负责人/技术负责人先填写 `PROJECT-OVERVIEW.md` 和 `TECH-ARCHITECTURE.md`\n+- 每次会后自己写纪要，发到团队群里确认\n+- 不要强制其他人——先让产出物有价值，自然会有人用\n+\n+### 第 2-4 周：引入最轻量的规范\n+\n+- 站会上用 `DEV-PROGRESS.md` 替代口头汇报\n+- 代码 Review 时问一句：\"这个决策在 ADR 里记录了吗？\"\n+- 新人入职时，先让 TA 读 `00-README.md` 和核心文档，24 小时后问 TA 有没有看不懂的地方——这本身就是文档质量的反馈\n+\n+### 第 2 个月起：自动化保障\n+\n+- 上线 Git Hook 自动更新日期\n+- 上线 CI 检查（只警告不阻塞初期）\n+- 每月健康检查报告抄送全团队\n+\n+### 关键原则\n+\n+- **不要一开始就追求完美**。先有，再对，再好。\n+- **文档的价值在于被使用**。如果有人查文档的频率超过了问你的频率，就成功了。\n+- **允许不完美**。过时的文档比没有文档更糟糕——所以健康检查和归档机制比文档本身还重要。\n+\n+---\n+\n+## 七、常见问题\n+\n+### Q: 文档太多，维护成本会不会很高？\n+\n+A: 本方案的核心设计就是**低维护成本**：\n+\n+| 操作 | 耗时 | 触发频率 |\n+|------|------|----------|\n+| 写一条 ADR | 5-10 分钟 | 每次重要决策（约每周 1-2 次） |\n+| 更新进度 | 1-2 分钟 | 每天 |\n+| 写会议纪要 | 10-15 分钟 | 每次会议后 |\n+| 更新架构 | 15-30 分钟 | 架构变更时（约每月 1 次） |\n+| 健康检查 | 全自动 | CI 自动运行 |\n+\n+**每周总投入约 30-60 分钟**，换来的是任何人在任何时候都能快速理解项目上下文。\n+\n+### Q: 模板太详细，很多字段用不上怎么办？\n+\n+A: 空着。标注 `<!-- TODO -->` 或直接删除不用的章节。模板是**上限**，不是**下限**。宁可只有 3 个填好的字段，也不要 20 个编造的字段。\n+\n+### Q: 我是唯一维护文档的人，怎么办？\n+\n+A: 这正是从依赖对话转向文档的价值——即使只有你一个人写，后续接手的人（或 3 个月后的你自己）也能快速上手。文档首先是写给自己 3 个月后的。\n+\n+---\n+\n+## 八、附录：速查卡\n+\n+```\n+┌─────────────────────────────────────────────────────────┐\n+│                  文档操作速查卡                           │\n+├──────────────────┬──────────────────────────────────────┤\n+│ 我要做什么        │ 操作                                  │\n+├──────────────────┼──────────────────────────────────────┤\n+│ 新建项目          │ cp templates/* core/ → 填项目概述      │\n+│ 做个技术决定      │ 在 DECISION-LOG.md 追加 ADR           │\n+│ 架构变了          │ 更新 TECH-ARCHITECTURE.md + 版本号    │\n+│ 开完会了          │ cp 会议模板 → 24h 内填完              │\n+│ 更新今日进度      │ 编辑 DEV-PROGRESS.md 进度表           │\n+│ 发布了新版本      │ 更新 CHANGELOG.md                    │\n+│ 查历史决策        │ doc-indexer.py --search \"关键词\"      │\n+│ 查文档是否过期    │ doc-health-check.py                  │\n+│ 查代码和文档一致  │ doc-sync.py                          │\n+│ 新人入职          │ 让TA读 00-README.md → 核心4文档       │\n+│ 有人离职          │ 确认TA维护的文档有继任者               │\n+│ 文档过时了        │ 更新 or 标记 deprecated → 移入 archive │\n+│ 忘记文档格式      │ 看 DOC-STANDARDS.md                  │\n+└──────────────────┴──────────────────────────────────────┘\n+```\n"
+      },
+      "createdAt": 1781502101582,
+      "updatedAt": 1781502101582
+    }
+  ]
+}

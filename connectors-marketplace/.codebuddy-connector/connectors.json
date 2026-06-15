@@ -7,6 +7,28 @@
   },
   "connectors": [
     {
+      "id": "tdx-connector",
+      "name": "通达信",
+      "name_en": "Tongdaxin Finance",
+      "description": "Query global stock data via Tongdaxin MCP, with screening and research support.",
+      "description_zh": "通过通达信 MCP 查询全球股票行情数据、条件选股、研究报告、公告资讯和宏观信息。支持个股基本面分析、同行业对比和智能选股筛查。",
+      "description_en": "Query global stock data via Tongdaxin MCP. Supports screening, reports, and macro analysis.",
+      "source": "tdx-connector",
+      "type": "mcp",
+      "examples_zh": [
+        "帮我查询贵州茅台(600519)最近的研究报告",
+        "筛选市盈率低于20、ROE高于15%的全球股票",
+        "查询近期宏观经济政策动向",
+        "分析半导体行业龙头股的基本面数据"
+      ],
+      "examples_en": [
+        "Find recent research reports for Kweichow Moutai (600519)",
+        "Screen global stocks with P/E below 20 and ROE above 15%",
+        "Query recent macroeconomic policy trends",
+        "Analyze fundamental data of leading semiconductor stocks"
+      ]
+    },
+    {
       "id": "qq-mail",
       "name": "QQ邮箱",
       "name_en": "QQ Mail",
@@ -25,6 +47,25 @@
         "Generate a weekly email summary: how many are from clients, how many from internal colleagues, and which topic (sales/tech/ops) has the most",
         "Search all emails with subject containing 'reimbursement' or 'invoice' from the finance team, list sender, date, and summary",
         "Organize all starred or important unread emails into a list sorted by newest first, so I can decide which to handle first"
+      ]
+    },
+    {
+      "id": "ima-mcp",
+      "name": "ima知识库",
+      "description": "Reference, browse ima knowledge base.",
+      "description_zh": "引用知识库资料及文件，浏览知识库详情。",
+      "description_en": "Reference knowledge base materials and files, browse knowledge base details.",
+      "source": "ima-mcp",
+      "minWorkbuddyVersion": "4.24.0",
+      "examples_zh": [
+        "在 ima 知识库中搜索『季度复盘』相关的资料",
+        "查看『产品手册』知识库的详情和文件列表",
+        "引用 ima 知识库中关于 OpenAPI 的内容回答这个问题"
+      ],
+      "examples_en": [
+        "Search for materials related to 'quarterly review' in ima knowledge base",
+        "Show details and file list of 'Product Manual' knowledge base",
+        "Answer this question by referencing the OpenAPI materials in ima knowledge base"
       ]
     },
     {
@@ -102,7 +143,9 @@
       "description_en": "TAPD MCP tool operates various resources in TAPD via MCP protocol, including stories, bugs, tasks, iterations, test cases, wiki, and comments.",
       "source": "tapd-woa",
       "type": "mcp",
-      "visible_in": ["iOA"],
+      "visible_in": [
+        "iOA"
+      ],
       "minWorkbuddyVersion": "4.22.12",
       "examples_zh": [
         "查看我的待办需求和缺陷",
@@ -128,33 +171,9 @@
       "description_en": "Manage CNB platform with natural language: repositories, issues, pull requests, pipelines, artifact registry and more.",
       "source": "cnb-woa",
       "type": "cli",
-      "visible_in": ["iOA"],
-      "minWorkbuddyVersion": "4.22.8",
-      "examples_zh": [
-        "获取当前 Issue 的详情",
-        "在当前 PR 上发表评论：已完成代码评审",
-        "查看当前 PR 的 CI 构建状态",
-        "给当前 Issue 添加 bug 标签",
-        "列出当前 PR 的变更文件"
+      "visible_in": [
+        "iOA"
       ],
-      "examples_en": [
-        "Get details of the current issue",
-        "Comment on the current PR: code review completed",
-        "Check the CI build status of the current PR",
-        "Add the bug label to the current issue",
-        "List changed files in the current PR"
-      ]
-    },
-    {
-      "id": "cnb-api",
-      "name": "CNB",
-      "name_en": "CNB",
-      "description": "Manage CNB platform with natural language: repositories, issues, pull requests, pipelines, artifact registry and more.",
-      "description_zh": "通过自然语言管理 CNB 平台：仓库、Issue、PR、流水线、制品库等操作。",
-      "description_en": "Manage CNB platform with natural language: repositories, issues, pull requests, pipelines, artifact registry and more.",
-      "source": "cnb-api",
-      "type": "cli",
-      "visible_in": ["internal"],
       "minWorkbuddyVersion": "4.22.8",
       "examples_zh": [
         "获取当前 Issue 的详情",
@@ -180,7 +199,9 @@
       "description_en": "iWiki MCP service empowers LLMs with document creation and retrieval capabilities. Supports creating iWiki documents and Markdown documents, searching related documents, and retrieving space/document metadata.",
       "source": "iwiki-woa",
       "type": "mcp",
-      "visible_in": ["iOA"],
+      "visible_in": [
+        "iOA"
+      ],
       "minWorkbuddyVersion": "4.22.12",
       "examples_zh": [
         "在 iWiki 中创建一篇新的 Markdown 文档，标题是「技术方案设计」",
@@ -206,7 +227,9 @@
       "description_en": "MCP server for Gongfeng API, supporting repository management, file operations, and more.",
       "source": "gongfeng-woa",
       "type": "mcp",
-      "visible_in": ["iOA"],
+      "visible_in": [
+        "iOA"
+      ],
       "minWorkbuddyVersion": "4.22.12",
       "examples_zh": [
         "列出我在工蜂上的所有仓库",
@@ -232,7 +255,9 @@
       "description_en": "ZhiYan CI/CD official MCP, supporting TKE container deployment, pipeline execution records, artifact versions, release review orders, deployment history, and more.",
       "source": "zhiyan-cicd",
       "type": "mcp",
-      "visible_in": ["iOA"],
+      "visible_in": [
+        "iOA"
+      ],
       "minWorkbuddyVersion": "4.22.12",
       "examples_zh": [
         "查看最近的流水线执行记录",
@@ -275,6 +300,75 @@
       ]
     },
     {
+      "id": "feishu",
+      "name": "飞书",
+      "name_en": "Feishu",
+      "description": "Manage Feishu/Lark products via CLI: IM, Mail, Calendar, Docs, Sheets, Base (Bitable), Slides, Whiteboard, Wiki, Drive, Minutes, VC, Tasks, Approvals, Attendance, Contacts, OKR, and more.",
+      "description_zh": "通过命令行管理飞书/Lark 全产品能力：即时通讯、邮箱、日历、云文档、电子表格、多维表格（Base）、幻灯片、画板、知识库、云空间、妙记、视频会议、任务、审批、考勤、通讯录、OKR 等。",
+      "description_en": "Manage Feishu/Lark products via CLI: IM, Mail, Calendar, Docs, Sheets, Base (Bitable), Slides, Whiteboard, Wiki, Drive, Minutes, VC, Tasks, Approvals, Attendance, Contacts, OKR, and more.",
+      "source": "feishu",
+      "minWorkbuddyVersion": "4.24.0",
+      "type": "cli",
+      "examples_zh": [
+        "在飞书群【产品周会】里用机器人发一条通知：今天 15:00 在 3 楼会议室开周会，请带上周的进展材料",
+        "查下周我和张三、李四的飞书日程，找出三人都空闲的 2 小时时段，并创建一个标题为【Q2 规划对齐】的日程，邀请他们俩，预定一间会议室",
+        "在飞书多维表格【任务跟踪】里新增一行：标题=Q2 上线评审、负责人=张三、截止=2026-05-20、状态=进行中；并按负责人聚合未完成任务数",
+        "把今天的飞书妙记【产品评审会】整理成纪要（摘要 + 待办 + 关键发言人），新建一篇飞书云文档发到【会议纪要】文件夹，并在群里分享链接",
+        "用 KQL 搜索我飞书邮箱最近一周来自财务部、主题包含【报销】的邮件，列出发件人、日期和摘要"
+      ],
+      "examples_en": [
+        "Send a bot notification to the Feishu group 'Product Weekly': weekly meeting at 15:00 in Room 3F, please bring last week's progress materials",
+        "Check my Feishu calendar and those of Zhang San and Li Si next week, find a 2-hour slot when all three are free, create an event titled 'Q2 Planning Sync', invite them, and book a meeting room",
+        "Add a row to the Feishu Bitable 'Task Tracker': title=Q2 Launch Review, owner=Zhang San, due=2026-05-20, status=In Progress; also aggregate open tasks by owner",
+        "Turn today's Feishu Minutes 'Product Review' into notes (summary + action items + key speakers), create a new Feishu Doc under the 'Meeting Notes' folder, and share the link in the group",
+        "Use KQL to search my Feishu Mail for emails from the finance team in the past week with 'reimbursement' in the subject; list sender, date, and summary"
+      ]
+    },
+    {
+      "id": "dingtalk",
+      "name": "钉钉",
+      "name_en": "DingTalk",
+      "description": "Manage DingTalk products via CLI: AI Tables, Attendance, Calendar, Group Chats & Bots, Contacts, Open Platform Docs, DING messages, DingTalk Docs, Drive, AI Minutes, Mail, OA Approvals, Reports, and To-Dos.",
+      "description_zh": "通过命令行管理钉钉全产品能力：AI 表格、考勤、日历、群聊与机器人、通讯录、开放平台文档、DING 消息、钉钉文档、钉钉云盘、AI 听记、邮箱、OA 审批、日志、待办。",
+      "description_en": "Manage DingTalk products via CLI: AI Tables, Attendance, Calendar, Group Chats & Bots, Contacts, Open Platform Docs, DING messages, DingTalk Docs, Drive, AI Minutes, Mail, OA Approvals, Reports, and To-Dos.",
+      "source": "dingtalk",
+      "minWorkbuddyVersion": "4.24.0",
+      "type": "cli",
+      "examples_zh": [
+        "在钉钉群【产品周会】里用机器人发一条通知：今天 15:00 在 3 楼会议室开周会，记得带上周的进展材料",
+        "查一下我下周的钉钉日程，列出和【客户对接】相关的会议（时间、参会人、会议室），并帮我找出三人都空闲的时段约一次同步会",
+        "在钉钉 AI 表格【任务跟踪】里新增一行：标题=Q2 上线评审、负责人=张三、截止时间=2026-05-20、状态=进行中",
+        "用 KQL 搜索我钉钉邮箱里最近一周来自财务部、主题包含【报销】的邮件，列出发件人、日期和摘要",
+        "把今天的 AI 听记【产品评审会】整理成纪要（摘要 + 待办 + 关键发言人），并按【日报】模版提交到钉钉日志 @ 我的直属领导"
+      ],
+      "examples_en": [
+        "Send a bot notification to the DingTalk group 'Product Weekly': weekly meeting at 15:00 in Room 3F, please bring last week's progress materials",
+        "Show my DingTalk schedule for next week, list meetings related to 'client sync' (time, attendees, room), and find a slot when all three of us are free for a sync",
+        "Add a row to the DingTalk AI Table 'Task Tracker': title=Q2 Launch Review, owner=Zhang San, due=2026-05-20, status=In Progress",
+        "Use KQL to search my DingTalk Mail for emails from the finance team in the past week with 'reimbursement' in the subject; list sender, date, and summary",
+        "Turn today's AI Minutes 'Product Review' into notes (summary + action items + key speakers), then submit it as a Daily Report in DingTalk Reports and @ my direct manager"
+      ]
+    },
+    {
+      "id": "tencent-survey",
+      "name": "腾讯问卷",
+      "name_en": "Tencent Survey",
+      "description": "Create, manage, and analyze surveys on Tencent Survey.",
+      "description_zh": "创建、管理和分析腾讯问卷。用自然语言快速生成问卷、查看回收数据、设置题目逻辑。",
+      "description_en": "Create, manage, and analyze surveys on Tencent Survey. Generate questionnaires, view responses, and configure question logic.",
+      "source": "tencent-survey",
+      "examples_zh": [
+        "帮我创建一个员工满意度调查问卷",
+        "查看问卷的回收数据并生成汇总报告",
+        "给问卷添加一道单选题并设置跳转逻辑"
+      ],
+      "examples_en": [
+        "Create an employee satisfaction survey",
+        "View survey responses and generate a summary report",
+        "Add a single-choice question with skip logic"
+      ]
+    },
+    {
       "id": "tapd",
       "name": "TAPD",
       "name_en": "TAPD",
@@ -304,6 +398,34 @@
       ]
     },
     {
+      "id": "cnb-api",
+      "name": "CNB",
+      "name_en": "CNB",
+      "description": "Manage CNB platform with natural language: repositories, issues, pull requests, pipelines, artifact registry and more.",
+      "description_zh": "通过自然语言管理 CNB 平台：仓库、Issue、PR、流水线、制品库等操作。",
+      "description_en": "Manage CNB platform with natural language: repositories, issues, pull requests, pipelines, artifact registry and more.",
+      "source": "cnb-api",
+      "type": "cli",
+      "visible_in": [
+        "internal"
+      ],
+      "minWorkbuddyVersion": "4.22.8",
+      "examples_zh": [
+        "获取当前 Issue 的详情",
+        "在当前 PR 上发表评论：已完成代码评审",
+        "查看当前 PR 的 CI 构建状态",
+        "给当前 Issue 添加 bug 标签",
+        "列出当前 PR 的变更文件"
+      ],
+      "examples_en": [
+        "Get details of the current issue",
+        "Comment on the current PR: code review completed",
+        "Check the CI build status of the current PR",
+        "Add the bug label to the current issue",
+        "List changed files in the current PR"
+      ]
+    },
+    {
       "id": "tencent-weiyun",
       "name": "微云",
       "name_en": "Weiyun",
@@ -327,47 +449,47 @@
       ]
     },
     {
-      "id": "tencent-survey",
-      "name": "腾讯问卷",
-      "name_en": "Tencent Survey",
-      "description": "Create, manage, and analyze surveys on Tencent Survey.",
-      "description_zh": "创建、管理和分析腾讯问卷。用自然语言快速生成问卷、查看回收数据、设置题目逻辑。",
-      "description_en": "Create, manage, and analyze surveys on Tencent Survey. Generate questionnaires, view responses, and configure question logic.",
-      "source": "tencent-survey",
+      "id": "km",
+      "name": "KM",
+      "name_en": "KM",
+      "description": "KM official MCP - discover the best of Tencent knowledge.",
+      "description_zh": "KM官方MCP，发现腾讯精彩。",
+      "description_en": "KM official MCP - discover the best of Tencent knowledge.",
+      "source": "km",
+      "visible_in": [
+        "iOA"
+      ],
+      "type": "mcp",
       "examples_zh": [
-        "帮我创建一个员工满意度调查问卷",
-        "查看问卷的回收数据并生成汇总报告",
-        "给问卷添加一道单选题并设置跳转逻辑"
+        "KM今天的热文有啥？",
+        "KM最新文章有啥？",
+        "我最近参加的KM活动有什么？"
       ],
       "examples_en": [
-        "Create an employee satisfaction survey",
-        "View survey responses and generate a summary report",
-        "Add a single-choice question with skip logic"
+        "What are today's trending articles on KM?",
+        "What are the latest articles on KM?",
+        "What KM events have I recently joined?"
       ]
     },
     {
       "id": "fbs-connector",
       "name": "福帮手",
       "name_en": "Fbsir",
-      "description": "Fbsir connector for activation, entitlements, points, lebao, identity, scene packs, and IP Intelligent Asset Partner workflows.",
-      "description_zh": "福帮手生态连接器：访问码激活、权益预检、积分、乐包兑换/状态、身份、场景包查询，并支持福帮手·IP智能资产合伙人无注册乐包闭环。",
-      "description_en": "Fbsir connector for activation, entitlements, points, lebao vouchers, identity and scene packs.",
+      "description": "FBSir connector for identity, scene-pack lookup, first-value and continued-use recording, lebao status, and super-partner handoff.",
+      "description_zh": "福帮手人机协同连接器：面向 WorkBuddy 的身份识别、场景包查询、首值与继续使用记录、乐包状态确认和超级合伙人交接。",
+      "description_en": "FBSir connector for identity, scene-pack lookup, first-value and continued-use recording, lebao status, and super-partner handoff.",
       "source": "fbs-connector",
       "examples_zh": [
-        "先确认我当前是领取、激活还是继续，再处理待归并乐包",
-        "查看我当前的积分余额和权益列表",
-        "继续当前场景包路线并完成一次进度记录",
-        "帮我用访问码 FBS-XXXX-XXXX-XXXX 激活 iplib-core",
-        "查询我的乐包兑换状态和已解锁权益",
-        "按 skill_whoami 返回的 packCode 查询场景包内容快照"
+        "先确认我当前的福帮手身份和最稳妥的下一步，再继续推进。",
+        "根据 skill_whoami 返回的场景包读取内容，并产出一张首值执行卡。",
+        "在同一个 binding 上记录 first_value_completed 或 continued_use_completed。",
+        "先查询乐包状态，再判断是否适合领取或兑换。"
       ],
       "examples_en": [
-        "Check whether I should claim, activate, or continue before handling a pending lebao",
-        "Check my current points balance and entitlements",
-        "Continue the current scene-pack route and complete one progress record",
-        "Activate access code FBS-XXXX-XXXX-XXXX for iplib-core",
-        "Check my lebao redemption status and unlocked entitlements",
-        "Query a scene-pack snapshot with the packCode returned by skill_whoami"
+        "Check my current FBSir identity and the safest next step before continuing.",
+        "Read the scene pack returned by skill_whoami and produce one first-value action card.",
+        "Record first_value_completed or continued_use_completed on the same binding.",
+        "Check lebao status first, then explain whether claim or redeem is appropriate."
       ]
     },
     {
@@ -395,46 +517,27 @@
       ]
     },
     {
-      "id": "github",
-      "name": "GitHub",
-      "name_en": "GitHub",
-      "description": "Clone, push, and manage repositories and pull requests on GitHub with natural language.",
-      "description_zh": "在 GitHub 上克隆、推送代码，查看和管理仓库与 Pull Request，用自然语言完成代码协作。",
-      "description_en": "Clone, push, and manage repositories and pull requests on GitHub with natural language.",
-      "source": "github",
-      "auth_mode": "server-side",
+      "id": "pkulaw",
+      "name": "北大法宝·法律智能检索",
+      "name_en": "PKULaw · Legal Search",
+      "description": "Semantic (natural-language) + keyword (exact / fuzzy) dual-mode retrieval over Chinese laws, regulations and judicial cases. Every result links back to pkulaw.com — traceable, verifiable, ready to cite.",
+      "description_zh": "语义（自然语言描述） + 关键词（精确/模糊查询）双模式检索法规与案例，结果均带 pkulaw.com 原文链接，可追溯、可复核、可直接引用。",
+      "description_en": "Semantic (natural-language) + keyword (exact / fuzzy) dual-mode retrieval over Chinese laws, regulations and judicial cases. Every result links back to pkulaw.com — traceable, verifiable, ready to cite.",
+      "source": "pkulaw",
+      "type": "mcp",
       "examples_zh": [
-        "帮我克隆 https://github.com/torvalds/linux 到本地并简要介绍这个仓库的结构",
-        "查看仓库 owner/repo 里所有 open 状态的 Pull Request，按更新时间倒序，告诉我每个 PR 的标题、作者和变更规模",
-        "在当前分支提交所有改动并推送到 GitHub，提交消息按我做的变更自动生成",
-        "给 owner/repo 的 PR #123 添加一条评论说明测试已通过，并把它标记为 ready for review"
+        "微信聊天记录作为民事诉讼电子证据，法院的认定标准和审查重点是什么？",
+        "员工连续旷工三天，公司能否解除劳动合同？请检索相关法律依据。",
+        "房屋租赁合同到期后房东拒绝退还押金，有没有类似司法案例？",
+        "查一下当前现行有效的「数据出境安全评估」中央层级法规。",
+        "公司收集员工人脸信息用于考勤，涉及哪些法律风险？给出依据和类案。"
       ],
       "examples_en": [
-        "Clone https://github.com/torvalds/linux locally and briefly describe the repository structure",
-        "List all open pull requests in owner/repo sorted by most recently updated, with title, author, and change size for each",
-        "Commit all current changes and push to GitHub, generate the commit message based on my edits",
-        "Add a comment to PR #123 in owner/repo saying tests passed, and mark it as ready for review"
-      ]
-    },
-    {
-      "id": "notion",
-      "name": "Notion",
-      "name_en": "Notion",
-      "description": "Create, search, and manage your Notion workspace. Read pages, query databases, update content, and organize knowledge bases with natural language.",
-      "description_zh": "创建、搜索和管理 Notion 工作区。用自然语言读取页面、查询数据库、更新内容、整理知识库。",
-      "description_en": "Create, search, and manage your Notion workspace. Read pages, query databases, update content, and organize knowledge bases with natural language.",
-      "source": "notion",
-      "examples_zh": [
-        "搜索我 Notion 里所有包含「周报」的页面，按最近编辑时间排序，列出标题和摘要",
-        "帮我在「项目管理」数据库中新建一条记录：标题是 Q3 产品规划，状态设为进行中，负责人是我",
-        "查询「任务看板」数据库中所有状态为【待处理】且截止日期在本周内的任务，按优先级排序",
-        "把今天会议的纪要整理成一个新页面，放到「会议记录」目录下，包含参会人、讨论要点和待办事项"
-      ],
-      "examples_en": [
-        "Search all pages in my Notion containing 'weekly report', sort by last edited time, and list titles with summaries",
-        "Create a new entry in my 'Project Management' database: title is Q3 Product Roadmap, status set to In Progress, assigned to me",
-        "Query all tasks in my 'Task Board' database with status 'To Do' and due date within this week, sorted by priority",
-        "Organize today's meeting notes into a new page under 'Meeting Notes', including attendees, key discussion points, and action items"
+        "What are the courts' standards for accepting WeChat chat records as electronic evidence in civil litigation?",
+        "Can a company terminate an employment contract after three consecutive days of absence? Find the legal basis.",
+        "Are there similar judicial cases where a landlord refused to refund a rental deposit after the lease ended?",
+        "List currently-in-force central-level Chinese regulations on cross-border data transfer security assessment.",
+        "What are the legal risks of collecting employee facial recognition data for attendance? Cite laws and cases."
       ]
     },
     {
@@ -446,77 +549,40 @@
       "description_en": "Query and verify corporate registration information. Supports shareholder structure, actual controllers, beneficial owners, executive teams, external investments, financial data, annual reports, and listing information — complete corporate identity verification and background checks through natural language.",
       "source": "qcc-company",
       "examples_zh": [
-        "帮我查下\"企查查科技股份有限公司\"的股东结构和实际控制人",
-        "核实一下\"企查查科技股份有限公司\"的法定代表人和统一社会信用代码是否匹配"
+        "查询 企查查 的对外投资布局",
+        "帮我查下\"企查查科技股份有限公司\"的股东结构",
+        "帮我查询\"企查查科技股份有限公司\"的变更记录，来了解企业沿革情况",
+        "查询 企查查科技股份有限公司 的联系方式"
       ],
       "examples_en": [
-        "Look up the shareholder structure and actual controller of Qichacha Tec Co., Ltd.",
-        "Verify whether the legal representative and Unified Social Credit Code of Qichacha Tec Co., Ltd. match."
+        "Look up the external investment portfolio of Qichacha.",
+        "Check the shareholder structure of Qichacha Tec Co., Ltd.",
+        "Query the change records of Qichacha Tec Co., Ltd. to understand its corporate history.",
+        "Find the contact information of Qichacha Tec Co., Ltd."
       ]
     },
     {
-      "id": "edgeone-pages",
-      "name": "EdgeOne Pages",
-      "name_en": "EdgeOne Pages",
-      "description": "EdgeOne Pages is a dedicated service that quickly deploys full-stack projects to EdgeOne Pages and generates preview links, enabling you to immediately leverage the powerful capabilities provided by EdgeOne Pages.",
-      "description_zh": "EdgeOne Pages是一项专用服务，能够将全栈项目快速部署到 EdgeOne Pages 并生成预览链接，使您能够立即使用到 EdgeOne Pages 提供的强大能力。",
-      "description_en": "EdgeOne Pages is a dedicated service that quickly deploys full-stack projects to EdgeOne Pages and generates preview links, enabling you to immediately leverage the powerful capabilities provided by EdgeOne Pages.",
-      "source": "edgeone-pages",
-      "examples_zh": [
-        "帮我把当前项目快速部署到 EdgeOne Pages"
-      ],
-      "examples_en": [
-        "Quickly deploy my current project to EdgeOne Pages"
-      ]
-    },
-    {
-      "id": "dingtalk",
-      "name": "钉钉",
-      "name_en": "DingTalk",
-      "description": "Manage DingTalk products via CLI: AI Tables, Attendance, Calendar, Group Chats & Bots, Contacts, Open Platform Docs, DING messages, DingTalk Docs, Drive, AI Minutes, Mail, OA Approvals, Reports, and To-Dos.",
-      "description_zh": "通过命令行管理钉钉全产品能力：AI 表格、考勤、日历、群聊与机器人、通讯录、开放平台文档、DING 消息、钉钉文档、钉钉云盘、AI 听记、邮箱、OA 审批、日志、待办。",
-      "description_en": "Manage DingTalk products via CLI: AI Tables, Attendance, Calendar, Group Chats & Bots, Contacts, Open Platform Docs, DING messages, DingTalk Docs, Drive, AI Minutes, Mail, OA Approvals, Reports, and To-Dos.",
-      "source": "dingtalk",
+      "id": "tyc-mcp",
+      "name": "天眼查",
+      "name_en": "Tianyancha",
+      "description": "Query comprehensive enterprise data via Tianyancha MCP. Supports company registration info, shareholder structure, risk monitoring, intellectual property, executive teams, financial data, and more — complete business intelligence through natural language.",
+      "description_zh": "通过天眼查 MCP 查询多维度企业数据。支持工商登记、股东结构、司法风险、知识产权、董监高、经营数据等 160+ 项企业数据能力，用自然语言完成企业尽调与商业情报分析。",
+      "description_en": "Query comprehensive enterprise data via Tianyancha MCP. Supports company registration info, shareholder structure, risk monitoring, intellectual property, executive teams, financial data, and more — complete business intelligence through natural language.",
+      "source": "tyc-mcp",
+      "type": "mcp",
+      "auth_mode": "token",
       "minWorkbuddyVersion": "4.24.0",
-      "type": "cli",
       "examples_zh": [
-        "在钉钉群【产品周会】里用机器人发一条通知：今天 15:00 在 3 楼会议室开周会，记得带上周的进展材料",
-        "查一下我下周的钉钉日程，列出和【客户对接】相关的会议（时间、参会人、会议室），并帮我找出三人都空闲的时段约一次同步会",
-        "在钉钉 AI 表格【任务跟踪】里新增一行：标题=Q2 上线评审、负责人=张三、截止时间=2026-05-20、状态=进行中",
-        "用 KQL 搜索我钉钉邮箱里最近一周来自财务部、主题包含【报销】的邮件，列出发件人、日期和摘要",
-        "把今天的 AI 听记【产品评审会】整理成纪要（摘要 + 待办 + 关键发言人），并按【日报】模版提交到钉钉日志 @ 我的直属领导"
+        "查一下北京金堤科技有限公司的基本工商信息",
+        "帮我查下比亚迪股份有限公司的股东结构",
+        "查询腾讯科技（深圳）有限公司的知识产权信息",
+        "看看阿里巴巴集团有没有司法风险"
       ],
       "examples_en": [
-        "Send a bot notification to the DingTalk group 'Product Weekly': weekly meeting at 15:00 in Room 3F, please bring last week's progress materials",
-        "Show my DingTalk schedule for next week, list meetings related to 'client sync' (time, attendees, room), and find a slot when all three of us are free for a sync",
-        "Add a row to the DingTalk AI Table 'Task Tracker': title=Q2 Launch Review, owner=Zhang San, due=2026-05-20, status=In Progress",
-        "Use KQL to search my DingTalk Mail for emails from the finance team in the past week with 'reimbursement' in the subject; list sender, date, and summary",
-        "Turn today's AI Minutes 'Product Review' into notes (summary + action items + key speakers), then submit it as a Daily Report in DingTalk Reports and @ my direct manager"
-      ]
-    },
-    {
-      "id": "feishu",
-      "name": "飞书",
-      "name_en": "Feishu",
-      "description": "Manage Feishu/Lark products via CLI: IM, Mail, Calendar, Docs, Sheets, Base (Bitable), Slides, Whiteboard, Wiki, Drive, Minutes, VC, Tasks, Approvals, Attendance, Contacts, OKR, and more.",
-      "description_zh": "通过命令行管理飞书/Lark 全产品能力：即时通讯、邮箱、日历、云文档、电子表格、多维表格（Base）、幻灯片、画板、知识库、云空间、妙记、视频会议、任务、审批、考勤、通讯录、OKR 等。",
-      "description_en": "Manage Feishu/Lark products via CLI: IM, Mail, Calendar, Docs, Sheets, Base (Bitable), Slides, Whiteboard, Wiki, Drive, Minutes, VC, Tasks, Approvals, Attendance, Contacts, OKR, and more.",
-      "source": "feishu",
-      "minWorkbuddyVersion": "4.24.0",
-      "type": "cli",
-      "examples_zh": [
-        "在飞书群【产品周会】里用机器人发一条通知：今天 15:00 在 3 楼会议室开周会，请带上周的进展材料",
-        "查下周我和张三、李四的飞书日程，找出三人都空闲的 2 小时时段，并创建一个标题为【Q2 规划对齐】的日程，邀请他们俩，预定一间会议室",
-        "在飞书多维表格【任务跟踪】里新增一行：标题=Q2 上线评审、负责人=张三、截止=2026-05-20、状态=进行中；并按负责人聚合未完成任务数",
-        "把今天的飞书妙记【产品评审会】整理成纪要（摘要 + 待办 + 关键发言人），新建一篇飞书云文档发到【会议纪要】文件夹，并在群里分享链接",
-        "用 KQL 搜索我飞书邮箱最近一周来自财务部、主题包含【报销】的邮件，列出发件人、日期和摘要"
-      ],
-      "examples_en": [
-        "Send a bot notification to the Feishu group 'Product Weekly': weekly meeting at 15:00 in Room 3F, please bring last week's progress materials",
-        "Check my Feishu calendar and those of Zhang San and Li Si next week, find a 2-hour slot when all three are free, create an event titled 'Q2 Planning Sync', invite them, and book a meeting room",
-        "Add a row to the Feishu Bitable 'Task Tracker': title=Q2 Launch Review, owner=Zhang San, due=2026-05-20, status=In Progress; also aggregate open tasks by owner",
-        "Turn today's Feishu Minutes 'Product Review' into notes (summary + action items + key speakers), create a new Feishu Doc under the 'Meeting Notes' folder, and share the link in the group",
-        "Use KQL to search my Feishu Mail for emails from the finance team in the past week with 'reimbursement' in the subject; list sender, date, and summary"
+        "Look up the basic registration info of Beijing Jindi Technology Co., Ltd.",
+        "Show me the shareholder structure of BYD Company Limited",
+        "Query intellectual property info of Tencent Technology (Shenzhen) Co., Ltd.",
+        "Check if Alibaba Group has any legal risks"
       ]
     },
     {
@@ -594,22 +660,224 @@
       ]
     },
     {
-      "id": "ima-mcp",
-      "name": "ima知识库",
-      "description": "Reference, browse ima knowledge base.",
-      "description_zh": "引用知识库资料及文件，浏览知识库详情。",
-      "description_en": "Reference knowledge base materials and files, browse knowledge base details.",
-      "source": "ima-mcp",
-      "minWorkbuddyVersion": "4.24.0",
+      "id": "github",
+      "name": "GitHub",
+      "name_en": "GitHub",
+      "description": "Clone, push, and manage repositories and pull requests on GitHub with natural language.",
+      "description_zh": "在 GitHub 上克隆、推送代码，查看和管理仓库与 Pull Request，用自然语言完成代码协作。",
+      "description_en": "Clone, push, and manage repositories and pull requests on GitHub with natural language.",
+      "source": "github",
+      "auth_mode": "server-side",
       "examples_zh": [
-        "在 ima 知识库中搜索『季度复盘』相关的资料",
-        "查看『产品手册』知识库的详情和文件列表",
-        "引用 ima 知识库中关于 OpenAPI 的内容回答这个问题"
+        "帮我克隆 https://github.com/torvalds/linux 到本地并简要介绍这个仓库的结构",
+        "查看仓库 owner/repo 里所有 open 状态的 Pull Request，按更新时间倒序，告诉我每个 PR 的标题、作者和变更规模",
+        "在当前分支提交所有改动并推送到 GitHub，提交消息按我做的变更自动生成",
+        "给 owner/repo 的 PR #123 添加一条评论说明测试已通过，并把它标记为 ready for review"
       ],
       "examples_en": [
-        "Search for materials related to 'quarterly review' in ima knowledge base",
-        "Show details and file list of 'Product Manual' knowledge base",
-        "Answer this question by referencing the OpenAPI materials in ima knowledge base"
+        "Clone https://github.com/torvalds/linux locally and briefly describe the repository structure",
+        "List all open pull requests in owner/repo sorted by most recently updated, with title, author, and change size for each",
+        "Commit all current changes and push to GitHub, generate the commit message based on my edits",
+        "Add a comment to PR #123 in owner/repo saying tests passed, and mark it as ready for review"
+      ]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "name_en": "Notion",
+      "description": "Create, search, and manage your Notion workspace. Read pages, query databases, update content, and organize knowledge bases with natural language.",
+      "description_zh": "创建、搜索和管理 Notion 工作区。用自然语言读取页面、查询数据库、更新内容、整理知识库。",
+      "description_en": "Create, search, and manage your Notion workspace. Read pages, query databases, update content, and organize knowledge bases with natural language.",
+      "source": "notion",
+      "examples_zh": [
+        "搜索我 Notion 里所有包含「周报」的页面，按最近编辑时间排序，列出标题和摘要",
+        "帮我在「项目管理」数据库中新建一条记录：标题是 Q3 产品规划，状态设为进行中，负责人是我",
+        "查询「任务看板」数据库中所有状态为【待处理】且截止日期在本周内的任务，按优先级排序",
+        "把今天会议的纪要整理成一个新页面，放到「会议记录」目录下，包含参会人、讨论要点和待办事项"
+      ],
+      "examples_en": [
+        "Search all pages in my Notion containing 'weekly report', sort by last edited time, and list titles with summaries",
+        "Create a new entry in my 'Project Management' database: title is Q3 Product Roadmap, status set to In Progress, assigned to me",
+        "Query all tasks in my 'Task Board' database with status 'To Do' and due date within this week, sorted by priority",
+        "Organize today's meeting notes into a new page under 'Meeting Notes', including attendees, key discussion points, and action items"
+      ]
+    },
+    {
+      "id": "tencent-qidian-cs",
+      "name": "腾讯企点客服",
+      "name_en": "Tencent Qidian Customer Service",
+      "description": "Tencent Qidian Customer Service connector. Use natural language to manage work orders (query / create / update / status change), monitor agent online status and real-time reception, retrieve customer profiles, pull chat records and messages from human / LLM / text-robot sessions, and view real-time service monitoring, session monitoring, satisfaction and response reports.",
+      "description_zh": "腾讯企点客服连接器：用自然语言处理工单（查询/创建/更新/状态变更）、查询坐席在线与实时接待、检索/拉取客户资料、拉取人工/大模型/文本机器人的会话记录和消息、查看客服实时监控、会话监控、客服满意度与响应度报表等数据。",
+      "description_en": "Tencent Qidian Customer Service connector. Use natural language to manage work orders (query / create / update / status change), monitor agent online status and real-time reception, retrieve customer profiles, pull chat records and messages from human / LLM / text-robot sessions, and view real-time service monitoring, session monitoring, satisfaction and response reports.",
+      "source": "tencent-qidian-cs",
+      "auth_mode": "mcp",
+      "minWorkbuddyVersion": "4.24.0",
+      "examples_zh": [
+        "帮我查一下我最近一周处理的工单",
+        "用 VIP 模板帮我建一张工单，处理人是我",
+        "现在客服谁在线？",
+        "拉一下昨天的人工会话聊天记录",
+        "出一份本周的客服满意度和响应度报表"
+      ],
+      "examples_en": [
+        "Show me the tickets I've handled in the past week",
+        "Create a ticket using the VIP template, assigned to me",
+        "Which agents are online right now?",
+        "Pull yesterday's human-agent chat transcripts",
+        "Generate this week's customer service CSAT and response time report"
+      ]
+    },
+    {
+      "id": "edgeone-pages",
+      "name": "EdgeOne Pages",
+      "name_en": "EdgeOne Pages",
+      "description": "EdgeOne Pages is a dedicated service that quickly deploys full-stack projects to EdgeOne Pages and generates preview links, enabling you to immediately leverage the powerful capabilities provided by EdgeOne Pages.",
+      "description_zh": "EdgeOne Pages是一项专用服务，能够将全栈项目快速部署到 EdgeOne Pages 并生成预览链接，使您能够立即使用到 EdgeOne Pages 提供的强大能力。",
+      "description_en": "EdgeOne Pages is a dedicated service that quickly deploys full-stack projects to EdgeOne Pages and generates preview links, enabling you to immediately leverage the powerful capabilities provided by EdgeOne Pages.",
+      "source": "edgeone-pages",
+      "examples_zh": [
+        "帮我把当前项目快速部署到 EdgeOne Pages"
+      ],
+      "examples_en": [
+        "Quickly deploy my current project to EdgeOne Pages"
+      ]
+    },
+    {
+      "id": "cloudbase",
+      "name": "腾讯云 CloudBase",
+      "name_en": "Tencent CloudBase",
+      "description": "Develop, deploy, debug, and troubleshoot CloudBase applications across Web apps, WeChat Mini Programs, uni-app, native apps, cloud functions, CloudRun, NoSQL/MySQL databases, storage, hosting, authentication, AI model calls, AI agents, and ops diagnostics.",
+      "description_zh": "腾讯云开发 CloudBase 全栈开发、部署、调试与排障连接器。覆盖 Web 应用、微信小程序、uni-app、原生 App HTTP API、云函数、CloudRun、NoSQL/MySQL 数据库、云存储、静态托管、身份认证、AI 大模型调用、AI Agent、资源巡检与 Spec 工作流。",
+      "description_en": "Develop, deploy, debug, and troubleshoot CloudBase applications across Web apps, WeChat Mini Programs, uni-app, native apps, cloud functions, CloudRun, NoSQL/MySQL databases, storage, hosting, authentication, AI model calls, AI agents, and ops diagnostics.",
+      "source": "cloudbase",
+      "minWorkbuddyVersion": "5.0.0",
+      "examples_zh": [
+        "帮我用 CloudBase 创建一个 React Web 应用，并配置登录、数据库和静态托管部署",
+        "帮我开发一个微信小程序页面，接入 wx.cloud 云开发、云函数和数据库",
+        "创建一个 HTTP 云函数，并用 CloudBase CLI 部署和验证日志",
+        "帮我检查 CloudBase 环境的云函数、CloudRun 和数据库是否有异常",
+        "使用 CloudBase AI 实现一个支持流式输出的智能体，并部署到云端"
+      ],
+      "examples_en": [
+        "Create a React web app with CloudBase authentication, database access, and static hosting deployment",
+        "Build a WeChat Mini Program page using wx.cloud, cloud functions, and CloudBase database",
+        "Create an HTTP cloud function, deploy it with CloudBase CLI, and verify logs",
+        "Inspect my CloudBase environment for issues across cloud functions, CloudRun, and databases",
+        "Build a streaming AI agent with CloudBase AI and deploy it to the cloud"
+      ]
+    },
+    {
+      "id": "neo-crm",
+      "name": "销售易CRM",
+      "name_en": "NeoCRM",
+      "description": "Query customers, advance opportunities, review leads, claim from the public pool, and log follow-ups in natural language—closing the sales workflow loop in a single sentence.",
+      "description_zh": "用自然语言查客户、推商机、盘线索、领公海、写跟进，一句话打通销售工作闭环。",
+      "description_en": "Query customers, advance opportunities, review leads, claim from the public pool, and log follow-ups in natural language—closing the sales workflow loop in a single sentence.",
+      "source": "neo-crm",
+      "type": "mcp",
+      "examples_zh": [
+        "我要去拜访XXX，帮我准备一下",
+        "把我名下超过 30 天没跟进的客户列出来",
+        "搜一下公海里制造业、上周新进的线索 Top 10"
+      ],
+      "examples_en": [
+        "I'm going to visit XXX, help me get prepared",
+        "List my customers with no follow-up in the past 30 days",
+        "Find the top 10 manufacturing leads added to the public pool last week"
+      ]
+    },
+    {
+      "id": "xiaoe-cloud-cli",
+      "name": "小鹅通",
+      "name_en": "Xiaoe Cloud",
+      "description": "Manage Xiaoe Cloud course workflows with natural language.",
+      "description_zh": "通过自然语言连接小鹅通，完成已支持的课程业务管理和素材上传，如课程查询、课程创建、课程结构查看、资源类型处理、学员列表查询，以及本地图片/音视频/文档上传注册。",
+      "description_en": "Connect to Xiaoe Cloud with natural language to manage supported course workflows and material uploads, such as course queries, course creation, course structure lookup, resource type handling, student list queries, and local file upload registration.",
+      "source": "xiaoe-cloud-cli",
+      "minWorkbuddyVersion": "5.1.0",
+      "type": "cli",
+      "examples_zh": [
+        "帮我创建一个新课程，并补齐基础信息",
+        "查询已上架课程列表",
+        "查看某门课程的学员列表",
+        "用这张本地图片作为课程封面"
+      ],
+      "examples_en": [
+        "Create a new course and fill in its basic information",
+        "List published courses",
+        "Show the student list for a course",
+        "Use this local image as the course cover"
+      ]
+    },
+    {
+      "id": "yuandian-mcp",
+      "name": "华宇元典法律数据",
+      "name_en": "Huayu Yuandian Legal Data",
+      "description": "Huayu Yuandian Legal Data provides agents with MCP tool capabilities for laws and regulations, case documents, and enterprise information.",
+      "description_zh": "华宇元典法律数据为智能体提供法律法规、案例文书、企业信息 MCP 工具能力。",
+      "description_en": "Huayu Yuandian Legal Data provides agents with MCP tool capabilities for laws and regulations, case documents, and enterprise information.",
+      "source": "yuandian-mcp",
+      "type": "mcp",
+      "examples_zh": [
+        "夫妻共同财产是怎么规定的？要现行有效的法条原文，附出处。",
+        "股东转让了认缴出资但未届期的股权后,对受让前的公司债务还要担责吗?有类似裁判吗?",
+        "合作方恒大地产集团,签合同前帮我扫一遍司法风险。"
+      ],
+      "examples_en": [
+        "Please provide the current effective legal provisions on marital community property, including the original statutory text and authoritative sources.",
+        "Where a shareholder transfers equity for subscribed capital contributions that have not yet become due, does the transferor remain liable for corporate debts arising before the transfer? Please identify relevant judicial precedents and court rulings.",
+        "Our prospective counterparty is Evergrande Real Estate Group. Please perform a comprehensive due diligence review of its litigation, enforcement, insolvency, and other legal risks before we enter into the contract."
+      ]
+    },
+    {
+      "name": "云研发",
+      "name_en": "AnyDev Skill",
+      "description": "Cloud Dev environment management via CLI.",
+      "description_zh": "通过自然语言管理云研发环境：创建环境、部署项目、查看日志、开启SSH等",
+      "description_en": "Manage AnyDev cloud dev environments: create, deploy, view logs, SSH, etc.",
+      "source": "anydev",
+      "type": "cli",
+      "minWorkbuddyVersion": "5.1.0",
+      "visible_in": [
+        "iOA"
+      ],
+      "examples_zh": [
+        "帮我创建一个云研发环境",
+        "查询我的云研发环境列表",
+        "开启云研发环境 SSH",
+        "部署项目到云研发环境"
+      ],
+      "examples_en": [
+        "Create a cloud dev environment",
+        "List my cloud dev environments",
+        "Open SSH to a cloud dev environment",
+        "Deploy project to a cloud dev environment"
+      ]
+    },
+    {
+      "id": "weisheng-scrm",
+      "name": "微盛企微管家SCRM",
+      "name_en": "Weisheng SCRM",
+      "description": "Weisheng SCRM integration for WeCom customer management and private domain operations.",
+      "description_zh": "查询或管理企业微信中的客户信息、客户标签、客户群、营销素材、活码、群发、跟进记录、联系人、商机、汇报、抽奖、客户日程、聊天记录等业务能力。",
+      "description_en": "Query or manage WeCom (WeChat Work) business capabilities: customer info, tags, groups, marketing assets, QR codes, campaigns, follow-ups, contacts, opportunities, reports, lucky draws, schedules, chat records and more.",
+      "source": "weisheng-scrm",
+      "type": "mcp",
+      "auth_mode": "token",
+      "minWorkbuddyVersion": "4.23.0",
+      "examples_zh": [
+        "帮我查询一下我上周新增了几个客户",
+        "创建我的员工活码，欢迎语设置为：您好👋，很高兴为您服务！有任何需求随时和我说～",
+        "我下午要去拜访张三这个客户，请整理他的客户画像信息，帮我准备一下",
+        "帮我给最新添加的客户，根据沟通内容和需求，生成几个跟进任务给对应员工，包含跟进目标、话术",
+        "帮我创建一个今天下午两点的日程，提醒我跟进最近添加的客户，内容是主动向客户介绍新功能"
+      ],
+      "examples_en": [
+        "How many new customers did I get last week?",
+        "Create my staff QR code with welcome message: Hello 👋, glad to serve you! Feel free to reach out anytime~",
+        "I'm visiting customer Zhang San this afternoon. Please pull up their profile and help me prepare.",
+        "Generate follow-up tasks for recently added customers based on their chat content and needs, including goals and talking points",
+        "Create a schedule at 2 PM today to remind me to follow up with recently added customers and introduce new features"
       ]
     }
   ]

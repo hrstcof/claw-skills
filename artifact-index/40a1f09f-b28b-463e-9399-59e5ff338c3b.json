@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1781256154245,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5Clightpanda.bat",
+      "name": "lightpanda.bat",
+      "title": "lightpanda.bat",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\lightpanda.bat",
+        "changeType": "created"
+      },
+      "createdAt": 1781256154220,
+      "updatedAt": 1781256154220
+    }
+  ]
+}

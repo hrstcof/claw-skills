@@ -1,0 +1,9 @@
+{
+  "subject": "执行 OAuth 授权（agently-cli auth login）",
+  "description": "运行交互式授权命令，提取授权 URL 并引导用户在浏览器完成授权",
+  "activeForm": "执行 OAuth 授权",
+  "status": "in_progress",
+  "id": "1",
+  "createdAt": 1781250717221,
+  "updatedAt": 1781251049412
+}

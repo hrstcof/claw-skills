@@ -2,8 +2,8 @@
   "mcpServers": {
     "connector-proxy": {
       "type": "http",
-      "url": "http://127.0.0.1:64327/mcp",
-      "description": "Aggregated proxy containing MCP servers: exmail, ima-mcp, kdocs, lexiang, mcdonalds, netease-mail, playwright, qcc-company, qq-mail, tencent-docs, tencent-weiyun, tmeet"
+      "url": "http://127.0.0.1:64348/mcp",
+      "description": "Aggregated proxy containing MCP servers: exmail, github, ima-mcp, kdocs, lexiang, mcdonalds, my-coffee, playwright, tencent-weiyun, tmeet, wecom"
     }
   }
 }

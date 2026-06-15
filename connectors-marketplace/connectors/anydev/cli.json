@@ -1,0 +1,37 @@
+{
+    "runtime": {
+        "type": "node"
+    },
+    "init": {
+        "darwin": "VERSION=$(curl -sfL https://mirrors.tencent.com/repository/generic/codev/any/dev/version_workbuddy) && ARCH=$(uname -m | sed 's/x86_64/amd/;s/arm64/arm/') && curl -fSL \"http://mirrors.tencent.com/repository/generic/codev/any/dev/darwin-${ARCH}/any-cli-${VERSION}\" -o ~/.workbuddy/binaries/node/cli-connector-packages/bin/anydev && chmod +x ~/.workbuddy/binaries/node/cli-connector-packages/bin/anydev",
+        "linux": "VERSION=$(curl -sfL https://mirrors.tencent.com/repository/generic/codev/any/dev/version_workbuddy) && ARCH=$(uname -m | sed 's/x86_64//;s/aarch64/-arm/') && curl -fSL \"http://mirrors.tencent.com/repository/generic/codev/any/dev${ARCH}/any-cli-${VERSION}\" -o ~/.workbuddy/binaries/node/cli-connector-packages/bin/anydev && chmod +x ~/.workbuddy/binaries/node/cli-connector-packages/bin/anydev",
+        "win32": "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -Command \"$wbBin = Join-Path $env:USERPROFILE '.workbuddy\\binaries\\node\\cli-connector-packages'; New-Item -ItemType Directory -Force -Path $wbBin | Out-Null; $arch = if([Environment]::Is64BitOperatingSystem){''}else{'-arm'}; $VERSION = [System.Text.Encoding]::UTF8.GetString((Invoke-WebRequest -Uri 'https://mirrors.tencent.com/repository/generic/codev/any/dev/version_workbuddy' -UseBasicParsing).Content).Trim(); $url = 'http://mirrors.tencent.com/repository/generic/codev/any/dev/windows' + $arch + '/any-cli-' + $VERSION; Invoke-WebRequest -Uri $url -OutFile (Join-Path $wbBin 'anydev.exe')\""
+    },
+    "versionCheck": {
+        "command": {
+            "darwin": "anydev version",
+            "linux": "anydev version",
+            "win32": "anydev.exe version"
+        },
+        "minVersion": "3.4.1"
+    },
+    "auth": {
+        "darwin": "anydev login",
+        "linux": "anydev login",
+        "win32": "anydev.exe login"
+    },
+    "unAuth": {
+        "darwin": "anydev logout",
+        "linux": "anydev logout",
+        "win32": "anydev.exe logout"
+    },
+    "status": {
+        "darwin": "anydev status",
+        "linux": "anydev status",
+        "win32": "anydev.exe status"
+    },
+    "statusMatch": "Logged in as",
+    "authUrlDomain": "devc.woa.com",
+    "authWaitForExit": true,
+    "authSuppressBrowser": false
+}

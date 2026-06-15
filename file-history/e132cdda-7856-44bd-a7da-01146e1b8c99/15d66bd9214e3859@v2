@@ -1,0 +1,192 @@
+---
+name: md-to-pdf
+description: Convert Markdown documents to PDF format. Use this skill when the user wants to convert .md files to .pdf, export Markdown as PDF, or create PDF from Markdown content. Supports Chinese text, code syntax highlighting, and custom styling.
+---
+
+# Md To Pdf
+
+## Overview
+
+This skill enables conversion of Markdown documents to PDF format with support for Chinese characters, code blocks, tables, and custom CSS styling.
+
+## Workflow
+
+### Step 1: Identify Input and Output
+
+Determine the source Markdown file and desired output location:
+- **Input**: Path to `.md` file or Markdown content
+- **Output**: Desired PDF file path (default: same directory as input, with `.pdf` extension)
+- **Styling**: Any custom CSS requirements (optional)
+
+### Step 2: Choose Conversion Method
+
+Based on available tools and user environment, select the appropriate method:
+
+**Method A: Python (weasyprint or markdown2pdf)**
+
+Use when Python environment is available and custom styling is needed.
+
+```python
+# scripts/md_to_pdf.py
+import subprocess
+import sys
+import os
+
+def convert_md_to_pdf(md_file, output_file=None, css_file=None):
+    """
+    Convert Markdown to PDF using pandoc or weasyprint.
+    
+    Args:
+        md_file: Path to input Markdown file
+        output_file: Path to output PDF (optional, defaults to md_file.pdf)
+        css_file: Path to custom CSS file (optional)
+    """
+    if output_file is None:
+        output_file = os.path.splitext(md_file)[0] + '.pdf'
+    
+    # Try pandoc first (best quality)
+    try:
+        cmd = ['pandoc', md_file, '-o', output_file]
+        if css_file:
+            cmd.extend(['--css', css_file])
+        subprocess.run(cmd, check=True, capture_output=True)
+        print(f"✅ PDF created: {output_file}")
+        return True
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pass
+    
+    # Fallback: Use Python markdown + weasyprint
+    try:
+        import markdown
+        from weasyprint import HTML, CSS
+        
+        with open(md_file, 'r', encoding='utf-8') as f:
+            md_content = f.read()
+        
+        html_content = markdown.markdown(md_content, extensions=['extra', 'codehilite'])
+        
+        # Add basic styling
+        css = CSS(string='''
+            @page { margin: 2cm; }
+            body { font-family: "Microsoft YaHei", "SimSun", sans-serif; }
+            code { background-color: #f4f4f4; padding: 2px 4px; }
+            pre { background-color: #f4f4f4; padding: 10px; overflow-x: auto; }
+        ''')
+        
+        if css_file:
+            css = CSS(filename=css_file)
+        
+        HTML(string=html_content).write_pdf(output_file, stylesheets=[css])
+        print(f"✅ PDF created: {output_file}")
+        return True
+        
+    except ImportError:
+        print("❌ Required packages not found. Install with: pip install markdown weasyprint")
+        return False
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2:
+        print("Usage: python md_to_pdf.py <input.md> [output.pdf] [style.css]")
+        sys.exit(1)
+    
+    md_file = sys.argv[1]
+    output_file = sys.argv[2] if len(sys.argv) > 2 else None
+    css_file = sys.argv[3] if len(sys.argv) > 3 else None
+    
+    convert_md_to_pdf(md_file, output_file, css_file)
+```
+
+**Method B: Pandoc (Command Line)**
+
+Use when pandoc is installed on the system.
+
+```bash
+# Basic conversion
+pandoc input.md -o output.pdf
+
+# With custom styling
+pandoc input.md -o output.pdf --css=style.css
+
+# With table of contents
+pandoc input.md -o output.pdf --toc
+
+# Chinese support (XeLaTeX)
+pandoc input.md -o output.pdf --pdf-engine=xelatex -V CJKmainfont="Microsoft YaHei"
+```
+
+**Method C: Online Converters (Fallback)**
+
+When local tools are unavailable, suggest online tools:
+- Markdown to PDF converters (search via WebSearch)
+- Export from editors like Typora, VS Code with Markdown PDF extension
+
+### Step 3: Execute Conversion
+
+Run the selected method and verify the output PDF is created successfully.
+
+### Step 4: Verify Output
+
+Check that the PDF:
+- Opens correctly
+- Displays Chinese characters properly
+- Preserves formatting (headers, lists, code blocks, tables)
+- Maintains image references (if any)
+
+## Quick Start Examples
+
+**Example 1: Basic conversion**
+```
+User: "Convert this Markdown file to PDF"
+→ Use Method A or B to convert the .md file to .pdf
+```
+
+**Example 2: With custom styling**
+```
+User: "Convert README.md to PDF with a professional style"
+→ Apply custom CSS for professional formatting
+```
+
+**Example 3: Batch conversion**
+```
+User: "Convert all Markdown files in this folder to PDF"
+→ Loop through all .md files and convert each to .pdf
+```
+
+## Dependencies
+
+### Python Method
+```bash
+pip install markdown weasyprint
+# Or with pandoc support
+pip install pypandoc
+```
+
+### Pandoc Method
+Download and install pandoc from: https://pandoc.org/installing.html
+
+For Chinese PDF support with LaTeX:
+- Install TeX Live or MiKTeX
+- Use XeLaTeX engine with CJK font support
+
+## Resources
+
+### scripts/
+
+The `scripts/md_to_pdf.py` file provides a reusable Python script for conversion.
+
+**Usage:**
+```bash
+python scripts/md_to_pdf.py input.md output.pdf [style.css]
+```
+
+### references/
+
+Store any reference materials about Markdown syntax, CSS styling for PDF, or pandoc documentation.
+
+### assets/
+
+Place any default CSS templates or sample PDF outputs here.
+
+---
+
+**Note:** Delete any unused example files (`scripts/example.py`, `references/api_reference.md`, `assets/example_asset.txt`) if not needed.

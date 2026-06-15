@@ -1,7 +1,7 @@
 {
   "slug": "tencent-meeting-skill",
-  "name": "腾讯会议",
-  "version": "1.0.8",
-  "installedAt": 1779435885834,
+  "name": "tencent-meeting-skill",
+  "version": "1.0.10",
+  "installedAt": 1781222652323,
   "source": "skillhub"
 }
