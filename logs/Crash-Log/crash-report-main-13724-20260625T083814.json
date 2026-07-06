@@ -1,0 +1,52 @@
+{
+  "launchedAt": "2026-06-25T08:38:14.536+08:00",
+  "pid": 13724,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "5.1.6",
+  "entries": [
+    {
+      "timestamp": "2026-06-25T08:54:45.615+08:00",
+      "type": "uncaught_exception",
+      "errorName": "Error",
+      "errorMessage": "WebSocket was closed before the connection was established",
+      "stack": "Error: WebSocket was closed before the connection was established\n    at WebSocket.close (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:283964:5)\n    at YuanbaoBotClient.cleanup (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:305311:13)\n    at YuanbaoBotClient.disconnect (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:304572:8)\n    at YuanbaoBotClient.dispose (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:304577:8)\n    at YuanbaoBotGatewayAdapter.startAccount (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:305360:16)\n    at YuanbaoBotGatewayAdapter.forceReconnect (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:305433:14)\n    at C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:287579:75\n    at ClawPowerLifecycle.invokeWithLog (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:287657:10)\n    at ClawPowerLifecycle.runReconnectWave (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:287579:20)\n    at Timeout._onTimeout (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:287553:9)"
+    },
+    {
+      "timestamp": "2026-06-25T10:00:46.316+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "signal is aborted without reason",
+      "stack": "AbortError: signal is aborted without reason\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/index-Cl1Ei0hg.js:34360:17"
+    },
+    {
+      "timestamp": "2026-06-25T11:26:04.351+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-06-25T11:26:04.352+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-06-26T13:59:02.489+08:00",
+      "type": "unhandled_rejection",
+      "errorName": "Error",
+      "errorMessage": "disconnected",
+      "stack": "Error: disconnected\n    at WorkbuddyACPClient.disconnect (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:320827:46)\n    at Object.disconnect (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:323469:28)\n    at CodeBuddyCodeSessionBackend.destroy (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:322841:42)\n    at SessionManager.destroySession (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:317371:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:324674:3\n    at async WsRpcServer.handleRequest (C:\\Users\\hrstc\\AppData\\Local\\Programs\\WorkBuddy\\resources\\app.asar\\main\\index.js:446762:19)"
+    }
+  ],
+  "droppedCount": 0
+}

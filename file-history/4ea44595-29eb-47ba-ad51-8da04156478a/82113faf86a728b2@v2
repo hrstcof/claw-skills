@@ -1,0 +1,310 @@
+"""
+History Store — SQLite-backed rename history for task traceability.
+
+Tracks each rename event: original name, suggestions, final name,
+task type, timestamps, and confirmation status.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import os
+from dataclasses import dataclass, field
+from datetime import datetime, timezone, timedelta
+from typing import Optional
+
+# Beijing timezone
+TZ_BEIJING = timezone(timedelta(hours=8))
+
+
+@dataclass
+class RenameRecord:
+    """A single rename history entry."""
+
+    id: int = 0
+    original_name: str = ""
+    suggested_names: list[str] = field(default_factory=list)
+    final_name: str = ""
+    task_type: str = ""
+    task_content: str = ""  # original task description
+    status: str = "suggested"  # suggested / confirmed / rejected
+    created_at: str = ""  # ISO format
+    confirmed_at: str = ""  # ISO format
+    confirmed_by: str = "user"
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "original_name": self.original_name,
+            "suggested_names": self.suggested_names,
+            "final_name": self.final_name,
+            "task_type": self.task_type,
+            "task_content": self.task_content,
+            "status": self.status,
+            "created_at": self.created_at,
+            "confirmed_at": self.confirmed_at,
+            "confirmed_by": self.confirmed_by,
+        }
+
+
+# ---------------------------------------------------------------------------
+# SQLite store
+# ---------------------------------------------------------------------------
+
+
+class HistoryStore:
+    """Persistent rename history using SQLite."""
+
+    # Default DB location — can be overridden
+    DB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+
+    def __init__(self, db_path: str | None = None):
+        """Initialize the history store.
+
+        Parameters
+        ----------
+        db_path : str, optional
+            Path to SQLite database. Defaults to smart-task-manager/data/history.db.
+        """
+        if db_path is None:
+            os.makedirs(self.DB_DIR, exist_ok=True)
+            db_path = os.path.join(self.DB_DIR, "rename_history.db")
+
+        self.db_path = db_path
+        self._init_db()
+
+    def _init_db(self) -> None:
+        """Create tables if they don't exist."""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS rename_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    original_name TEXT NOT NULL,
+                    suggested_names TEXT NOT NULL DEFAULT '[]',
+                    final_name TEXT DEFAULT '',
+                    task_type TEXT DEFAULT '',
+                    task_content TEXT DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'suggested',
+                    created_at TEXT NOT NULL,
+                    confirmed_at TEXT DEFAULT '',
+                    confirmed_by TEXT DEFAULT 'user'
+                )
+            """)
+            conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_history_status
+                ON rename_history(status)
+            """)
+            conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_history_created
+                ON rename_history(created_at)
+            """)
+
+    # ---- CRUD ----
+
+    def create_record(
+        self,
+        original_name: str,
+        suggested_names: list[str],
+        task_type: str = "",
+        task_content: str = "",
+    ) -> int:
+        """Create a new rename suggestion record.
+
+        Returns the new record ID.
+        """
+        now = datetime.now(TZ_BEIJING).isoformat()
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.execute(
+                """INSERT INTO rename_history
+                   (original_name, suggested_names, task_type, task_content,
+                    status, created_at)
+                   VALUES (?, ?, ?, ?, 'suggested', ?)""",
+                (
+                    original_name,
+                    json.dumps(suggested_names, ensure_ascii=False),
+                    task_type,
+                    task_content,
+                    now,
+                ),
+            )
+            return cursor.lastrowid
+
+    def confirm_rename(
+        self,
+        record_id: int,
+        final_name: str,
+        confirmed_by: str = "user",
+    ) -> bool:
+        """Confirm a rename suggestion — mark as applied."""
+        now = datetime.now(TZ_BEIJING).isoformat()
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.execute(
+                """UPDATE rename_history
+                   SET final_name = ?, status = 'confirmed',
+                       confirmed_at = ?, confirmed_by = ?
+                   WHERE id = ? AND status = 'suggested'""",
+                (final_name, now, confirmed_by, record_id),
+            )
+            return cursor.rowcount > 0
+
+    def reject_rename(self, record_id: int, reason: str = "") -> bool:
+        """Reject a rename suggestion."""
+        now = datetime.now(TZ_BEIJING).isoformat()
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.execute(
+                """UPDATE rename_history
+                   SET status = 'rejected', confirmed_at = ?, final_name = ?
+                   WHERE id = ? AND status = 'suggested'""",
+                (now, reason or "(rejected)", record_id),
+            )
+            return cursor.rowcount > 0
+
+    def get_record(self, record_id: int) -> RenameRecord | None:
+        """Get a single rename record by ID."""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(
+                "SELECT * FROM rename_history WHERE id = ?", (record_id,)
+            ).fetchone()
+
+        if row is None:
+            return None
+        return self._row_to_record(row)
+
+    def list_records(
+        self,
+        limit: int = 20,
+        offset: int = 0,
+        status: str | None = None,
+        task_type: str | None = None,
+    ) -> list[RenameRecord]:
+        """List rename records with optional filters."""
+        query = "SELECT * FROM rename_history WHERE 1=1"
+        params: list = []
+
+        if status:
+            query += " AND status = ?"
+            params.append(status)
+        if task_type:
+            query += " AND task_type = ?"
+            params.append(task_type)
+
+        query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
+
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(query, params).fetchall()
+
+        return [self._row_to_record(r) for r in rows]
+
+    def get_recent_suggestions(self, limit: int = 10) -> list[RenameRecord]:
+        """Get recent rename suggestions (status='suggested')."""
+        return self.list_records(limit=limit, status="suggested")
+
+    def get_history_summary(self) -> dict:
+        """Get aggregate statistics about rename history."""
+        with sqlite3.connect(self.db_path) as conn:
+            total = conn.execute(
+                "SELECT COUNT(*) FROM rename_history"
+            ).fetchone()[0]
+            confirmed = conn.execute(
+                "SELECT COUNT(*) FROM rename_history WHERE status='confirmed'"
+            ).fetchone()[0]
+            rejected = conn.execute(
+                "SELECT COUNT(*) FROM rename_history WHERE status='rejected'"
+            ).fetchone()[0]
+            pending = conn.execute(
+                "SELECT COUNT(*) FROM rename_history WHERE status='suggested'"
+            ).fetchone()[0]
+
+        return {
+            "total": total,
+            "confirmed": confirmed,
+            "rejected": rejected,
+            "pending": pending,
+            "acceptance_rate": (
+                round(confirmed / max(confirmed + rejected, 1), 2)
+            ),
+        }
+
+    # ---- Helpers ----
+
+    def _row_to_record(self, row: sqlite3.Row) -> RenameRecord:
+        """Convert a DB row to RenameRecord."""
+        suggested = row["suggested_names"]
+        if isinstance(suggested, str):
+            try:
+                suggested = json.loads(suggested)
+            except json.JSONDecodeError:
+                suggested = [suggested]
+
+        return RenameRecord(
+            id=row["id"],
+            original_name=row["original_name"],
+            suggested_names=suggested,
+            final_name=row["final_name"] or "",
+            task_type=row["task_type"] or "",
+            task_content=row["task_content"] or "",
+            status=row["status"],
+            created_at=row["created_at"],
+            confirmed_at=row["confirmed_at"] or "",
+            confirmed_by=row["confirmed_by"] or "user",
+        )
+
+
+# ---------------------------------------------------------------------------
+# Convenience: module-level access
+# ---------------------------------------------------------------------------
+
+_default_store: HistoryStore | None = None
+
+
+def get_store(db_path: str | None = None) -> HistoryStore:
+    """Get or create the default history store instance."""
+    global _default_store
+    if _default_store is None or db_path is not None:
+        _default_store = HistoryStore(db_path)
+    return _default_store
+
+
+# ---------------------------------------------------------------------------
+# CLI test
+# ---------------------------------------------------------------------------
+
+
+if __name__ == "__main__":
+    store = HistoryStore()
+
+    # Create a test record
+    rid = store.create_record(
+        original_name="修复登录密码验证bug",
+        suggested_names=["修复登录页面密码验证", "修复密码验证失效", "Fix login password"],
+        task_type="bug_fix",
+        task_content="修复登录页面密码验证不生效的问题",
+    )
+    print(f"Created record #{rid}")
+
+    # Confirm it
+    store.confirm_rename(rid, "修复登录密码验证")
+
+    # Create another (rejected)
+    rid2 = store.create_record(
+        original_name="开发新功能",
+        suggested_names=["开发用户RBAC权限", "实现权限管理"],
+        task_type="development",
+        task_content="实现用户权限管理模块的RBAC功能",
+    )
+    store.reject_rename(rid2)
+
+    # List all
+    records = store.list_records(limit=10)
+    print(f"\nHistory ({len(records)} records):")
+    for r in records:
+        status_icon = {"suggested": "⏳", "confirmed": "✓", "rejected": "✗"}.get(r.status, "?")
+        print(f"  #{r.id} {status_icon} {r.original_name} → {r.final_name or '(none)'}")
+
+    # Summary
+    summary = store.get_history_summary()
+    print(f"\nSummary: {summary}")

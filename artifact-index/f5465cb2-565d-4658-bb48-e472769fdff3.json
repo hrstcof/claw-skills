@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "lastUpdated": 1781764050784,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 0,
+        "deletions": 3,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\MEMORY.md\n@@ -88,9 +88,8 @@\n \n - **各自动化实际运行状态**（截至 2026-06-17）：\n   - 每日领券（美团）：✅ 成功（ACTIVE，06-17 14:05 已执行）\n   - 经典电影推荐：✅ 成功（ACTIVE，06-16 17:06 已执行）\n-  - **南京科技局-概念验证中心监控**（每周三 09:00）：⚠️ ACTIVE 但 last_run 停留在 05-27，06-04/06-11/06-17 三个周三均未触发，需核查\n   - Hotmail邮箱连接提醒：✅ 成功（ACTIVE，once 类型）\n   - 每日 self-improving：✅ 成功（ACTIVE，06-16 17:12 已执行）\n   - 每日 AI 新闻推送：PAUSED（用户手动暂停，ENAMETOOLONG 故障后未恢复）\n   - 每日待办推送：PAUSED（用户手动暂停）\n@@ -180,9 +179,8 @@\n ---\n \n ## 待跟进\n \n-- **【南京科技局监控异常】**自动化状态 ACTIVE、rrule 正确（每周三 09:00），但 `last_run_at` 停留在 05-27，06-04/06-11/06-17 三个周三均未触发，需核查 orchestrator 日志（06-17 新增）\n - 确认定时自动化任务在假期期间的执行情况（是否有补偿执行机制）\n - 考虑在每周一增加\"周回顾\"触发点，补录上周空白期（待评估）\n - **【竞品分析】**完成 Coda AI（最高优先）、Linear AI、ClickUp AI、Monday.com AI、Notion AI 调研输出\n - 采购文档合并任务（5个文件 pending）\n@@ -198,9 +196,8 @@\n - **【企业邮箱 Shell 脚本】**exmail-list.sh + exmail-send.sh 创建待完成（05-19 新增，需先读现有 JS 脚本再写 shell wrapper）\n - **【F:\\thunder整理】**文件夹整理任务 05-18 发起但未完成（会话截断），待后续跟进\n - **【AI Agent企业趋势研究】**多 Agent 协作深度报告，Chapter 1-2 进行中，Chapter 3-5 未启动；存在 team member slot 冲突（3 active agents），任务多次中断\n - **【市长质量奖材料审查】**~~05-20 AI 审查未完成（empty response），两份申报材料草稿（个人奖_董事长A、组织奖）需重新审查~~ → **审稿已完成**（05-29），修改+去AI化处理进行中；申报材料填报辅助已完成多轮问答\n-- 【科技局概念验证中心监控】**已设置自动监控（05-20），每周三扫描 kjj.nanjing.gov.cn 公示公告+科技工作栏目，邮件通知 haor@londianwason.com；首次检查未发现目标公告\n - **【playwright-mcp 安装】**Microsoft playwright-mcp 安装请求（05-25 发起，AI 未响应），待完成（05-26 新增）\n - **【xiaoheihe.cn 网页总结】**CDP 提取收藏列表成功（28+条目），但网页正文内容提取连续 2 次失败（动态加载 + empty response），需排查渲染方案（05-27 新增）\n - ~~**Folo CLI skill 设置**~~ → **已完成**（05-28 安装 folo-cli skill，OAuth 登录成功，RSS 时间线可用）\n - **【Lightpanda 无头浏览器安装】**通过 WSL2 安装 Lightpanda，已启用 WSL2 功能，等待系统重启后安装 Ubuntu + Lightpanda + 配置 Playwright/Puppeteer 连接（05-27 新增）\n"
+      },
+      "createdAt": 1781764050778,
+      "updatedAt": 1781764050778
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "完善小黑盒收藏提取脚本",
+  "description": "完善 xiaoheihe_extract.js，适配小黑盒真实 DOM 结构，支持 storage state 持久化登录态，并实测抓取流程",
+  "activeForm": "完善小黑盒提取脚本",
+  "status": "in_progress",
+  "id": "5",
+  "createdAt": 1782462550440,
+  "updatedAt": 1782462789523
+}

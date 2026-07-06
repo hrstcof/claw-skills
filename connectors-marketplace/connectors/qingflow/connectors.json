@@ -1,0 +1,35 @@
+{
+  "connectors": [
+    {
+      "id": "qingflow",
+      "name": "轻流",
+      "name_en": "QingFlow",
+      "description": "QingFlow low-code platform MCP connector for app building, data operations, workflow management, and portal configuration.",
+      "description_zh": "轻流低代码平台 MCP 连接器，支持应用搭建、数据操作、流程管理和门户配置。通过智能环境检测与一键安装，适配各类用户环境。",
+      "description_en": "QingFlow low-code platform MCP connector for app building, data operations, workflow management, and portal configuration.",
+      "source": "qingflow",
+      "type": "mcp",
+      "auth_mode": "token",
+      "requires_setup": true,
+      "setup_skill": "qingflow-setup",
+      "setup_prompt_zh": "安装轻流连接器",
+      "setup_prompt_en": "Install QingFlow connector",
+      "minWorkbuddyVersion": "4.23.0",
+      "version": "1.1.0",
+      "examples_zh": [
+        "帮我在轻流中创建一个员工信息登记表",
+        "查询轻流中上个月的所有订单记录",
+        "帮我搭建一个请假审批流程",
+        "在轻流中批量导入客户数据",
+        "帮我分析轻流中的销售数据趋势"
+      ],
+      "examples_en": [
+        "Create an employee registration form in QingFlow",
+        "Query all order records from last month in QingFlow",
+        "Build a leave approval workflow for me",
+        "Batch import customer data into QingFlow",
+        "Analyze sales trends in QingFlow"
+      ]
+    }
+  ]
+}

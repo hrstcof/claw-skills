@@ -1,0 +1,5 @@
+"""Entry point for running qingflow_mcp as a module."""
+from qingflow_mcp.server import main
+
+if __name__ == "__main__":
+    main()

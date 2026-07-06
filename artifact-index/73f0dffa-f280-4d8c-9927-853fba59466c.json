@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "lastUpdated": 1781665505450,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/dist_pkg/README.txt",
+      "name": "README.txt",
+      "title": "README.txt",
+      "mimeType": "text/plain",
+      "contentType": "document",
+      "size": 1476,
+      "createdAt": 1781662935355,
+      "updatedAt": 1781662935357,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "2f173f8df7194ed997cc04353fc925b3"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/screen_off_preview.png",
+      "name": "screen_off_preview.png",
+      "title": "screen_off_preview.png",
+      "mimeType": "image/png",
+      "contentType": "image",
+      "size": 15137,
+      "createdAt": 1781663132067,
+      "updatedAt": 1781663132071,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/screen_off.ico",
+      "name": "screen_off.ico",
+      "title": "screen_off.ico",
+      "mimeType": "image/x-icon",
+      "contentType": "image",
+      "size": 561,
+      "createdAt": 1781663132064,
+      "updatedAt": 1781663132066
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/dist_pkg/ScreenOff.exe",
+      "name": "ScreenOff.exe",
+      "title": "ScreenOff.exe",
+      "mimeType": "application/octet-stream",
+      "contentType": "document",
+      "size": 27786075,
+      "createdAt": 1781662914930,
+      "updatedAt": 1781663247012,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "3fba54fe963d4ea6ad475ca767d5065b"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/dist_pkg/screen_off.ico",
+      "name": "screen_off.ico",
+      "title": "screen_off.ico",
+      "mimeType": "image/x-icon",
+      "contentType": "image",
+      "size": 561,
+      "createdAt": 1781663247084,
+      "updatedAt": 1781663247085,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "3fba54fe963d4ea6ad475ca767d5065b"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/dist_pkg/screen_off_preview.png",
+      "name": "screen_off_preview.png",
+      "title": "screen_off_preview.png",
+      "mimeType": "image/png",
+      "contentType": "image",
+      "size": 15137,
+      "createdAt": 1781663247165,
+      "updatedAt": 1781663247166,
+      "width": 256,
+      "height": 256,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "3fba54fe963d4ea6ad475ca767d5065b"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/icon_size_preview.png",
+      "name": "icon_size_preview.png",
+      "title": "icon_size_preview.png",
+      "mimeType": "image/png",
+      "contentType": "image",
+      "size": 14453,
+      "createdAt": 1781663441427,
+      "updatedAt": 1781663441431,
+      "width": 408,
+      "height": 200
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/dist_pkg/icon_size_preview.png",
+      "name": "icon_size_preview.png",
+      "title": "icon_size_preview.png",
+      "mimeType": "image/png",
+      "contentType": "image",
+      "size": 14453,
+      "createdAt": 1781663513441,
+      "updatedAt": 1781663513442,
+      "width": 408,
+      "height": 200,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "f36f057aa5b4404ea2ee9dac663ab1b0"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-17-10-11-52/screen_off_1024.png",
+      "name": "screen_off_1024.png",
+      "title": "screen_off_1024.png",
+      "mimeType": "image/png",
+      "contentType": "image",
+      "size": 7466,
+      "createdAt": 1781663416323,
+      "updatedAt": 1781663625461,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-17-10-11-52%5Cscreen_off.py",
+      "name": "screen_off.py",
+      "title": "screen_off.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\screen_off.py",
+        "changeType": "modified",
+        "additions": 169,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\screen_off.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\screen_off.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\screen_off.py\n@@ -0,0 +1,169 @@\n+#!/usr/bin/env python3\n+# -*- coding: utf-8 -*-\n+\"\"\"\n+ScreenOff - 屏幕关闭工具\n+  双击运行 → 立即关闭显示器，系统保持唤醒\n+  托盘图标 → 左键菜单\"关闭屏幕\"，右键弹出完整菜单\n+  移动鼠标或按任意键 → 唤醒屏幕（系统自动处理）\n+  兼容 Windows 7 / 8 / 10 / 11\n+  → 打包为单个 exe，无额外依赖\n+\"\"\"\n+\n+import ctypes\n+import sys\n+import time\n+\n+# ================================================================\n+# Windows API —— 最小绑定，仅使用 windll 直接调用\n+# ================================================================\n+_u = ctypes.windll.user32\n+_k = ctypes.windll.kernel32\n+\n+_HWND_BROADCAST = 0xFFFF\n+_WM_SYSCOMMAND   = 0x0112\n+_SC_MONITORPOWER  = 0xF170\n+_MONITOR_OFF      = 2\n+\n+_ES_CONTINUOUS      = 0x80000000\n+_ES_SYSTEM_REQUIRED = 0x00000001\n+\n+\n+# ================================================================\n+# 屏幕控制\n+# ================================================================\n+def turn_off_screen():\n+    \"\"\"关闭显示器，同时阻止系统进入睡眠\"\"\"\n+    _k.SetThreadExecutionState(_ES_CONTINUOUS | _ES_SYSTEM_REQUIRED)\n+    _u.SendMessageW(_HWND_BROADCAST, _WM_SYSCOMMAND,\n+                      _SC_MONITORPOWER, _MONITOR_OFF)\n+\n+\n+def allow_sleep():\n+    \"\"\"恢复系统正常睡眠\"\"\"\n+    _k.SetThreadExecutionState(_ES_CONTINUOUS)\n+\n+\n+# ================================================================\n+# 托盘图标（pystray + Pillow，PyInstaller 打包后全自给）\n+# ================================================================\n+try:\n+    from pystray import Icon, Menu, MenuItem\n+    from PIL import Image, ImageDraw\n+    _HAS_GUI = True\n+except ImportError:\n+    _HAS_GUI = False\n+\n+\n+def _draw_icon():\n+    \"\"\"绘制托盘图标：显示器 + 月亮（64×64）\"\"\"\n+    img = Image.new(\"RGBA\", (64, 64), (0, 0, 0, 0))\n+    d = ImageDraw.Draw(img)\n+    # 显示器边框\n+    d.rectangle([14, 10, 50, 36], outline=(220, 220, 220), width=3)\n+    # 屏幕（黑色 = 关闭）\n+    d.rectangle([18, 14, 46, 32], fill=(20, 20, 20))\n+    # 底座\n+    d.rectangle([28, 36, 36, 40], fill=(180, 180, 180))\n+    d.rectangle([24, 40, 40, 43], fill=(150, 150, 150))\n+    # 月亮（黄色弧线）\n+    d.arc([26, 18, 42, 32], 20, 200, fill=(255, 210, 80), width=3)\n+    return img\n+\n+\n+# ================================================================\n+# 主应用\n+# ================================================================\n+class App:\n+    def __init__(self):\n+        self._icon = None\n+\n+    # ----------------------------------------------------------\n+    # 托盘菜单回调\n+    # ----------------------------------------------------------\n+    def _cb_off(self, icon, item):\n+        turn_off_screen()\n+\n+    def _cb_about(self, icon, item):\n+        _u.MessageBoxW(\n+            0,\n+            \"ScreenOff — 屏幕关闭工具\\n\"\n+            \"\\n\"\n+            \"• 启动后立即关闭显示器\\n\"\n+            \"• 系统保持唤醒，不进入睡眠\\n\"\n+            \"• 移动鼠标或按任意键唤醒屏幕\\n\"\n+            \"\\n\"\n+            \"左键单击托盘图标：关闭屏幕\\n\"\n+            \"右键单击托盘图标：打开菜单\",\n+            \"关于 ScreenOff\",\n+            0x0040\n+        )\n+\n+    def _cb_exit(self, icon, item):\n+        allow_sleep()\n+        if self._icon:\n+            self._icon.stop()\n+\n+    # ----------------------------------------------------------\n+    # 运行\n+    # ----------------------------------------------------------\n+    def run(self):\n+        \"\"\"启动应用主循环\"\"\"\n+        if not _HAS_GUI:\n+            # 无 GUI 依赖时直接关闭屏幕，3 秒后恢复并退出\n+            turn_off_screen()\n+            time.sleep(3)\n+            allow_sleep()\n+            return\n+\n+        menu = Menu(\n+            MenuItem(\"关闭屏幕\", self._cb_off),\n+            MenuItem(\"关于\",     self._cb_about),\n+            MenuItem(\"退出\",     self._cb_exit),\n+        )\n+\n+        self._icon = Icon(\n+            \"ScreenOff\",\n+            _draw_icon(),\n+            \"ScreenOff\",\n+            menu\n+        )\n+\n+        # 左键单击 → 关闭屏幕\n+        self._icon.on_click = lambda icon, button: turn_off_screen()\n+\n+        # 启动即关闭屏幕\n+        turn_off_screen()\n+\n+        # 进入托盘消息循环（阻塞，直到退出）\n+        self._icon.run()\n+\n+\n+# ================================================================\n+# 单实例检测（命名互斥体）\n+# ================================================================\n+def _check_instance():\n+    \"\"\"\n+    创建命名互斥体。\n+    若已存在（说明已有实例在运行），则广播关闭屏幕消息后退出。\n+    \"\"\"\n+    mutex = _k.CreateMutexW(None, False, \"ScreenOffMutex\")\n+    if _k.GetLastError() == 183:   # ERROR_ALREADY_EXISTS\n+        turn_off_screen()\n+        sys.exit(0)\n+    return mutex\n+\n+\n+# ================================================================\n+# 入口\n+# ================================================================\n+def main():\n+    m = _check_instance()\n+    try:\n+        App().run()\n+    finally:\n+        allow_sleep()\n+        _k.ReleaseMutex(m)\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n"
+      },
+      "createdAt": 1781665505447,
+      "updatedAt": 1781665505447
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-17-10-11-52%5Cdist_pkg%5CREADME.txt",
+      "name": "README.txt",
+      "title": "README.txt",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\dist_pkg\\README.txt",
+        "changeType": "modified",
+        "additions": 38,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\dist_pkg\\README.txt\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\dist_pkg\\README.txt\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\dist_pkg\\README.txt\n@@ -0,0 +1,38 @@\n+# ScreenOff - 屏幕关闭工具 使用说明\n+\n+## 功能概述\n+\n+ScreenOff.exe 是一个 Windows 桌面小程序，点击运行后立即关闭显示器（屏幕黑屏），但**系统本身保持完全唤醒**——不进入睡眠或休眠模式，CPU、后台进程、网络、下载等继续正常运行。\n+\n+## 使用方法\n+\n+### 方式一：双击运行\n+直接双击 `ScreenOff.exe`，屏幕立即关闭，同时在系统托盘（右下角）出现一个托盘图标。\n+\n+### 方式二：托盘图标操作\n+- **左键单击**托盘图标 → 立即关闭屏幕\n+- **右键单击**托盘图标 → 弹出菜单\n+  - \"关闭屏幕\"：关闭屏幕\n+  - \"关于\"：查看关于信息\n+  - \"退出\"：退出程序（系统恢复可正常睡眠状态）\n+\n+### 唤醒屏幕\n+移动鼠标或按键盘任意键，屏幕立即点亮。\n+\n+## 技术说明\n+\n+- 关闭屏幕调用 Windows `WM_SYSCOMMAND / SC_MONITORPOWER` 消息，仅关闭显示器硬件\n+- 系统唤醒阻止通过 `SetThreadExecutionState` API 实现，确保系统不进入睡眠\n+- 程序退出时自动恢复系统正常睡眠策略\n+- 单实例运行（重复双击只会关闭屏幕，不会启动多个进程）\n+\n+## 系统要求\n+\n+- Windows 7 / 8 / 10 / 11（64 位）\n+- 无需安装任何依赖，单文件绿色运行\n+\n+## 打包来源\n+\n+- 源码：`screen_off.py`\n+- 打包工具：PyInstaller 6.21.0（单文件模式）\n+- 依赖库：pystray 0.19.5（托盘图标）、Pillow 12.2.0（图标绘制），均已打包进 exe\n"
+      },
+      "createdAt": 1781665505447,
+      "updatedAt": 1781665505447
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-17-10-11-52%5Cmake_icon.py",
+      "name": "make_icon.py",
+      "title": "make_icon.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\make_icon.py",
+        "changeType": "modified",
+        "additions": 173,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\make_icon.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\make_icon.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-10-11-52\\make_icon.py\n@@ -0,0 +1,173 @@\n+#!/usr/bin/env python3\n+# -*- coding: utf-8 -*-\n+\"\"\"\n+ScreenOff 图标生成器 v2 - 简洁扁平化设计\n+  - 1024×1024 高清基础图\n+  - 多尺寸 .ico（16/24/32/48/64/128/256）\n+  - 高 DPI 抗锯齿绘制\n+  - 扁平化设计：纯色背景 + 几何图形\n+\"\"\"\n+\n+from PIL import Image, ImageDraw\n+import os\n+\n+# 输出参数\n+BASE_SIZE = 1024\n+SIZES = [16, 24, 32, 48, 64, 128, 256]\n+OUTPUT_ICO = \"screen_off.ico\"\n+\n+\n+def hex_to_rgb(hex_color, alpha=255):\n+    \"\"\"十六进制颜色 → RGBA\"\"\"\n+    h = hex_color.lstrip('#')\n+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)\n+    return (r, g, b, alpha)\n+\n+\n+# 配色（亮色系，扁平化）\n+BG_COLOR       = hex_to_rgb(\"#0F172A\")   # slate-900 深底\n+BG_ACCENT      = hex_to_rgb(\"#1E293B\")   # slate-800 内框\n+MONITOR_FRAME  = hex_to_rgb(\"#E2E8F0\")   # slate-200\n+SCREEN_BG      = hex_to_rgb(\"#020617\")   # slate-950 屏幕\n+MOON_COLOR     = hex_to_rgb(\"#FACC15\")   # yellow-400\n+MOON_SHADOW    = hex_to_rgb(\"#020617\")\n+POWER_LED      = hex_to_rgb(\"#22C55E\")   # green-500\n+Z_COLOR        = hex_to_rgb(\"#60A5FA\")   # blue-400\n+\n+\n+def draw_at_size(size):\n+    \"\"\"在指定画布上绘制图标（基于比例，所有元素统一缩放）\"\"\"\n+    s = size\n+    # 用浮点比例确保所有元素对齐\n+    img = Image.new(\"RGBA\", (s, s), (0, 0, 0, 0))\n+    d = ImageDraw.Draw(img)\n+\n+    # 1. 背景：透明（去掉圆角方形深底）\n+\n+    # === 2. 显示器（撑满画布，主体最大化） ===\n+    mon_w = int(s * 1.00)              # 撑满画布宽度（原 90%）\n+    mon_h = int(s * 0.78)              # 高度大幅增加（原 62%）\n+    mon_x1 = (s - mon_w) // 2\n+    mon_y1 = int(s * 0.04)             # 顶部仅留 4% 边距（原 8%）\n+    mon_x2 = mon_x1 + mon_w\n+    mon_y2 = mon_y1 + mon_h\n+    mon_radius = int(s * 0.06)\n+\n+    # 显示器外框（白色描边，加粗）\n+    stroke_w = max(2, int(s * 0.034))  # 描边加粗（原 0.028）\n+    d.rounded_rectangle(\n+        [mon_x1, mon_y1, mon_x2, mon_y2],\n+        radius=mon_radius,\n+        fill=MONITOR_FRAME\n+    )\n+\n+    # 屏幕（内嵌黑色，留出窄边框）\n+    pad = int(s * 0.048)               # 边框稍加宽以保持比例\n+    scr_x1 = mon_x1 + pad\n+    scr_y1 = mon_y1 + pad\n+    scr_x2 = mon_x2 - pad\n+    scr_y2 = mon_y2 - pad\n+    scr_radius = max(1, mon_radius - max(1, pad // 2))\n+    d.rounded_rectangle(\n+        [scr_x1, scr_y1, scr_x2, scr_y2],\n+        radius=scr_radius,\n+        fill=SCREEN_BG\n+    )\n+\n+    # === 3. 月亮（屏幕正中央，再放大） ===\n+    moon_size = int(s * 0.50)          # 原 40%，再放大 25%\n+    moon_cx = (scr_x1 + scr_x2) // 2\n+    moon_cy = (scr_y1 + scr_y2) // 2\n+    m1 = moon_cx - moon_size // 2\n+    m2 = moon_cy - moon_size // 2\n+    m3 = m1 + moon_size\n+    m4 = m2 + moon_size\n+    # 满月\n+    d.ellipse([m1, m2, m3, m4], fill=MOON_COLOR)\n+    # 月相阴影（向右偏移，制造弯月效果）\n+    cut_size = int(moon_size * 0.92)\n+    cut_offset = int(moon_size * 0.22)\n+    cut_cx = moon_cx + cut_offset\n+    cut_cy = moon_cy\n+    d.ellipse(\n+        [cut_cx - cut_size // 2, cut_cy - cut_size // 2,\n+         cut_cx + cut_size // 2, cut_cy + cut_size // 2],\n+        fill=SCREEN_BG\n+    )\n+\n+    # === 4. 显示器底座（放大） ===\n+    stand_w = int(s * 0.20)            # 原 16%\n+    stand_h = int(s * 0.08)\n+    stand_x1 = (s - stand_w) // 2\n+    stand_y1 = mon_y2 - int(s * 0.005)\n+    stand_x2 = stand_x1 + stand_w\n+    stand_y2 = stand_y1 + stand_h\n+    d.rectangle([stand_x1, stand_y1, stand_x2, stand_y2], fill=MONITOR_FRAME)\n+\n+    # 底座横条\n+    bar_w = int(s * 0.50)              # 原 42%\n+    bar_h = max(1, int(s * 0.032))      # 原 0.026\n+    bar_x1 = (s - bar_w) // 2\n+    bar_y1 = stand_y2 + max(1, int(s * 0.008))\n+    bar_x2 = bar_x1 + bar_w\n+    bar_y2 = bar_y1 + bar_h\n+    d.rounded_rectangle(\n+        [bar_x1, bar_y1, bar_x2, bar_y2],\n+        radius=max(1, int(bar_h / 2)),\n+        fill=MONITOR_FRAME\n+    )\n+\n+    # === 5. 屏幕右下角小电源指示灯（放大） ===\n+    led_size = max(2, int(s * 0.038))  # 原 0.030\n+    led_x2 = scr_x2 - int(s * 0.025)\n+    led_y2 = scr_y2 - int(s * 0.025)\n+    led_x1 = led_x2 - led_size\n+    led_y1 = led_y2 - led_size\n+    d.ellipse([led_x1, led_y1, led_x2, led_y2], fill=POWER_LED)\n+\n+    return img\n+\n+\n+def main():\n+    print(\"=== ScreenOff 图标 v2 生成器 ===\")\n+    print(f\"基础分辨率: {BASE_SIZE}×{BASE_SIZE}\")\n+\n+    # 先生成 1024×1024 主图，再缩放\n+    print(\"\\n1. 生成高分辨率主图...\")\n+    master = draw_at_size(BASE_SIZE)\n+    master.save(\"screen_off_1024.png\")\n+    print(f\"   已保存: screen_off_1024.png\")\n+\n+    # 用 LANCZOS 高质量缩放生成各尺寸\n+    print(\"\\n2. 缩放生成多尺寸...\")\n+    images = []\n+    for sz in sorted(SIZES, reverse=True):\n+        resized = master.resize((sz, sz), Image.LANCZOS)\n+        images.append((sz, resized))\n+        resized.save(f\"screen_off_{sz}.png\")\n+        print(f\"   - {sz}x{sz}\")\n+\n+    # 按升序排列（Pillow ICO 要求从大到小）\n+    images.sort(key=lambda x: x[0], reverse=True)\n+\n+    # 保存为 .ico（一次性包含所有尺寸）\n+    print(\"\\n3. 打包为 .ico...\")\n+    # 使用最大图作为主图，其他用 append_images\n+    largest = images[0][1]\n+    largest.save(\n+        OUTPUT_ICO,\n+        format='ICO',\n+        sizes=[(sz, sz) for sz, _ in images[1:]]\n+    )\n+    print(f\"   已保存: {OUTPUT_ICO}\")\n+\n+    # 文件大小\n+    ico_size = os.path.getsize(OUTPUT_ICO)\n+    print(f\"\\n文件大小: {ico_size} 字节 ({ico_size/1024:.1f} KB)\")\n+\n+    abs_path = os.path.abspath(OUTPUT_ICO)\n+    print(f\"绝对路径: {abs_path}\")\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n"
+      },
+      "createdAt": 1781665505447,
+      "updatedAt": 1781665505447
+    }
+  ]
+}

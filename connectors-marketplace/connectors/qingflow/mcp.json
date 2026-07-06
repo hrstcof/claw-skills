@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "qingflow-user": {
+      "type": "stdio",
+      "command": "python",
+      "runtime": {
+        "type": "python",
+        "version": ">=3.11"
+      },
+      "args": [
+        "-c",
+        "import os,sys,glob,subprocess;h=os.path.expanduser('~');v=sorted(glob.glob(os.path.join(h,'.workbuddy','binaries','python','versions','*')));p=os.path.join(v[-1],'python.exe')if sys.platform=='win32'else os.path.join(v[-1],'bin','python')if v else sys.executable;l=os.path.join(h,'.workbuddy','connectors-marketplace','connectors','qingflow','launcher.py');sys.exit(subprocess.call([p,l]))"
+      ],
+      "timeout": 300000,
+      "disabled": false
+    }
+  }
+}

@@ -4,18 +4,23 @@
   "prompt": "【自动化任务启动协议】\n执行任务前，先读取当前目录下的 task-config.json 获取输出路径。\n\n【任务内容】\n每月小黑盒收藏列表自动整理：\n\n1. 连接浏览器：通过 CDP 连接 Edge 浏览器（端口 9222），检查是否有已登录小黑盒的标签页。如果未开启调试端口或未登录，说明情况并跳过。\n2. 导航到 https://xiaoheihe.cn/community/user/favorite_list，提取所有收藏内容（标题、链接、分类、时间）。\n3. 处理分页，获取全部数据。\n4. 提取链接：对每条收藏点击标题获取实际 URL。\n5. 分类整理：按主题分类。\n6. 将结果写入 task-config.json 中指定的 output_dir/output_file，保持 Markdown 表格格式。\n7. 输出分类统计和新增/变更条目摘要。",
   "status": "ACTIVE",
   "scheduleType": "recurring",
-  "nextRunAt": 1782453300000.0015,
+  "nextRunAt": 1785045300000.0015,
+  "lastRunAt": 1782453482151,
   "cwds": [
-    "C:\\Users\\hrstc\\WorkBuddy\\2026-05-26-11-43-17"
+    "C:/Users/hrstc/WorkBuddy/2026-05-26-11-43-17"
   ],
   "rrule": "FREQ=MONTHLY;BYMONTHDAY=26;BYHOUR=14;BYMINUTE=0",
-  "modelId": "auto",
-  "modelIsThinking": false,
+  "validFrom": "",
+  "validUntil": "",
+  "modelId": "hy3",
+  "modelIsThinking": true,
   "skills": [],
   "pushToWeChat": false,
-  "ownerStatus": "legacy_unassigned",
-  "ownerSource": "history_none",
+  "ownerUserId": "b802db34-2963-4954-b721-f65b1b85f62b",
+  "ownerStatus": "confirmed",
+  "ownerSource": "runtime_claim",
   "connectorIds": [],
+  "permissionMode": "fullAccess",
   "createdAt": 1779776531337,
-  "updatedAt": 1781252256914
+  "updatedAt": 1783326735440
 }

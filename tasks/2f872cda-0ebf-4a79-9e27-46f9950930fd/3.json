@@ -1,0 +1,9 @@
+{
+  "subject": "连接 Edge 浏览器 CDP",
+  "description": "检查 Edge CDP 调试端口是否已就绪并尝试连接",
+  "activeForm": "正在连接 Edge 浏览器 CDP",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1782461813792,
+  "updatedAt": 1782461925283
+}

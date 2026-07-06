@@ -1,0 +1,16 @@
+{
+  "pid": 12804,
+  "lastHeartbeat": 1782981226497,
+  "sessionId": "676c4832-830c-4978-88d4-025bd6d5fe2d",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving",
+  "startedAt": 1782981226491,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:55732",
+  "endpoint": "http://127.0.0.1:55732",
+  "mode": "local",
+  "version": "2.103.3",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1782981226701
+}

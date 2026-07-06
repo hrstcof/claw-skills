@@ -1,0 +1,21 @@
+{
+  "name": "什么值得买购物管家",
+  "installedAt": 1781684118106,
+  "source": "marketplace",
+  "version": "1.0.0",
+  "skillId": "skill_2061810811874226176",
+  "examples_zh": [
+    "帮我推荐一款适合通勤的降噪耳机",
+    "iPhone 16 值得买吗？帮我总结优缺点",
+    "帮我比较一下这两款扫地机器人哪款更适合养宠家庭"
+  ],
+  "examples_en": [
+    "Recommend noise-cancelling headphones for commuting.",
+    "Is the iPhone 16 worth buying? Summarize its pros and cons.",
+    "Compare these two robot vacuums and tell me which is better for a home with pets."
+  ],
+  "iconSource": "https://openplatform-cdn.codebuddy.cn/public/operation-platform/skill-icons/skill_2061810811874226176/32d3ca65bbfdf462.png",
+  "iconLocalPath": "C:\\Users\\hrstc\\.workbuddy\\skills\\haina-shopping-assistant\\_icon.png",
+  "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/operation-platform/skill-icons/skill_2061810811874226176/32d3ca65bbfdf462.png",
+  "skillName": "haina-shopping-assistant"
+}

@@ -1,0 +1,135 @@
+---
+name: smart-task-rename
+description: 智能任务重命名 — 任务完成时自动分析内容、生成简洁命名建议、用户确认后应用。支持中英文，适配开发/测试/文档/会议等多类型任务。
+version: 1.0.0
+agent_created: true
+---
+
+# Smart Task Rename — 智能任务重命名
+
+当用户标记任务为"已完成"时，自动触发智能重命名流程。
+
+## 触发条件
+
+用户执行以下任一操作时自动调用：
+- 使用 `TaskUpdate` 将任务状态改为 `completed`
+- 说"完成这个任务"、"任务做完了"、"标记为完成"等
+- 明确要求"重命名已完成的任务"、"给任务起个好名字"
+
+## 工作流程
+
+### 阶段 1：检测任务完成
+
+当检测到用户完成一个任务时：
+1. 通过 `TaskGet` 获取已完成任务的详细信息（subject 和 description）
+2. 组合任务名称和描述作为分析内容
+3. 如果任务没有详细描述，仅使用 subject
+
+### 阶段 2：分析并生成建议
+
+调用智能重命名引擎进行分析：
+
+```bash
+cd "C:\Users\hrstc\WorkBuddy\2026-06-15-17-09-36\smart-task-manager"
+python task_renamer.py suggest "任务描述内容" --name "原任务名称" --json
+```
+
+解析返回的 JSON：
+- `record_id`: 历史记录 ID（用于后续确认/拒绝）
+- `suggestions`: 建议名称列表（最多 5 个）
+- `task_type_cn`: 任务类型中文名
+- `top_suggestion`: 最佳建议
+
+### 阶段 3：展示预览并获取用户确认
+
+向用户展示结构化的预览信息：
+
+```
+📋 任务已完成！智能重命名建议：
+
+原名称：{original_name}
+任务类型：{task_type_cn}
+
+建议名称：
+  ★ {top_suggestion}（推荐）
+  ② {suggestion_2}
+  ③ {suggestion_3}
+
+是否应用推荐名称？
+```
+
+使用 `AskUserQuestion` 让用户选择：
+- 选项 1：使用推荐名称
+- 选项 2：查看其他建议
+- 选项 3：保持原名不变
+- 选项 4：自定义名称
+
+### 阶段 4：应用重命名
+
+用户确认后：
+1. 调用 Python CLI 确认记录：
+   ```bash
+   python task_renamer.py confirm {record_id} {choice_index}
+   ```
+   或自定义：
+   ```bash
+   python task_renamer.py confirm {record_id} --custom "用户输入的名称"
+   ```
+
+2. 使用 `TaskUpdate` 更新任务名称为新名称
+
+3. 向用户报告结果
+
+### 阶段 5：记录历史
+
+所有重命名操作自动记录到 SQLite 数据库，可通过以下命令查看：
+- `python task_renamer.py history` — 查看历史
+- `python task_renamer.py summary` — 查看统计
+
+## 重命名规则
+
+生成的名称遵循以下规则：
+- **长度限制**：不超过 20 个字符
+- **关键动作词**：必须包含核心动作（修复、开发、测试、设计、部署等）
+- **主题精炼**：提取任务核心内容，去除冗余词（"的问题"、"功能模块"等）
+- **风格一致**：保持与用户现有任务列表命名风格统一
+- **中英混合**：支持中英文混合命名，英文首字母大写
+
+## 任务类型适配
+
+| 类型 | 模板示例 | 关键词 |
+|------|---------|--------|
+| 修复(bug_fix) | "修复{组件}{问题}" | 修复、解决、fix |
+| 开发(development) | "开发{功能}" | 实现、开发、编写 |
+| 测试(testing) | "测试{范围}" | 测试、验证 |
+| 文档(documentation) | "{主题}文档" | 编写、整理 |
+| 会议(meeting) | "{主题}会议" | 参加、讨论 |
+| 设计(design) | "设计{组件}" | 设计、原型 |
+| 运维(devops) | "部署{服务}" | 部署、配置 |
+| 评审(review) | "审查{目标}" | 审查、评审 |
+
+## JSON 输出示例
+
+```json
+{
+  "record_id": 42,
+  "original_name": "修bug",
+  "suggestions": [
+    "修复登录页面密码验证",
+    "Fix 登录密码验证",
+    "修复密码验证失效"
+  ],
+  "top_suggestion": "修复登录页面密码验证",
+  "task_type": "bug_fix",
+  "task_type_cn": "修复",
+  "task_content": "修复登录页面密码验证不生效的问题",
+  "count": 3
+}
+```
+
+## 注意事项
+
+- 如果任务内容过短（< 10 字符），可能无法生成高质量建议，此时应告知用户
+- 如果用户连续拒绝 3 次以上建议，询问是否需要调整分析策略
+- 历史数据库位于 `smart-task-manager/data/rename_history.db`
+- Python 版本要求 3.10+

@@ -66,6 +66,11 @@
       "name": "gaokao-advisor",
       "source": "./plugins/gaokao-advisor",
       "description": "Evidence-grounded Gaokao assistant for knowledge retrieval, score lines, score-to-rank lookup, and admission planning references."
+    },
+    {
+      "name": "meituan-living-assistant",
+      "source": "./plugins/meituan-living-assistant",
+      "description": "Meituan living deals assistant — one-click coupon collection, nearby group-buy food search and ordering, daily deals exploration for dining, coffee, milk tea, hotpot and more."
     }
   ]
 }

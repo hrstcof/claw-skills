@@ -1,0 +1,39 @@
+# 2026-07-06 工作日志
+
+## NVIDIA GLM-5.2 Skill 创建与配置
+
+### 完成的工作
+1. **创建了 NVIDIA GLM-5.2 Skill**
+   - 位置：`C:\Users\hrstc\.workbuddy\skills\nvidia-glm5-skill\`
+   - 包含 SKILL.md、README.md、QUICKSTART.md
+   - 创建了多个版本的查询脚本（v1-v5）
+
+2. **解决了 Windows PowerShell 编码问题**
+   - 问题：`'ascii' codec can't encode characters` 错误
+   - 解决：创建 v5 版本，使用 safe_print() 函数和编码修复
+   - 最终使用 `glm5_query_v5.py` 成功连接
+
+3. **API 连接测试成功**
+   - 使用 NVIDIA API Key 成功连接
+   - 测试脚本：`glm5_query_v5.py --test`
+   - 状态：✅ 连接正常
+
+### 文件结构
+```
+nvidia-glm5-skill/
+├── SKILL.md
+├── README.md
+├── QUICKSTART.md
+├── .env.example
+└── scripts/
+    ├── glm5_query.py          (v1 - 基础版)
+    ├── glm5_query_v2.py       (v2 - 支持 .env)
+    ├── glm5_query_v3.py       (v3 - 编码修复尝试)
+    ├── glm5_query_v4.py       (v4 - 输出到文件)
+    └── glm5_query_v5.py       (v5 - 终极编码修复) ✅ 推荐使用
+```
+
+### 下一步
+- 测试实际查询功能
+- 可选：配置 OpenRouter API（更便宜，国内访问更稳定）
+- 在 WorkBuddy 中集成使用

@@ -1,0 +1,9 @@
+{
+  "subject": "读取并解析两份提交文档",
+  "description": "读取附件1 DOCX申请表和附件2 PPTX项目计划书，提取完整内容以供审稿",
+  "activeForm": "读取并解析提交文档",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1782716179179,
+  "updatedAt": 1782716358734
+}

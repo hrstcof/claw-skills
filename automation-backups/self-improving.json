@@ -4,13 +4,15 @@
   "prompt": "【自动化任务启动协议】\n执行任务前，先读取当前目录下的 task-config.json 获取输出路径。\n\n【任务内容】\n运行 self-improving 流程：\n1. 读取 ~/.workbuddy/MEMORY.md\n2. 识别今天的重要决策、教训、改进点\n3. 将值得沉淀的内容更新到 ~/.workbuddy/MEMORY.md\n4. 完成后输出一句话总结：今天学到了什么",
   "status": "ACTIVE",
   "scheduleType": "recurring",
-  "nextRunAt": 1781514300000,
-  "lastRunAt": 1781256288541,
+  "nextRunAt": 1783412700000,
+  "lastRunAt": 1783326499155,
   "cwds": [
-    "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving"
+    "C:/Users/hrstc/WorkBuddy/每日 self-improving"
   ],
-  "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=17;BYMINUTE=10",
-  "modelId": "hy3-preview-agent",
+  "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=16;BYMINUTE=30",
+  "validFrom": "",
+  "validUntil": "",
+  "modelId": "hy3",
   "modelIsThinking": true,
   "skills": [],
   "pushToWeChat": false,
@@ -18,6 +20,7 @@
   "ownerStatus": "inferred",
   "ownerSource": "history_unique",
   "connectorIds": [],
+  "permissionMode": "fullAccess",
   "createdAt": 1777343309582,
-  "updatedAt": 1781256288568
+  "updatedAt": 1783326719938
 }

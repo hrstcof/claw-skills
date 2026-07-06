@@ -1,0 +1,11 @@
+{
+  "name": "微信读书助手",
+  "installedAt": 1779076405088,
+  "source": "marketplace",
+  "iconSource": "https://openplatform-cdn.codebuddy.cn/public/operation-platform/skill-icons/skill_2057443495761997824/cc43dbd5eec51dd2.png",
+  "version": "1.0.3",
+  "skillId": "skill_2057443495761997824",
+  "iconLocalPath": "C:\\Users\\hrstc\\.workbuddy\\skills\\weread-skills\\_icon.png",
+  "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/operation-platform/skill-icons/skill_2057443495761997824/cc43dbd5eec51dd2.png",
+  "skillName": "weread-skills"
+}

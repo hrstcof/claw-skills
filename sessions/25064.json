@@ -1,16 +1,16 @@
 {
   "pid": 25064,
-  "lastHeartbeat": 1777433243724,
-  "sessionId": "interactive-25064",
-  "cwd": "C:\\Users\\hrstc\\.workbuddy",
-  "startedAt": 1777432732388,
+  "lastHeartbeat": 1781512992369,
+  "sessionId": "1e51b739-50c1-4d4b-b9fb-f325e01aab9f",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\每日领券",
+  "startedAt": 1781512992289,
   "kind": "interactive",
-  "url": "http://127.0.0.1:60994",
-  "endpoint": "http://127.0.0.1:60994",
+  "url": "http://127.0.0.1:60158",
+  "endpoint": "http://127.0.0.1:60158",
   "mode": "local",
-  "version": "2.93.7",
+  "version": "2.103.3",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1777433243730
+  "updatedAt": 1781512992541
 }

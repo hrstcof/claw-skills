@@ -1,0 +1,9 @@
+{
+  "subject": "实现智能名称生成器模块",
+  "description": "模板化命名生成、长度约束（≤20字符）、去冗余、风格一致性",
+  "activeForm": "实现名称生成器",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1781514635614,
+  "updatedAt": 1781515532904
+}

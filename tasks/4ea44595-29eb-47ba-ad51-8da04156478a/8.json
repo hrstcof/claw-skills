@@ -1,0 +1,9 @@
+{
+  "subject": "诊断智能重命名未生效",
+  "description": "验证 smart-task-rename 技能的 5 阶段流程是否正常工作，定位\"并未生效\"的根因",
+  "activeForm": "诊断智能重命名功能问题",
+  "status": "completed",
+  "id": "8",
+  "createdAt": 1781657807251,
+  "updatedAt": 1781657848283
+}

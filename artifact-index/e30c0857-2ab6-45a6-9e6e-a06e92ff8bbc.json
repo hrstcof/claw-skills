@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lastUpdated": 1781514234779,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90/2026-06-15-movie.md",
+      "name": "2026-06-15-movie.md",
+      "title": "2026-06-15-movie.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1931,
+      "createdAt": 1781514039651,
+      "updatedAt": 1781514039660,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "03b2a7ea92474d8caee030f773fed566"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C2026-06-15-movie.md",
+      "name": "2026-06-15-movie.md",
+      "title": "2026-06-15-movie.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-15-movie.md",
+        "changeType": "created",
+        "additions": 38,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-15-movie.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-15-movie.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-15-movie.md\n@@ -0,0 +1,38 @@\n+# 今日推荐：重庆森林（Chungking Express，1994）\n+\n+**评分信息**：豆瓣 8.7 分 / IMDb 7.9 分\n+\n+---\n+\n+## 剧情梗概（不剧透）\n+\n+影片由两段互为平行、气质相通的故事组成。\n+\n+第一段：警察编号223的何志武（金城武 饰）在生日临近前，与一名神秘女杀手（林青霞 饰）在尖沙咀重庆大厦里，度过了一个迷离而短暂的夜晚。\n+\n+第二段：警察编号663（梁朝伟 饰）被女友分手后，常在快餐店买宵夜；快餐店女孩阿菲（王菲 饰）偷偷拿到他的钥匙，趁他不在时闯入他的公寓，悄然改变着他的生活空间——也改变着两人之间的距离。\n+\n+两段故事以重庆大厦和中环快餐店为锚点，呈现都市人疏离、漂泊与渴望连接的生存状态。\n+\n+---\n+\n+## 三大亮点\n+\n+**1. 王家卫的视觉语言自成一家**\n+手持摄影、抽帧技法、霓虹色调，配以《加州梦》《梦中人》等流行金曲，将1990年代香港的都市节奏凝练为一部影像诗——迷离、流动、充满偶然。每帧画面都像一张精心构图的照片。\n+\n+**2. 王菲的表演是天然的神来之笔**\n+以非职业演员身份出演阿菲，王菲将少女心事与都市孤独揉成一场轻盈的独角戏。她在快餐店里随《梦中人》起舞的段落，至今仍是华语影史最具感染力的瞬间之一——没有表演痕迹，只有生命本身。\n+\n+**3. 杜可风的摄影让空间有了情绪**\n+重庆大厦的狭窄走廊、中环的霓虹灯牌、公寓里的黄昏光线——杜可风用手持摄影和浅景深，把这些日常空间拍出了梦幻质感。重庆大厦不再只是一个地址，而成了都市孤独的具象化身。\n+\n+---\n+\n+## 一句话推荐理由\n+\n+王家卫用一碗过期凤梨罐头和一个偷偷闯入公寓的少女，把都市人的孤独拍成了全人类都懂的诗。\n+\n+---\n+\n+*适合独自观看，配一杯冰可乐。*\n"
+      },
+      "createdAt": 1781514157111,
+      "updatedAt": 1781514157111
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C.workbuddy%5Cautomations%5Cautomation-2%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md",
+        "changeType": "modified",
+        "additions": 6,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n@@ -129,4 +129,10 @@\n - 推荐电影：《甜蜜的生活》(La Dolce Vita, 1960)\n - 豆瓣 8.8，IMDb 8.0，费德里科·费里尼导演，第13届戛纳金棕榈奖\n - 轮选分区：欧洲经典（1960s 意大利）；直升机开场视觉/马斯楚安尼银幕化身/小报文化预言为三大亮点\n - 去重排除：攻壳机动队、2001太空漫游、让子弹飞、杀人回忆、四百击、十二怒汉、卡萨布兰卡、三傻大闹宝莱坞、无间道、老男孩\n+\n+## 2026-06-15\n+- 推荐电影：《重庆森林》(Chungking Express, 1994)\n+- 豆瓣 8.7，IMDb 7.9，王家卫导演，第14届香港电影金像奖最佳影片提名\n+- 轮选分区：华语经典（1990s 香港）；王家卫视觉语言/王菲天然表演/杜可风摄影为三大亮点\n+- 去重排除：甜蜜的生活、攻壳机动队、2001太空漫游、让子弹飞、杀人回忆、四百击、十二怒汉、卡萨布兰卡、三傻大闹宝莱坞、无间道\n"
+      },
+      "createdAt": 1781514157111,
+      "updatedAt": 1781514157111
+    }
+  ]
+}

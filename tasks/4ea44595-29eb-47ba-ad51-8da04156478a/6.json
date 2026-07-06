@@ -1,0 +1,9 @@
+{
+  "subject": "创建 WorkBuddy 智能任务重命名技能",
+  "description": "包装为 WorkBuddy skill，集成 TaskCreate/TaskUpdate 等任务管理工具",
+  "activeForm": "创建 WorkBuddy 技能集成",
+  "status": "completed",
+  "id": "6",
+  "createdAt": 1781514645750,
+  "updatedAt": 1781515768262
+}

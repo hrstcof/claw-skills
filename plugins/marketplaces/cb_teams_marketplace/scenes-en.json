@@ -66,11 +66,6 @@
         "id": 6,
         "name": "spglobal",
         "marketplaceName": "cb_teams_marketplace"
-      },
-      {
-        "id": 7,
-        "name": "finance-data",
-        "marketplaceName": "cb_teams_marketplace"
       }
     ],
     "prompts": [
@@ -268,88 +263,7 @@
     ],
     "target": "all"
   },
-  {
-    "id": 15,
-    "name": "Email editing",
-    "icon": "email-editing",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "executing-marketing-campaigns",
-        "marketplaceName": "cb_teams_marketplace",
-        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
-      },
-      {
-        "id": 1,
-        "name": "internal-comms",
-        "marketplaceName": "cb_teams_marketplace",
-        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
-      }
-    ],
-    "prompts": [
-      "Draft a customer satisfaction survey email for [Product Name].",
-      "Write a churned-user win-back email for [Product Name]."
-    ],
-    "promptTitles": [
-      "Satisfaction Survey Email",
-      "Win-back Email"
-    ],
-    "target": "all"
-  },
-  {
-    "id": 13,
-    "name": "Design",
-    "icon": "design",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "design-to-code",
-        "marketplaceName": "cb_teams_marketplace",
-        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
-      }
-    ],
-    "prompts": [
-      "Generate a page from this Figma component (Next.js App Router).\rConstraints:\rReuse existing design tokens if provided (colors/type/spacing)\rNo new dependencies unless necessary\rHandle states: default / hover / disabled / loading\rOutput: one page file + the related component file structure",
-      "Implement this Figma component as a production-ready UI section (React + TypeScript).\rMatch layout/spacing/typography/radius/shadows/colors 1:1\rSplit into semantic subcomponents (Container / Header / Content / Actions)\rOutput: component code + required styles + a small usage example",
-      "Turn this Figma component into a runnable page (React).\rFill with mock data (lists/titles/buttons as needed)\rImplement minimal interactions: click/selection/form validation (if present)\rKeep accessibility (ARIA + keyboard support)",
-      "Implement this Figma design as a responsive login page (React + Tailwind CSS). Requirements: pixel-perfect adaptation across three breakpoints (desktop/tablet/mobile), dark mode toggle, form validation (email format check, password strength indicator), social login buttons (Google/GitHub/WeChat), loading states, and error notification animations"
-    ],
-    "promptTitles": [
-      "Figma to Page",
-      "Implement Figma Component",
-      "Figma Runnable Page",
-      "Figma Login Page"
-    ],
-    "target": "all"
-  },
-  {
-    "id": 41,
-    "name": "Data Analysis",
-    "icon": "data-analysis",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "data-analysis",
-        "marketplaceName": "cb_teams_marketplace"
-      }
-    ],
-    "prompts": [
-      "Analyze [Upload your Excel file] and generate a professional Excel analysis report that includes data insights and visual charts.",
-      "Research the 10-year trend (2015–2025) of China's cross-border e-commerce transaction value and export share. Compile the data based on authoritative public sources and generate an Excel file. The Excel must include: Year, Cross-border e-commerce transaction value (CNY trillion), YoY growth rate (calculated via formulas), Cross-border e-commerce export value, Exports as a share of China's total exports (%), and Data source notes. Create trend charts in the Excel: Dual-axis line chart (transaction value vs export share) Export value column chart or area chart. All calculated fields must use formulas. Charts should be clear and presentation-ready. Add 2–3 key trend takeaways in the table.",
-      "Create an easy-to-use retirement planning tool that is beginner-friendly and includes compound interest calculations.",
-      "Create a project management spreadsheet to track tasks across the full project lifecycle, with an elegant and minimalist visual style."
-    ],
-    "promptTitles": [
-      "Excel Data Analysis",
-      "Cross-border E-commerce Trend",
-      "Retirement Planning Tool",
-      "Project Tracking Sheet"
-    ],
-    "target": "all"
-  },
+
   {
     "id": 16,
     "name": "Daily Development",

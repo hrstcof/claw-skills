@@ -1,0 +1,18 @@
+# NVIDIA / OpenRouter API 配置
+# 在这个文件中设置你的 API Key
+
+# NVIDIA API Key
+# 获取地址: https://build.nvidia.com/z-ai/glm-5.2
+NVIDIA_API_KEY=nvapi-你的新key
+
+# OpenRouter API Key (推荐 - 更便宜且稳定)
+# 获取地址: https://openrouter.ai/models/z-ai/glm-5.2
+# OPENROUTER_API_KEY=sk-or-v1-你的key
+
+# 使用说明:
+# 1. 填写上面的 API Key
+# 2. 保存这个文件
+# 3. 运行脚本时会自动读取
+#
+# 注意: 不要把真实的 API Key 提交到 Git！
+# 这个文件应该添加到 .gitignore

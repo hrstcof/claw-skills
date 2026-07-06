@@ -9,6 +9,113 @@
         "2026-06-15"
       ],
       "firstSeenDate": "2026-06-15"
+    },
+    "smart-task-rename": {
+      "id": "smart-task-rename",
+      "type": "skill",
+      "lastUsedDate": "2026-06-17",
+      "recentDates": [
+        "2026-06-17",
+        "2026-06-16",
+        "2026-06-15"
+      ],
+      "firstSeenDate": "2026-06-15"
+    },
+    "docx": {
+      "id": "docx",
+      "type": "skill",
+      "lastUsedDate": "2026-06-29",
+      "recentDates": [
+        "2026-06-29",
+        "2026-06-26",
+        "2026-06-25",
+        "2026-06-24",
+        "2026-06-23",
+        "2026-06-18",
+        "2026-06-16"
+      ],
+      "firstSeenDate": "2026-06-16"
+    },
+    "humanizer": {
+      "id": "humanizer",
+      "type": "skill",
+      "lastUsedDate": "2026-06-17",
+      "recentDates": [
+        "2026-06-17"
+      ],
+      "firstSeenDate": "2026-06-17"
+    },
+    "tencentcloud-ocr-extractdocagent": {
+      "id": "tencentcloud-ocr-extractdocagent",
+      "type": "skill",
+      "lastUsedDate": "2026-06-18",
+      "recentDates": [
+        "2026-06-18"
+      ],
+      "firstSeenDate": "2026-06-18"
+    },
+    "pdfkit-py": {
+      "id": "pdfkit-py",
+      "type": "skill",
+      "lastUsedDate": "2026-06-18",
+      "recentDates": [
+        "2026-06-18"
+      ],
+      "firstSeenDate": "2026-06-18"
+    },
+    "什么值得买购物管家": {
+      "id": "什么值得买购物管家",
+      "type": "skill",
+      "lastUsedDate": "2026-06-18",
+      "recentDates": [
+        "2026-06-18"
+      ],
+      "firstSeenDate": "2026-06-18"
+    },
+    "haina-shopping-assistant": {
+      "id": "haina-shopping-assistant",
+      "type": "skill",
+      "lastUsedDate": "2026-06-18",
+      "recentDates": [
+        "2026-06-18"
+      ],
+      "firstSeenDate": "2026-06-18"
+    },
+    "pdf": {
+      "id": "pdf",
+      "type": "skill",
+      "lastUsedDate": "2026-06-26",
+      "recentDates": [
+        "2026-06-26"
+      ],
+      "firstSeenDate": "2026-06-26"
+    },
+    "mineru document extractor": {
+      "id": "mineru document extractor",
+      "type": "skill",
+      "lastUsedDate": "2026-06-26",
+      "recentDates": [
+        "2026-06-26"
+      ],
+      "firstSeenDate": "2026-06-26"
+    },
+    "mineru-document-extractor": {
+      "id": "mineru-document-extractor",
+      "type": "skill",
+      "lastUsedDate": "2026-06-26",
+      "recentDates": [
+        "2026-06-26"
+      ],
+      "firstSeenDate": "2026-06-26"
+    },
+    "pptx": {
+      "id": "pptx",
+      "type": "skill",
+      "lastUsedDate": "2026-06-29",
+      "recentDates": [
+        "2026-06-29"
+      ],
+      "firstSeenDate": "2026-06-29"
     }
   },
   "mcps": {
@@ -20,9 +127,26 @@
         "2026-06-15"
       ],
       "firstSeenDate": "2026-06-15"
+    },
+    "github": {
+      "id": "github",
+      "type": "mcp",
+      "lastUsedDate": "2026-06-18",
+      "recentDates": [
+        "2026-06-18"
+      ],
+      "firstSeenDate": "2026-06-18"
     }
   },
   "activeDays": [
+    "2026-06-29",
+    "2026-06-26",
+    "2026-06-25",
+    "2026-06-24",
+    "2026-06-23",
+    "2026-06-18",
+    "2026-06-17",
+    "2026-06-16",
     "2026-06-15"
   ],
   "dismissedIdle": {}

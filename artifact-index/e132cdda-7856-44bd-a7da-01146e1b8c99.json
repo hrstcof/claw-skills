@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1780996178256,
+  "lastUpdated": 1782098385667,
   "artifacts": [
     {
       "type": "file-changes",
@@ -13,64 +13,8 @@
         "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\md-to-pdf\\SKILL.md",
         "changeType": "modified"
       },
-      "createdAt": 1780996178215,
-      "updatedAt": 1780996178215
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cmd-to-pdf%5Cscripts%5Cmd_to_pdf.py",
-      "name": "md_to_pdf.py",
-      "title": "md_to_pdf.py",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\md-to-pdf\\scripts\\md_to_pdf.py",
-        "changeType": "modified"
-      },
-      "createdAt": 1780996178215,
-      "updatedAt": 1780996178215
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cmd-to-pdf%5Cassets%5Cprofessional.css",
-      "name": "professional.css",
-      "title": "professional.css",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\md-to-pdf\\assets\\professional.css",
-        "changeType": "modified"
-      },
-      "createdAt": 1780996178215,
-      "updatedAt": 1780996178215
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cmd-to-pdf%5Cscripts%5Cmd_to_pdf_reportlab.py",
-      "name": "md_to_pdf_reportlab.py",
-      "title": "md_to_pdf_reportlab.py",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\md-to-pdf\\scripts\\md_to_pdf_reportlab.py",
-        "changeType": "modified"
-      },
-      "createdAt": 1780996178215,
-      "updatedAt": 1780996178215
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cmd-to-pdf%5Cscripts%5Cgenerate_preview.py",
-      "name": "generate_preview.py",
-      "title": "generate_preview.py",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\md-to-pdf\\scripts\\generate_preview.py",
-        "changeType": "modified"
-      },
-      "createdAt": 1780996178215,
-      "updatedAt": 1780996178215
+      "createdAt": 1782098385611,
+      "updatedAt": 1782098385611
     }
   ]
 }

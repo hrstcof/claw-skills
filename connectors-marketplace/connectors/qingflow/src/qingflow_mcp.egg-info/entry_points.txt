@@ -1,0 +1,4 @@
+[console_scripts]
+qingflow = qingflow_mcp.cli.main:main
+qingflow-app-builder-mcp = qingflow_mcp.server_app_builder:main
+qingflow-app-user-mcp = qingflow_mcp.server_app_user:main

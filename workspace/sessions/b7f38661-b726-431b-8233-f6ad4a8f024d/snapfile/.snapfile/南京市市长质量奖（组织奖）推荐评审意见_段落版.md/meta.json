@@ -1,0 +1,13 @@
+{
+  "head": 1,
+  "snapshots": [
+    {
+      "version": 1,
+      "data_version": 1,
+      "created_at": 1782183802.7336476,
+      "file_size": 5155,
+      "label": "用户消息: 不需要分点展示，改写成整段话",
+      "active": true
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "lastUpdated": 1783306228782,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5CSKILL.md",
+      "name": "SKILL.md",
+      "title": "SKILL.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\SKILL.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cglm5_query.py",
+      "name": "glm5_query.py",
+      "title": "glm5_query.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\glm5_query.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5CREADME.md",
+      "name": "README.md",
+      "title": "README.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\README.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Ctest_connection.py",
+      "name": "test_connection.py",
+      "title": "test_connection.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\test_connection.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cglm5_query_v2.py",
+      "name": "glm5_query_v2.py",
+      "title": "glm5_query_v2.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\glm5_query_v2.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5C.env.example",
+      "name": ".env.example",
+      "title": ".env.example",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\.env.example",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5C.env",
+      "name": ".env",
+      "title": ".env",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\.env",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5CQUICKSTART.md",
+      "name": "QUICKSTART.md",
+      "title": "QUICKSTART.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\QUICKSTART.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cglm5_query_v3.py",
+      "name": "glm5_query_v3.py",
+      "title": "glm5_query_v3.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\glm5_query_v3.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cglm5_query_v4.py",
+      "name": "glm5_query_v4.py",
+      "title": "glm5_query_v4.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\glm5_query_v4.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cglm5_query_v5.py",
+      "name": "glm5_query_v5.py",
+      "title": "glm5_query_v5.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\glm5_query_v5.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cweb_ui.py",
+      "name": "web_ui.py",
+      "title": "web_ui.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\web_ui.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Claunch_web_ui.bat",
+      "name": "launch_web_ui.bat",
+      "title": "launch_web_ui.bat",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\launch_web_ui.bat",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cweb_ui_v2.py",
+      "name": "web_ui_v2.py",
+      "title": "web_ui_v2.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\web_ui_v2.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cweb_ui_v3.py",
+      "name": "web_ui_v3.py",
+      "title": "web_ui_v3.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\web_ui_v3.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cnvidia-glm5-skill%5Cscripts%5Cweb_ui_v4.py",
+      "name": "web_ui_v4.py",
+      "title": "web_ui_v4.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\nvidia-glm5-skill\\scripts\\web_ui_v4.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783306228553,
+      "updatedAt": 1783306228553
+    }
+  ]
+}

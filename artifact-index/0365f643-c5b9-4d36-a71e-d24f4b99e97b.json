@@ -1,29 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": 1781078693788,
+  "lastUpdated": 1782282636103,
   "artifacts": [
-    {
-      "type": "media",
-      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-08-14-25-51/2026%E5%B9%B4%E5%BA%A6%E6%A6%82%E5%BF%B5%E9%AA%8C%E8%AF%81%E4%B8%AD%E5%BF%83%E5%BB%BA%E8%AE%BE%E7%94%B3%E6%8A%A5%E4%B9%A6%E6%A8%A1%E6%9D%BFv6_%E4%BF%AE%E8%AE%A2%E7%89%88.docx",
-      "name": "2026年度概念验证中心建设申报书模板v6_修订版.docx",
-      "title": "2026年度概念验证中心建设申报书模板v6_修订版.docx",
-      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "contentType": "document",
-      "size": 331764,
-      "createdAt": 1781074809399,
-      "updatedAt": 1781074872405
-    },
-    {
-      "type": "media",
-      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-08-14-25-51/%E6%A6%82%E5%BF%B5%E9%AA%8C%E8%AF%81%E4%B8%AD%E5%BF%83%E8%BF%90%E8%A1%8C%E7%AE%A1%E7%90%86%E5%8A%9E%E6%B3%95_v6_%E4%BF%AE%E8%AE%A2%E7%89%88.docx",
-      "name": "概念验证中心运行管理办法_v6_修订版.docx",
-      "title": "概念验证中心运行管理办法_v6_修订版.docx",
-      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "contentType": "document",
-      "size": 19485,
-      "createdAt": 1781074872429,
-      "updatedAt": 1781074872433
-    },
     {
       "type": "media",
       "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-08-14-25-51/%E7%94%B3%E6%8A%A5%E4%B9%A6%E6%A8%A1%E6%9D%BFv6_%E4%BF%AE%E8%AE%A2%E7%89%88.docx",
@@ -390,6 +368,26 @@
       },
       "createdAt": 1781078693784,
       "updatedAt": 1781078693784
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///0365f643-c5b9-4d36-a71e-d24f4b99e97b/tasks/0365f643-c5b9-4d36-a71e-d24f4b99e97b",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "深度读取并分析两个V6文档的完整内容结构",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "编写精确修订脚本并执行修改",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
     }
   ]
 }

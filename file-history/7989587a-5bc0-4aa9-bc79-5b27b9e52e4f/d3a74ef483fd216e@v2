@@ -1,0 +1,17 @@
+# 2026-07-03 工作日志
+
+## 四款 AI 模型深度对比研究
+
+完成 DeepSeek V4-Pro、GLM-5.2、Hy3 Preview、Qwen3.7-Max 四款 2026 年中国旗舰大语言模型的深度对比研究报告。
+
+### 研究发现摘要
+
+- **DeepSeek V4-Pro**（04-24 发布）：1.6T MoE / 49B 激活，MIT 开源，CSA+HCA 混合注意力使 1M 上下文仅需 V3.2 的 10% KV 缓存。编码能力最强（Codeforces 3206、SWE-bench 80.6），多模态未正式发布。
+- **GLM-5.2**（06-13 发布）：Solid 1M 无损上下文 + ZCode 3.0 自研 Agent 内核，MIT 开源。Code Arena 前端盲测全球可用模型第一，FrontierSWE 接近 Opus 4.8，纯文本模型。
+- **Hy3 Preview**（04-24 发布）：295B/21B MoE + MTP，Tencent Hy Community License 开源。推理效率提升 40%，495 步复杂 Agent 工作流稳定执行，短上下文 ¥1.2/M 极低定价，纯文本模型。
+- **Qwen3.7-Max**（05-20 发布）：闭源 API，GPQA 92.4 / HMMT 97.1 推理多项登顶，35 小时 / 1,158 次工具调用长程自主执行验证，跨框架泛化，OpenAI + Anthropic 双协议兼容。
+
+### 关键结论
+- 四款模型均未将多模态作为核心卖点，竞争重心已转向"编码 + Agent 深度优化"
+- 开源策略分化：DeepSeek 和 GLM 选 MIT（最宽松），Hy3 选自有协议，Qwen 闭源
+- 产出文件：`四款AI模型深度对比研究报告.html`

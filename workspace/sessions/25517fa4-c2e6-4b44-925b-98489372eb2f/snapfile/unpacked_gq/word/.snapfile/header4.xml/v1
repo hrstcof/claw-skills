@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<w:hdr xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xml:space="preserve" mc:Ignorable="w14">
+  <w:p>
+    <w:pPr>
+      <w:ind w:left="699"/>
+      <w:spacing w:before="66" w:line="245" w:lineRule="exact"/>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="24"/>
+        <w:szCs w:val="24"/>
+      </w:rPr>
+    </w:pPr>
+    <w:r>
+      <w:pict>
+        <v:shape id="PowerPlusWaterMarkObject14" style="position:absolute;margin-left:-13.1566pt;margin-top:401.69pt;mso-position-vertical-relative:page;mso-position-horizontal-relative:page;width:612.7pt;height:21.2pt;z-index:-251657216;rotation:330;" o:allowincell="f" fillcolor="#000000" filled="true" stroked="false" type="#_x0000_t136">
+          <v:fill opacity="0.101961"/>
+          <v:textpath style="font-family:&quot;Courier New&quot;;font-size:32;font-weight:bold;v-text-kern:t;mso-text-shadow:auto" string="20260609125404964701781762935683"/>
+        </v:shape>
+      </w:pict>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="24"/>
+        <w:szCs w:val="24"/>
+        <w:spacing w:val="14"/>
+        <w:position w:val="-1"/>
+      </w:rPr>
+      <w:t>四、企业研究开发活动情况表</w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="24"/>
+        <w:szCs w:val="24"/>
+        <w:spacing w:val="72"/>
+        <w:position w:val="-1"/>
+      </w:rPr>
+      <w:t xml:space="preserve"> </w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="24"/>
+        <w:szCs w:val="24"/>
+        <w:spacing w:val="14"/>
+        <w:position w:val="-1"/>
+      </w:rPr>
+      <w:t>(近三年执行的活动,</w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="24"/>
+        <w:szCs w:val="24"/>
+        <w:spacing w:val="14"/>
+        <w:position w:val="-1"/>
+      </w:rPr>
+      <w:t xml:space="preserve">  </w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="24"/>
+        <w:szCs w:val="24"/>
+        <w:spacing w:val="14"/>
+        <w:position w:val="-1"/>
+      </w:rPr>
+      <w:t>按单一活动填报)</w:t>
+    </w:r>
+  </w:p>
+</w:hdr>

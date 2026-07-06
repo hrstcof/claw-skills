@@ -1,0 +1,11 @@
+{
+  "name": "Deep Research",
+  "slug": "deep-research",
+  "version": "1.0.0",
+  "installedAt": 1778038703426,
+  "source": "marketplace",
+  "iconSource": "deep-research",
+  "preinstalledTemplate": true,
+  "skillId": "skill_2053082035566706688",
+  "skillName": "deep-research"
+}

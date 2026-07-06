@@ -1,0 +1,9 @@
+{
+  "subject": "实现主编排器和 CLI 交互界面",
+  "description": "流程编排、确认机制、CLI 参数接口、预览展示",
+  "activeForm": "实现主编排器与 CLI",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1781514642283,
+  "updatedAt": 1781515690646
+}

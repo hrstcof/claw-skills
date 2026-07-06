@@ -1,0 +1,9 @@
+{
+  "subject": "撰写修订版文档二次审稿报告",
+  "description": "基于修改后的 DOCX 和 PPTX 进行完整的二次交叉审稿，验证首轮问题修正情况并发现新问题",
+  "activeForm": "撰写第二次审稿报告",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1782718977879,
+  "updatedAt": 1782719044570
+}

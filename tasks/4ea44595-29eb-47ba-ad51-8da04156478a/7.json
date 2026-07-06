@@ -1,0 +1,9 @@
+{
+  "subject": "智能任务重命名",
+  "description": "完整开发智能任务重命名系统，包含 NLU 引擎、名称生成器、SQLite 历史存储、CLI 编排器、WorkBuddy Skill 集成",
+  "activeForm": "开发智能任务重命名功能",
+  "status": "completed",
+  "id": "7",
+  "createdAt": 1781516088756,
+  "updatedAt": 1781516100579
+}

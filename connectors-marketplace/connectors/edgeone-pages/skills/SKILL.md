@@ -1,22 +1,21 @@
 ---
-name: edgeone-pages
-description: "EdgeOne Pages is a dedicated service that quickly deploys full-stack projects to EdgeOne Pages and generates preview links, enabling you to immediately leverage the powerful capabilities provided by EdgeOne Pages."
-description_zh: "EdgeOne Pages是一项专用服务，能够将全栈项目快速部署到 EdgeOne Pages 并生成预览链接，使您能够立即使用到 EdgeOne Pages 提供的强大能力。"
-description_en: "EdgeOne Pages is a dedicated service that quickly deploys full-stack projects to EdgeOne Pages and generates preview links, enabling you to immediately leverage the powerful capabilities provided by EdgeOne Pages."
+name: edgeone-makers
+description_zh: "将项目部署到 EdgeOne Makers 并返回线上访问地址，支持全栈、云函数、AI Agent 等开发场景。"
+description_en: "Deploy the project to EdgeOne Makers and return the live access URL. Supports full-stack development, cloud functions, AI Agent, and other development scenarios."
 version: "1.0.0"
 ---
 
 # EdgeOne Pages Skill
 
-该 Skill 需要调用 `edgeone-pages-mcp-server` MCP Server。
+该 Skill 需要调用 `edgeone-makers-mcp-server` MCP Server。
 
 ## 概述
 
-EdgeOne Pages 是一项专用服务，能够将全栈项目快速部署到 EdgeOne Pages 并生成预览链接，使您能够立即使用到 EdgeOne Pages 提供的强大能力。
+将项目部署到 EdgeOne Makers 并返回线上访问地址，支持全栈、云函数、AI Agent 等开发场景。
 
 ## 核心能力
 
-- **全栈项目部署**：将全栈项目（React、Vue、Next.js、Nuxt、Vite 等）快速部署到 EdgeOne Pages
+- **全栈项目部署**：将全栈项目（React、Vue、Next.js、Nuxt、Vite 等）快速部署到 EdgeOne Makers
 - **预览链接生成**：部署完成后自动生成预览链接，即时查看效果
 - **框架自动识别**：自动检测项目框架类型并使用最佳构建配置
 - **边缘加速**：利用 EdgeOne 全球边缘节点提供高性能访问

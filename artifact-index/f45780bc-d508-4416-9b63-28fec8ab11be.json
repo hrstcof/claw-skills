@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "lastUpdated": 1781600740918,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90/2026-06-16-movie.md",
+      "name": "2026-06-16-movie.md",
+      "title": "2026-06-16-movie.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2041,
+      "createdAt": 1781600585840,
+      "updatedAt": 1781600585843,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "d5c59beee833461693352712b3940dc4"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C2026-06-16-movie.md",
+      "name": "2026-06-16-movie.md",
+      "title": "2026-06-16-movie.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-16-movie.md",
+        "changeType": "created"
+      },
+      "createdAt": 1781600740780,
+      "updatedAt": 1781600740780
+    }
+  ]
+}

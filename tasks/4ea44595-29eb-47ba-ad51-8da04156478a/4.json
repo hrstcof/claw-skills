@@ -1,0 +1,9 @@
+{
+  "subject": "实现历史记录与追溯模块",
+  "description": "SQLite 存储：原名称、建议名、最终名、时间戳、任务类型",
+  "activeForm": "实现历史记录存储模块",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1781514639128,
+  "updatedAt": 1781515582272
+}

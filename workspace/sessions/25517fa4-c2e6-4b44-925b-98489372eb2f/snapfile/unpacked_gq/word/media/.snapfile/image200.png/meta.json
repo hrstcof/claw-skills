@@ -1,0 +1,13 @@
+{
+  "head": 1,
+  "snapshots": [
+    {
+      "version": 1,
+      "data_version": 1,
+      "created_at": 1782456377.150219,
+      "file_size": 432,
+      "label": "用户消息: 创始团队承担重大科技项目情况，包括企业自主研发项目，举例浓缩成几个字",
+      "active": true
+    }
+  ]
+}

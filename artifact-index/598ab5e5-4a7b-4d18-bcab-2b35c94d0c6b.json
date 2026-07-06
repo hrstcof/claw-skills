@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "lastUpdated": 1782097556549,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CSUPERPOWERS.md",
+      "name": "SUPERPOWERS.md",
+      "title": "SUPERPOWERS.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\SUPERPOWERS.md",
+        "changeType": "created"
+      },
+      "createdAt": 1782097556514,
+      "updatedAt": 1782097556514
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Csuperpowers%5Creferences%5Cworkbuddy-tools.md",
+      "name": "workbuddy-tools.md",
+      "title": "workbuddy-tools.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\superpowers\\references\\workbuddy-tools.md",
+        "changeType": "created"
+      },
+      "createdAt": 1782097556514,
+      "updatedAt": 1782097556514
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cmemory%5C2026-06-18.md",
+      "name": "2026-06-18.md",
+      "title": "2026-06-18.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\memory\\2026-06-18.md",
+        "changeType": "created"
+      },
+      "createdAt": 1782097556514,
+      "updatedAt": 1782097556514
+    }
+  ]
+}

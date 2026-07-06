@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lastUpdated": 1782460702630,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90/2026-06-26-movie.md",
+      "name": "2026-06-26-movie.md",
+      "title": "2026-06-26-movie.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 3049,
+      "createdAt": 1782460669079,
+      "updatedAt": 1782460669079,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "30b2ff80f15746c0a40d412dd0a05b41"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C2026-06-26-movie.md",
+      "name": "2026-06-26-movie.md",
+      "title": "2026-06-26-movie.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-26-movie.md",
+        "changeType": "created",
+        "additions": 50,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-26-movie.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-26-movie.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-06-26-movie.md\n@@ -0,0 +1,50 @@\n+# 今日经典电影推荐 · 2026-06-26\n+\n+## 《小姐》（The Handmaiden，2016）\n+\n+**导演**：朴赞郁  \n+**国家**：韩国  \n+**年份**：2016\n+\n+---\n+\n+### 评分信息\n+\n+- **豆瓣**：8.4 / 10\n+- **IMDb**：8.1 / 10\n+- **烂番茄**：95%（Fresh）\n+- **Metacritic**：85 / 100\n+\n+---\n+\n+### 剧情梗概\n+\n+1930年代，日本殖民统治下的朝鲜。出身卑微的少女淑姬（金泰梨 饰）受雇成为贵族小姐秀子（金敏喜 饰）的贴身女佣。然而淑姬并非自愿前来——她与自称\"伯爵\"的骗子（河正宇 饰）合谋，计划逐步取得秀子的信任，最终将她送进精神病院，侵吞其巨额财产。\n+\n+计划看似天衣无缝，但随着淑姬与秀子日渐亲密，两人的关系开始超出骗局的预设轨道。谎言、欲望与真情交织，一场关于欺骗与救赎的心理博弈悄然展开。\n+\n+---\n+\n+### 三大亮点\n+\n+**1. 三段式叙事结构，视角转换制造层层反转**\n+\n+影片分为三个章节，每章切换叙述视角，对同一段\"事实\"进行重新解读。第一章看似是女佣视角下的骗局全貌，第二章透露的信息却让前一章的\"全知\"变成片面，第三章再将权力关系彻底颠覆。这种结构不仅制造了悬念，更在叙事层面实现了对\"谁在讲述\"这一问题的持续追问。观众在每次视角转换时都被迫重新审视之前的判断，叙事本身成为影片的主题之一。\n+\n+**2. 殖民语境下的视觉美学与空间政治**\n+\n+美术指导柳星姬以极高的精确度还原了1930年代朝鲜与日本的混合建筑风格。秀子的宅邸是一座日式公馆，内部却暗藏西式刑具室与地下室，空间本身即是殖民权力关系的具象化——表面的优雅与底层的暴力共存。朴赞郁的镜头语言在此达到生涯巅峰：对称构图、框中框、镜面反射等技法不再仅是形式美感，而是直接参与叙事，暗示人物被观看、被规训的命运。服装、道具、书法等细节均有历史顾问把关，殖民美学的还原度获得影评界广泛认可。\n+\n+**3. 金敏喜的突破性表演**\n+\n+金敏喜凭借此片获得第69届戛纳电影节最佳女演员奖（与主竞赛单元评审奖共同颁发，系韩国演员首次在戛纳主竞赛单元获奖）。她饰演的秀子是一个被操控却并非被动的角色，金敏喜以极细微的眼神变化与肢体语言，在\"天真贵妇\"与\"清醒玩家\"两种状态之间无缝切换。片中多场朗读场景（秀子为姨母朗读色情文学段落）尤为考验演员的控制力——她需要在表演\"表演\"的同时保持真实感，金敏喜的处理被《纽约客》影评人称为\"对表演本身的元评论\"。\n+\n+---\n+\n+### 一句话推荐理由\n+\n+朴赞郁将莎拉·沃特斯的小说移植到殖民地朝鲜，以极致视觉语言与叙事诡计，完成了一部关于欲望、欺骗与女性同盟的现代电影大师之作。\n+\n+---\n+\n+*本推荐由经典电影推荐自动化任务生成，影片选自预设片库，未推荐影片库内其他作品。*\n"
+      },
+      "createdAt": 1782460686607,
+      "updatedAt": 1782460686607
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C.workbuddy%5Cautomations%5Cautomation-2%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md",
+        "changeType": "modified",
+        "additions": 6,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n@@ -165,4 +165,10 @@\n - 推荐电影：《英雄本色》(A Better Tomorrow, 1986)\n - 豆瓣 8.6，IMDb 7.6，香港电影金像奖最佳影片，吴宇森暴力美学奠基之作\n - 轮选分区：华语经典（1980s 香港黑帮）；周润发Mark哥形象+吴宇森暴力美学+狄龙张国荣兄弟张力为三大亮点\n - 去重排除：公民凯恩、第七封印、驾驶我的车、教父2、重庆森林、甜蜜的生活、攻壳机动队、2001太空漫游、让子弹飞、杀人回忆\n+\n+## 2026-06-26\n+- 推荐电影：《小姐》(The Handmaiden, 2016)\n+- 豆瓣 8.4，IMDb 8.1，朴赞郁导演，第69届戛纳电影节主竞赛单元，金敏喜获戛纳最佳女演员\n+- 轮选分区：韩国经典（2010s 心理惊悚）；三段式叙事视角转换+殖民语境视觉美学+金敏喜表演为三大亮点\n+- 去重排除：英雄本色、公民凯恩、第七封印、驾驶我的车、教父2、重庆森林、甜蜜的生活、攻壳机动队、2001太空漫游、让子弹飞\n"
+      },
+      "createdAt": 1782460686607,
+      "updatedAt": 1782460686607
+    }
+  ]
+}

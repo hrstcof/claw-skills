@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1783064001317,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.npmrc",
+      "name": ".npmrc",
+      "title": ".npmrc",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.npmrc",
+        "changeType": "modified"
+      },
+      "createdAt": 1783064001301,
+      "updatedAt": 1783064001301
+    }
+  ]
+}

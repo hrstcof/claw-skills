@@ -1,0 +1,16 @@
+{
+  "pid": 9592,
+  "lastHeartbeat": 1781510333012,
+  "sessionId": "interactive-9592",
+  "cwd": "C:\\Users\\hrstc\\.workbuddy",
+  "startedAt": 1781510333008,
+  "kind": "interactive",
+  "url": "http://127.0.0.1:58371",
+  "endpoint": "http://127.0.0.1:58371",
+  "mode": "local",
+  "version": "2.103.3",
+  "os": "win32",
+  "arch": "x64",
+  "hostname": "HRan",
+  "updatedAt": 1781510333058
+}

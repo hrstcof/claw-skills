@@ -1,0 +1,9 @@
+{
+  "subject": "Compile four-model comparison research report",
+  "description": "Synthesize all gathered research data on DeepSeek V4-Pro, GLM-5.2, Hy3 Preview, and Qwen3.7-Max into a comprehensive HTML report covering architecture, coding, reasoning, agent capabilities, multimodal, pricing, open-source status, and optimal use cases.",
+  "activeForm": "Compiling model comparison research report",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783067783791,
+  "updatedAt": 1783067988896
+}

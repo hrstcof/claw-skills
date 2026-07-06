@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1782444628484,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5Ctmp%5Cwrite_mineru_config.py",
+      "name": "write_mineru_config.py",
+      "title": "write_mineru_config.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\tmp\\write_mineru_config.py",
+        "changeType": "created"
+      },
+      "createdAt": 1782444628465,
+      "updatedAt": 1782444628465
+    }
+  ]
+}

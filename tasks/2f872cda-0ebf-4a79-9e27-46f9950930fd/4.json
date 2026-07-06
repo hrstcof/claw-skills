@@ -1,0 +1,9 @@
+{
+  "subject": "配置 Edge 调试模式开机自启",
+  "description": "在 Windows 启动文件夹中创建 Edge 远程调试模式快捷方式，端口 9222，确保每次开机自动化任务可以连接 CDP",
+  "activeForm": "配置 Edge 远程调试开机自启",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1782462550425,
+  "updatedAt": 1782462789536
+}

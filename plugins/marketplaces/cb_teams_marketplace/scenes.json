@@ -65,11 +65,6 @@
         "id": 6,
         "name": "spglobal",
         "marketplaceName": "cb_teams_marketplace"
-      },
-      {
-        "id": 7,
-        "name": "finance-data",
-        "marketplaceName": "cb_teams_marketplace"
       }
     ],
     "prompts": [
@@ -262,89 +257,7 @@
     ],
     "target": "all"
   },
-  {
-    "id": 14,
-    "name": "邮件编辑",
-    "icon": "email-editing",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "executing-marketing-campaigns",
-        "marketplaceName": "cb_teams_marketplace"
-      },
-      {
-        "id": 1,
-        "name": "internal-comms",
-        "marketplaceName": "cb_teams_marketplace"
-      }
-    ],
-    "prompts": [
-      "生成一个CodeBuddy满意度调查邮件",
-      "为 CodeBuddy 写封流失用户召回邮件",
-      "为我们的 SaaS 产品写一封新功能发布公告邮件，功能是「AI 智能助手」。要求：标题吸引眼球、正文突出 3 个核心卖点、包含 GIF 演示占位区域、CTA 引导用户立即体验、附赠早鸟优惠（前 1000 名用户免费试用 30 天）。",
-      "帮我写一封合作伙伴招募邮件，我们正在为 CodeBuddy 建立技术合作伙伴生态。要求：说明合作模式（API 集成 / 联合营销 / 渠道分销）、合作伙伴权益（技术支持、分成比例、联合品牌曝光）、成功案例、申请流程和联系方式。"
-    ],
-    "promptTitles": [
-      "满意度调查邮件",
-      "流失用户召回邮件",
-      "新功能发布邮件",
-      "合作伙伴招募邮件"
-    ],
-    "target": "all"
-  },
-  {
-    "id": 12,
-    "name": "设计",
-    "icon": "design",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "design-to-code",
-        "marketplaceName": "cb_teams_marketplace"
-      }
-    ],
-    "prompts": [
-      "根据该 Figma 组件生成页面（Next.js App Router）。约束：\r优先复用现有设计 token（如已给出颜色/字号/间距变量就用它们）\r不要引入新依赖（除非必要）\r处理状态：默认 / hover / disabled / loading\r输出一个页面文件 + 相关组件文件结构",
-      "把这个 Figma 组件实现为生产可用的前端页面区块（React + TypeScript）。要求：\r1:1 还原布局、间距、字号、圆角、阴影、颜色\r用语义化组件拆分（Container / Header / Content / Actions）\r输出：组件代码 + 必要样式 + 使用示例",
-      "把这个 Figma 组件落成一个可运行页面（React）。要求：\r用 mock 数据填充（列表/标题/按钮等）\r实现最小交互：点击、选择、表单校验（如果设计里有）\r保持可访问性（aria、键盘可操作）",
-      "将这个 Figma 设计稿实现为响应式登录页（React + Tailwind CSS），要求：桌面端/平板/移动端三套断点完美适配、暗色模式切换、表单验证（邮箱格式、密码强度指示器）、社交登录按钮（Google/GitHub/微信）、加载状态和错误提示动画"
-    ],
-    "promptTitles": [
-      "Figma转页面",
-      "Figma组件落地",
-      "Figma可运行页面",
-      "Figma登录页"
-    ],
-    "target": "all"
-  },
-  {
-    "id": 40,
-    "name": "数据分析",
-    "icon": "data-analysis",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "data-analysis",
-        "marketplaceName": "cb_teams_marketplace"
-      }
-    ],
-    "prompts": [
-      "请分析【上传你的 Excel 文件】，生成包含数据洞察和可视化图表的专业 Excel 分析报告。",
-      "调研中国跨境电商交易额与出口占比的近 10 年趋势（2015–2025），基于权威公开资料整理数据，并生成一个 Excel 文件。Excel 需包含：年份、跨境电商交易额（万亿元）、同比增长率（公式计算）、跨境电商出口额、出口占中国出口总额比例（%）、数据来源备注。 在 Excel 中生成趋势图： - 双轴折线图（交易额 vs 出口占比） - 出口额柱状或面积图 所有计算字段使用公式，图表清晰可展示，并在表中附 2–3 条关键趋势总结。",
-      "创建一个易于使用的退休计划工具，对金融新手友好，并包含复利计算功能。",
-      "创建一个项目管理表，用于跟踪项目全生命周期的任务，具有优雅且简约的视觉风格。"
-    ],
-    "promptTitles": [
-      "Excel数据分析",
-      "跨境电商趋势",
-      "退休计划工具",
-      "项目管理表"
-    ],
-    "target": "all"
-  },
+
   {
     "id": 15,
     "name": "日常开发",

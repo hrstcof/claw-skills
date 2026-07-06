@@ -1,16 +1,16 @@
 {
   "pid": 13052,
-  "lastHeartbeat": 1777455161632,
-  "sessionId": "60ab3fac12e848b7b10378d640d97e93",
-  "cwd": "c:\\Users\\hrstc\\WorkBuddy\\20260428080346",
-  "startedAt": 1777454320923,
+  "lastHeartbeat": 1782201520677,
+  "sessionId": "d8de8e83-c81b-4dfd-ab01-32bb1db2faa4",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐",
+  "startedAt": 1782201520661,
   "kind": "interactive",
-  "url": "http://127.0.0.1:58341",
-  "endpoint": "http://127.0.0.1:58341",
+  "url": "http://127.0.0.1:59823",
+  "endpoint": "http://127.0.0.1:59823",
   "mode": "local",
-  "version": "2.93.7",
+  "version": "2.103.3",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1777455161633
+  "updatedAt": 1782201520987
 }

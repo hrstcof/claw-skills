@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="utf-8"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr>
+        <p:cNvPr id="1" name=""/>
+        <p:cNvGrpSpPr/>
+        <p:nvPr/>
+      </p:nvGrpSpPr>
+      <p:grpSpPr>
+        <a:xfrm>
+          <a:off x="0" y="0"/>
+          <a:ext cx="0" cy="0"/>
+          <a:chOff x="0" y="0"/>
+          <a:chExt cx="0" cy="0"/>
+        </a:xfrm>
+      </p:grpSpPr>
+      <p:graphicFrame>
+        <p:nvGraphicFramePr>
+          <p:cNvPr id="3" name="Table 4">
+            <a:extLst>
+              <a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}">
+                <a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="{272E301A-5717-9F84-8F21-39AB29716A7B}"/>
+              </a:ext>
+            </a:extLst>
+          </p:cNvPr>
+          <p:cNvGraphicFramePr>
+            <a:graphicFrameLocks noGrp="1"/>
+          </p:cNvGraphicFramePr>
+          <p:nvPr>
+            <p:extLst>
+              <p:ext uri="{D42A27DB-BD31-4B8C-83A1-F6EECF244321}">
+                <p14:modId xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="3988265321"/>
+              </p:ext>
+            </p:extLst>
+          </p:nvPr>
+        </p:nvGraphicFramePr>
+        <p:xfrm>
+          <a:off x="567559" y="1143000"/>
+          <a:ext cx="11056881" cy="5188590"/>
+        </p:xfrm>
+        <a:graphic>
+          <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">
+            <a:tbl>
+              <a:tblPr firstRow="1" bandRow="1">
+                <a:tableStyleId>{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}</a:tableStyleId>
+              </a:tblPr>
+              <a:tblGrid>
+                <a:gridCol w="1756999">
+                  <a:extLst>
+                    <a:ext uri="{9D8B030D-6E8A-4147-A177-3AD203B41FA5}">
+                      <a16:colId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="166199153"/>
+                    </a:ext>
+                  </a:extLst>
+                </a:gridCol>
+                <a:gridCol w="2478795">
+                  <a:extLst>
+                    <a:ext uri="{9D8B030D-6E8A-4147-A177-3AD203B41FA5}">
+                      <a16:colId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="4108122837"/>
+                    </a:ext>
+                  </a:extLst>
+                </a:gridCol>
+                <a:gridCol w="6821087">
+                  <a:extLst>
+                    <a:ext uri="{9D8B030D-6E8A-4147-A177-3AD203B41FA5}">
+                      <a16:colId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="2349471200"/>
+                    </a:ext>
+                  </a:extLst>
+                </a:gridCol>
+              </a:tblGrid>
+              <a:tr h="539542">
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr algn="ctr"/>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1600" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>模块</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1600" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr algn="ctr"/>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1600" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>子模块</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1600" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr algn="ctr"/>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1600" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>内容要求</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1600" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:extLst>
+                  <a:ext uri="{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}">
+                    <a16:rowId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="1988816031"/>
+                  </a:ext>
+                </a:extLst>
+              </a:tr>
+              <a:tr h="548767">
+                <a:tc rowSpan="5">
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr algn="ctr"/>
+                      <a:r>
+                        <a:rPr lang="en-US" sz="1800" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>2. </a:t>
+                      </a:r>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1800" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>项目概述</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1800" b="1" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:r>
+                        <a:rPr lang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>2.1 </a:t>
+                      </a:r>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>核心技术难点</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1600" b="1" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr marL="285750" marR="0" lvl="0" indent="-285750" algn="l" defTabSz="914400" rtl="0" eaLnBrk="1" fontAlgn="auto" latinLnBrk="0" hangingPunct="1">
+                        <a:lnSpc>
+                          <a:spcPct val="100000"/>
+                        </a:lnSpc>
+                        <a:spcBef>
+                          <a:spcPts val="0"/>
+                        </a:spcBef>
+                        <a:spcAft>
+                          <a:spcPts val="0"/>
+                        </a:spcAft>
+                        <a:buClrTx/>
+                        <a:buSzTx/>
+                        <a:buFont typeface="Wingdings" panose="05000000000000000000" pitchFamily="2" charset="2"/>
+                        <a:buChar char="n"/>
+                        <a:tabLst/>
+                        <a:defRPr/>
+                      </a:pPr>
+                      <a:r>
+                        <a:rPr sz="900" b="0">
+                          <a:latin typeface="微软雅黑"/>
+                          <a:ea typeface="微软雅黑"/>
+                        </a:rPr>
+                        <a:t>核心难点：极薄铜箔（&lt;4.5μm）制备过程中，晶粒尺寸、织构取向和孪晶密度的非均匀分布导致&quot;强度-韧性倒置&quot;。传统电化学参数（电流密度、温度、流速）只能实现宏观均一性，无法在原子级尺度实现精准调控。
+
+技术原理：本项目采用电化学原子层沉积（E-ALD）技术路线，通过超短脉冲（μs-ms级）与添加剂（抑制剂PEG、加速剂SPS、整平剂JGB等）的时空协同控制，实现铜原子在阴极表面的逐层有序沉积。在SBF20260001199项目对添加剂竞争吸附机制、脉冲参数诱导纳米孪晶形成的热力学/动力学条件下已有系统研究基础上，本项目聚焦于极薄规格（&lt;4.5μm）下的E-ALD工艺验证与参数优化。
+
+关键技术特征：
+（1）添加剂在铜不同晶面（111、100、220）的选择性吸附机制，调控晶体择优取向与纳米孪晶密度；
+（2）脉冲电参数（电流密度、占空比、频率）与添加剂浓度的精确匹配，实现&quot;原子级&quot;沉积行为调控；
+（3）纳米孪晶界（共格孪晶界界面能仅为普通晶界的1/10）与弥散第二相粒子的协同强化机制。
+
+创新性：
+（1）首次将E-ALD&quot;原子级精准构筑&quot;理念系统性地应用于工业级电解铜箔制备体系；
+（2）提出&quot;纳米孪晶+弥散强化&quot;协同强韧化的新思路，突破传统单因素调控的技术天花板；
+（3）建立沉积参数-微观结构-力学性能的定量构效关系模型。
+
+竞争对手情况：目前铜箔行业以传统直流电沉积+添加剂调控为主，E-ALD技术在铜箔领域尚无产业化报道，本项目的技术路线具有原创性和先发优势。</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="zh-CN" altLang="en-US" sz="1400" b="1" kern="1200" dirty="0">
+                        <a:solidFill>
+                          <a:schemeClr val="tx1"/>
+                        </a:solidFill>
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:cs typeface="+mn-cs"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:extLst>
+                  <a:ext uri="{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}">
+                    <a16:rowId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="1445114117"/>
+                  </a:ext>
+                </a:extLst>
+              </a:tr>
+              <a:tr h="548767">
+                <a:tc vMerge="1">
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:endParaRPr lang="zh-CN" altLang="en-US"/>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:r>
+                        <a:rPr lang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>2.2 </a:t>
+                      </a:r>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>前期研究进展</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1600" b="1" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr marL="285750" indent="-285750">
+                        <a:buFont typeface="Wingdings" panose="05000000000000000000" pitchFamily="2" charset="2"/>
+                        <a:buChar char="n"/>
+                      </a:pPr>
+                      <a:r>
+                        <a:rPr sz="900" b="0">
+                          <a:latin typeface="微软雅黑"/>
+                          <a:ea typeface="微软雅黑"/>
+                        </a:rPr>
+                        <a:t>（1）概念验证中心建设（SBM20261100055）：已获江苏省科技厅概念验证中心立项支持，依托南京龙电华鑫新能源材料产业技术研究院建设，定位为专业型高性能电解铜箔概念验证中心，实施周期2026.07-2028.06。
+
+（2）前沿技术研发项目（SBF20260001199）：&quot;极高韧性铜箔精准结构原子层沉积技术研发&quot;已获省级前沿技术研发计划立项（指南代码1004），负责人王胜先博士，总经费1000万元（省拨款300万元+自筹700万元），实施周期2026.07-2029.06，聚焦E-ALD基础研究与中试验证。项目前期已投入经费250万元，现有研发团队20人。
+
+（3）前期研究成果：团队在铜箔韧性调控方面已积累扎实基础。前期6μm高韧性铜箔已实现抗拉强度559MPa/延伸率5.9%，180°弯折后抗拉强度467MPa/延伸率1.2%，弯折疲劳达42576次。研究证实通过弱化（111）织构、增强（220）与（200）等多重取向形成晶粒取向多元化分布，可显著提高耐弯折性能。
+
+（4）知识产权：围绕电解铜箔领域已申请专利20余项（含国际专利），覆盖添加剂配方、电沉积工艺、表面处理及性能检测方法。
+
+（5）实验条件：配备中试级电解铜箔试验线、Solartron/Gamry电化学工作站、FE-SEM/EBSD/TEM、XRD、万能试验机、MIT耐弯折测试仪等完整表征与测试平台。2025年技术服务合同额约1400万元。</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" altLang="zh-CN" sz="1400" b="1" kern="1200" dirty="0">
+                        <a:solidFill>
+                          <a:schemeClr val="tx1"/>
+                        </a:solidFill>
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:cs typeface="+mn-cs"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:extLst>
+                  <a:ext uri="{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}">
+                    <a16:rowId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="691904157"/>
+                  </a:ext>
+                </a:extLst>
+              </a:tr>
+              <a:tr h="423369">
+                <a:tc vMerge="1">
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr algn="ctr"/>
+                      <a:endParaRPr lang="en-US" sz="1600" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:r>
+                        <a:rPr lang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>2.3 </a:t>
+                      </a:r>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>主要产品和应用场景</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1600" b="1" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr marL="285750" marR="0" lvl="0" indent="-285750" defTabSz="914400" eaLnBrk="1" fontAlgn="auto" latinLnBrk="0" hangingPunct="1">
+                        <a:lnSpc>
+                          <a:spcPct val="100000"/>
+                        </a:lnSpc>
+                        <a:spcBef>
+                          <a:spcPts val="0"/>
+                        </a:spcBef>
+                        <a:spcAft>
+                          <a:spcPts val="0"/>
+                        </a:spcAft>
+                        <a:buClrTx/>
+                        <a:buSzTx/>
+                        <a:buFont typeface="Wingdings" panose="05000000000000000000" pitchFamily="2" charset="2"/>
+                        <a:buChar char="n"/>
+                        <a:tabLst/>
+                        <a:defRPr/>
+                      </a:pPr>
+                      <a:r>
+                        <a:rPr sz="900" b="0">
+                          <a:latin typeface="微软雅黑"/>
+                          <a:ea typeface="微软雅黑"/>
+                        </a:rPr>
+                        <a:t>产品定位：面向动力电池用4.5μm级极薄电解铜箔，目标性能指标为抗拉强度≥600MPa、延伸率≥8%，同步实现高强度与高韧性。
+
+应用场景：
+（1）高能量密度动力电池（硅碳负极体系）负极集流体——硅负极充放电体积膨胀达300%以上，对铜箔韧性有极端要求；
+（2）高端消费电子电池（折叠屏、可穿戴设备）
+（3）储能电池系统。
+
+市场需求：全球锂电铜箔年需求量约80万吨（2025年），其中4.5μm产品占比约15%且快速增长。预计2027年4.5μm铜箔需求量将达25万吨/年，市场空间超200亿元。
+
+竞争优势：
+（1）E-ALD技术可实现传统工艺无法达到的微观结构均匀性；
+（2）抗拉强度与延伸率同步提升，打破&quot;强度-韧性倒置&quot;；
+（3）依托龙电华鑫集团自有产业化平台（南京龙鑫电子，年产值约40亿元）实现快速验证转化。</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" altLang="zh-CN" sz="1400" b="1" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:extLst>
+                  <a:ext uri="{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}">
+                    <a16:rowId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="4291058303"/>
+                  </a:ext>
+                </a:extLst>
+              </a:tr>
+              <a:tr h="656168">
+                <a:tc vMerge="1">
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:endParaRPr lang="zh-CN" altLang="en-US"/>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:r>
+                        <a:rPr lang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>2.4  </a:t>
+                      </a:r>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>潜在竞争对手和竞争力分析</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1600" b="1" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr marL="285750" indent="-285750">
+                        <a:buFont typeface="Wingdings" panose="05000000000000000000" pitchFamily="2" charset="2"/>
+                        <a:buChar char="n"/>
+                      </a:pPr>
+                      <a:r>
+                        <a:rPr sz="900" b="0">
+                          <a:latin typeface="微软雅黑"/>
+                          <a:ea typeface="微软雅黑"/>
+                        </a:rPr>
+                        <a:t>国内主要竞争对手：
+（1）诺德股份：青海/惠州基地，主推6μm/4.5μm产品，2025年产能12万吨，采用传统+添加剂调控路线，4.5μm产品已小批量供货（延伸率约6%）。
+（2）嘉元科技：广东梅州/江西赣州基地，产能8万吨，4.5μm产品处于中试阶段。
+（3）九江德福：产能5万吨，以6μm产品为主，4.5μm处于研发阶段。
+
+本项目竞争优势：
+- 技术维度：E-ALD路线为差异化技术路径，有望在微观结构均匀性上超越传统工艺；
+- 产业维度：依托龙电华鑫集团产业链资源，具备快速转化能力；
+- 验证维度：已建概念验证中心，具备系统性验证评价体系。
+
+潜在劣势：E-ALD技术目前处于实验室-中试过渡阶段，工业化参数窗口需进一步拓宽。</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" altLang="zh-CN" sz="1400" b="1" kern="1200" dirty="0">
+                        <a:solidFill>
+                          <a:schemeClr val="dk1"/>
+                        </a:solidFill>
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:cs typeface="+mn-cs"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:extLst>
+                  <a:ext uri="{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}">
+                    <a16:rowId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="1355021188"/>
+                  </a:ext>
+                </a:extLst>
+              </a:tr>
+              <a:tr h="656168">
+                <a:tc vMerge="1">
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:endParaRPr lang="zh-CN" altLang="en-US"/>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:r>
+                        <a:rPr lang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>2.5 </a:t>
+                      </a:r>
+                      <a:r>
+                        <a:rPr lang="zh-CN" altLang="en-US" sz="1600" b="1" dirty="0">
+                          <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                          <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        </a:rPr>
+                        <a:t>目标客户</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" sz="1600" b="1" dirty="0">
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:tc>
+                  <a:txBody>
+                    <a:bodyPr/>
+                    <a:lstStyle/>
+                    <a:p>
+                      <a:pPr marL="285750" marR="0" lvl="0" indent="-285750" defTabSz="914400" eaLnBrk="1" fontAlgn="auto" latinLnBrk="0" hangingPunct="1">
+                        <a:lnSpc>
+                          <a:spcPct val="100000"/>
+                        </a:lnSpc>
+                        <a:spcBef>
+                          <a:spcPts val="0"/>
+                        </a:spcBef>
+                        <a:spcAft>
+                          <a:spcPts val="0"/>
+                        </a:spcAft>
+                        <a:buClrTx/>
+                        <a:buSzTx/>
+                        <a:buFont typeface="Wingdings" panose="05000000000000000000" pitchFamily="2" charset="2"/>
+                        <a:buChar char="n"/>
+                        <a:tabLst/>
+                        <a:defRPr/>
+                      </a:pPr>
+                      <a:r>
+                        <a:rPr sz="900" b="0">
+                          <a:latin typeface="微软雅黑"/>
+                          <a:ea typeface="微软雅黑"/>
+                        </a:rPr>
+                        <a:t>已合作/潜在客户：
+（1）宁德时代（CATL）：全球最大动力电池制造商，2025年装机量约300GWh，铜箔年采购量超10万吨，已与龙电华鑫建立合作关系；
+（2）比亚迪（BYD）：2025年新能源汽车销量超400万辆，刀片电池铜箔需求旺盛；
+（3）中创新航（CALB）：总部位于江苏常州，距南京溧水约100公里，就近配套优势明显；
+（4）亿纬锂能、欣旺达、蜂巢能源等二线动力电池企业。
+
+SBF20260001199项目已规划约1000万元产业化投入，其中600万元设备费和240万元业务费，用于中试放大验证及客户送样测试，为概念验证后的产业化推进奠定了坚实基础。合作推进策略：以概念验证中心为载体，优先完成E-ALD核心工艺验证，产出达标验证样品，通过SBF项目的中试平台向目标客户送样导入。</a:t>
+                      </a:r>
+                      <a:endParaRPr lang="en-US" altLang="zh-CN" sz="1400" b="1" dirty="0">
+                        <a:solidFill>
+                          <a:schemeClr val="tx1"/>
+                        </a:solidFill>
+                        <a:latin typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                        <a:ea typeface="微软雅黑" panose="020B0503020204020204" pitchFamily="34" charset="-122"/>
+                      </a:endParaRPr>
+                    </a:p>
+                  </a:txBody>
+                  <a:tcPr anchor="ctr"/>
+                </a:tc>
+                <a:extLst>
+                  <a:ext uri="{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}">
+                    <a16:rowId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" val="1565775575"/>
+                  </a:ext>
+                </a:extLst>
+              </a:tr>
+            </a:tbl>
+          </a:graphicData>
+        </a:graphic>
+      </p:graphicFrame>
+    </p:spTree>
+    <p:extLst>
+      <p:ext uri="{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}">
+        <p14:creationId xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="3680702090"/>
+      </p:ext>
+    </p:extLst>
+  </p:cSld>
+  <p:clrMapOvr>
+    <a:masterClrMapping/>
+  </p:clrMapOvr>
+</p:sld>

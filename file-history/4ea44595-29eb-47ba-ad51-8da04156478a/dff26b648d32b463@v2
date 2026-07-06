@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""
+Smart Task Renamer — Main orchestrator.
+
+Unifies NLU analysis, name generation, history tracking, and user confirmation
+into a single pipeline for intelligent task renaming.
+
+Usage:
+    python task_renamer.py suggest "task description here"
+    python task_renamer.py confirm <record_id> <name_index>
+    python task_renamer.py confirm <record_id> --custom "my name"
+    python task_renamer.py reject <record_id>
+    python task_renamer.py history [--limit 20]
+    python task_renamer.py summary
+    python task_renamer.py rename "old name" "task content"  # full pipeline
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Optional
+
+from nlu_engine import analyze_task, TASK_TYPE_MAP
+from name_generator import generate_names
+from history_store import HistoryStore, RenameRecord
+
+
+# ---------------------------------------------------------------------------
+# Step 1: Analysis → Suggestions
+# ---------------------------------------------------------------------------
+
+
+def suggest_names(
+    task_content: str,
+    store: HistoryStore,
+    original_name: str = "",
+) -> tuple[int, list[str], str, float]:
+    """Analyze a task and generate rename suggestions.
+
+    Parameters
+    ----------
+    task_content : str
+        The full task description/content.
+    store : HistoryStore
+        History store instance for persisting.
+    original_name : str
+        Current task name (for history tracking).
+
+    Returns
+    -------
+    tuple of (record_id, candidate_names, task_type, confidence)
+    """
+    # 1. NLU analysis
+    analysis = analyze_task(task_content)
+
+    # 2. Generate name candidates
+    candidates = generate_names(analysis, max_candidates=5)
+    suggestions = [c.name for c in candidates]
+
+    # 3. Store in history
+    record_id = store.create_record(
+        original_name=original_name or task_content[:40],
+        suggested_names=suggestions,
+        task_type=analysis.task_type,
+        task_content=task_content,
+    )
+
+    return record_id, suggestions, analysis.task_type, analysis.confidence
+
+
+# ---------------------------------------------------------------------------
+# Step 2: Confirmation
+# ---------------------------------------------------------------------------
+
+
+def confirm_rename(
+    store: HistoryStore,
+    record_id: int,
+    choice: int | None = None,
+    custom_name: str | None = None,
+    auto_confirm: bool = False,
+) -> str | None:
+    """Confirm a rename suggestion.
+
+    Parameters
+    ----------
+    store : HistoryStore
+    record_id : int
+        History record ID.
+    choice : int, optional
+        Index of the suggested name to use (0-based).
+    custom_name : str, optional
+        Custom name provided by user.
+    auto_confirm : bool
+        If True, auto-select top suggestion without user prompt.
+
+    Returns
+    -------
+    str or None
+        Confirmed name, or None if confirmation failed.
+    """
+    record = store.get_record(record_id)
+    if record is None:
+        print(f"Error: Record #{record_id} not found.", file=sys.stderr)
+        return None
+
+    if record.status != "suggested":
+        print(
+            f"Warning: Record #{record_id} is already {record.status}.",
+            file=sys.stderr,
+        )
+        return record.final_name if record.status == "confirmed" else None
+
+    # Determine final name
+    if custom_name:
+        final_name = custom_name[:20]  # enforce max length
+    elif auto_confirm:
+        final_name = record.suggested_names[0] if record.suggested_names else record.original_name
+    elif choice is not None:
+        if 0 <= choice < len(record.suggested_names):
+            final_name = record.suggested_names[choice]
+        else:
+            print(
+                f"Error: Choice {choice} out of range (0-{len(record.suggested_names)-1}).",
+                file=sys.stderr,
+            )
+            return None
+    else:
+        print("Error: Must specify --choice, --custom, or --auto.", file=sys.stderr)
+        return None
+
+    # Persist confirmation
+    store.confirm_rename(record_id, final_name)
+    return final_name
+
+
+def reject_rename(store: HistoryStore, record_id: int) -> bool:
+    """Reject a rename suggestion."""
+    return store.reject_rename(record_id)
+
+
+# ---------------------------------------------------------------------------
+# Preview / Display
+# ---------------------------------------------------------------------------
+
+
+def format_preview(
+    record_id: int,
+    original_name: str,
+    suggestions: list[str],
+    task_type: str,
+    task_content: str,
+) -> str:
+    """Format a human-readable preview of rename suggestions."""
+    type_cn = TASK_TYPE_MAP.get(task_type, task_type)
+    lines = [
+        "=" * 62,
+        f"  智能任务重命名预览 — Record #{record_id}",
+        "=" * 62,
+        f"  原名称    : {original_name}",
+        f"  任务内容  : {task_content[:60]}{'...' if len(task_content) > 60 else ''}",
+        f"  任务类型  : {type_cn}",
+        f"  {'─' * 56}",
+        f"  建议名称  :",
+    ]
+
+    for i, name in enumerate(suggestions):
+        marker = "★" if i == 0 else " "
+        lines.append(f"    [{i}] {marker} {name}")
+
+    lines.extend([
+        f"  {'─' * 56}",
+        f"  操作:",
+        f"    确认推荐  → task_renamer.py confirm {record_id} 0",
+        f"    自定义名  → task_renamer.py confirm {record_id} --custom \"名称\"",
+        f"    拒绝建议  → task_renamer.py reject {record_id}",
+        "=" * 62,
+    ])
+
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# JSON output (for programmatic integration)
+# ---------------------------------------------------------------------------
+
+
+def format_json(
+    record_id: int,
+    original_name: str,
+    suggestions: list[str],
+    task_type: str,
+    task_content: str,
+) -> str:
+    """Format output as JSON for programmatic consumption."""
+    return json.dumps(
+        {
+            "record_id": record_id,
+            "original_name": original_name,
+            "suggestions": suggestions,
+            "top_suggestion": suggestions[0] if suggestions else "",
+            "task_type": task_type,
+            "task_type_cn": TASK_TYPE_MAP.get(task_type, task_type),
+            "task_content": task_content,
+            "count": len(suggestions),
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Complete pipeline (single-shot)
+# ---------------------------------------------------------------------------
+
+
+def rename_pipeline(
+    original_name: str,
+    task_content: str,
+    store: HistoryStore,
+    auto_confirm: bool = False,
+) -> dict:
+    """Run the full suggest + confirm pipeline in one shot.
+
+    Returns a result dict suitable for JSON output.
+    """
+    # Suggest
+    record_id, suggestions, task_type, confidence = suggest_names(
+        task_content, store, original_name
+    )
+
+    result = {
+        "record_id": record_id,
+        "original_name": original_name,
+        "suggestions": suggestions,
+        "task_type": task_type,
+        "task_type_cn": TASK_TYPE_MAP.get(task_type, task_type),
+        "confidence": confidence,
+        "confirmed_name": None,
+        "status": "suggested",
+    }
+
+    if auto_confirm and suggestions:
+        final = confirm_rename(store, record_id, auto_confirm=True)
+        result["confirmed_name"] = final
+        result["status"] = "confirmed"
+
+    return result
+
+
+# ---------------------------------------------------------------------------
+# CLI entry point
+# ---------------------------------------------------------------------------
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build argument parser for CLI."""
+    parser = argparse.ArgumentParser(
+        description="Smart Task Renamer — 智能任务重命名工具",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  %(prog)s suggest "修复登录页面密码验证不生效的问题"
+  %(prog)s suggest "实现RBAC权限管理" --name "开发新功能"
+  %(prog)s confirm 1 0
+  %(prog)s confirm 1 --custom "修复密码验证"
+  %(prog)s reject 1
+  %(prog)s rename "旧名称" "任务详细描述内容"
+  %(prog)s rename "旧名称" "任务描述" --auto
+  %(prog)s history --limit 10
+  %(prog)s history --status confirmed
+  %(prog)s summary
+        """,
+    )
+
+    subparsers = parser.add_subparsers(dest="command", help="子命令")
+
+    # ---- suggest ----
+    suggest_parser = subparsers.add_parser("suggest", help="分析任务并生成重命名建议")
+    suggest_parser.add_argument("content", help="任务内容/描述")
+    suggest_parser.add_argument("--name", "-n", default="", help="当前任务名称（可选）")
+    suggest_parser.add_argument("--json", "-j", action="store_true", help="以JSON格式输出")
+
+    # ---- confirm ----
+    confirm_parser = subparsers.add_parser("confirm", help="确认重命名建议")
+    confirm_parser.add_argument("record_id", type=int, help="记录ID")
+    confirm_parser.add_argument("choice", nargs="?", type=int, help="选择第几个建议（0-based）")
+    confirm_parser.add_argument("--custom", "-c", help="自定义名称")
+    confirm_parser.add_argument("--auto", "-a", action="store_true", help="自动选择第一个建议")
+
+    # ---- reject ----
+    reject_parser = subparsers.add_parser("reject", help="拒绝重命名建议")
+    reject_parser.add_argument("record_id", type=int, help="记录ID")
+
+    # ---- rename (one-shot pipeline) ----
+    rename_parser = subparsers.add_parser("rename", help="一键分析并重命名")
+    rename_parser.add_argument("original_name", help="原任务名称")
+    rename_parser.add_argument("content", help="任务详细描述")
+    rename_parser.add_argument("--auto", "-a", action="store_true", help="自动确认推荐名称")
+    rename_parser.add_argument("--json", "-j", action="store_true", help="以JSON格式输出")
+
+    # ---- history ----
+    history_parser = subparsers.add_parser("history", help="查看重命名历史")
+    history_parser.add_argument("--limit", "-n", type=int, default=20, help="返回记录数")
+    history_parser.add_argument("--status", "-s", choices=["suggested", "confirmed", "rejected"], help="按状态过滤")
+    history_parser.add_argument("--type", "-t", help="按任务类型过滤")
+    history_parser.add_argument("--json", "-j", action="store_true", help="以JSON格式输出")
+
+    # ---- summary ----
+    summary_parser = subparsers.add_parser("summary", help="查看重命名统计摘要")
+    summary_parser.add_argument("--json", "-j", action="store_true", help="以JSON格式输出")
+
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if not args.command:
+        parser.print_help()
+        sys.exit(1)
+
+    store = HistoryStore()
+
+    # ---- suggest ----
+    if args.command == "suggest":
+        record_id, suggestions, task_type, confidence = suggest_names(
+            args.content, store, args.name or args.content[:40]
+        )
+
+        if args.json:
+            print(format_json(
+                record_id, args.name or args.content[:40],
+                suggestions, task_type, args.content,
+            ))
+        else:
+            print(format_preview(
+                record_id, args.name or args.content[:40],
+                suggestions, task_type, args.content,
+            ))
+            print(f"\n置信度: {confidence:.0%} | 类型: {TASK_TYPE_MAP.get(task_type, task_type)}")
+
+    # ---- confirm ----
+    elif args.command == "confirm":
+        final = confirm_rename(
+            store,
+            args.record_id,
+            choice=args.choice,
+            custom_name=args.custom,
+            auto_confirm=args.auto,
+        )
+        if final:
+            print(f"✓ 已确认重命名: {final}")
+
+    # ---- reject ----
+    elif args.command == "reject":
+        if reject_rename(store, args.record_id):
+            print(f"✓ 已拒绝记录 #{args.record_id}")
+
+    # ---- rename (one-shot) ----
+    elif args.command == "rename":
+        result = rename_pipeline(
+            args.original_name,
+            args.content,
+            store,
+            auto_confirm=args.auto,
+        )
+
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            if result["status"] == "confirmed":
+                print(f"✓ 自动重命名: {result['original_name']} → {result['confirmed_name']}")
+            else:
+                print(format_preview(
+                    result["record_id"],
+                    result["original_name"],
+                    result["suggestions"],
+                    result["task_type"],
+                    args.content,
+                ))
+
+    # ---- history ----
+    elif args.command == "history":
+        records = store.list_records(
+            limit=args.limit,
+            status=args.status,
+            task_type=args.type,
+        )
+
+        if args.json:
+            print(json.dumps(
+                [r.to_dict() for r in records],
+                ensure_ascii=False,
+                indent=2,
+            ))
+        else:
+            print(f"{'─' * 70}")
+            print(f"{'ID':<5} {'状态':<4} {'原名称':<25} {'最终名称':<25}")
+            print(f"{'─' * 70}")
+            for r in records:
+                icon = {"suggested": "⏳", "confirmed": "✓", "rejected": "✗"}.get(r.status, "?")
+                print(f"{r.id:<5} {icon:<4} {r.original_name[:24]:<25} {r.final_name[:24]:<25}")
+
+    # ---- summary ----
+    elif args.command == "summary":
+        summary = store.get_history_summary()
+        if args.json:
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
+        else:
+            print(f"{'=' * 40}")
+            print(f"  重命名统计 Summary")
+            print(f"{'=' * 40}")
+            print(f"  总计        : {summary['total']}")
+            print(f"  已确认      : {summary['confirmed']}")
+            print(f"  已拒绝      : {summary['rejected']}")
+            print(f"  待处理      : {summary['pending']}")
+            print(f"  采纳率      : {summary['acceptance_rate']:.0%}")
+            print(f"{'=' * 40}")
+
+
+if __name__ == "__main__":
+    main()

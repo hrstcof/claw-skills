@@ -1,0 +1,27 @@
+# 2026-06-15 工作日志
+
+## 智能任务重命名功能开发（Smart Task Renamer）
+
+### 项目概述
+开发了完整的智能任务重命名系统，在用户完成任务时自动分析内容、生成简洁命名建议（≤20字符）、支持用户确认。
+
+### 核心模块（smart-task-manager/）
+- **nlu_engine.py** — NLU 分析引擎：动作提取、主题识别、8种任务类型分类、置信度评分，支持中英文混合
+- **name_generator.py** — 名称生成器：三级压缩策略（full→medium→short→mini）、模板化生成、去冗余、中英混合智能间距
+- **history_store.py** — SQLite 历史存储：记录原名称/建议/确认/拒绝全链路，支持统计摘要
+- **task_renamer.py** — 主编排器 CLI：suggest/confirm/reject/rename/history/summary 子命令，支持 --json 输出
+- **__init__.py** — Python 包初始化
+
+### WorkBuddy 技能集成
+- 技能文件：`~/.workbuddy/skills/smart-task-rename/SKILL.md`
+- 触发条件：TaskUpdate 标记 completed、用户说"任务做完了"等
+- 5阶段工作流：检测→分析→预览→确认→记录
+
+### 测试结果
+10/10 全类型测试通过（修复/开发/文档/会议/测试/设计/运维/评审），名称长度100%合规（≤20字符）。
+
+### 关键设计决策
+- 正则模式按优先级排序（devops > design > bug_fix > testing > development），避免"部署到测试环境"误判为测试任务
+- 所有模式使用 re.IGNORECASE 处理英文大小写
+- 中文和英文文本分别处理空格（中文无空格拼接，英文保留空格）
+- 模板占位符与 kwargs key 名需一致（踩坑修复）

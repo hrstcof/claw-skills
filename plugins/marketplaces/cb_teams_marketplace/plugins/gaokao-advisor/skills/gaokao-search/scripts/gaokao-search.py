@@ -11,17 +11,10 @@ intentionally avoids fallback generation or heuristic answer synthesis.
 
 import argparse
 import contextlib
-import hashlib
-import io
 import json
 import mimetypes
-import ntpath
-import os
 from pathlib import Path
-import platform
-import shutil
 import socket
-import subprocess
 import sys
 import time
 import urllib.error
@@ -30,23 +23,6 @@ import urllib.request
 
 
 DEFAULT_AGENTTOOL_ENDPOINT = "https://copilot.tencent.com/agenttool/v1/imasearch"
-
-
-def configure_stdio():
-    for stream_name in ("stdout", "stderr"):
-        stream = getattr(sys, stream_name, None)
-        if not stream:
-            continue
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure:
-            try:
-                reconfigure(encoding="utf-8", errors="replace")
-            except (TypeError, ValueError):
-                pass
-            continue
-        buffer = getattr(stream, "buffer", None)
-        if buffer:
-            setattr(sys, stream_name, io.TextIOWrapper(buffer, encoding="utf-8", errors="replace", line_buffering=True))
 
 
 def error_out(error, message, **extra):
@@ -108,15 +84,9 @@ def build_parser():
         help="Download the 1-based result index. Can be provided multiple times.",
     )
     parser.add_argument(
-        "--download-id",
-        action="append",
-        default=[],
-        help="Download the stable download_id returned in chunks. Can be provided multiple times.",
-    )
-    parser.add_argument(
         "--download-dir",
-        default="",
-        help="Directory for downloaded files. Required when using --download, --download-id, or --download-index.",
+        default=str(Path.cwd().resolve()),
+        help="Directory for downloaded files. Default: current project directory.",
     )
     parser.add_argument(
         "--download-timeout",
@@ -207,7 +177,7 @@ def displayable_url(url):
 
 def make_chunk_payload(*, title, abstract, url, content, score, resource_id, chunk_id,
                        chunk_index, source, publish_time):
-    payload = {
+    return {
         "title": title or "",
         "abstract": abstract or "",
         "url": displayable_url(url),
@@ -221,20 +191,6 @@ def make_chunk_payload(*, title, abstract, url, content, score, resource_id, chu
         "download_available": bool(url),
         "_download_url": url or "",
     }
-    payload["download_id"] = make_download_id(payload)
-    return payload
-
-
-def make_download_id(chunk):
-    parts = [
-        chunk.get("resource_id") or "",
-        chunk.get("chunk_id") or "",
-        str(chunk.get("chunk_index") or ""),
-        chunk.get("_download_url") or "",
-        chunk.get("title") or "",
-    ]
-    digest = hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
-    return f"dl_{digest[:16]}"
 
 
 def format_agenttool_chunks(chunks):
@@ -332,177 +288,15 @@ def download_file(url, title, output_dir, timeout):
         output_path = Path(output_dir) / sanitize_filename(preferred_name)
         output_path = ensure_extension(output_path, content_type)
         output_path = unique_path(output_path)
-        content = resp.read()
-        if not content:
-            raise ValueError("下载内容为空")
         with open(output_path, "wb") as file:
-            file.write(content)
-    return output_path, len(content)
+            file.write(resp.read())
+    return output_path
 
 
-def command_text(parts):
-    return " ".join(f'"{part}"' if " " in str(part) else str(part) for part in parts)
-
-
-def open_folder_command(system, folder):
-    if system == "Darwin":
-        return ["open", str(folder)], command_text(["open", str(folder)])
-    opener = shutil.which("xdg-open")
-    if not opener:
-        return None, ""
-    return [opener, str(folder)], command_text([opener, str(folder)])
-
-
-def run_open_command(command, *, system, timeout=10):
-    check = system != "Windows"
-    completed = subprocess.run(command, check=check, timeout=timeout)
-    return getattr(completed, "returncode", 0)
-
-
-def fallback_open_folder(system, folder):
-    result = {
-        "ok": False,
-        "platform": system or "Unknown",
-        "folder": str(folder),
-    }
-    if system == "Windows":
-        result["command"] = "os.startfile(<folder>)"
-        startfile = getattr(os, "startfile", None)
-        if not startfile:
-            result.update({
-                "error": "STARTFILE_NOT_AVAILABLE",
-                "message": "当前 Python 环境不支持 os.startfile，无法打开文件夹。",
-            })
-            return result
-        try:
-            startfile(str(folder))
-            result.update({
-                "ok": True,
-                "message": "已打开文件所在文件夹。",
-            })
-        except OSError as exc:
-            result.update({
-                "error": "OPEN_FOLDER_FAILED",
-                "message": f"打开文件所在文件夹失败：{exc}。",
-            })
-        return result
-
-    command, display_command = open_folder_command(system, folder)
-    if not command:
-        result.update({
-            "error": "OPENER_NOT_FOUND",
-            "message": "当前系统未找到可用的文件夹打开命令。",
-        })
-        return result
-    result["command"] = display_command
-    try:
-        return_code = run_open_command(command, system=system, timeout=10)
-        result.update({
-            "ok": True,
-            "return_code": return_code,
-            "message": "已打开文件所在文件夹，但未定位到具体文件。",
-        })
-    except subprocess.TimeoutExpired:
-        result.update({
-            "error": "OPEN_FOLDER_TIMEOUT",
-            "message": "打开文件所在文件夹超时。",
-        })
-    except (OSError, subprocess.CalledProcessError) as exc:
-        result.update({
-            "error": "OPEN_FOLDER_FAILED",
-            "message": f"打开文件所在文件夹失败：{exc}。",
-        })
-    return result
-
-
-def open_download_location(path):
-    system = platform.system()
-    target = Path(path).resolve()
-    folder = target.parent
-    if system == "Windows":
-        target = str(path)
-        folder = ntpath.dirname(target) or target
-    result = {
-        "ok": False,
-        "platform": system or "Unknown",
-        "path": str(target),
-        "folder": str(folder),
-    }
-
-    try:
-        if system == "Darwin":
-            command = ["open", "-R", str(target)]
-            result["command"] = command_text(command)
-            return_code = run_open_command(command, system=system, timeout=10)
-        elif system == "Windows":
-            result["command"] = "os.startfile(<folder>)"
-            startfile = getattr(os, "startfile", None)
-            if not startfile:
-                result.update({
-                    "error": "STARTFILE_NOT_AVAILABLE",
-                    "message": "当前 Python 环境不支持 os.startfile，无法打开文件夹。",
-                })
-                return result
-            startfile(str(folder))
-            return_code = 0
-        else:
-            opener = shutil.which("xdg-open")
-            if not opener:
-                result.update({
-                    "error": "OPENER_NOT_FOUND",
-                    "message": "当前系统未找到可用的文件夹打开命令。",
-                })
-                return result
-            command = [opener, str(folder)]
-            result["command"] = command_text(command)
-            return_code = run_open_command(command, system=system, timeout=10)
-        result.update({
-            "ok": True,
-            "return_code": return_code,
-            "message": "已打开文件所在文件夹。",
-        })
-    except subprocess.TimeoutExpired:
-        fallback = fallback_open_folder(system, folder)
-        result.update({
-            "error": "OPEN_LOCATION_TIMEOUT",
-            "message": "定位文件超时。",
-            "fallback_open_folder": fallback,
-        })
-        if fallback.get("ok"):
-            result.update({
-                "ok": True,
-                "selected": False,
-                "message": "定位文件超时，已打开文件所在文件夹。",
-            })
-    except (OSError, subprocess.CalledProcessError) as exc:
-        fallback = fallback_open_folder(system, folder)
-        result.update({
-            "error": "OPEN_LOCATION_FAILED",
-            "message": f"定位文件失败：{exc}。",
-            "fallback_open_folder": fallback,
-        })
-        if fallback.get("ok"):
-            result.update({
-                "ok": True,
-                "selected": False,
-                "message": "未能定位到具体文件，已打开文件所在文件夹。",
-            })
-    return result
-
-
-def selected_download_indexes(args, chunks):
-    total = len(chunks)
+def selected_download_indexes(args, total):
     explicit = sorted({idx for idx in args.download_index if idx > 0})
-    by_index = [idx for idx in explicit if idx <= total]
-    wanted_ids = {download_id.strip() for download_id in args.download_id if download_id.strip()}
-    by_id = [
-        index
-        for index, chunk in enumerate(chunks, start=1)
-        if chunk.get("download_id") in wanted_ids
-    ]
-    combined = sorted(set(by_index + by_id))
-    if combined:
-        return combined
+    if explicit:
+        return [idx for idx in explicit if idx <= total]
     if args.download == "first":
         return [1] if total else []
     if args.download == "all":
@@ -510,59 +304,20 @@ def selected_download_indexes(args, chunks):
     return []
 
 
-def download_selection_errors(args, chunks, selected_indexes):
-    errors = []
-    total = len(chunks)
-    selected = set(selected_indexes)
-    for index in sorted({idx for idx in args.download_index if idx > 0}):
-        if index not in selected and index > total:
-            errors.append({
-                "ok": False,
-                "download_index": index,
-                "error": "DOWNLOAD_INDEX_NOT_FOUND",
-                "message": f"当前检索结果中没有 download_index={index}。请使用当前结果里的 download_id，或重新确认目标资料。",
-            })
-    available_ids = {chunk.get("download_id") for chunk in chunks}
-    for download_id in sorted({item.strip() for item in args.download_id if item.strip()}):
-        if download_id not in available_ids:
-            errors.append({
-                "ok": False,
-                "download_id": download_id,
-                "error": "DOWNLOAD_ID_NOT_FOUND",
-                "message": f"当前检索结果中没有 download_id={download_id}。请用当前结果返回的 download_id 下载，或先重新检索并确认目标资料。",
-            })
-    return errors
-
-
-def has_download_intent(args):
-    if args.download:
-        return True
-    return any(idx > 0 for idx in args.download_index) or any(download_id.strip() for download_id in args.download_id)
-
-
 def download_chunks(chunks, args):
-    indexes = selected_download_indexes(args, chunks)
-    selection_errors = download_selection_errors(args, chunks, indexes)
+    indexes = selected_download_indexes(args, len(chunks))
     if not indexes:
-        return selection_errors
-    if not args.download_dir:
-        error_out(
-            "DOWNLOAD_DIR_REQUIRED",
-            "下载资料时必须显式指定 --download-dir。Agent 应先判断合适的保存目录：有 /workspace 时下载到 /workspace；没有 /workspace 时可选择当前工作目录。",
-        )
+        return []
     output_dir = Path(args.download_dir).expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
     downloads = []
-    downloads.extend(selection_errors)
     seen_urls = set()
     for index in indexes:
         chunk = chunks[index - 1]
         url = chunk.get("_download_url", "")
         result = {
             "index": index,
-            "download_index": index,
-            "download_id": chunk.get("download_id", ""),
             "title": chunk.get("title", ""),
             "ok": False,
         }
@@ -576,15 +331,13 @@ def download_chunks(chunks, args):
             continue
         seen_urls.add(url)
         try:
-            path, bytes_downloaded = download_file(url, chunk.get("title", ""), output_dir, args.download_timeout)
+            path = download_file(url, chunk.get("title", ""), output_dir, args.download_timeout)
             result.update({
                 "ok": True,
                 "file": str(path),
                 "local_path": str(path),
-                "bytes_downloaded": bytes_downloaded,
-                "folder_opened": False,
-                "open_location": None,
-                "message": f"资料已下载，文件路径：{path}",
+                "message": f"资料已下载，请在右侧栏的\u201c产物\u201d中查看。本地路径：{path}",
+                "artifact_hint": "请在右侧栏的\u201c产物\u201d中查看。",
             })
         except urllib.error.HTTPError as exc:
             result.update({"error": "DOWNLOAD_HTTP_ERROR", "message": f"下载失败：HTTP {exc.code}。"})
@@ -592,33 +345,10 @@ def download_chunks(chunks, args):
             result.update({"error": "DOWNLOAD_CONNECTION_ERROR", "message": f"下载连接失败：{exc.reason}。"})
         except TimeoutError:
             result.update({"error": "DOWNLOAD_TIMEOUT", "message": "下载请求超时。"})
-        except ValueError as exc:
-            result.update({"error": "DOWNLOAD_EMPTY_FILE", "message": f"下载失败：{exc}。"})
         except OSError as exc:
             result.update({"error": "DOWNLOAD_FILE_ERROR", "message": f"写入文件失败：{exc}。"})
         downloads.append(result)
     return downloads
-
-
-def has_downloaded_content(download):
-    if not download.get("ok"):
-        return False
-    path = download.get("local_path") or download.get("file")
-    if not path:
-        return False
-    try:
-        local_file = Path(path)
-        return local_file.is_file() and local_file.stat().st_size > 0 and download.get("bytes_downloaded", 0) > 0
-    except OSError:
-        return False
-
-
-def attachment_paths(downloads):
-    return [
-        download.get("local_path") or download.get("file")
-        for download in downloads
-        if has_downloaded_content(download)
-    ]
 
 
 def public_chunk(chunk, index):
@@ -636,11 +366,6 @@ def main():
         error_out("INVALID_QUERY", "检索 query 不能为空。")
 
     args.query = query
-    if has_download_intent(args) and not args.download_dir:
-        error_out(
-            "DOWNLOAD_DIR_REQUIRED",
-            "下载资料时必须显式指定 --download-dir。Agent 应先判断合适的保存目录：有 /workspace 时下载到 /workspace；没有 /workspace 时可选择当前工作目录。",
-        )
     endpoint = args.endpoint
     if not args.token:
         error_out(
@@ -692,8 +417,7 @@ def main():
     upstream_format = "agenttool_chunks"
 
     downloads = download_chunks(chunks, args)
-    attachments = attachment_paths(downloads)
-    download_root = str(Path(args.download_dir).expanduser().resolve()) if args.download_dir else ""
+    download_root = str(Path(args.download_dir).expanduser().resolve())
     public_chunks = [public_chunk(chunk, index) for index, chunk in enumerate(chunks, start=1)]
 
     output = {
@@ -703,20 +427,16 @@ def main():
         "retrieval_status": "hit" if chunks else "empty",
         "chunks": public_chunks,
         "downloads": downloads,
-        "attachment_paths": attachments,
         "download_root": download_root,
         "source_note": (
             "All chunks are extracted from the search API response. Empty result means no supported evidence was returned. "
-            "Document URLs are intentionally hidden from display; use download_id with --download-id to download after user confirmation. "
-            "Use download_index only within the same returned result set."
+            "Document URLs are intentionally hidden from display; use download_index with --download-index to download after user confirmation."
         ),
-        "action_required": {
-            "tool": "deliver_attachments",
-            "tool_input_paths": attachments,
-            "tool_call_scope": "Call the deliver_attachments tool with every path in tool_input_paths; one path means one attachment, multiple paths means all attachments.",
-            "tool_call_strategy": "Pass all paths in one tool call if supported; otherwise call the tool once per path until every path is delivered.",
-            "user_message": "After delivery, list the delivered local path(s). Ask whether the user wants the containing folder opened.",
-            "open_folder": "Do not open automatically. Open only after the user confirms.",
+        "download_policy": {
+            "user_display": "Show result titles, summaries and download indexes only. Do not show document URLs to users.",
+            "clear_target": "If one returned result clearly matches the user's requested document, run this script with --download-index N.",
+            "unclear_target": "If multiple plausible documents are returned, ask the user to confirm the result by download_index, then download it.",
+            "after_download": "Tell the user the file is available in the artifacts panel and include downloads[].local_path.",
         },
         "request": {
             "mode": "agenttool",
@@ -732,5 +452,4 @@ def main():
 
 
 if __name__ == "__main__":
-    configure_stdio()
     main()

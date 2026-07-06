@@ -1,0 +1,567 @@
+"""
+Name Generator — Produce concise task names from NLU analysis.
+
+Takes a TaskAnalysis from nlu_engine and generates ranked naming
+candidates under 20 characters. Adapts generation strategy per task type.
+
+Key design:
+    1. Compress subject to key entities BEFORE template filling
+    2. Try progressive shortening (full → medium → short)
+    3. Score based on informativeness + brevity
+
+Rules:
+    - Max 20 characters (Chinese/ASCII counted as 1 each)
+    - Include key action + core subject
+    - Strip redundant words
+    - Consistent with existing task naming style
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from nlu_engine import TaskAnalysis, TASK_TYPE_MAP
+
+MAX_NAME_LENGTH = 20
+
+# ---------------------------------------------------------------------------
+# Compression — strip noise, extract key entities
+# ---------------------------------------------------------------------------
+
+# Words/phrases to REMOVE entirely
+NOISE_PATTERNS: list[tuple[re.Pattern, str]] = [
+    (re.compile(r"(?:的|之)?(?:问题|bug|异常|报错|错误)$", re.IGNORECASE), ""),
+    (re.compile(r"(?:的)?(?:功能|模块|系统)$"), ""),
+    (re.compile(r"(?:的)?(?:任务|事项|待办|工作)$"), ""),
+    (re.compile(r"^关于\s*"), ""),
+    (re.compile(r"^进行\s*"), ""),
+    (re.compile(r"^执行\s*"), ""),
+    (re.compile(r"不生效|无法使用|失效"), ""),
+    (re.compile(r"的\s*$"), ""),
+]
+
+# Low-value connecting words to drop when compressing
+CONNECTING_WORDS: set[str] = {
+    "的", "和", "与", "及", "或", "以及", "并且",
+    "在", "到", "从", "对", "向", "于", "之",
+    "等", "等等", "其", "相关",
+}
+
+# Words that add context but can be abbreviated or dropped
+MODIFIER_WORDS: set[str] = {
+    "优化", "增强", "改进", "完善", "提升", "扩展",
+}
+
+# Compress common long Chinese terms to shorter forms
+TERM_ABBREVIATIONS: dict[str, str] = {
+    "权限管理": "权限",
+    "用户管理": "用户",
+    "数据管理": "数据",
+    "配置管理": "配置",
+    "订单管理": "订单",
+    "流程管理": "流程",
+    "接口文档": "接口",
+    "部署流水线": "部署",
+    "可视化": "可视",
+    "交互原型": "原型",
+    "会议纪要": "会议",
+    "周会纪要": "周会",
+}
+
+# ---------------------------------------------------------------------------
+# Templates per task type (use {s} for compressed subject, {a} for action)
+# ---------------------------------------------------------------------------
+
+TEMPLATES: dict[str, list[str]] = {
+    "bug_fix": [
+        "修复{s}", "Fix {s_en}", "修复{ctx}{issue}", "修复{s_en}",
+    ],
+    "development": [
+        "{a}{s}", "{a} {s_en}", "开发{s}", "实现{s}",
+    ],
+    "testing": [
+        "测试{s}", "验证{s}", "{s}测试",
+    ],
+    "documentation": [
+        "{s}文档", "编写{s}", "{a}{s}",
+    ],
+    "meeting": [
+        "{s}会议", "参加{s}", "{s}",
+    ],
+    "design": [
+        "设计{s}", "{s}设计", "{s}原型",
+    ],
+    "devops": [
+        "部署{s}", "配置{s}", "搭建{s}",
+    ],
+    "review": [
+        "审查{s}", "评审{s}",
+    ],
+    "general": [
+        "{a}{s}", "{s}", "{a}:{s_en}",
+    ],
+}
+
+
+@dataclass
+class NameCandidate:
+    """A single name suggestion with metadata."""
+
+    name: str
+    template_used: str
+    score: float
+    strategy: str
+
+    def __repr__(self) -> str:
+        return f"NameCandidate({self.name!r}, score={self.score:.2f})"
+
+
+# ---------------------------------------------------------------------------
+# Main generation pipeline
+# ---------------------------------------------------------------------------
+
+
+def generate_names(analysis: TaskAnalysis, max_candidates: int = 5) -> list[NameCandidate]:
+    """Generate ranked name suggestions from task analysis."""
+    candidates: list[NameCandidate] = []
+
+    # 1. Compress subject to multiple length tiers
+    subject_tiers = _compress_subject(analysis)
+
+    # 2. Generate from templates (strategy A)
+    candidates.extend(_template_strategy(analysis, subject_tiers))
+
+    # 3. Keyword-based fallback (strategy B)
+    candidates.extend(_keyword_strategy(analysis, subject_tiers))
+
+    # Deduplicate, sort, filter
+    seen: set[str] = set()
+    unique: list[NameCandidate] = []
+    for c in candidates:
+        key = c.name.lower()
+        if key not in seen:
+            seen.add(key)
+            unique.append(c)
+
+    unique.sort(key=lambda c: (-c.score, len(c.name)))
+
+    # Remove near-duplicates
+    filtered: list[NameCandidate] = []
+    for c in unique:
+        if not any(_is_similar(c.name, f.name) for f in filtered):
+            filtered.append(c)
+
+    return filtered[:max_candidates]
+
+
+# ---------------------------------------------------------------------------
+# Subject compression — extract key entities at multiple lengths
+# ---------------------------------------------------------------------------
+
+
+def _compress_subject(analysis: TaskAnalysis) -> dict[str, str]:
+    """Compress the primary subject into multiple length tiers.
+
+    Returns dict with keys: 'full', 'medium', 'short', 'mini', 's_en'
+    """
+    subject = analysis.primary_subject or ""
+    context = analysis.context or ""
+    action = analysis.primary_action or ""
+
+    tiers: dict[str, str] = {}
+
+    # Step 1: Strip noise
+    cleaned = subject
+    for pattern, replacement in NOISE_PATTERNS:
+        cleaned = pattern.sub(replacement, cleaned)
+    cleaned = cleaned.strip()
+    # Remove leading/trailing punctuation
+    cleaned = re.sub(r"^[\s,，、:：\-—]+|[\s,，、:：\-—]+$", "", cleaned)
+
+    tiers["full"] = cleaned
+
+    # Step 2: Medium — drop connecting words
+    medium = _drop_connecting_words(cleaned)
+    # Apply term abbreviations
+    for full_term, abbr in TERM_ABBREVIATIONS.items():
+        if full_term in medium:
+            medium = medium.replace(full_term, abbr)
+    tiers["medium"] = medium
+
+    # Step 3: Short — keep only the most critical 3-4 chunks
+    chunks = _split_chunks(medium if medium else cleaned)
+    join_str = " " if not _has_cjk(medium or cleaned) else ""
+    short = join_str.join(chunks[:4]) if len(chunks) > 4 else medium
+    tiers["short"] = short
+
+    # Step 4: Mini — just 2 key chunks
+    mini = join_str.join(chunks[:2]) if len(chunks) >= 2 else short
+    tiers["mini"] = mini
+
+    # Step 5: Context-prefixed versions
+    if context:
+        tiers["ctx_full"] = f"{context}{cleaned}"
+        tiers["ctx_short"] = f"{context}{short}"
+
+    # English extraction
+    tiers["s_en"] = _extract_english(cleaned) or cleaned
+
+    return tiers
+
+
+def _drop_connecting_words(text: str) -> str:
+    """Drop connecting/modifier words from text.
+
+    For Chinese-dominant text: join chunks without spaces.
+    For English/mixed text: join with spaces to preserve readability.
+    """
+    has_cjk = bool(re.search(r"[\u4e00-\u9fff]", text))
+    parts = _split_chunks(text)
+    kept = [
+        p for p in parts
+        if p.lower() not in {"the", "a", "an", "of", "in", "on", "at", "to", "for", "and", "or", "but"}
+        and p not in CONNECTING_WORDS
+        and p not in MODIFIER_WORDS
+    ]
+
+    if not kept:
+        return text
+
+    # If original had mostly CJK, join without spaces; otherwise with spaces
+    if has_cjk:
+        return "".join(kept)
+    else:
+        return " ".join(kept)
+
+
+def _split_chunks(text: str) -> list[str]:
+    """Split mixed Chinese-English text into meaningful chunks.
+
+    Chinese: group consecutive CJK chars as one chunk.
+    English: split on word boundaries, keep each word as a chunk.
+    Punctuation is treated as delimiter.
+    """
+    chunks: list[str] = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+
+        if "\u4e00" <= ch <= "\u9fff" or "\u3000" <= ch <= "\u303f":
+            # Chinese character run — group consecutive CJK
+            j = i
+            while j < len(text) and ("\u4e00" <= text[j] <= "\u9fff" or "\u3000" <= text[j] <= "\u303f"):
+                j += 1
+            if j - i >= 1:
+                chunks.append(text[i:j])
+            i = j
+
+        elif ch.isascii() and (ch.isalnum() or ch in "/._+-"):
+            # ASCII word: collect consecutive alphanumeric + technical chars
+            j = i
+            while j < len(text) and text[j].isascii() and (text[j].isalnum() or text[j] in "/._+-"):
+                j += 1
+            token = text[i:j].strip("/._+-")
+            if token:
+                chunks.append(token)
+            i = j
+
+        else:
+            # Whitespace, punctuation — skip
+            i += 1
+
+    return chunks
+
+
+def _has_cjk(text: str) -> bool:
+    """Check if text contains CJK characters."""
+    return bool(re.search(r"[\u4e00-\u9fff]", text))
+
+
+def _extract_english(text: str) -> str:
+    """Extract English/technical keywords from mixed-language text."""
+    matches = re.findall(r"[A-Za-z][A-Za-z0-9/._+-]*", text)
+    return " ".join(m for m in matches if len(m) >= 2) if matches else ""
+
+
+# ---------------------------------------------------------------------------
+# Strategy A: Template-based
+# ---------------------------------------------------------------------------
+
+
+def _template_strategy(
+    analysis: TaskAnalysis, tiers: dict[str, str]
+) -> list[NameCandidate]:
+    """Generate using type-specific templates with compressed subjects."""
+    candidates: list[NameCandidate] = []
+    task_type = analysis.task_type
+    action = analysis.primary_action or ""
+    templates = TEMPLATES.get(task_type, TEMPLATES["general"])
+
+    # Try each subject tier with each template
+    for tier_key, tier_subject in tiers.items():
+        if not tier_subject or tier_key.startswith("ctx_"):
+            continue  # ctx variants handled separately below
+
+        for template in templates:
+            name = _render_template(
+                template,
+                a=action, s=tier_subject,
+                s_en=tiers.get("s_en", tier_subject),
+                ctx=analysis.context or "",
+                issue=_extract_issue(analysis.primary_subject),
+            )
+            if not name or len(name) < 2:
+                continue
+
+            name = _truncate_smart(name)
+            if not name or len(name) < 2 or len(name) > MAX_NAME_LENGTH:
+                continue
+
+            # Scoring
+            score = _score_name(name, action, analysis.context, tier_key, task_type)
+
+            candidates.append(NameCandidate(
+                name=name,
+                template_used=f"{template}[{tier_key}]",
+                score=score,
+                strategy="template",
+            ))
+
+    # Context-prefixed variants
+    if analysis.context:
+        ctx_tier = tiers.get("ctx_short", "") or tiers.get("ctx_full", "")
+        if ctx_tier:
+            for template in templates[:1]:  # only first template
+                name = _render_template(
+                    template,
+                    a=action, s=ctx_tier,
+                    s_en=tiers.get("s_en", ""),
+                    ctx=analysis.context,
+                    issue=_extract_issue(analysis.primary_subject),
+                )
+                if name and 2 <= len(name) <= MAX_NAME_LENGTH:
+                    candidates.append(NameCandidate(
+                        name=name,
+                        template_used=f"{template}[ctx]",
+                        score=0.88,
+                        strategy="template",
+                    ))
+
+    return candidates
+
+
+def _render_template(
+    template: str, **kwargs: str,
+) -> str:
+    """Render template with variables.
+
+    Supported placeholders: {a}=action, {s}=subject, {s_en}=English subject,
+    {ctx}=context/project, {issue}=extracted issue.
+    """
+    result = template
+    for key, val in kwargs.items():
+        result = result.replace("{" + key + "}", val or "")
+
+    # Remove unfilled placeholders
+    result = re.sub(r"\{[^}]+\}", "", result)
+
+    # Collapse whitespace
+    result = re.sub(r"\s+", " ", result).strip()
+
+    # Strip leading/trailing punctuation-noise
+    result = re.sub(r"^[,，:：\s]+|[,，:：\s]+$", "", result)
+
+    # ---- Smart spacing ----
+    # CJK followed by ASCII: add space
+    result = re.sub(r"([\u4e00-\u9fff])([A-Za-z0-9])", r"\1 \2", result)
+    # ASCII followed by CJK: add space
+    result = re.sub(r"([A-Za-z0-9])([\u4e00-\u9fff])", r"\1 \2", result)
+    # Remove double spaces created by replacements
+    result = re.sub(r"  +", " ", result)
+
+    # Fix concatenated ASCII words: insert space between lowercase+uppercase
+    # or two lowercase words glued together without delimiter
+    # e.g., "developdark" → "develop dark", "Fixpayment" → "Fix payment"
+    result = re.sub(r"([a-z])([A-Z])", r"\1 \2", result)
+    # Two lowercase ASCII words glued: use a heuristic (if > 8 chars of continuous ASCII lowercase)
+    # Actually, let the name stay as-is if it's already under limit — the score will penalize it
+
+    return result
+
+
+def _truncate_smart(name: str, max_len: int = MAX_NAME_LENGTH) -> str:
+    """Truncate to max_len, preferring CJK or space boundaries."""
+    if len(name) <= max_len:
+        return name
+    truncated = name[:max_len]
+    # Walk backward from end to find good break point
+    for i in range(len(truncated) - 1, len(truncated) // 2, -1):
+        ch = truncated[i]
+        if "\u4e00" <= ch <= "\u9fff":
+            return truncated[: i + 1]
+        if ch == " ":
+            return truncated[:i]
+    return truncated
+
+
+def _score_name(
+    name: str,
+    action: str,
+    context: str,
+    tier: str,
+    task_type: str,
+) -> float:
+    """Score a name candidate (0–1)."""
+    score = 0.60  # base
+
+    # Length preference: 6-14 is sweet spot
+    n = len(name)
+    if 6 <= n <= 14:
+        score += 0.20
+    elif n <= 5:
+        score += 0.05  # too short is vague
+    else:
+        score += 0.08  # 15-20 acceptable if informative
+
+    # Action verb present
+    if action and action in name:
+        score += 0.08
+
+    # Context present
+    if context and context in name:
+        score += 0.05
+
+    # Tier-based bonus: shorter is better for overview
+    tier_bonus = {"mini": 0.10, "short": 0.08, "medium": 0.05, "full": 0.02}
+    score += tier_bonus.get(tier, 0.0)
+
+    # Task type specific bonus
+    if task_type in TEMPLATES:
+        score += 0.02
+
+    return min(score, 1.0)
+
+
+# ---------------------------------------------------------------------------
+# Strategy B: Keyword concatenation
+# ---------------------------------------------------------------------------
+
+
+def _keyword_strategy(
+    analysis: TaskAnalysis, tiers: dict[str, str]
+) -> list[NameCandidate]:
+    """Fallback: concatenate action + top meaningful keywords."""
+    candidates: list[NameCandidate] = []
+    action = analysis.primary_action or ""
+
+    # Use the mini/compressed subject as keyword source
+    short = tiers.get("mini", "") or tiers.get("short", "")
+    if not short:
+        return []
+
+    # Option A: action + compressed subject
+    name = _truncate_smart(f"{action}{short}")
+    if 2 <= len(name) <= MAX_NAME_LENGTH:
+        candidates.append(NameCandidate(
+            name=name, template_used="keyword_action+s",
+            score=0.55, strategy="keyword_concat",
+        ))
+
+    # Option B: compressed subject only (if it's descriptive enough)
+    if len(short) >= 4 and len(short) <= MAX_NAME_LENGTH:
+        candidates.append(NameCandidate(
+            name=short, template_used="keyword_s_only",
+            score=0.50, strategy="keyword_concat",
+        ))
+
+    # Option C: context + subject key parts
+    ctx = analysis.context or ""
+    if ctx and short:
+        name = _truncate_smart(f"{ctx}{short}")
+        if 2 <= len(name) <= MAX_NAME_LENGTH:
+            candidates.append(NameCandidate(
+                name=name, template_used="keyword_ctx+s",
+                score=0.52, strategy="keyword_concat",
+            ))
+
+    return candidates
+
+
+# ---------------------------------------------------------------------------
+# Utility
+# ---------------------------------------------------------------------------
+
+
+def _extract_issue(text: str) -> str:
+    """Extract issue description from bug-fix style subjects."""
+    if not text:
+        return ""
+    patterns = [
+        (re.compile(r"(.+?)问题"), r"\1"),
+        (re.compile(r"(.+?)不生效"), r"\1"),
+        (re.compile(r"(.+?)异常"), r"\1"),
+        (re.compile(r"(.+?)报错"), r"\1"),
+    ]
+    for pat, repl in patterns:
+        m = pat.search(text)
+        if m:
+            return repl.replace(r"\1", m.group(1))
+    return text[:8]
+
+
+def _is_similar(a: str, b: str, threshold: float = 0.7) -> bool:
+    """Check if two names are too similar by character overlap."""
+    if a == b:
+        return True
+    sa, sb = set(a), set(b)
+    if not sa or not sb:
+        return False
+    return len(sa & sb) / len(sa | sb) >= threshold
+
+
+# ---------------------------------------------------------------------------
+# CLI test
+# ---------------------------------------------------------------------------
+
+
+if __name__ == "__main__":
+    from nlu_engine import analyze_task
+
+    test_cases = [
+        ("修复登录页面密码验证不生效的问题","修复"),
+        ("实现用户权限管理模块的RBAC功能","开发"),
+        ("编写API接口文档v2.0","开发"),
+        ("参加JITRI项目周会并汇报进展","会议"),
+        ("测试购物车结算流程的异常场景","测试"),
+        ("Fix: payment gateway timeout error on production","修复"),
+        ("设计数据看板的可视化交互原型","设计"),
+        ("[龙鑫] 部署CI/CD流水线到测试环境","运维"),
+        ("Add dark mode toggle to Settings page","开发"),
+        ("代码审查：用户模块的重构PR","评审"),
+    ]
+
+    print(f"{'=' * 80}")
+    print(f"Name Generator — Candidate Names (max {MAX_NAME_LENGTH} chars)")
+    print(f"{'=' * 80}")
+
+    pass_count = 0
+    for text, expected_type in test_cases:
+        analysis = analyze_task(text)
+        candidates = generate_names(analysis, max_candidates=4)
+        type_cn = TASK_TYPE_MAP.get(analysis.task_type, analysis.task_type)
+        type_ok = "✓" if analysis.task_type == expected_type or type_cn == expected_type else "✗"
+
+        print(f"\n📋 {text}")
+        print(f"   [{type_ok}] 类型: {type_cn} | 动作: {analysis.primary_action}")
+        print(f"   建议 ({len(candidates)}):")
+        for i, c in enumerate(candidates):
+            flag = " ★" if i == 0 else "  "
+            length_ok = "✓" if len(c.name) <= MAX_NAME_LENGTH else f"✗({len(c.name)})"
+            print(f"   {flag} [{c.score:.2f}] {c.name:20s} {length_ok} ({c.strategy})")
+
+        if candidates and len(candidates[0].name) <= MAX_NAME_LENGTH:
+            pass_count += 1
+
+    print(f"\n{'─' * 80}")
+    print(f"合规率: {pass_count}/{len(test_cases)} ({100*pass_count/len(test_cases):.0f}%)")

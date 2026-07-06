@@ -1,0 +1,9 @@
+# 2026-06-17 工作日志
+
+## stop-slop skill 安装
+
+- 从 https://github.com/hardikpandya/stop-slop 读取完整内容
+- 安装为用户级 skill：`~/.workbuddy/skills/stop-slop/`
+- 包含 SKILL.md + references/（phrases.md, structures.md, examples.md）
+- 功能：去除 AI 写作痕迹，规则驱动，明确禁用短语/结构清单
+- 注意：与已有 `humanizer` skill 功能重叠，可并存，执行编辑任务时按需选用

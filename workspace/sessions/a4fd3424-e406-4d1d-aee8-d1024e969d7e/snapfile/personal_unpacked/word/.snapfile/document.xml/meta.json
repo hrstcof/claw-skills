@@ -1,0 +1,13 @@
+{
+  "head": 1,
+  "snapshots": [
+    {
+      "version": 1,
+      "data_version": 1,
+      "created_at": 1782282877.9574199,
+      "file_size": 83986,
+      "label": "用户消息: @\"C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/新建文件夹/龙鑫电子周广岭-个人奖申报材料.docx\" @\"C:/Users/hrstc/Desktop/文件/龙鑫市长质量奖/modified/新建文件夹/南京龙鑫电子-组织奖申报材料.docx\" 先读取文件，分析其内容后回答问题。回复仅需包含答案本身，以段落形式呈现，不使用表格或列表格式。",
+      "active": true
+    }
+  ]
+}

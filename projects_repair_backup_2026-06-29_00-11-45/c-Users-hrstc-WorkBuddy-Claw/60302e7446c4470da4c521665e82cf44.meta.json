@@ -1,0 +1,13 @@
+{
+  "createdAt": 1777341448875,
+  "updatedAt": 1777341448875,
+  "migratedFrom": "agent-history",
+  "migratedAt": "2026-04-28T03:47:05.557Z",
+  "sourceConversationId": "60302e7446c4470da4c521665e82cf44",
+  "messageCount": 32,
+  "itemCount": 47,
+  "requestCount": 2,
+  "isPlayground": false,
+  "cwd": "c:\\Users\\hrstc\\WorkBuddy\\Claw",
+  "model": "auto"
+}

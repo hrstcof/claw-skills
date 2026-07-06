@@ -1,0 +1,9 @@
+{
+  "subject": "实现 NLU 分析引擎模块",
+  "description": "任务内容分析：动作提取、主题识别、任务类型分类、关键词评分",
+  "activeForm": "实现 NLU 分析引擎",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1781514631368,
+  "updatedAt": 1781514964943
+}

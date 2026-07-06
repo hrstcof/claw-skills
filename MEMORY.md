@@ -47,3 +47,62 @@
 - **06-03 实例**：8+ 个自动化同时触发 ENAMETOOLONG，用户断连部分连接器后恢复正常
 
 ---
+
+### 回复时间戳规范（2026-06-15）
+**所有回复必须在开头标明时间戳**，格式为 `YYYY-MM-DD HH:MM:SS`（GMT+8 北京时间），然后再展开正文内容。
+- 适用于所有场景下的每一次回复，不可遗漏
+- 时间戳单独占一行，格式示例：`2026-06-15 15:01:29`
+- 时间戳之后空一行再写正文
+
+---
+
+### 自动化状态检查规范（2026-06-18）
+
+**重要教训**：判断自动化执行状态必须查数据库，不能依赖 MEMORY.md 静态记录。
+
+- MEMORY.md 中的"各自动化实际运行状态"是静态记录，会过时
+- 正确的做法：直接查询 `~/.workbuddy/workbuddy.db` 数据库中的 `automation_runtime_state` 表
+- 查询代码：
+
+```python
+import sqlite3
+conn = sqlite3.connect(r'C:\Users\hrstc\.workbuddy\workbuddy.db')
+cur.execute('''
+SELECT ar.automation_id, a.name, ar.last_run_at, ar.last_error, ar.running
+FROM automation_runtime_state ar
+JOIN automations a ON a.id = ar.automation_id
+ORDER BY ar.last_run_at DESC
+''')
+# last_error = None → 执行成功
+# last_error 有值 → 执行失败，值为错误信息
+```
+
+- **适用场景**：检查自动化执行状态、排查自动化故障、self-improving 任务中核实自动化状态
+
+---
+
+### 自动化 Internal Error 故障排查（2026-06-22）
+
+- 06-22 经典电影推荐自动化执行失败
+- 错误信息：`Automation prompt stopped before completion: refusal: {"code":-32603,"message":"Internal error"}`
+- **特征**：自动化任务在执行过程中被平台拒绝，非用户侧代码错误
+- **可能原因**：平台内部瞬时错误、模型 API 临时故障、自动化 prompt 触发内容审查
+- **处理建议**：观察下次调度是否自动恢复；若持续失败，检查自动化 prompt 是否包含敏感词或格式错误
+- **与 ENAMETOOLONG 的区别**：Internal error 是任务已启动但被平台拒绝，ENAMETOOLONG 是任务无法启动
+- **06-23 验证**：经典电影推荐自动化已自动恢复成功，证实 Internal error 多为瞬时故障，优先观察而非立即干预
+
+---
+
+### conversation_search 索引延迟规律（2026-07-02）
+
+**核心规律**：conversation_search 索引延迟约 **1 天**。
+
+- 当天会话（尤其是当天 17:30 之后）**不可检索**
+- 昨天及更早的会话**正常命中**
+- **对 self-improving 的影响**：每日 16:30 执行时，只能捕获**昨天及以前**的会话内容
+- **应对策略**：若需要分析今天的工作，需等待明日 self-improving 执行时补录
+- **搜索无结果时的判断**：应先标注"搜索未命中"，而非直接下结论"无新工作"
+- **适用场景**：所有依赖 conversation_search 获取历史上下文的任务（self-improving、周回顾、月度总结等）
+
+---
+location_authorized: true

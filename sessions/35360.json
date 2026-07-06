@@ -1,16 +1,16 @@
 {
   "pid": 35360,
-  "lastHeartbeat": 1780457213603,
-  "sessionId": "9778ab8c-2005-4676-ba16-3245f769b071",
-  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\每日 AI 新闻推送",
-  "startedAt": 1780455713060,
+  "lastHeartbeat": 1782719995333,
+  "sessionId": "7d3ceef6-b7f9-458d-8449-64d9a22c676a",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-29-14-56-02",
+  "startedAt": 1782718884921,
   "kind": "interactive",
-  "url": "http://127.0.0.1:64764",
-  "endpoint": "http://127.0.0.1:64764",
+  "url": "http://127.0.0.1:59462",
+  "endpoint": "http://127.0.0.1:59462",
   "mode": "local",
-  "version": "2.97.2",
+  "version": "2.103.3",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1780457213604
+  "updatedAt": 1782719995334
 }

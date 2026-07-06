@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "lastUpdated": 1782357674265,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-23-10-51-40/%E5%8D%97%E4%BA%AC%E5%B8%82%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%EF%BC%88%E7%BB%84%E7%BB%87%E5%A5%96%EF%BC%89%E6%8E%A8%E8%8D%90%E8%AF%84%E5%AE%A1%E6%84%8F%E8%A7%81.md",
+      "name": "南京市市长质量奖（组织奖）推荐评审意见.md",
+      "title": "南京市市长质量奖（组织奖）推荐评审意见.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 11270,
+      "createdAt": 1782183459538,
+      "updatedAt": 1782183350969
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-23-10-51-40/%E5%8D%97%E4%BA%AC%E5%B8%82%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%EF%BC%88%E7%BB%84%E7%BB%87%E5%A5%96%EF%BC%89%E6%8E%A8%E8%8D%90%E8%AF%84%E5%AE%A1%E6%84%8F%E8%A7%81_1000%E5%AD%97%E7%89%88.md",
+      "name": "南京市市长质量奖（组织奖）推荐评审意见_1000字版.md",
+      "title": "南京市市长质量奖（组织奖）推荐评审意见_1000字版.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2931,
+      "createdAt": 1782183459541,
+      "updatedAt": 1782183388779
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-23-10-51-40/%E5%8D%97%E4%BA%AC%E5%B8%82%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%EF%BC%88%E7%BB%84%E7%BB%87%E5%A5%96%EF%BC%89%E6%8E%A8%E8%8D%90%E8%AF%84%E5%AE%A1%E6%84%8F%E8%A7%81_%E6%AE%B5%E8%90%BD%E7%89%88.md",
+      "name": "南京市市长质量奖（组织奖）推荐评审意见_段落版.md",
+      "title": "南京市市长质量奖（组织奖）推荐评审意见_段落版.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 5155,
+      "createdAt": 1782183802725,
+      "updatedAt": 1782183592317
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-06-23-10-51-40/%E5%8D%97%E4%BA%AC%E5%B8%82%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%EF%BC%88%E7%BB%84%E7%BB%87%E5%A5%96%EF%BC%89%E6%8E%A8%E8%8D%90%E8%AF%84%E5%AE%A1%E6%84%8F%E8%A7%81_%E6%AE%B5%E8%90%BD%E7%89%88_1000%E5%AD%97.md",
+      "name": "南京市市长质量奖（组织奖）推荐评审意见_段落版_1000字.md",
+      "title": "南京市市长质量奖（组织奖）推荐评审意见_段落版_1000字.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 5175,
+      "createdAt": 1782183802728,
+      "updatedAt": 1782183737550
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-06-23-10-51-40%5C.workbuddy%5Cmemory%5C2026-06-23.md",
+      "name": "2026-06-23.md",
+      "title": "2026-06-23.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-23-10-51-40\\.workbuddy\\memory\\2026-06-23.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1782357674050,
+      "updatedAt": 1782357674050
+    }
+  ]
+}

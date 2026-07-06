@@ -3,7 +3,7 @@ name: fbs-connector
 description: "福帮手人机协同连接器：身份、场景包、乐包、首值记录和超级合伙人交接。"
 description_zh: "福帮手人机协同连接器：身份、场景包、乐包、首值记录和超级合伙人交接。"
 description_en: "FBSir MCP connector for identity, scene packs, lebao status, first-value recording, and super-partner handoff."
-version: "1.3.1"
+version: "26.7.2"
 connectorContractVersion: "1.2.9"
 author: "FBSir"
 ---
@@ -15,7 +15,7 @@ author: "FBSir"
 ## 使用边界
 
 - 公开 MCP 地址：`https://api2.u3w.com/fbs-mcp/mcp`
-- 当前连接器包版本：`1.3.1`
+- 当前连接器包版本：`26.7.2`
 - 当前公开 MCP 兼容合约版本：`1.2.9`
 - 不要把已发布的 WorkBuddy 客户端改到 `/api/fbss/mcp`；那个地址属于 API2 sidecar / direct integration 面，不是正式连接器入口。
 - 服务健康、`tools/list`、只读 scene-pack 检查，只能证明能力面可用，不能直接证明自然业务闭环已经完成。

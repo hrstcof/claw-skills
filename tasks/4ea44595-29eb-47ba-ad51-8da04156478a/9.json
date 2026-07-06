@@ -1,0 +1,9 @@
+{
+  "subject": "智能重命名端到端验证",
+  "description": "全链路测试：task创建→完成→NLU分析→名称生成→用户确认→TaskUpdate重命名→历史记录",
+  "activeForm": "端到端验证智能重命名功能",
+  "status": "completed",
+  "id": "9",
+  "createdAt": 1781657826486,
+  "updatedAt": 1781657850992
+}

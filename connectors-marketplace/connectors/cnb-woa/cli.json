@@ -14,7 +14,7 @@
             "linux": "cnb -v",
             "win32": "cnb.cmd -v"
         },
-        "minVersion": "1.9.6"
+        "minVersion": "1.10.8"
     },
     "auth": {
         "darwin": "cnb login --woa",
@@ -43,8 +43,14 @@
     },
     "userProvidedData": [],
     "_sync": {
-        "repo": "https://cnb.cool/cnb/skills/cnb-skill.git",
-        "skillsPath": "skills/cnb-api",
-        "versionFile": "git-tag"
+        "version": {
+            "type": "npm",
+            "package": "@cnbcool/cnb-cli"
+        },
+        "skills": {
+            "type": "git",
+            "repo": "https://cnb.cool/cnb/skills/cnb-skill.git",
+            "path": "skills/cnb-api"
+        }
     }
 }

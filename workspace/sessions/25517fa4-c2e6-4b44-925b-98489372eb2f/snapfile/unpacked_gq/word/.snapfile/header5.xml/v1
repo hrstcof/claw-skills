@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<w:hdr xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xml:space="preserve" mc:Ignorable="w14">
+  <w:p>
+    <w:pPr>
+      <w:ind w:left="663"/>
+      <w:spacing w:before="75" w:line="279" w:lineRule="exact"/>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="27"/>
+        <w:szCs w:val="27"/>
+      </w:rPr>
+    </w:pPr>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="27"/>
+        <w:szCs w:val="27"/>
+        <w:spacing w:val="24"/>
+        <w:position w:val="-1"/>
+      </w:rPr>
+      <w:t>五、</w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="27"/>
+        <w:szCs w:val="27"/>
+        <w:spacing w:val="-36"/>
+        <w:position w:val="-1"/>
+      </w:rPr>
+      <w:t xml:space="preserve"> </w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>
+        <w:sz w:val="27"/>
+        <w:szCs w:val="27"/>
+        <w:spacing w:val="24"/>
+        <w:position w:val="-1"/>
+      </w:rPr>
+      <w:t>企业年度研究开发费用结构明细表(按近三年每年分别填报)</w:t>
+    </w:r>
+  </w:p>
+</w:hdr>

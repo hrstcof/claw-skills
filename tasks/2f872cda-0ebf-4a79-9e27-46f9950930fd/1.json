@@ -1,0 +1,9 @@
+{
+  "subject": "分类整理并输出收藏结果",
+  "description": "对收藏数据进行分类整理，写入指定Markdown文件，输出统计摘要",
+  "activeForm": "分类整理并输出收藏结果",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1782453352715,
+  "updatedAt": 1782453416892
+}

@@ -1,0 +1,217 @@
+# MEMORY.md - 长期记忆
+
+_最后更新：2026-06-22（16:45 定时触发）_
+
+---
+
+## 用户概况
+
+- 用户：hrstcof
+- 单位：南京龙电华鑫新能源材料产业技术研究院（行政科研事务管理）
+- 核心工作：高企申报、国自然联合基金填报、研发费用归集、出国签证资料、南钢质量奖申报
+- AI 使用原则：**零容忍幻觉**，无法回答直接说不知道，绝不瞎编
+- 数据引用规范（05-27）：回答中涉及数据和比较时，引用需穿透网络百科，追溯至权威原始来源（如专业智库、官方统计、行业研究报告等），无法确证来源的内容不予引用
+- 输出风格：去 AI 化，直接交付可编辑文件
+
+---
+
+## 助手配置
+
+- 助手名称：Claw
+- Skills 路径：`~/.workbuddy/skills/`
+- 工作区：`C:\Users\hrstc\WorkBuddy\每日 self-improving`
+- 自动化 ID：`self-improving`（工作日 17:10 执行）
+
+---
+
+## 关键经验
+
+### conversation_search 索引规律
+
+- 索引延迟约 **1 天**：当天 17:30 的会话**不可检索**，昨天及更早正常命中
+- self-improving 每日 17:10 执行时，只能捕获**昨天及以前**的会话
+- **增强策略**：当日索引未命中时，自动回查前日已索引会话，筛选未在昨日 self-improving 中处理的会话补录
+- 昨日已覆盖的会话（self-improving 执行本身）需过滤排除，避免重复处理
+
+### 美团领券自动化（已解决）
+
+- 早期触发失败：验证码环节卡死（`2aff1fe4` 登录验证中断、`a06ea7af` 对话截断）
+- **05-13 数据库确认**：实际执行成功（`last_error = None`），此前通过 conversation_search 判断为失败系误判
+- **教训**：判断自动化状态必须查数据库，不能依赖 conversation_search
+
+### 自动化执行状态判断（已解决）
+
+- 早期通过 conversation_search 判断冷知识/AI News/电影推荐为"空响应"，实为误判
+- **根因**：自动化执行产生的独立会话不会被 conversation_search 索引
+- **正确做法**：直接查 `automation_runtime_state` 表（见下方代码块）
+- **05-14 数据库确认**：所有 4 个用户侧自动化均正常运行
+  - 每日一个为什么（冷知识）：✅ 成功
+  - 经典电影推荐：✅ 成功（05-13 因目录路径 bug 失败，05-14 已修复）
+  - 每日领券（美团）：✅ 成功
+  - 每日 AI 新闻推送：✅ 成功
+
+### 调研工具地域限制
+
+- Prompt 工具调研首次推荐 6 款工具后，用户指出中国大陆网络限制，需重新筛选
+- **教训**：推荐工具/服务前应前置确认地域可用性，避免二次返工
+- **适用场景**：SaaS 工具调研、API 服务推荐、国外平台对比等
+
+### Self-Improving 执行
+
+- **自动化状态跳过规则**：若所有自动化 `last_error = None`（全绿），self-improving 中不再列出检查表格或逐一陈述。只在有失败时才报告具体失败项。避免每次执行都重复"全部正常"的无意义输出。
+- 首次执行时 `.workbuddy/memory/` 目录可能不存在，需先创建
+- 定时自动化任务（automation）执行时若 `.workbuddy/memory/` 不存在，应主动创建
+- 无历史记录时，初始化 MEMORY.md + 今日日志比跳过更合适
+- 自动化的 memory 文件放在 `automations/self-improving/memory.md`（任务执行总结）
+- **触发时间最佳实践**：self-improving 在 17:10 下班后触发效果最佳，早晨触发时当天工作尚未开始，内容价值低
+- **假期后首次执行**：长假后首次触发应标注间隔天数，并检查是否有补录需要（如"本次间隔 X 天，跨越 XX 假期"）
+- **手动 vs 定时触发**：若触发时间与排期不符（17:10），应在日志中标注为"疑为手动触发"
+- **同日多次触发**：若手动触发与定时触发同日发生，第二次执行应标注为"二次触发"，简略记录即可，避免重复审查无变化的内容
+- **conversation_search 局限性**：该工具存在索引延迟，刚结束几分钟内的会话可能不会被命中。搜索无结果时应如实标注"搜索未命中"，**不要**直接下结论为"无新工作"
+- **【重要】判断自动化执行状态：必须直接查数据库**，不能依赖 conversation_search。自动化执行后会产生独立会话，该会话不会被 conversation_search 索引为用户会话，导致误判为"空响应"。正确做法：
+
+```python
+# 查询自动化执行状态（直接查 ~/.workbuddy/workbuddy.db）
+import sqlite3
+conn = sqlite3.connect(r'C:\Users\hrstc\.workbuddy\workbuddy.db')
+cur.execute('''
+SELECT ar.automation_id, a.name, ar.last_run_at, ar.last_error, ar.running
+FROM automation_runtime_state ar
+JOIN automations a ON a.id = ar.automation_id
+ORDER BY ar.last_run_at DESC
+''')
+# last_error = None → 执行成功
+# last_error 有值 → 执行失败，值为错误信息
+```
+
+- **浏览器自动化规范**（05-29 沉淀）：所有浏览器自动化任务优先使用 LightPanda 方案（CDP `ws://<WSL_IP>:9222/`），失败后降级至 agent-browser/playwright-cli。LightPanda 未运行时提示用户运行 `lightpanda.bat`。
+
+- **各自动化实际运行状态**（截至 2026-06-23）：
+  - 每日领券（美团）：✅ 成功（ACTIVE）
+  - 经典电影推荐：✅ 成功（ACTIVE，06-23 恢复，06-22 曾 Internal error）
+  - Hotmail邮箱连接提醒：✅ 成功（ACTIVE，once 类型）
+  - 每日 self-improving：⚠️ 06-18 失败，06-22 正在执行（Network error → 今天恢复执行）
+  - 每日 AI 新闻推送：PAUSED（用户手动暂停，ENAMETOOLONG 故障后未恢复）
+  - 每日待办推送：PAUSED（用户手动暂停）
+  - 每日一个为什么（冷知识）：PAUSED（用户手动暂停）
+  - WorkBuddy 产物周报 HTML：PAUSED（用户手动暂停）
+  - 周一任务产物上传提醒：PAUSED（用户手动暂停）
+  - 小黑盒收藏整理（每月）：✅ 成功（ACTIVE）
+  - 夸克网盘产物上传：PAUSED（用户手动暂停）
+
+### 自动化 429 配额超限（06-01 发生，06-02 已恢复）
+
+- 每日领券自动化（美团）在 06-01 执行时触发 `429 Quota Exceeded`
+- 错误信息：`额度已用尽，请购买加量包`（CodeBuddy API 配额耗尽）
+- **性质**：非代码/logic 错误，属平台配额限制
+- **06-02 状态**：已自动恢复，短期内无需干预
+
+### 自动化 Orchestrator 重启导致中断（06-02 首现）
+
+- 06-02 出现新型故障模式：每日待办推送和每日 self-improving 两项自动化失败
+- 错误信息：`Run interrupted because the automation orchestrator restarted`
+- **性质**：平台基础设施层面的瞬时中断，非用户侧代码/配置问题
+- **注意**：self-improving 06-02 实际执行成功（DB 确认 success=1），此前误标为失败
+- **后续状态（06-04）**：待办推送后续被 ENAMETOOLONG 取代，用户手动 PAUSED
+
+### 自动化 ENAMETOOLONG 系统性故障（06-03 新现，06-04 已定位根因）
+
+- 06-03 出现多个自动化触发 `spawn ENAMETOOLONG` 错误
+- **影响范围**：AI 新闻推送（7+次失败）、待办推送（2次）、冷知识（1次）、领券（1次后恢复）
+- **时间窗口**：08:50 ~ 10:40 集中爆发
+- **错误信息**：`Session spawn failed: spawn ENAMETOOLONG. Possible cause: CLI binary missing, blocked by antivirus, or permission denied.`
+- **根因确认（06-04）**：用户主动排查——**手动断连部分连接器后 ENAMETOOLONG 消失**，即过多连接器导致 session spawn 命令行长度超出 Windows 路径/命令行长度限制
+- **解决方案**：禁用不必要连接器，减少 session spawn 时的环境变量/参数数量
+- **受影响的自动化均为用户手动 PAUSED**，非系统自动暂停
+- **与 orchestrator restart 的区别**：ENAMETOOLONG 是 spawn 阶段失败（进程未启动），orchestrator restart 是运行阶段中断（进程已启动但被强制终止）
+
+### 自动化 Internal Error 故障（06-22 新现）
+
+- 06-22 经典电影推荐自动化执行失败
+- 错误信息：`Automation prompt stopped before completion: refusal: {"code":-32603,"message":"Internal error"}`
+- **特征**：自动化任务在执行过程中被平台拒绝，非用户侧代码错误
+- **可能原因**：平台内部瞬时错误、模型 API 临时故障、自动化 prompt 触发内容审查
+- **处理建议**：观察下次调度是否自动恢复；若持续失败，检查自动化 prompt 是否包含敏感词或格式错误
+- **与 ENAMETOOLONG 的区别**：Internal error 是任务已启动但被平台拒绝，ENAMETOOLONG 是任务无法启动（spawn 阶段失败）
+
+### docx 转换稳定性
+
+- md-to-pdf-cjk / docx skill 在长文档转换时可能因网络错误中断
+- 05-11 科技局+工信局报告合并时遭遇中断，重启后继续
+- **建议**：长文档转换应有重试机制，或在转换前先确认网络稳定
+
+### 文件结构规范
+
+```
+.workbuddy/
+  memory/
+    MEMORY.md          # 长期记忆（用户偏好、项目约定、沉淀经验）
+    YYYY-MM-DD.md      # 每日日志（按日期追加）
+  automations/
+    <automation-id>/
+      memory.md        # 自动化任务执行历史
+```
+
+### Skills 相关
+
+- docx/xlsx/pdf 为内置插件 skill
+- playwright-cli 需要手动创建 SKILL.md 安装
+- Browser Automation 需加载 agent-browser skill
+- **workbuddy-products**（05-09 创建）：扫描并管理 WorkBuddy 所有本地产物，支持按类型/日期/任务筛选，可执行清理（保留经验记忆、仅删交付物）
+- **scheduled-backup**（05-09 启动，未完成）：定时备份自动化 Skill，基于 skill-creator 开发，尚未落地
+
+### WorkBuddy Config 迁移闭环
+
+- 完整流程已验证：Gitee 仓库 `hrstcof/claw-skills` → 新设备 `git clone ~/.workbuddy` → 覆盖导入 18 个 skills + 配置 → 重启生效
+- .gitignore 已配置排除 `.credentials.json`、`app/WAL` 等敏感/临时文件
+- 05-09 实际执行过一次完整导入，18 个 skills 全部成功恢复
+
+---
+
+## 当前项目
+
+### AI周报自动生成功能竞品分析
+
+- **目标**：为 CodeBuddy 产品规划「AI自动生成周报」功能
+- **对标产品**：Linear AI、Coda AI（重点）、ClickUp AI、Monday.com AI、Notion AI（5个竞品）
+- **研究框架**：14字段深度调研（能力、质量、定制化、集成、定价、G2评分等）
+- **输出要求**：结构化 JSON + 多维度矩阵分析 + 差异化策略 + 机会点，每条信息注明来源
+- **Coda AI 重点**：Jira/Trello/GitHub Issues/Calendar 集成框架，2026-05 最新定价
+- **状态**（2026-05-12）：
+  - Coda AI：进行中（优先级最高）
+  - Linear AI：进行中
+  - ClickUp AI：进行中（上次会话截断，需重新执行）
+  - Monday.com AI：待开始
+  - Notion AI：待开始
+- **新增调研**（2026-05-11）：Prompt 优化工具调研（PromptPerfect/AIPRM/FlowGPT等），首次推荐未考虑中国大陆网络限制，待重新筛选
+
+---
+
+## 待跟进
+
+- 确认定时自动化任务在假期期间的执行情况（是否有补偿执行机制）
+- 考虑在每周一增加"周回顾"触发点，补录上周空白期（待评估）
+- **【竞品分析】**完成 Coda AI（最高优先）、Linear AI、ClickUp AI、Monday.com AI、Notion AI 调研输出
+- 采购文档合并任务（5个文件 pending）
+- 确认 gitignore 规则更新（connectors/*/.credentials.json）
+- **【自动化空响应】**~~系统性排查多个自动化任务（AI News、冷知识、美团券）持续无输出问题~~ → **已解决**（05-13 确认为 conversation_search 误判，实际均正常运行）
+- **【Prompt工具调研】**根据中国大陆网络限制重新筛选可用工具
+- **【B站视频总结】**排查连续两次未完成的根因
+- **【合同审查】**~~专项业务约定书法律审查待完成~~ → **已完成**（05-15 完成两版对比+关键条款提取，合同金额 ¥6,000，甲方：南京龙电华鑫，乙方：中创江苏税务师事务所）
+- **【配置还原】**~~Gitee 仓库 `hrstcof/claw-skills` 还原至本地~~ → **已完成**（05-29 完成完整配置还原：18 skills + settings.json + mcp.json + IDENTITY/SOUL/USER.md）
+- **【小红书调研】**龙虾/OPENCLAW 热门笔记数据收集（点赞/评论，输出 Excel）待完成
+- **【多平台领券】**淘宝/京东 需用户提供联盟 API 授权
+- **【IDC行业报告】**竞争格局 + 可比公司估值 + 股票筛选待完成
+- **【企业邮箱 Shell 脚本】**exmail-list.sh + exmail-send.sh 创建待完成（05-19 新增，需先读现有 JS 脚本再写 shell wrapper）
+- **【F:\thunder整理】**文件夹整理任务 05-18 发起但未完成（会话截断），待后续跟进
+- **【AI Agent企业趋势研究】**多 Agent 协作深度报告，Chapter 1-2 进行中，Chapter 3-5 未启动；存在 team member slot 冲突（3 active agents），任务多次中断
+- **【市长质量奖材料审查】**~~05-20 AI 审查未完成（empty response），两份申报材料草稿（个人奖_董事长A、组织奖）需重新审查~~ → **审稿已完成**（05-29），修改+去AI化处理进行中；申报材料填报辅助已完成多轮问答
+- **【playwright-mcp 安装】**Microsoft playwright-mcp 安装请求（05-25 发起，AI 未响应），待完成（05-26 新增）
+- **【xiaoheihe.cn 网页总结】**CDP 提取收藏列表成功（28+条目），但网页正文内容提取连续 2 次失败（动态加载 + empty response），需排查渲染方案（05-27 新增）
+- ~~**Folo CLI skill 设置**~~ → **已完成**（05-28 安装 folo-cli skill，OAuth 登录成功，RSS 时间线可用）
+- **【Lightpanda 无头浏览器安装】**通过 WSL2 安装 Lightpanda，已启用 WSL2 功能，等待系统重启后安装 Ubuntu + Lightpanda + 配置 Playwright/Puppeteer 连接（05-27 新增）
+- **【markitdown 安装】**Microsoft markitdown 文档转换工具安装（06-05 新增），进行中
+- **【合同拟定与申报书修改】**江苏省前沿技术研发项目合作协议拟定，合同v3已交付；申报书模板修改待执行——将多个管理制度统一为仅保留《概念验证中心运行管理办法》（06-05 新增）
+- **【概念验证中心申报书审查】**06-08 审查3份申报文档（申报书/合作协议/管理办法），发现30个问题含3个critical风险，问题12数据重复需详细修改方案（06-09 补录）
+- **【文档占位符替换】**06-08 将3个Word文档中的龙鑫电子相关信息替换为占位符，进行中（06-09 补录）
+

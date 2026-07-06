@@ -474,24 +474,6 @@
       ]
     },
     {
-      "name": "finance-data",
-      "description": "金融数据检索插件，包含 neodata-financial-search 自然语言金融搜索和 westock-data 腾讯自选股结构化行情数据，覆盖股票、指数、期货、债券、基金、宏观经济等数据。",
-      "description_en": "Financial data retrieval plugin with neodata-financial-search for natural-language financial search and westock-data for structured Tencent stock market data, covering stocks, indices, futures, bonds, funds, macroeconomics, and more.",
-      "source": "./plugins/finance-data",
-      "version": "1.1.0",
-      "category": "finance",
-      "author": {
-        "name": "CodeBuddy Teams"
-      },
-      "homepage": "",
-      "license": "",
-      "skills": [
-        "./plugins/finance-data/skills/wb-finance-skill",
-        "./plugins/finance-data/skills/neodata-financial-search",
-        "./plugins/finance-data/skills/westock-data"
-      ]
-    },
-    {
       "name": "trading-agent",
       "description": "多角色辩论式交易智能体，对股票/基金/指数进行系统性投资分析，输出 BUY/SELL/HOLD 建议。涵盖市场技术分析、基本面分析、新闻情绪分析、多空辩论、交易决策和三方风险评估全流程，数据源使用 NeoData 实时金融数据。",
       "description_en": "Multi-role debate trading agent for systematic investment analysis of stocks, funds, and indices. Full pipeline: market analysis, fundamentals, news sentiment, bull/bear debate, trading decision, 3-way risk assessment. Powered by NeoData real-time financial data.",

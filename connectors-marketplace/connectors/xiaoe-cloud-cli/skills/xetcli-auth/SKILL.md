@@ -27,7 +27,15 @@ author: "Xiaoetong"
 
 ### install_cli - 安装 CLI
 
-根据操作系统执行 `cli.json` 当前平台的 `init` 安装命令。`init` 通过 `XIAOE_CONNECTOR_HOME` 定位 connector 根目录下的 `install.sh` 或 `install.ps1`；默认安装目录为 macOS / Linux 的 `$HOME/.workbuddy/binaries/node/cli-connector-packages/bin`，以及 Windows 的 `$env:USERPROFILE\.workbuddy\binaries\node\cli-connector-packages`。
+根据操作系统执行 `cli.json` 当前平台的 `init` 安装命令。当前 `init` 在 macOS、Linux 和 Windows 上统一使用 npm 全局安装：
+
+```bash
+npm install -g --force xiaoe-cloud-cli
+```
+
+安装环境需要 Node.js `>=16`。`--force` 用于覆盖旧脚本安装留下的同名二进制，确保 npm 能创建自己的命令 shim。Windows 下使用 npm 生成的 `xiaoe-cloud-cli.cmd` shim。
+
+`init` 安装后会执行 `scripts/configure-xiaoe-cloud-cli.js` 写入 metadata discovery 配置。后续 `auth`、`status`、`unAuth` 与 marketplace npm 连接器保持一致，直接使用 npm 暴露的命令 shim。
 
 **参数说明**：
 | 参数 | 类型 | 必填 | 说明 |

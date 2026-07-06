@@ -1,0 +1,31 @@
+{
+  "launchedAt": "2026-06-22T08:12:34.759+08:00",
+  "pid": 24812,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "5.1.5",
+  "entries": [
+    {
+      "timestamp": "2026-06-22T11:03:51.763+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-06-22T11:03:51.765+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    }
+  ],
+  "droppedCount": 0
+}

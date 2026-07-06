@@ -56,7 +56,7 @@ author: "Xiaoetong"
 
 | 错误现象 | 原因 | 处理 |
 |---------|------|------|
-| `未找到 xiaoe-cloud-cli` | CLI 未安装或 PATH 未生效 | 执行连接器初始化或安装脚本 |
+| `未找到 xiaoe-cloud-cli` | CLI 未安装或 PATH 未生效 | 执行连接器初始化，即 `npm install -g --force xiaoe-cloud-cli` |
 | `ip not in white list` | 当前网络 IP 不在小鹅通 OpenAPI 白名单 | 提示用户切换到白名单网络或更新后台白名单 |
 | `缺少腾讯云 COS Python SDK` | 本地 Python 未安装 `cos-python-sdk-v5` | 执行错误提示中的 pip 安装命令 |
 | 注册素材失败 | URL、权限或素材类型不符合接口要求 | 展示关键错误并停止，不要伪造素材 ID |

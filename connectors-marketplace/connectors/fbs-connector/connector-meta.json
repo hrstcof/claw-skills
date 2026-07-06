@@ -6,7 +6,7 @@
   "description_en": "FBSir connector for identity, scene-pack lookup, first-value and continued-use recording, lebao status, and super-partner handoff.",
   "source": "fbs-connector",
   "icon": "icon.png",
-  "version": "1.3.1",
+  "version": "26.7.2",
   "connectorContractVersion": "1.2.9",
   "protocolCompatibility": {
     "publicMcpContractVersion": "1.2.9",

@@ -14,27 +14,20 @@
     "connector:ima-mcp": {
       "type": "streamableHttp",
       "url": "https://ima.qq.com/mcp",
-      "timeout": 20000,
-      "headers": {
-        "Authorization": "5UVBi7UoQSf8GRxI9dJLRTOAUi6A8nREPPIcco4RYCWWSwpMCuESQhKUNQB30HhezD3vO4cu4v9Tdgvn3At51QaLTF6tpPIhs9BSJ4GLcsihRgfVgZL2__yzJMKto8tZmkkHB6fFRZ8MB_Zaf8I="
-      },
-      "env": {}
+      "timeout": 20000
     },
     "connector:lexiang": {
       "timeout": 600000,
-      "url": "https://mcp.lexiang-app.com/mcp",
-      "headers": {
-        "Authorization": "lx_at_SyFwBxcjus5gxLjxbCJ1ULi1eoS3QCS2QMQ6OAonFUs"
-      },
-      "env": {}
+      "url": "https://mcp.lexiang-app.com/mcp"
     },
     "connector:tencent-docs": {
       "timeout": 600000,
       "url": "https://docs.qq.com/openapi/mcp",
-      "headers": {
-        "Authorization": "1d9f38b5f2bd4127ba21c5afee724656"
-      },
-      "env": {},
+      "disabled": true
+    },
+    "connector:tencent-docs-oa": {
+      "timeout": 600000,
+      "url": "https://saas.docs.qq.com/api/v6/open/agent/mcp",
       "disabled": true
     },
     "connector:tapd-woa": {
@@ -81,11 +74,17 @@
       "staticHeaders": {
         "X-FBS-Connector-Source": "fbs-connector",
         "X-FBS-Connector-Version": "1.2.9",
-        "X-FBS-Connector-Package-Version": "1.3.1",
+        "X-FBS-Connector-Package-Version": "26.7.2",
         "X-FBS-Expert-Id": "fbsir-super-partner-group",
         "X-FBS-Expert-Version": "1.3.0",
         "X-Request-Source": "workbuddy"
       },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:westock-mcp": {
+      "type": "streamableHttp",
+      "url": "https://stockbuddy.qq.com/cgi/cgi-bin/openai/mcp/mcp",
       "timeout": 30000,
       "disabled": true
     },
@@ -95,12 +94,7 @@
       "staticHeaders": {
         "X-Request-Source": "workbuddy",
         "X-Skill-Version": "1.4.12"
-      },
-      "headers": {
-        "Authorization": "Bearer cP3M/lNI7TxOEVpSxcdT5Qlx20kFUAXp8eiG14XArXNI4cEtGbU1nWNpRJ0/bAoo5DB27cW7Ra9pi6K753TuOhdENhJLpuCO3jw1pBZJPxV80Wyzhv7IX0GcRIfxkhPfDRkCzDqmS4FKM2nONyvSBbltc6H6qaTIqdFqQhyReM/Sdr3Dd5UxSP49LFJPwprxWwK61KyO7OVLH+jzEg=="
-      },
-      "env": {},
-      "_workbuddyManagedAuth": "server-side"
+      }
     },
     "connector:pkulaw": {
       "type": "streamableHttp",
@@ -129,12 +123,7 @@
     },
     "connector:github": {
       "timeout": 600000,
-      "url": "https://api.githubcopilot.com/mcp/",
-      "headers": {
-        "Authorization": "Bearer ghu_XbL6xbaly8E3kH0BHVoMQ5f5wwAw0F1XpqQV"
-      },
-      "env": {},
-      "_workbuddyManagedAuth": "server-side"
+      "url": "https://api.githubcopilot.com/mcp/"
     },
     "connector:notion": {
       "url": "https://mcp.notion.com/mcp",
@@ -173,6 +162,21 @@
       },
       "disabled": true
     },
+    "connector:bugly": {
+      "type": "streamableHttp",
+      "url": "https://bugly.mcp.it.woa.com",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:bugly-token": {
+      "type": "streamableHttp",
+      "url": "https://bugly.tds.qq.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${BUGLY_ACCESS_TOKEN}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
     "connector:neo-crm": {
       "type": "streamableHttp",
       "url": "https://mcp.xiaoshouyi.com/mcp",
@@ -188,12 +192,55 @@
       "timeout": 120000,
       "command": "npx",
       "args": [
-        "mcp-server-weisheng-scrm"
+        "--registry=https://registry.npmmirror.com",
+        "-y",
+        "mcp-server-weisheng-scrm@latest"
       ],
+      "runtime": {
+        "type": "node",
+        "version": ">=18"
+      },
       "env": {
         "SCRM_APP_KEY": "",
-        "SCRM_BASE_URL": "https://open.wshoto.com"
+        "SCRM_BASE_URL": "https://open.wshoto.com",
+        "npm_config_registry": "https://registry.npmmirror.com"
       },
+      "disabled": true
+    },
+    "connector:zfs-fssc-ai": {
+      "type": "sse",
+      "url": "https://mcpdemo.ztccloud.com.cn/sse",
+      "headers": {
+        "X-Zfs-Login-Key": "${ZFS_LOGIN_KEY}",
+        "X-Zfs-Login-Password": "${ZFS_PASSWORD}"
+      },
+      "timeout": 120000,
+      "disabled": true
+    },
+    "connector:qingflow": {
+      "type": "stdio",
+      "command": "python",
+      "runtime": {
+        "type": "python",
+        "version": ">=3.11"
+      },
+      "args": [
+        "-c",
+        "import os,sys,glob,subprocess;h=os.path.expanduser('~');v=sorted(glob.glob(os.path.join(h,'.workbuddy','binaries','python','versions','*')));p=os.path.join(v[-1],'python.exe')if sys.platform=='win32'else os.path.join(v[-1],'bin','python')if v else sys.executable;l=os.path.join(h,'.workbuddy','connectors-marketplace','connectors','qingflow','launcher.py');sys.exit(subprocess.call([p,l]))"
+      ],
+      "timeout": 300000,
+      "disabled": true
+    },
+    "connector:gildata": {
+      "type": "streamableHttp",
+      "url": "https://api.gildata.com/mcp-servers/aidata-assistant-srv-tool?token=${GILDATA_TOKEN}",
+      "timeout": 180000,
+      "disabled": true
+    },
+    "connector:tencent-map": {
+      "type": "sse",
+      "url": "https://mcp.map.qq.com/sse?key=${TENCENT_MAP_KEY}&format=0",
+      "timeout": 30000,
       "disabled": true
     }
   }

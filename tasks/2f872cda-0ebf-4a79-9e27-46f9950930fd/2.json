@@ -1,0 +1,9 @@
+{
+  "subject": "连接浏览器并提取小黑盒收藏",
+  "description": "连接CDP浏览器并检查小黑盒登录状态，提取收藏列表数据",
+  "activeForm": "连接浏览器并提取小黑盒收藏数据",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1782453352726,
+  "updatedAt": 1782453416865
+}

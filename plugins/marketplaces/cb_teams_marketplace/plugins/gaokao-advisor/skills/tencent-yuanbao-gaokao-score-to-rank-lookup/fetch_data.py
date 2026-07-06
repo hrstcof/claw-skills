@@ -15,7 +15,6 @@ detail:{
 
 import argparse
 import bisect
-import io
 import json
 import sys
 import urllib.request
@@ -27,30 +26,23 @@ from datetime import date
 BASE_URL = "https://gaokao.search.qq.com/skills_data"
 TYPE = "score_range"
 SOURCE = "open_tB0fU5wP"
-LATEST_KNOWN_YEAR = 2025
+COMMON_RELEASE_MONTH = 6
+COMMON_RELEASE_DAY = 23
 
 
-def configure_stdio():
-    for stream_name in ("stdout", "stderr"):
-        stream = getattr(sys, stream_name, None)
-        if not stream:
-            continue
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure:
-            try:
-                reconfigure(encoding="utf-8", errors="replace")
-            except (TypeError, ValueError):
-                pass
-            continue
-        buffer = getattr(stream, "buffer", None)
-        if buffer:
-            setattr(sys, stream_name, io.TextIOWrapper(buffer, encoding="utf-8", errors="replace", line_buffering=True))
+def _default_year_candidates():
+    """Return dynamic latest-year candidates without hard-coding a data year."""
+    today = date.today()
+    current_year = today.year
+    if (today.month, today.day) >= (COMMON_RELEASE_MONTH, COMMON_RELEASE_DAY):
+        return [str(current_year), str(current_year - 1)]
+    return [str(current_year - 1)]
 
 
 def _normalize_years(years):
-    """Use the newest covered data year when the requested year is not published yet."""
+    """Normalize year strings without silently downgrading explicit user years."""
     if not years:
-        years = [str(min(date.today().year, LATEST_KNOWN_YEAR))]
+        return _default_year_candidates()
 
     normalized = []
     for year in years:
@@ -60,9 +52,10 @@ def _normalize_years(years):
             normalized.append(year)
             continue
 
-        normalized.append(str(min(year_int, LATEST_KNOWN_YEAR)))
+        normalized.append(str(year_int))
 
     return list(dict.fromkeys(normalized))
+
 
 
 def fetch_data(year: str, place: str, classify: str, read_key: str, retry_times=1) -> list:
@@ -81,6 +74,8 @@ def fetch_data(year: str, place: str, classify: str, read_key: str, retry_times=
     url = url_prefix
 
     print("读取数据:", url, file=sys.stderr)
+
+    # import pdb;pdb.set_trace()
 
     for _ in range(retry_times):
         try:
@@ -302,6 +297,7 @@ def main():
     if not isinstance(args.place, list):
         args.place = [args.place]
 
+    year_was_provided = args.year is not None and len(args.year) > 0
     args.year = _normalize_years(args.year)
 
     if not isinstance(args.year, list):
@@ -310,34 +306,46 @@ def main():
     if not isinstance(args.classify, list):
         args.classify = [args.classify]
 
-    print(args)
-
     records_list = []
 
-    place_list = []
 
-    args.year = _normalize_years(args.year)
+    place_list = []
 
     for p in args.place:
         if p == "全省":
             place_list.extend(place_all_list)
-        place_list.append(p)
+        else:
+            place_list.append(p)
 
-    for place in place_list:
+    if year_was_provided:
+        for place in place_list:
+            for year in args.year:
+                for classify in args.classify:
+                    records = fetch_data(year, place, classify, read_key="lingxi_doc")
+                    records_list.extend(records)
+    else:
         for year in args.year:
-            for classify in args.classify:
-                records  = fetch_data(year, place, classify, read_key="lingxi_doc")
-                # records  = fetch_data(year, place, None, read_key="lingxi_doc")
+            year_records = []
+            for place in place_list:
+                for classify in args.classify:
+                    records = fetch_data(year, place, classify, read_key="lingxi_doc")
+                    year_records.extend(records)
+            if year_records:
+                args.year = [year]
+                records_list.extend(year_records)
+                break
 
-                records_list.extend(records)
+
+    print(args, file=sys.stderr)
 
     unwanted_keys = [
         "url", "title", "year_all", "location", "year_select", "item_key", "classify_select"
     ]
 
+
     rnt_data = filter_data(records_list, unwanted_keys)
 
-    print("接口返回结果：")
+    print("接口返回结果：", file=sys.stderr)
     result = None
     if args.score is not None:
         score = args.score
@@ -376,5 +384,4 @@ def main():
 
 
 if __name__ == "__main__":
-    configure_stdio()
     main()

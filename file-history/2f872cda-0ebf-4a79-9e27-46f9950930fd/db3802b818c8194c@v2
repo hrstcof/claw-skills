@@ -1,0 +1,318 @@
+/**
+ * 小黑盒收藏列表提取脚本（非 CDP 方案）
+ * 
+ * 工作原理：
+ * 1. 首次运行：启动可见 Edge，等待用户手动登录，保存 storage state 到文件
+ * 2. 后续运行：直接加载 storage state，自动携带登录态，无需手动干预
+ * 
+ * 用法：
+ *   node xiaoheihe_extract.js          # 正常运行（使用已保存的登录态）
+ *   node xiaoheihe_extract.js --login  # 强制重新登录（刷新 storage state）
+ */
+
+const { chromium } = require('C:/Users/hrstc/AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright-core');
+const fs   = require('fs');
+const path = require('path');
+
+// ========== 配置 ==========
+const STORAGE_STATE_FILE = path.join(__dirname, 'xiaoheihe-storage-state.json');
+const TASK_CONFIG_FILE   = path.join(__dirname, 'task-config.json');
+
+// 读取 task-config.json 获取输出路径
+let OUTPUT_DIR, OUTPUT_FILE;
+try {
+  const cfg = JSON.parse(fs.readFileSync(TASK_CONFIG_FILE, 'utf8'));
+  OUTPUT_DIR  = cfg.output_dir;
+  OUTPUT_FILE = cfg.output_file;
+} catch (e) {
+  console.error('[ERROR] 无法读取 task-config.json:', e.message);
+  process.exit(1);
+}
+
+const OUTPUT_PATH = path.join(OUTPUT_DIR, OUTPUT_FILE);
+
+// Edge 可执行文件路径
+const EDGE_EXE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+
+// ========== 工具函数 ==========
+
+/** 确保输出目录存在 */
+function ensureDir(dir) {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+}
+
+/** 从页面 DOM 提取收藏列表（单页） */
+async function extractFavoritesFromPage(page) {
+  // 先输出页面 HTML 结构用于调试
+  const debugInfo = await page.evaluate(() => {
+    // 收集所有包含链接的列表项
+    const allLinks = Array.from(document.querySelectorAll('a[href]'));
+    const favLinks = allLinks.filter(a => 
+      a.href.includes('/t/') || 
+      a.href.includes('xiaoheihe.cn')
+    );
+    
+    return {
+      title: document.title,
+      url: location.href,
+      bodyPreview: document.body.innerText.substring(0, 1000),
+      possibleFavLinks: favLinks.slice(0, 20).map(a => ({
+        text: a.textContent.trim().substring(0, 80),
+        href: a.href,
+        className: a.className,
+        parentClass: a.parentElement ? a.parentElement.className : ''
+      }))
+    };
+  });
+  
+  console.log('[调试] 页面标题:', debugInfo.title);
+  console.log('[调试] 可能的收藏链接:', JSON.stringify(debugInfo.possibleFavLinks, null, 2));
+  
+  // 根据实际结构提取
+  const results = await page.evaluate(() => {
+    const results = [];
+    
+    // 方法1：找所有指向 /t/ 的链接（帖子链接）
+    const postLinks = Array.from(document.querySelectorAll('a[href*="/t/"]'));
+    
+    postLinks.forEach(a => {
+      const title = a.textContent.trim();
+      const href   = a.href;
+      
+      // 尝试从父元素获取更多信息
+      let category = '未分类';
+      let time     = '';
+      
+      const parent = a.closest('li, div[class*="item"], div[class*="post"], tr');
+      if (parent) {
+        const catEl = parent.querySelector('[class*="category"], [class*="tag"], [class*="label"]');
+        if (catEl) category = catEl.textContent.trim();
+        
+        const timeEl = parent.querySelector('time, [class*="time"], [class*="date"], span[class*="create"]');
+        if (timeEl) time = timeEl.textContent.trim();
+      }
+      
+      if (title && href) {
+        results.push({ title, href, category, time });
+      }
+    });
+    
+    return results;
+  });
+  
+  return results;
+}
+
+/** 等待用户手动登录，返回 true 表示登录成功 */
+async function waitForLogin(page, timeoutMs = 300000) {
+  console.log('\n[登录] 请在打开的浏览器窗口中手动登录小黑盒...');
+  console.log('[登录] 登录完成后，脚本将自动继续（最多等待 5 分钟）\n');
+  
+  const startTime = Date.now();
+  while (Date.now() - startTime < timeoutMs) {
+    try {
+      // 检查是否已登录：访问主页，看是否有用户头像/用户名
+      await page.goto('https://xiaoheihe.cn', { waitUntil: 'domcontentloaded', timeout: 10000 });
+      await page.waitForTimeout(2000);
+      
+      const isLoggedIn = await page.evaluate(() => {
+        // 检查登录态的常见标志
+        return !!(
+          document.querySelector('.user-avatar, .avatar, [class*="user-info"]') ||
+          document.body.innerText.includes('退出') ||
+          document.body.innerText.includes('个人中心')
+        );
+      });
+      
+      if (isLoggedIn) {
+        console.log('[登录] 检测到已登录！');
+        return true;
+      }
+    } catch (e) {
+      // ignore
+    }
+    
+    await page.waitForTimeout(3000);
+  }
+  
+  return false;
+}
+
+/** 主流程 */
+async function main() {
+  const forceLogin = process.argv.includes('--login');
+  
+  console.log('=== 小黑盒收藏列表提取任务 ===');
+  console.log(`输出路径: ${OUTPUT_PATH}`);
+  
+  // 启动浏览器（headed 模式，方便首次登录）
+  const browser = await chromium.launch({
+    executablePath: EDGE_EXE,
+    headless: false,
+    args: ['--no-first-run', '--no-default-browser-check', '--window-size=1280,900']
+  });
+  
+  let context;
+  
+  // 尝试加载已保存的 storage state
+  if (!forceLogin && fs.existsSync(STORAGE_STATE_FILE)) {
+    console.log('[状态] 发现已保存的登录态，正在恢复...');
+    try {
+      const storageState = JSON.parse(fs.readFileSync(STORAGE_STATE_FILE, 'utf8'));
+      // 使用保存的 storage state 创建 context
+      context = await browser.newContext();
+      await context.addCookies(storageState.cookies || []);
+      if (storageState.origins) {
+        // localStorage 需要通过 page 来设置
+      }
+      console.log('[状态] 登录态已恢复');
+    } catch (e) {
+      console.log('[状态] 恢复登录态失败，将重新登录:', e.message);
+      context = await browser.newContext();
+    }
+  } else {
+    context = await browser.newContext();
+  }
+  
+  const page = await context.newPage();
+  
+  // 检查是否真正登录
+  console.log('[检查] 验证登录状态...');
+  await page.goto('https://xiaoheihe.cn', { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(3000);
+  
+  const isLoggedIn = await page.evaluate(() => {
+    return !!(
+      document.querySelector('.user-avatar, .avatar, [class*="user-info"]') ||
+      document.body.innerText.includes('退出') ||
+      document.body.innerText.includes('个人中心') ||
+      // 检查是否有用户相关元素
+      document.querySelector('a[href*="/user/"]')
+    );
+  });
+  
+  if (!isLoggedIn) {
+    console.log('[状态] 未检测到登录态，需要手动登录...');
+    const loggedIn = await waitForLogin(page);
+    if (!loggedIn) {
+      console.error('[错误] 登录超时，请重新运行脚本并手动登录');
+      await browser.close();
+      process.exit(1);
+    }
+    
+    // 保存 storage state
+    const cookies = await context.cookies();
+    const localStorage = await page.evaluate(() => {
+      const data = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        data[key] = localStorage.getItem(key);
+      }
+      return data;
+    });
+    
+    fs.writeFileSync(STORAGE_STATE_FILE, JSON.stringify({ cookies, localStorage, savedAt: new Date().toISOString() }, null, 2));
+    console.log(`[状态] 登录态已保存到: ${STORAGE_STATE_FILE}`);
+  } else {
+    console.log('[状态] 登录态有效，继续执行...');
+  }
+  
+  // 导航到收藏列表页
+  console.log('[抓取] 正在访问收藏列表页...');
+  await page.goto('https://xiaoheihe.cn/community/user/favorite_list', { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(e => {
+    console.log('[警告] 页面加载超时，但继续尝试提取内容');
+  });
+  await page.waitForTimeout(5000);
+  
+  // 提取收藏列表
+  console.log('[抓取] 正在提取收藏内容...');
+  let allFavorites = [];
+  let currentPage = 1;
+  let hasNextPage = true;
+  
+  while (hasNextPage) {
+    console.log(`[抓取] 处理第 ${currentPage} 页...`);
+    
+    const pageFavorites = await extractFavoritesFromPage(page);
+    console.log(`[抓取] 第 ${currentPage} 页提取到 ${pageFavorites.length} 条`);
+    
+    if (pageFavorites.length === 0) {
+      // 可能选择器不对，打印页面内容帮助调试
+      const bodyText = await page.evaluate(() => document.body.innerText.substring(0, 500));
+      console.log('[调试] 页面内容预览:', bodyText);
+      break;
+    }
+    
+    allFavorites.push(...pageFavorites);
+    
+    // 检查是否有下一页
+    hasNextPage = await page.evaluate(() => {
+      const nextBtn = document.querySelector('.pagination-next, [class*="next"], a:contains("下一页"), a:contains(">")');
+      return !!(nextBtn && !nextBtn.classList.contains('disabled'));
+    });
+    
+    if (hasNextPage) {
+      await page.click('.pagination-next, [class*="next"]');
+      await page.waitForTimeout(3000);
+      currentPage++;
+    }
+  }
+  
+  console.log(`[抓取] 共提取 ${allFavorites.length} 条收藏`);
+  
+  // 获取每条收藏的实际链接（点击标题获取真实 URL）
+  console.log('[处理] 正在获取收藏的实际链接...');
+  for (let i = 0; i < allFavorites.length; i++) {
+    const fav = allFavorites[i];
+    if (fav.href && fav.href.includes('xiaoheihe.cn')) {
+      // 如果 href 已经是完整链接，直接使用
+      continue;
+    }
+    
+    // 否则需要点击进入详情页获取真实 URL
+    // 这里简化：直接使用 href 属性
+    console.log(`  ${i+1}. ${fav.title} -> ${fav.href || '(无链接)'}`);
+  }
+  
+  // 按分类整理
+  const byCategory = {};
+  allFavorites.forEach(fav => {
+    const cat = fav.category || '未分类';
+    if (!byCategory[cat]) byCategory[cat] = [];
+    byCategory[cat].push(fav);
+  });
+  
+  // 生成 Markdown 输出
+  ensureDir(OUTPUT_DIR);
+  
+  let md = `# 小黑盒收藏列表\n\n`;
+  md += `> 更新时间: ${new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}\n\n`;
+  
+  md += `## 分类统计\n\n`;
+  Object.entries(byCategory).sort((a, b) => b[1].length - a[1].length).forEach(([cat, items]) => {
+    md += `- **${cat}**: ${items.length} 条\n`;
+  });
+  
+  md += `\n## 收藏详情\n\n`;
+  md += `| 序号 | 标题 | 链接 | 分类 | 时间 |\n`;
+  md += `|------|------|------|------|------|\n`;
+  
+  allFavorites.forEach((fav, i) => {
+    const title = (fav.title || '').replace(/\|/g, '\\|');
+    const href  = fav.href ? `[链接](${fav.href})` : '无';
+    const cat   = fav.category || '未分类';
+    const time  = fav.time || '';
+    md += `| ${i+1} | ${title} | ${href} | ${cat} | ${time} |\n`;
+  });
+  
+  fs.writeFileSync(OUTPUT_PATH, md, 'utf8');
+  console.log(`[输出] 结果已保存到: ${OUTPUT_PATH}`);
+  
+  await browser.close();
+  console.log('=== 任务完成 ===');
+}
+
+main().catch(e => {
+  console.error('[FATAL]', e.message);
+  process.exit(1);
+});

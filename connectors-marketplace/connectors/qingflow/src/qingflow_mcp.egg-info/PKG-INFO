@@ -1,0 +1,113 @@
+Metadata-Version: 2.4
+Name: qingflow-mcp
+Version: 1.1.0
+Summary: User-authenticated MCP server for Qingflow
+Author-email: Qingflow <support@qingflow.com>
+License-Expression: MIT
+Project-URL: Homepage, https://github.com/qingflow/qingflow-mcp
+Project-URL: Documentation, https://github.com/qingflow/qingflow-mcp#readme
+Project-URL: Repository, https://github.com/qingflow/qingflow-mcp
+Project-URL: Issues, https://github.com/qingflow/qingflow-mcp/issues
+Keywords: mcp,qingflow,automation,workflow
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Programming Language :: Python :: 3.13
+Classifier: Topic :: Software Development :: Libraries :: Python Modules
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: mcp<2.0.0,>=1.9.4
+Requires-Dist: httpx<1.0,>=0.27
+Requires-Dist: keyring<26.0,>=25.5
+Requires-Dist: openpyxl<4.0,>=3.1
+Requires-Dist: pydantic<3.0,>=2.8
+Requires-Dist: pycryptodome<4.0,>=3.20
+Requires-Dist: pypdf<6.0,>=5.0
+Requires-Dist: python-socketio[client]<6.0,>=5.11
+Provides-Extra: dev
+Requires-Dist: pytest<9.0,>=8.3; extra == "dev"
+Requires-Dist: respx<1.0,>=0.22; extra == "dev"
+Provides-Extra: build
+Requires-Dist: pyinstaller<7.0,>=6.0; extra == "build"
+Requires-Dist: build<2.0,>=1.0; extra == "build"
+Requires-Dist: twine<6.0,>=5.0; extra == "build"
+
+# 轻流 MCP 连接器
+
+轻流（QingFlow）低代码平台的 WorkBuddy MCP 连接器，支持智能环境检测与一键安装。
+
+## 特点
+
+- **智能适配**：自动检测用户电脑的 Python/Node 环境，动态生成配置
+- **离线可用**：内置 Python 源码，无网络也能安装
+- **零手动配置**：mcp.json 路径由安装脚本自动生成，无硬编码
+- **跨平台**：支持 Windows / macOS / Linux
+
+## 目录结构
+
+```
+qingflow-mcp-connector/
+├── SKILL.md               # 连接器主 skill（WorkBuddy 加载入口）
+├── mcp.json               # MCP 配置模板（安装时自动替换路径）
+├── README.md              # 本文件
+├── skills/
+│   ├── setup/SKILL.md     # 安装向导（5 阶段环境检测 + 自动安装）
+│   ├── auth/SKILL.md      # 授权码登录
+│   └── data/SKILL.md      # 数据操作
+├── scripts/
+│   └── setup_qingflow.py  # Python 安装脚本（自动创建 venv + pip install）
+├── references/
+│   └── troubleshooting.md # 故障排除
+├── assets/
+│   └── bootstrap.json     # Bootstrap 戳记模板
+└── pyproject.toml         # 待添加：QingFlow MCP Python 包定义
+```
+
+## 安装到 WorkBuddy
+
+### 方式一：从 Skills Market 安装（推荐）
+
+1. 将本连接器包上传到 WorkBuddy Skills Market
+2. 用户从 Market 点击「安装」
+3. 首次使用时触发 setup skill，自动完成环境配置
+
+### 方式二：手动安装
+
+1. 解压到 `~/.workbuddy/skills/qingflow-mcp-connector/`
+2. 重启 WorkBuddy
+3. 对 AI 说：「安装轻流连接器」
+
+## 使用
+
+安装完成后：
+
+1. **首次使用**：对 AI 说「安装轻流连接器」，等待环境自动配置完成
+2. **授权登录**：说「用授权码连接轻流」，输入从轻流后台获取的授权码
+3. **开始操作**：说「查询我的应用数据」或「创建一个登记表」
+
+## 开发
+
+### 添加离线 Python 源码
+
+将 QingFlow MCP npm 包中的以下文件复制到连接器根目录：
+
+- `pyproject.toml`
+- `entry_point.py`
+- `src/qingflow_mcp/`（整个目录）
+- `package.json`
+- `npm/`（node wrapper 相关文件）
+
+### 测试
+
+在 Administrator 云服务器（模拟普通用户环境）上测试：
+
+1. 安装 WorkBuddy
+2. 导入连接器
+3. 运行 setup skill
+4. 验证 MCP Server 启动
+
+## 许可
+
+MIT

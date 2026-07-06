@@ -36,8 +36,14 @@
     "authWaitForExit": true,
     "authQrModal": true,
     "_sync": {
-        "github": "WecomTeam/wecom-cli",
-        "skillsPath": "skills",
-        "versionFile": "package.json"
+        "version": {
+            "type": "npm",
+            "package": "@wecom/cli"
+        },
+        "skills": {
+            "type": "git",
+            "repo": "github:WecomTeam/wecom-cli",
+            "path": "skills"
+        }
     }
 }

@@ -1,0 +1,372 @@
+/**
+ * 小黑盒收藏列表提取脚本
+ * 
+ * 双模式运行：
+ *   1. CDP 模式（优先）：连接已运行的 Edge（端口 9222），复用现有登录态
+ *   2. 独立模式（降级）：自己启动 Edge，加载已保存的 cookies
+ * 
+ * 登录态管理：
+ *   - 首次运行加 --login 参数，手动登录后自动保存 cookies 到 xiaoheihe-cookies.json
+ *   - 后续运行自动加载 cookies，无需手动干预
+ * 
+ * 用法：
+ *   node xiaoheihe_extract.js          # 正常运行（CDP 优先，失败则独立模式）
+ *   node xiaoheihe_extract.js --login  # 强制重新登录
+ *   node xiaoheihe_extract.js --force-standalone  # 强制独立模式（不用 CDP）
+ */
+
+const { chromium } = require('C:/Users/hrstc/AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright-core');
+const fs   = require('fs');
+const path = require('path');
+
+// ========== 配置 ==========
+const COOKIES_FILE   = path.join(__dirname, 'xiaoheihe-cookies.json');
+const TASK_CONFIG_FILE = path.join(__dirname, 'task-config.json');
+const EDGE_EXE       = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const CDP_URL        = 'http://127.0.0.1:9222';
+
+// 读取 task-config.json
+let OUTPUT_DIR, OUTPUT_FILE;
+try {
+  const cfg = JSON.parse(fs.readFileSync(TASK_CONFIG_FILE, 'utf8'));
+  OUTPUT_DIR  = cfg.output_dir;
+  OUTPUT_FILE = cfg.output_file;
+} catch (e) {
+  console.error('[ERROR] 无法读取 task-config.json:', e.message);
+  process.exit(1);
+}
+const OUTPUT_PATH = path.join(OUTPUT_DIR, OUTPUT_FILE);
+
+// ========== 命令行参数 ==========
+const FORCE_LOGIN       = process.argv.includes('--login');
+const FORCE_STANDALONE  = process.argv.includes('--force-standalone');
+const HEADLESS          = process.argv.includes('--headless');
+
+// ========== 工具函数 ==========
+
+function ensureDir(dir) {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+}
+
+/** 检查 CDP 端口是否可用 */
+async function isCDPAvailable() {
+  try {
+    const res = require('child_process').execSync(`curl -s -o /dev/null -w "%{http_code}" ${CDP_URL}/json/version`, { timeout: 3000 });
+    return res.toString().trim() === '200';
+  } catch {
+    return false;
+  }
+}
+
+/** 通过 CDP 连接现有 Edge */
+async function connectViaCDP() {
+  console.log('[CDP] 尝试连接现有 Edge 实例...');
+  const browser = await chromium.connectOverCDP(CDP_URL);
+  console.log('[CDP] 连接成功');
+  return browser;
+}
+
+/** 启动独立 Edge 实例 */
+async function launchStandalone(headless = false) {
+  console.log('[Standalone] 启动独立 Edge 实例...');
+  const browser = await chromium.launch({
+    executablePath: EDGE_EXE,
+    headless,
+    args: ['--no-first-run', '--no-default-browser-check', '--window-size=1280,900']
+  });
+  console.log('[Standalone] Edge 已启动');
+  return browser;
+}
+
+/** 保存 cookies（登录态） */
+async function saveCookies(context) {
+  const cookies = await context.cookies();
+  fs.writeFileSync(COOKIES_FILE, JSON.stringify({ cookies, savedAt: new Date().toISOString() }, null, 2));
+  console.log(`[Cookies] 已保存 ${cookies.length} 个 cookie 到: ${COOKIES_FILE}`);
+}
+
+/** 加载 cookies（登录态） */
+async function loadCookies(context) {
+  if (!fs.existsSync(COOKIES_FILE)) return false;
+  try {
+    const data = JSON.parse(fs.readFileSync(COOKIES_FILE, 'utf8'));
+    if (data.cookies && data.cookies.length > 0) {
+      await context.addCookies(data.cookies);
+      console.log(`[Cookies] 已加载 ${data.cookies.length} 个 cookie`);
+      return true;
+    }
+  } catch (e) {
+    console.log(`[Cookies] 加载失败: ${e.message}`);
+  }
+  return false;
+}
+
+/** 等待并检测登录完成 */
+async function waitForLogin(page, timeoutMs = 300000) {
+  console.log('\n[登录] 请在浏览器中完成小黑盒登录...');
+  console.log('[登录] 登录后脚本将自动继续（最多等待 5 分钟）\n');
+  
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const isLoggedIn = await page.evaluate(() => {
+        const body = document.body.innerText;
+        return (
+          body.includes('退出') ||
+          !!document.querySelector('[class*="avatar"]') ||
+          !!document.querySelector('a[href*="/user/"]') ||
+          body.includes('个人中心')
+        );
+      });
+      if (isLoggedIn) {
+        console.log('[登录] 检测到已登录！');
+        return true;
+      }
+    } catch (e) { /* ignore */ }
+    await page.waitForTimeout(3000);
+  }
+  return false;
+}
+
+/** 从收藏列表页提取所有收藏 */
+async function extractAllFavorites(page) {
+  console.log('[提取] 开始提取收藏列表...');
+  const allItems = [];
+  let pageNum = 1;
+  
+  while (true) {
+    console.log(`[提取] 处理第 ${pageNum} 页...`);
+    
+    // 等待页面加载
+    await page.waitForTimeout(3000);
+    
+    // 提取当前页数据
+    const pageItems = await page.evaluate(() => {
+      const results = [];
+      
+      // 小黑盒收藏列表：找所有帖子链接
+      // 优先选择器：收藏列表中的标题链接
+      const selectors = [
+        'a[href*="/t/"]',
+        '.favorite-title a',
+        '.post-title a',
+        '[class*="title"] a[href]',
+        '.card-title a'
+      ];
+      
+      const seen = new Set();
+      
+      for (const sel of selectors) {
+        const links = document.querySelectorAll(sel);
+        links.forEach(a => {
+          const href  = a.href;
+          const title = a.textContent.trim();
+          
+          // 过滤：只保留 xiaoheihe.cn 的帖子链接
+          if (href && href.includes('xiaoheihe.cn') && href.includes('/t/') && title && !seen.has(href)) {
+            seen.add(href);
+            
+            // 尝试从父元素获取分类和时间
+            let category = '未分类';
+            let time     = '';
+            
+            // 向上查找包含分类和时间的父容器
+            let el = a;
+            for (let i = 0; i < 5 && el; i++) {
+              el = el.parentElement;
+              if (!el) break;
+              
+              const catEl = el.querySelector('[class*="category"], [class*="tag"], [class*="label"]');
+              if (catEl) category = catEl.textContent.trim();
+              
+              const timeEl = el.querySelector('time, [class*="time"], [class*="date"]');
+              if (timeEl) time = timeEl.textContent.trim();
+            }
+            
+            results.push({ title, href, category, time });
+          }
+        });
+        
+        if (results.length > 0) break; // 找到数据就用第一个成功的选择器
+      }
+      
+      // 调试信息
+      if (results.length === 0) {
+        return { items: [], debug: {
+          url: location.href,
+          title: document.title,
+          bodyPreview: document.body.innerText.substring(0, 300)
+        }};
+      }
+      
+      return { items: results, debug: null };
+    });
+    
+    if (pageItems.debug) {
+      console.log(`[调试] 第 ${pageNum} 页未提取到数据:`);
+      console.log(`  URL: ${pageItems.debug.url}`);
+      console.log(`  标题: ${pageItems.debug.title}`);
+      console.log(`  页面预览: ${pageItems.debug.bodyPreview.substring(0, 200)}`);
+      
+      // 尝试截图（如果非 headless 模式）
+      // 这里只输出调试信息，让用户可以手动检查页面
+      break;
+    }
+    
+    console.log(`[提取] 第 ${pageNum} 页提取到 ${pageItems.items.length} 条`);
+    allItems.push(...pageItems.items);
+    
+    // 检查下一页
+    const hasNext = await page.evaluate(() => {
+      const nextBtn = document.querySelector('.pagination-next, [class*="next"]:not(.disabled), a:contains("下一页")');
+      if (nextBtn && !nextBtn.classList.contains('disabled')) {
+        nextBtn.click();
+        return true;
+      }
+      return false;
+    });
+    
+    if (!hasNext) break;
+    pageNum++;
+    await page.waitForTimeout(2000);
+  }
+  
+  console.log(`[提取] 完成，共 ${allItems.length} 条收藏`);
+  return allItems;
+}
+
+/** 生成 Markdown 报告 */
+function generateMarkdown(items) {
+  // 按分类整理
+  const byCategory = {};
+  items.forEach(item => {
+    const cat = item.category || '未分类';
+    if (!byCategory[cat]) byCategory[cat] = [];
+    byCategory[cat].push(item);
+  });
+  
+  let md = `# 小黑盒收藏列表\n\n`;
+  md += `> 更新时间: ${new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}\n`;
+  md += `> 收藏总数: ${items.length}\n\n`;
+  
+  md += `## 分类统计\n\n`;
+  Object.entries(byCategory)
+    .sort((a, b) => b[1].length - a[1].length)
+    .forEach(([cat, items]) => {
+      md += `- **${cat}**: ${items.length} 条\n`;
+    });
+  
+  md += `\n## 收藏详情\n\n`;
+  md += `| 序号 | 标题 | 链接 | 分类 | 时间 |\n`;
+  md += `|------|------|------|------|------|\n`;
+  
+  items.forEach((item, i) => {
+    const title = (item.title || '').replace(/\|/g, '\\|').substring(0, 100);
+    const href  = item.href ? `[链接](${item.href})` : '无`;
+    const cat   = item.category || '未分类';
+    const time  = item.time || '';
+    md += `| ${i + 1} | ${title} | ${href} | ${cat} | ${time} |\n`;
+  });
+  
+  return md;
+}
+
+// ========== 主流程 ==========
+
+async function main() {
+  console.log('=== 小黑盒收藏列表提取任务 ===');
+  console.log(`输出路径: ${OUTPUT_PATH}\n`);
+  
+  let browser;
+  let context;
+  let page;
+  let usedCDP = false;
+  
+  try {
+    // 步骤1：选择连接方式
+    if (!FORCE_STANDALONE && await isCDPAvailable()) {
+      browser = await connectViaCDP();
+      usedCDP = true;
+      context = browser.contexts()[0] || await browser.newContext();
+    } else {
+      browser = await launchStandalone(HEADLESS);
+      context = await browser.newContext();
+      
+      // 加载已保存的 cookies
+      if (!FORCE_LOGIN) {
+        await loadCookies(context);
+      }
+    }
+    
+    page = await context.newPage();
+    
+    // 步骤2：确保登录态
+    console.log('[登录] 验证登录状态...');
+    await page.goto('https://xiaoheihe.cn', { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(3000);
+    
+    const isLoggedIn = await page.evaluate(() => {
+      const body = document.body.innerText;
+      return (
+        body.includes('退出') ||
+        !!document.querySelector('[class*="avatar"]') ||
+        !!document.querySelector('a[href*="/user/"]') ||
+        body.includes('个人中心')
+      );
+    });
+    
+    if (!isLoggedIn || FORCE_LOGIN) {
+      if (usedCDP && !FORCE_LOGIN) {
+        console.log('[登录] CDP 模式下未检测到登录态，请在已打开的 Edge 标签页中登录小黑盒');
+        console.log('[登录] 登录完成后，本脚本将自动继续...');
+      }
+      const ok = await waitForLogin(page);
+      if (!ok) throw new Error('登录超时，请重试');
+      
+      // 保存 cookies（仅独立模式需要）
+      if (!usedCDP) {
+        await saveCookies(context);
+      }
+    } else {
+      console.log('[登录] 登录态有效');
+    }
+    
+    // 步骤3：提取收藏列表
+    await page.goto('https://xiaoheihe.cn/community/user/favorite_list', {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000
+    });
+    
+    const items = await extractAllFavorites(page);
+    
+    if (items.length === 0) {
+      console.log('\n[警告] 未提取到任何收藏，可能原因：');
+      console.log('  1. 页面结构发生变化，选择器需要更新');
+      console.log('  2. 登录态失效');
+      console.log('  3. 收藏列表为空');
+      console.log('\n请检查浏览器窗口中的页面内容，或运行：');
+      console.log('  node xiaoheihe_extract.js --login\n');
+    }
+    
+    // 步骤4：生成输出
+    ensureDir(OUTPUT_DIR);
+    const md = generateMarkdown(items);
+    fs.writeFileSync(OUTPUT_PATH, md, 'utf8');
+    console.log(`\n[输出] 结果已保存: ${OUTPUT_PATH}`);
+    console.log(`[输出] 共 ${items.length} 条收藏，分 ${Object.keys(byCategory).length} 个分类`);
+    
+  } catch (e) {
+    console.error('\n[FATAL]', e.message);
+    throw e;
+  } finally {
+    if (browser && !usedCDP) {
+      await browser.close();
+    }
+    console.log('\n=== 任务完成 ===');
+  }
+}
+
+main().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

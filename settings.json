@@ -55,6 +55,12 @@
       "/tmp/dws-cache",
       "~/.tmeet",
       "~/Library/Application Support/tmeet"
-    ]
+    ],
+    "versionControl": true,
+    "deleteProtection": false,
+    "systemToolPolicy": "always_confirm"
+  },
+  "enableModelOptimization": {
+    "enabled": false
   }
 }

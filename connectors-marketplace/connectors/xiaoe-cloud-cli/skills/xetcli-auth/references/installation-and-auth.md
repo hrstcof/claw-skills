@@ -13,31 +13,19 @@ xiaoe-cloud-cli version
 
 ## 自动安装
 
-- macOS / Linux：
+当前 `cli.json` 在 macOS、Linux 和 Windows 上统一通过 npm 安装：
 
 ```bash
-执行 cli.json 当前平台 init 命令（通过 XIAOE_CONNECTOR_HOME 调用 connector 根目录 install.sh）
+npm install -g --force xiaoe-cloud-cli
 ```
 
-- Windows：
+安装完成后必须再次执行版本校验。`cli.json` 要求 Node.js `>=16`，最低 CLI 版本为 `0.5.37`。`--force` 用于覆盖旧脚本安装留下的同名二进制，避免 npm 创建命令 shim 时出现 `EEXIST`。
 
-```powershell
-执行 cli.json 当前平台 init 命令（通过 XIAOE_CONNECTOR_HOME 调用 connector 根目录 install.ps1）
-```
+`init` 安装后会执行：
 
-安装完成后必须再次执行版本校验。
+- `scripts/configure-xiaoe-cloud-cli.js`：写入 `~/.xiaoe-cloud/config.json` 的 metadata discovery 配置
 
-默认安装位置：
-
-- macOS / Linux：`$HOME/.workbuddy/binaries/node/cli-connector-packages/bin/xiaoe-cloud-cli`
-- Windows：`$env:USERPROFILE\.workbuddy\binaries\node\cli-connector-packages\xiaoe-cloud-cli.exe`
-
-安装脚本会更新默认配置文件的 `meta` 基础配置：
-
-- macOS / Linux：`$HOME/.xiaoe-cloud/config.json`
-- Windows：`$env:USERPROFILE\.xiaoe-cloud\config.json`
-
-脚本会写入并启用 `meta.sources[0]`。默认远端 JSON 地址为 `https://assets.cdn.xiaoeknow.com/xiaoe-cloud-meta/xiaoe-cloud-ecosystem-capabilities.json`；拿到新的远端 JSON 地址后，在执行安装脚本前设置 `XET_META_URL` 或 `XIAOE_CLOUD_META_URL` 即可覆盖。
+后续 WorkBuddy 生命周期命令与 marketplace npm 连接器保持一致：macOS / Linux 使用 `xiaoe-cloud-cli`，Windows 使用 `xiaoe-cloud-cli.cmd`。
 
 ## 认证路径
 
