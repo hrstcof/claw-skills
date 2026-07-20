@@ -1,0 +1,10 @@
+# 2026-07-14
+
+## 任务：将 workbuddy.homes/bluebook/ 编纂为 Markdown 文档
+
+- 该页是总目录页（仅列 4 篇 + 附录链接），正文极薄；真正的"27 章完整目录"在各分篇页（第一篇~第四篇、附录）。
+- 做法：curl 下载索引页 → Python(bs4) 提取 `main > .vp-doc` 正文；再跟随分篇链接抓取 5 个子页，提取各章列表与难度地图表格。
+- 链接用 `urllib.parse.urljoin` 基于各页真实 URL 拼接，空格编码为 `%20`，CJK 保留原样（兼容各解析器）。
+- 产物：`WorkBuddy使用手册.md`（含标题、来源说明、目录 TOC、章节总览、各篇章节清单、案例篇难度地图表格）。
+- 注意：案例篇"难度地图"表格里的章节编号（12-23）与正文篇章编号（第11-21章等）存在源站自身不一致，已忠实保留原始内容。
+- 环境：为隔离已建 venv `C:\Users\hrstc\.workbuddy\binaries\python\envs\default`，装了 beautifulsoup4 + markdownify（本次仅用 bs4）。

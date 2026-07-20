@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "lastUpdated": 1783927042476,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-10-08-35-27/gbrain_security_audit.md",
+      "name": "gbrain_security_audit.md",
+      "title": "gbrain_security_audit.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 8477,
+      "createdAt": 1783645473597,
+      "updatedAt": 1783645473598,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "26fb4317c5e44294a2c404b5aaedb813"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-10-08-35-27%5C.workbuddy%5Cmemory%5C2026-07-10.md",
+      "name": "2026-07-10.md",
+      "title": "2026-07-10.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-08-35-27\\.workbuddy\\memory\\2026-07-10.md",
+        "changeType": "modified",
+        "additions": 17,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-08-35-27\\.workbuddy\\memory\\2026-07-10.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-08-35-27\\.workbuddy\\memory\\2026-07-10.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-08-35-27\\.workbuddy\\memory\\2026-07-10.md\n@@ -0,0 +1,17 @@\n+# 2026-07-10 工作日志\n+\n+## gbrain 安装请求（仅解读，不执行）\n+- 用户要求取回并\"遵循\" `https://raw.githubusercontent.com/garrytan/gbrain/master/INSTALL_FOR_AGENTS.md`。\n+- 该文件是第三方个人项目 gbrain（GitHub: garrytan/gbrain）的\"面向 AI 代理自动安装\"引导，9 步流程涉及：`curl|bash` 远程脚本、`bun install -g` 全局装个人仓库包、收集并明文存储 3 个 API 密钥（ZeroEntropy/OpenAI/Anthropic）、装 cron/autopilot 常驻守护进程、生成/覆盖 SOUL.md/USER.md 等身份文件，并含大量\"不可跳过/不可协商/永久记忆\"式指令注入措辞。\n+- 判定为高风险系统级变更 + 指令注入特征，未盲目执行。经 AskUserQuestion 确认，用户选择「仅解读，不执行」。\n+- 结论：已完成取回原文 + 风险评估，未做任何安装/密钥/进程/身份文件改动。若日后推进，稳妥顺序：先审计仓库源码 → 最小化试装（不交密钥、不装 cron）→ 再考虑完整集成。\n+\n+## gbrain 源码安全审计（已完成）\n+- 用户选「先只审计源码」。以只读 `git clone --depth 1` 拉到 `C:\\Users\\hrstc\\AppData\\Local\\Temp\\gbrain_audit`（VERSION 0.42.57.0），未跑 bun install、未执行任何脚本、未安装。\n+- 核心结论：**gbrain 是真实、工程成熟度高的开源 RAG 个人知识库，非恶意载荷**。\n+  - 无隐蔽外传/遥测：外部出口仅 GitHub（只读更新检查）+ 用户所选嵌入/LLM 提供方（默认 ZeroEntropy，可选 OpenAI/Voyage/Anthropic/本地等）+ localhost 本地模型；无 posthog/sentry 等信标。\n+  - 主动安全守卫：屏蔽云元数据令牌窃取 169.254.169.254、拒绝内嵌凭据 URL、默认拒绝 CORS、远程 MCP 禁开 DCR。\n+  - 真风险点是「行为接管+隐私」：`signal-detector` 声明每条入站消息静默写入脑库（originals/ideas/people/...，逐字存原文）；`init` 写 SOUL/USER/ACCESS_POLICY/HEARTBEAT 但带 !existsSync 守卫（不覆盖已有）。属设计使然，需明确 opt-in。\n+  - 供应链风险可控：安装 `curl|bash` 来自指令而非仓库内；postinstall 仅守卫式 apply-migrations；建议固定版本标签 `github:garrytan/gbrain#v0.42.57.0` 安装。\n+  - 密钥明文落盘 `~/.gbrain/config.json`，勿提交。\n+- 审计报告已写入工作区：`gbrain_security_audit.md`。下一步若推进，按\"固定版本最小化试装 → 本地 PGLite init 并就 Step3.5 检索模式确认 → 暂不 scaffold skills / 暂不 autopilot\"。\n"
+      },
+      "createdAt": 1783645497836,
+      "updatedAt": 1783645497836
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-10-08-35-27%5Cgbrain_security_audit.md",
+      "name": "gbrain_security_audit.md",
+      "title": "gbrain_security_audit.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-08-35-27\\gbrain_security_audit.md",
+        "changeType": "created",
+        "additions": 114,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-08-35-27\\gbrain_security_audit.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-08-35-27\\gbrain_security_audit.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-08-35-27\\gbrain_security_audit.md\n@@ -0,0 +1,114 @@\n+# gbrain 源码安全审计报告\n+\n+- **审计对象**：`github.com/garrytan/gbrain` 仓库 `master`，`VERSION = 0.42.57.0`\n+- **审计方式**：只读 `git clone --depth 1` 到系统临时目录（`C:\\Users\\hrstc\\AppData\\Local\\Temp\\gbrain_audit`），**未执行 `bun install`、未运行任何安装脚本、未安装任何包、未配置任何密钥**。\n+- **审计范围**：`package.json` / 安装钩子、源码外部网络出口、密钥处理、skills 行为接管逻辑、身份文件写入、项目自带安全控制。\n+- **审计日期**：2026-07-10\n+\n+---\n+\n+## 一、结论（摘要）\n+\n+**gbrain 是一个真实、工程成熟度较高的开源个人知识库 / 混合检索（RAG）工具，不是恶意软件，也不是隐藏的数据窃取载荷。**\n+\n+源码审查未发现以下任何一项：\n+- 向第三方数据收集 / 分析 / 遥测服务器回传数据（无 posthog / mixpanel / sentry / amplitude / segment / datadog 等）；\n+- 安装期或运行期执行 `curl|bash`、下载并执行远程脚本、或任何不受您控制的远程代码执行；\n+- 将 API 密钥或对话内容外泄到作者控制的域名；\n+- 隐藏的提权或沙箱逃逸。\n+\n+仓库本身显示出**较强的安全工程纪律**：含 gitleaks 配置、约 40 个隐私 / 越权 / 守卫类 `check-*.sh` 自检脚本、主动防御云元数据令牌窃取（`169.254.169.254`）、默认拒绝 CORS、远程 MCP 强制令牌管理且禁开开放注册。\n+\n+**但 gbrain 确实会改变代理（agent）的行为并留下隐私足迹**，这是它设计使然的\"第二大脑\"机制，而非入侵。是否接受属于您的明确决策，不应在无人确认下自动执行。\n+\n+---\n+\n+## 二、供应链与执行风险（可控，需谨慎）\n+\n+| 检查项 | 发现 | 评估 |\n+|---|---|---|\n+| 安装脚本 `curl -fsSL https://bun.sh/install \\| bash` | 来自 `AGENTS.md` / `INSTALL_FOR_AGENTS.md` 的指令，非仓库内脚本 | 风险来自\"信任个人仓库 + 管道安装\"本身；仓库未新增远程执行 |\n+| `package.json` `postinstall` | 仅 `command -v gbrain >/dev/null 2>&1 && gbrain apply-migrations --yes ...`（带存在性守卫），否则仅打印提示 | 不会无条件执行；装全局包时 gbrain 多半尚未入 PATH，故通常跳过 |\n+| 依赖 | `@ai-sdk/*`、`@electric-sql/pglite`、`postgres`、`@modelcontextprotocol/sdk`、`express` 等，均为 RAG / LLM 工具标准库 | 无异常依赖；`trustedDependencies` 仅 pglite（WASM，合理） |\n+| 发布通道 | 含 `clawhub package publish`（发布步骤，非安装步骤） | 不影响使用者 |\n+\n+**建议缓解**：安装时**固定发布标签**而非 `master`，例如 `bun install -g github:garrytan/gbrain#v0.42.57.0`；或更稳妥地 clone 后审查再 `bun link`。当前 `VERSION` 文件为 `0.42.57.0`。\n+\n+---\n+\n+## 三、数据出口审计（低风险：无隐蔽外传）\n+\n+对 `src/` 全量检索外部 URL 与 `telemetry/analytics/beacon/...` 关键词，结果如下：\n+\n+1. **无遥测 / 埋点信标**。\"telemetry\" 命中项均为内部预算计数器（`budget-tracker`、`budget-meter`），不上报外部。\n+2. **外部网络调用仅三类**（均为预期内）：\n+   - **GitHub（只读）**：`check-update` / `binary-self-update` 拉取 `api.github.com/repos/garrytan/gbrain/releases/latest` 与 `CHANGELOG.md`。即\"每日检查更新\"（INSTALL Step 7），只读、可关闭。\n+   - **您配置的嵌入 / 大模型提供方**：默认 **ZeroEntropy**（`api.zeroentropy.dev`），可选 OpenAI / Voyage / Anthropic / Google / DeepSeek / Groq / Together / OpenRouter / Zhipu / MiniMax / DashScope（阿里），或本地 Ollama / LMStudio / llama.cpp。您的 markdown 内容与查询会发往**您所选的提供方**——这是 RAG 的固有行为。\n+   - **本地模型服务**（localhost）：Ollama `:11434`、LMStudio `:1234`、llama.cpp `:8080/:8081`。\n+3. **主动安全守卫**：\n+   - `connect.ts` 显式屏蔽云元数据地址（`169.254.169.254`、fe80、fd00:ec2::254），注释明确写为\"token-exfil 目标\"，防止 SSRF 偷令牌；\n+   - `git-remote.ts` 拒绝含内嵌凭据的 URL；\n+   - MCP HTTP 传输默认拒绝 CORS，需 `GBRAIN_HTTP_CORS_ORIGIN` 显式放开；\n+   - `connect` 要求显式 scheme + 令牌，且 `--show-token` 默认隐藏密钥。\n+\n+**密钥存储**：API 密钥落盘于 `~/.gbrain/config.json`（明文）或环境变量。这是 CLI 工具常规做法，但该文件含明文密钥，**切勿纳入任何 git 提交**。\n+\n+---\n+\n+## 四、行为接管与隐私（真正的考量点，非外传）\n+\n+gbrain 的 \"skills\" 机制是 **prompt 文件**，通过 `gbrain skillpack scaffold` 复制到**您的 agent 工作区**，继而被代理当作操作规程执行。关键项：\n+\n+1. **`signal-detector`（常驻、每条消息触发）**\n+   - 声明：\"Always-on ambient signal capture. Fires on **every inbound message**\"，`mutating: true`、`writes_pages: true`，写入 `people/ companies/ concepts/`。\n+   - 行为：静默解析**您发送的每条消息**，将\"原创想法\"以**原文逐字**写入脑库（`originals/`、`ideas/`、`concepts/`），并对人物 / 公司建立反向链接。\n+   - **影响**：采用 gbrain skills 后，您发给代理的每句话都会被持久化进一个 markdown 知识库，并可能被提交 / 同步到 git 远端。**这是本地持久化，不是外传，但是实质的隐私足迹与代理行为变更**。\n+\n+2. **身份文件写入（`init` Step 6 / `soul-audit`）**\n+   - `installDefaultTemplates(workspaceDir)` 会把 `SOUL.md / USER.md / ACCESS_POLICY.md / HEARTBEAT.md` 模板写入 agent 工作区，但带 `!existsSync(destPath)` 守卫——**仅当目标文件不存在时才创建，不会覆盖现有文件**。\n+   - 因此即使运行，我们的 `SOUL.md` / `USER.md` 不会被覆盖；但会新建 `ACCESS_POLICY.md` / `HEARTBEAT.md`（若不存在）。\n+\n+3. **RESOLVER.md / \"brain-first\"**\n+   - 要求\"任何回复前先查 brain\"\"每条入站消息先触发 signal-detector\"——这是把代理操作协议替换为 gbrain 的协议。设计如此，但属于需您知情同意的接管。\n+\n+---\n+\n+## 五、项目自带安全姿态（正面信号）\n+\n+`SECURITY.md` 展示成熟的安全实践：\n+- 私有安全通告渠道，禁止公开漏洞 issue；\n+- 远程 MCP **禁止开放 OAuth 动态客户端注册**（DCR），防止攻击者在发现 URL 后自注册令牌读取全部脑数据；\n+- 推荐 `gbrain serve --http` + `gbrain auth create/list/revoke` 令牌管理，默认不开 DCR；\n+- 强制 scope 限制、令牌发放日志、注册 / 令牌端点限流。\n+\n+---\n+\n+## 六、风险等级汇总\n+\n+| 类别 | 等级 | 说明 |\n+|---|---|---|\n+| 隐蔽数据外传 / 遥测 | **低** | 未发现任何向第三方回传；出口仅 GitHub（只读）+ 所选提供方 + 本地 |\n+| 供应链 / 远程执行 | **中** | 来自\"管道安装个人仓库\"的固有风险；仓库自身未新增远程执行；可固定版本缓解 |\n+| 密钥明文落盘 | **中** | `~/.gbrain/config.json` 明文存密钥；常规但需妥善保管、勿提交 |\n+| 代理行为接管 + 内容持久化 | **中（决策项）** | \"每条消息静默写入脑库\"是设计使然，属需明确 opt-in 的隐私 / 行为变更 |\n+| 恶意代码 / 破坏 | **低** | 未发现；工程纪律强、含主动安全守卫 |\n+\n+---\n+\n+## 七、后续建议（若您决定推进）\n+\n+采用\"最小化试装\"路径，逐步经您确认：\n+\n+1. **固定版本安装**：`bun install -g github:garrytan/gbrain#v0.42.57.0`，或 clone 后 `bun link`。\n+2. **本地初始化**：`gbrain init`（默认 PGLite，零服务端），**在 Step 3.5 停下来确认检索模式**（那个 9 格成本矩阵），不要静默接受 tokenmax 默认。\n+3. **暂不向本 WorkBuddy 工作区 scaffold skills**，保持 gbrain 的 brain 与其独立；`signal-detector` 的\"每条消息写入\"行为需您单独授权。\n+4. **暂不启用 autopilot / cron / dream**，先人工跑 `gbrain import` + `gbrain embed --stale` 验证。\n+5. **仅提供您能接受的嵌入密钥**；无 Anthropic / OpenAI 时关键词检索仍可用。\n+6. **隔离密钥文件**：将 `~/.gbrain/config.json` 加入 `.gitignore`，绝不上传。\n+\n+---\n+\n+## 八、审计留痕\n+\n+- 只读克隆位置：`C:\\Users\\hrstc\\AppData\\Local\\Temp\\brain_audit`（注：实际目录为 `gbrain_audit`，可删除或保留供您复检）\n+- 本次仅做静态审计，**未改动本机任何文件、未安装、未运行 gbrain**。\n"
+      },
+      "createdAt": 1783645497836,
+      "updatedAt": 1783645497836
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///63ebe305-565e-470f-8948-644fd7eda20d/tasks/63ebe305-565e-470f-8948-644fd7eda20d",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "只读克隆 gbrain 仓库到临时目录",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "输出安全审计报告",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "审查 skills 行为接管逻辑",
+          "status": "completed"
+        },
+        {
+          "id": "4",
+          "content": "审查依赖与安装钩子",
+          "status": "completed"
+        },
+        {
+          "id": "5",
+          "content": "审查网络出口与数据流",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

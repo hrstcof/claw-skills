@@ -1,0 +1,9 @@
+{
+  "subject": "生成完整使用实例",
+  "description": "基于 graphify 实际功能，编写覆盖主要场景的完整可运行使用示例（如知识图谱构建、检索、RAG 等），形成文档交付物。",
+  "activeForm": "生成完整使用实例",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783490443782,
+  "updatedAt": 1783491068694
+}

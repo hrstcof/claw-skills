@@ -1,6 +1,6 @@
 # Security-Scan — 代码安全审计插件
 
-一款智能代码安全审计工具，通过 **语义索引 + 多 Agent 并行扫描 + 对抗验证** 实现专业级漏洞发现。支持 **全链路 --auto 无人值守模式 + 多维差异 POC 验证 + 安全门禁 + Git Hook 自动化 + 腾讯云安全基线**，覆盖代码安全与云安全的全链路审计。
+一款智能代码安全审计工具，通过 **语义索引 + 多 Agent 并行扫描 + 对抗验证** 实现专业级漏洞发现。支持 **全链路 --auto 无人值守模式 + 安全门禁 + Git Hook 自动化 + 腾讯云安全基线**，覆盖代码安全与云安全的全链路审计。
 
 ---
 
@@ -50,7 +50,6 @@
 | **适用** | Git Hook / IDE 自动扫 / CI 轻量门禁 | 日常开发、CI/CD、初筛 | 发布前审计、安全评审 |
 | **扫描方式** | 编排器内联（Grep/Glob），执行纪律化（并行 Read、禁 sleep、禁后台 Agent） | 编排器内联（Grep/Glob） | 3 Agent 并行 + 语义追踪 |
 | **验证深度** | 阶段 2 内联完成，无独立阶段 3 | 代码存在性 + 基础防御检查 | 脚本 3 层 + LLM 验证 + 评分 2 层 |
-| **POC 生成** | 默认跳过（`--with-poc` 开启） | 生成 | 生成 |
 | **置信度上限** | 90 | 90 | 100 |
 | **升级** | 扫完可一键升 Light / Deep | 扫完可一键升 Deep | — |
 
@@ -62,12 +61,12 @@
 
 **全项目扫描：**
 ```
-/security-scan:project [--scan-level light|deep] [--include *.py,*.js] [--exclude node_modules] [--auto]
+/security-scan:project [--scan-level fast|light|deep] [--include *.py,*.js] [--exclude node_modules] [--auto] [--background]
 ```
 
 **Git 增量扫描：**
 ```
-/security-scan:diff [--commit <hash>] [--scan-level light|deep] [--mode staged|unstaged|all] [--auto]
+/security-scan:diff [--commit <hash>] [--scan-level fast|light|deep] [--mode staged|unstaged|all] [--auto] [--background]
 ```
 
 **自动模式（无人值守）：**
@@ -76,7 +75,9 @@
 /security-scan:project --scan-level light --auto
 ```
 
-> `--auto` 模式跳过所有交互（权限白名单自动配置、模式选择、环境就绪降级、修复跳过），自动执行扫描、验证、门禁评估和通知。**安全红线**：绝不自动修复代码。
+> `--auto` 模式跳过所有交互（权限白名单自动配置、模式选择、修复跳过），自动执行扫描、验证、门禁评估和通知。**环境就绪降级**在正常模式与 `--auto` 模式下行为一致：检测到 LSP / tree-sitter 等依赖未就绪时一律自动降级继续，不再询问。**安全红线**：绝不自动修复代码。
+
+> `--background` 支持将扫描放到后台运行（`project` / `diff` 均支持），仅支持 `--scan-level fast`。启动后主对话立即返回，扫描在独立 bg-scan Agent 中执行、不占用当前对话，完成后通过摘要回流告知结果。git commit 触发的自动扫描默认走后台（可在 `auto_scan.background` 配置项关闭）。
 
 ---
 
@@ -293,7 +294,7 @@ Hook 注册在 `hooks/hooks.json` 的 `Stop` 事件下，每轮对话结束时�
 
 ## 扫描产物
 
-输出目录：`security-scan-output/{batch_id}/`
+输出目录：`.codebuddy/security-scan/runs/{batch_id}/`
 
 | 文件 | 说明 |
 |------|------|
@@ -301,30 +302,7 @@ Hook 注册在 `hooks/hooks.json` 的 `Stop` 事件下，每轮对话结束时�
 | `merged-scan.json` | 合并后的扫描结果 |
 | `summary.json` | 验证后摘要 |
 | `security-scan-report.html` | **HTML 审计报告**（自动生成） |
-| `poc-scripts.py` | **POC 验证脚本**（独立可执行，详见下方） |
-| `poc-manifest.json` | POC 清单（验证方式、端点信息） |
 | `agents/*.json` | 各 Agent 产物 |
-
-### POC 验证
-
-审计完成后自动生成 `poc-scripts.py`，采用**多维差异验证**架构（baseline 对比 + 布尔/时间/特征多维确认），可对目标服务发送实际探测请求验证漏洞：
-
-```bash
-# 基本用法：配置目标地址即可运行
-python3 security-scan-output/{batch_id}/poc-scripts.py --base-url http://your-target:8080
-
-# 带认证凭据
-python3 security-scan-output/{batch_id}/poc-scripts.py --base-url http://your-target:8080 \
-  --cookie "session=abc123" --header "Authorization: Bearer <token>"
-
-# 仅验证指定漏洞
-python3 security-scan-output/{batch_id}/poc-scripts.py --base-url http://your-target:8080 --finding f-001
-
-# 输出结果到文件
-python3 security-scan-output/{batch_id}/poc-scripts.py --base-url http://your-target:8080 --output poc-results.json
-```
-
-> POC 脚本仅发送探测性请求，不执行破坏性操作。建议在测试环境中运行。仅需 `requests` 库（`pip install requests`）。
 
 ---
 

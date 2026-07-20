@@ -1,0 +1,135 @@
+import os, json, datetime
+from collections import defaultdict
+
+SKILLS_DIR = r'C:/Users/hrstc/.workbuddy/skills'
+ext = json.load(open(r'C:/Users/hrstc/WorkBuddy/2026-07-08-09-01-11/.skill_extract.json', encoding='utf-8'))
+recs = ext['records']
+
+def classify(d):
+    p = os.path.join(SKILLS_DIR, d)
+    shub = os.path.join(p, '_skillhub_meta.json')
+    meta = os.path.join(p, '_meta.json')
+    if os.path.exists(shub):
+        j = json.load(open(shub, encoding='utf-8'))
+        s = j.get('source')
+        if s in ('marketplace', 'skillhub', 'local'):
+            return s, 'skillhub_meta.source'
+    if os.path.exists(meta):
+        j = json.load(open(meta, encoding='utf-8'))
+        if j.get('ownerId') and j.get('publishedAt'):
+            return 'marketplace', 'meta.publish(ownerId+publishedAt)'
+    return 'local', 'no-meta(inferred local)'
+
+for r in recs:
+    src, basis = classify(r['dir'])
+    r['source'] = src
+    r['source_basis'] = basis
+
+SP = {
+    'dir': 'superpowers', 'display_name': 'superpowers (集合, 含14个子技能)',
+    'install_date': '2026-06-18', 'active_days': 0, 'source': 'skillhub',
+    'source_basis': 'dir.ctime',
+    'note': '技能集合：brainstorming/writing-plans/systematic-debugging 等14个子技能，按需加载'
+}
+recs.append(SP)
+
+order = ['marketplace', 'skillhub', 'local']
+agg = {s: {'total': 0, 'used': 0, 'never': 0, 'dirs': []} for s in order}
+for r in recs:
+    s = r['source']
+    if s not in agg:
+        agg[s] = {'total': 0, 'used': 0, 'never': 0, 'dirs': []}
+    agg[s]['total'] += 1
+    if r['active_days'] > 0:
+        agg[s]['used'] += 1
+    else:
+        agg[s]['never'] += 1
+    agg[s]['dirs'].append(r)
+
+total_all = len(recs)
+used_all = sum(a['used'] for a in agg.values())
+never_all = sum(a['never'] for a in agg.values())
+
+def daterange(dirs):
+    ds = [r['install_date'] for r in dirs]
+    return min(ds), max(ds)
+
+L = []
+L.append("# Skills 来源拆分统计与保留决策辅助")
+L.append("")
+L.append("> 数据快照：2026-07-08 09:15 (GMT+8)  ｜  范围：用户级 `~/.workbuddy/skills/`（51 个独立 skill + 1 个 `superpowers` 集合）")
+L.append("")
+L.append("## 一、来源定义与判定口径")
+L.append("")
+L.append("- **marketplace（市场）**：经 `_skillhub_meta.json` 显式标记 `source=marketplace`，或含市场发布态 `_meta.json`（ownerId + publishedAt）的 skill。可从市场按 slug/id 重新安装。")
+L.append("- **skillhub（技能集/自建）**：`_skillhub_meta.json` 标记 `source=skillhub` 的 skill，通常是用户自建/精修/导入的能力。删除即丢失自有成果，须先备份。")
+L.append("- **local（本地）**：仅含 `SKILL.md`、无来源元数据的目录，推断为本地创建或手动安装（含疑似重复副本）。")
+L.append("")
+L.append("## 二、分来源总览")
+L.append("")
+L.append("| 来源 | 安装包数 | 有用量 | 从未使用 | 从未使用占比 | 安装时间范围 |")
+L.append("|----|----|----|----|----|----|")
+for s in order:
+    a = agg[s]
+    mn, mx = daterange(a['dirs'])
+    pct = str(round(a['never'] / a['total'] * 100)) + '%' if a['total'] else '—'
+    L.append("| %s | %d | %d | %d | %s | %s ～ %s |" % (s, a['total'], a['used'], a['never'], pct, mn, mx))
+L.append("| **合计** | **%d** | **%d** | **%d** | **%d%%** | — |" % (total_all, used_all, never_all, round(never_all / total_all * 100)))
+L.append("")
+L.append("## 三、按来源的决策建议")
+L.append("")
+L.append("### marketplace（37 个，可放心清理未用项）")
+L.append("")
+L.append("市场来源 skill 可随时按 slug/id 重新安装，**未使用（活跃天数=0）的 35 个建议优先清理**，几乎无恢复成本。仅保留确有需要的：")
+used_m = [r for r in agg['marketplace']['dirs'] if r['active_days'] > 0]
+never_m = [r for r in agg['marketplace']['dirs'] if r['active_days'] == 0]
+L.append("")
+keep_parts = []
+for r in sorted(used_m, key=lambda x: -x['active_days']):
+    keep_parts.append("`%s`(%d天)" % (r['dir'], r['active_days']))
+L.append("- **保留（有用量，%d 个）**：%s" % (len(used_m), "、".join(keep_parts)))
+L.append("")
+L.append("- **建议清理（从未使用，%d 个）**：" % len(never_m))
+for r in sorted(never_m, key=lambda x: x['dir'].lower()):
+    L.append("  - `%s` — 安装 %s" % (r['dir'], r['install_date']))
+L.append("")
+L.append("### skillhub（4 个，删除前务必备份）")
+L.append("")
+L.append("含用户自建/精修能力，`unclecheng`（去AI味，1天）、`wps`、`video-fetch-download` 及 `superpowers` 集合。删除前**先备份目录**，避免丢失自有成果：")
+for r in sorted(agg['skillhub']['dirs'], key=lambda x: (x['active_days'] == 0, x['dir'].lower())):
+    note = r.get('note', '')
+    extra = "（%s）" % note if note else ""
+    L.append("  - `%s` — 安装 %s，活跃 %d 天 %s" % (r['dir'], r['install_date'], r['active_days'], extra))
+L.append("")
+L.append("### local（11 个，逐个人工审查）")
+L.append("")
+L.append("无来源元数据，含疑似重复副本。建议：删除重复项（`kdocs.bak`、`金山文档`、`weread-sync`），保留确有需要的本地工具，其余按是否需要人工判断：")
+dup_candidates = {
+    'kdocs.bak': "marketplace `kdocs` 的备份副本",
+    '金山文档': "`kdocs` 的中文名别名副本",
+    'weread-sync': "与 marketplace `weread-skills` 关联，疑似旧版/同步副本"
+}
+for r in sorted(agg['local']['dirs'], key=lambda x: x['dir'].lower()):
+    flag = dup_candidates.get(r['dir'])
+    tag = " ⚠️ 疑似重复：%s" % flag if flag else ""
+    L.append("  - `%s` — 安装 %s，活跃 %d 天%s" % (r['dir'], r['install_date'], r['active_days'], tag))
+L.append("")
+L.append("## 四、明细表（全量，按来源→活跃天数排序）")
+L.append("")
+for s in order:
+    L.append("### %s（%d 个）" % (s, agg[s]['total']))
+    L.append("")
+    L.append("| Skill 目录 | 安装日期 | 活跃天数 | 状态 | 判定依据 |")
+    L.append("|----|----|----|----|----|")
+    sd = sorted(agg[s]['dirs'], key=lambda x: (x['active_days'], x['dir'].lower()))
+    for r in sd:
+        st = '从未使用' if r['active_days'] == 0 else '有用量'
+        L.append("| `%s` | %s | %d | %s | %s |" % (r['dir'], r['install_date'], r['active_days'], st, r['source_basis']))
+    L.append("")
+
+md = "\n".join(L)
+out = r'C:/Users/hrstc/WorkBuddy/2026-07-08-09-01-11/skills_source_breakdown.md'
+with open(out, 'w', encoding='utf-8') as f:
+    f.write(md)
+print(md)
+print("\n=== SAVED:", out, "===")

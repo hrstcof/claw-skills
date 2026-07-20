@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "lastUpdated": 1783491423263,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-13-59-54/graphify-%E5%AE%8C%E6%95%B4%E4%BD%BF%E7%94%A8%E5%AE%9E%E4%BE%8B%E4%B8%8E%E9%85%8D%E7%BD%AE%E8%AF%B4%E6%98%8E.md",
+      "name": "graphify-完整使用实例与配置说明.md",
+      "title": "graphify-完整使用实例与配置说明.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 13140,
+      "createdAt": 1783491053196,
+      "updatedAt": 1783491053196,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "c36661d4637f4223a58bb1aa1c268f89"
+      }
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///8548b1bf-846a-4dc7-b64e-9a6a1a4bd76b/tasks/8548b1bf-846a-4dc7-b64e-9a6a1a4bd76b",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "分析 Graphify 项目文档与源码",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "生成完整使用实例",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "安装配置 graphify skill",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1783648951537,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cserverchan_config.json",
+      "name": "serverchan_config.json",
+      "title": "serverchan_config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\serverchan_config.json",
+        "changeType": "created"
+      },
+      "createdAt": 1783648951529,
+      "updatedAt": 1783648951529
+    }
+  ]
+}

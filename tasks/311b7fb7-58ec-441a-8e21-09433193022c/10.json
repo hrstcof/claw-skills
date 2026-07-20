@@ -1,0 +1,9 @@
+{
+  "subject": "生成审阅型问答对",
+  "description": "基于公司介绍文本，生成面向人工通读/校对的问答对（问题/答案/出处片段/类别），输出 JSON 到工作区 LabelLLM-QA/qa_pairs.json。",
+  "activeForm": "生成审阅型问答对",
+  "status": "completed",
+  "id": "10",
+  "createdAt": 1783673751538,
+  "updatedAt": 1783674097726
+}

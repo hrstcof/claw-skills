@@ -14,7 +14,7 @@
             "linux": "lark-cli --version",
             "win32": "lark-cli.cmd --version"
         },
-        "minVersion": "1.0.65"
+        "minVersion": "1.0.72"
     },
     "auth": [
         {
@@ -53,16 +53,5 @@
     },
     "statusMatchJson": {
         "identity": "user"
-    },
-    "_sync": {
-        "version": {
-            "type": "npm",
-            "package": "@larksuite/cli"
-        },
-        "skills": {
-            "type": "git",
-            "repo": "github:larksuite/cli",
-            "path": "skills"
-        }
     }
 }

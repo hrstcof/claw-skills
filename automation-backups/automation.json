@@ -4,14 +4,12 @@
   "prompt": "【自动化任务启动协议】\n执行任务前，先读取当前目录下的 task-config.json 获取通知配置和 SendKey。\n\n【任务内容】\n使用 meituan-coupon-workbuddy skill 领取美团优惠券。\n\n领券完成后：\n 通过 Server酱发送微信推送（SendKey 从配置读取），推送内容：美团券已领取！点击前往领券 → https://waquanquaner.cn/go",
   "status": "ACTIVE",
   "scheduleType": "recurring",
-  "nextRunAt": 1783403700000.0015,
-  "lastRunAt": 1783317400406,
+  "nextRunAt": 1784613300000.0015,
+  "lastRunAt": 1784527089240,
   "cwds": [
-    "C:/Users/hrstc/WorkBuddy/每日领券"
+    "C:\\Users\\hrstc\\WorkBuddy\\每日领券"
   ],
   "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=14;BYMINUTE=0",
-  "validFrom": "",
-  "validUntil": "",
   "modelId": "hy3",
   "modelIsThinking": true,
   "skills": [],
@@ -22,5 +20,5 @@
   "connectorIds": [],
   "permissionMode": "fullAccess",
   "createdAt": 1777342895430,
-  "updatedAt": 1783326730077
+  "updatedAt": 1784527089244
 }

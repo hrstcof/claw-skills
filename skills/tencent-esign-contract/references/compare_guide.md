@@ -100,7 +100,7 @@ python3 scripts/tencent_esign.py call ExportContractComparisonTask '{"TaskId":"<
 
 差异表格之后紧跟链接：
 
-> 📊 [在线预览对比结果]({WebUrl})（20 分钟内有效）
+> 📊 [在线预览对比结果]({WebUrl})（3 小时内有效）
 > · 📝 [下载带批注的结果文件（PDF）]({ExportUrl})（20 分钟内有效）
 > · 📋 [下载差异明细（Excel）]({ExportUrl})（20 分钟内有效）
 

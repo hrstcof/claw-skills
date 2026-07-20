@@ -1,0 +1,9 @@
+{
+  "subject": "解包 LabelLLM-main.zip 到工作区",
+  "description": "将用户已下载的 C:\\Users\\hrstc\\Desktop\\LabelLLM-main.zip 解压到工作区目录，确认 docker-compose.yaml、backend/.env、Dockerfile 等关键文件齐全。",
+  "activeForm": "解包 LabelLLM 源码 zip",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783668653654,
+  "updatedAt": 1783668787809
+}

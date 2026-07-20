@@ -1,0 +1,9 @@
+{
+  "subject": "修订第5章（REVISE 指令：拼写核验 + 3项优化）",
+  "description": "依据 doc-auditor-5 六维审核 REVISE 结论与 team-lead 修订指令，修订第5章。必须修改项：核对 docs.khoj.dev/get-started/setup 拼写（原稿应为 get-started，非 get-start-ed）与来源归属（离线硬件→GitHub chat.md；模型后端→get-started/setup；数据源类型→features/chat）。建议优化：S1 whisper-1 加[经验值]；S2 补 VRAM 与 RAM 指标差异；S3 5.4.3 标题改「独立 Memory 开关（待核实）」、问题移正文。修订后回传完整正文。",
+  "activeForm": "修订第5章（REVISE 指令）",
+  "status": "completed",
+  "id": "24",
+  "createdAt": 1784170044753,
+  "updatedAt": 1784170138537
+}

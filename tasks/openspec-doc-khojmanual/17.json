@@ -1,0 +1,9 @@
+{
+  "subject": "检索第4章「搜索功能详解」资料",
+  "description": "为《Khoj 服务使用手册》第4章「搜索功能详解」独立联网检索：语义/全文搜索、数据源(PDF/Markdown/Org/Notion/GitHub)、提问语法与过滤器、搜索模型配置。来源 docs.khoj.dev 与 github.com/khoj-ai/khoj。最多3轮渐进检索，结构化中文报告回传 team-lead。注：团队中任务#2已有人完成第4章，本次为应主理人要求独立重做。",
+  "activeForm": "检索第4章搜索功能详解资料",
+  "status": "completed",
+  "id": "17",
+  "createdAt": 1784168343350,
+  "updatedAt": 1784168457043
+}

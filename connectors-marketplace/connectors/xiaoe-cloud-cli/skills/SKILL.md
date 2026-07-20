@@ -1,118 +1,89 @@
 ---
 name: xiaoe-cloud-cli
-version: "1.6.0"
-description: "小鹅通 CLI（xiaoe-cloud-cli）：授权登录/登出/状态查询、课程业务管理、订单查询/待付款促单清单，以及本地素材上传注册。当用户需要通过命令行处理小鹅通课程、订单或素材业务时使用本技能。"
+version: "0.1.2"
+description: "小鹅通：使用当前登录账号和店铺上下文管理课程、内容资产、章节、直播、订单和素材。"
 author: "Xiaoetong"
-metadata:
-  requires:
-    bins: ["xiaoe-cloud-cli"]
-  cliHelp: "xiaoe-cloud-cli --help"
 ---
 
-# xiaoe-cloud-cli
+# 小鹅通
 
-小鹅通命令行工具，用于通过自然语言完成小鹅通课程、订单与素材业务操作。技能只描述稳定的业务场景和安全边界；具体命令参数、请求体结构和字段要求，以 `xiaoe-cloud-cli schema <ref> --format json` 的结果为准。
+本 Skill 配合 WorkBuddy 小鹅通连接器使用。用户完成小鹅账号登录和店铺选择后，WorkBuddy 使用当前会话可用的工具处理业务请求。
 
-## 安装与初始化
+## 连接方式
 
-使用前检查 CLI 是否可用：
+- 使用 WorkBuddy 连接器面板完成连接或重新连接。
+- 不要求用户手动填写访问凭证或小鹅云开放平台密钥。
+- 如果连接过期或提示未登录，提示用户在 WorkBuddy 连接器面板重新连接。
 
-```bash
-command -v xiaoe-cloud-cli
-xiaoe-cloud-cli version
-```
+## 执行原则
 
-未安装或版本校验失败时执行：
+1. 每次都以当前会话实际提供的工具和参数 schema 为准，不编造工具名、字段或枚举值。
+2. 用户没有给出目标 ID 时，先查询并让用户选择，不猜测课程、内容、章节、直播、订单或素材 ID。
+3. 查询操作可以直接执行；写操作必须先展示业务摘要并获得用户明确确认。
+4. 当前工具不可用或能力发生变化时，重新获取当前会话可用工具并重新规划，不得自动重试或重放原调用。
+5. 不让用户提供 `app_id`、`user_id`、`shop_id`、`current_shop_id`、`xiaoe_account_id`、`request_source` 等身份上下文字段。
+6. 不输出或记录登录凭证、密码、短信验证码、滑块票据、临时上传凭证或签名信息。
 
-```bash
-执行 cli.json 当前平台 init 命令：
-npm install -g --force xiaoe-cloud-cli
-node "$XIAOE_CONNECTOR_HOME/scripts/configure-xiaoe-cloud-cli.js"
-```
+不同账号、店铺、能力策略和服务版本下，可用工具可能不同。以下工具只有在当前会话实际提供时才可调用。
 
-安装完成后再次执行 `xiaoe-cloud-cli version` 校验。
+## 查询工具路由
 
-`cli.json` 要求 Node.js `>=16`，并通过 `versionCheck` 校验最低版本 `0.5.37`。WorkBuddy 生命周期命令与 marketplace npm 连接器保持一致：macOS / Linux 使用 `xiaoe-cloud-cli`，Windows 使用 `xiaoe-cloud-cli.cmd`。
+### 课程、学员和内容
 
-## 认证
+- `course_list`：查询课程列表，用于按名称查找课程或让用户选择目标课程。
+- `course_detail`：查看课程详情。
+- `course_student_list`：查看课程学员列表。
+- `course_resource_list`：查询图文、音频、视频和电子书等内容资产。
+- `video_detail`、`audio_detail`、`image_text_detail`、`ebook_detail`：查看对应内容资产详情。
+- `course_chapter_list`：查看课程的章节和小节，编辑目录或调整排序前应先调用。
 
-业务命令执行前必须确认授权状态：
+### 订单、素材和直播
 
-```bash
-xiaoe-cloud-cli auth status
-xiaoe-cloud-cli auth online
-xiaoe-cloud-cli auth logout
-```
+- `order_list`：查询订单列表；先用时间、状态等条件缩小范围。
+- `order_detail`：查看指定订单详情。
+- `material_select`：查找当前店铺已有的图片、音频、视频、电子书或文档素材，优先复用已有素材。
+- `live_list`：查询直播列表。
+- `live_detail`：查看指定直播详情，编辑直播前应先调用。
 
-- 未登录或授权过期时，先引导用户完成 `auth online`
-- `auth logout` 会清除本地凭证，执行前必须确认
-- 不向用户展示 AccessToken、RefreshToken、Cookie 或本地凭证明文
+## 写入工具路由
 
-## 业务范围
+以下工具都会改变店铺数据，必须遵守“写操作确认流程”。
 
-本技能聚焦课程、订单与素材业务：
+### 课程和内容编辑
 
-- 课程列表查询
-- 课程详情查看
-- 创建课程
-- 查看课程结构（子课程、章节、小节）
-- 课程资源关联所需的资源类型判断
-- 训练营课程学员查询
-- 通用资源学员查询
-- 订单列表查询
-- 订单详情查看
-- 待付款订单识别
-- 促单跟进清单
-- 本地素材上传到 COS 并注册到素材库
-- 使用本地图片作为课程封面
+- `course_create`、`course_update`：创建课程或编辑课程基础信息、售卖信息等字段。
+- `video_update`、`audio_update`、`image_text_update`、`ebook_update`：编辑对应内容资产。
 
-课程业务入口：[`skills/xetcli-course/SKILL.md`](xetcli-course/SKILL.md)
+### 课程目录和内容创建
 
-订单业务入口：[`skills/xetcli-order/SKILL.md`](xetcli-order/SKILL.md)
+- `chapter_create`、`chapter_batch_create`：创建单个或批量章节。
+- `chapter_update`、`chapter_sort_update`：编辑章节或调整章节顺序。
+- `sub_course_create`：在课程目录中创建子课程。
+- `video_create`、`audio_create`、`image_text_create`、`ebook_create`：创建对应类型的内容资产。
 
-素材上传入口：[`skills/xetcli-material/SKILL.md`](xetcli-material/SKILL.md)
+### 直播和素材上传
 
-命令参考：
+- `live_create`、`live_edit`：创建直播或编辑直播信息、时间和售卖设置。
+- `material_upload_prepare`、`material_upload_complete`：上传图片、音频、电子书或文档时使用的两阶段流程。先准备上传，再按返回信息完成文件传输，最后登记上传结果；不要把临时凭证展示给用户。视频上传不走该流程。
 
-- [`skills/xetcli-course/references/commands.md`](xetcli-course/references/commands.md)
-- [`skills/xetcli-order/references/commands.md`](xetcli-order/references/commands.md)
-- [`skills/xetcli-material/references/material-upload.md`](xetcli-material/references/material-upload.md)
+## 写操作确认流程
 
-枚举事实源：
+1. 查询并确认目标对象；创建操作则收集工具 schema 要求的必要信息。
+2. 向用户展示店铺、目标对象、拟修改字段或待创建内容的业务摘要。
+3. 等待用户明确同意；`confirmed` 只能在用户明确确认后设置，不能由模型代替用户确认。
+4. 如果工具仍要求确认，展示工具返回的脱敏摘要并再次等待用户决定，不得自动继续。
+5. 写操作超时、连接中断或结果不确定时，不得自动重试或重放；先查询业务状态，再让用户决定是否重新确认执行。
 
-- [`skills/xetcli-course/references/enums.md`](xetcli-course/references/enums.md)
-- [`skills/xetcli-order/references/enums.md`](xetcli-order/references/enums.md)
+## 安全边界
 
-## 命令执行原则
+- 不执行删除、撤销、关闭、退款、解绑或其他破坏性操作。
+- 不把查询到的一个对象 ID 静默用于另一个店铺、账号或资源类型。
+- 不绕过当前会话提供的工具直接调用内部服务或拼装未声明参数。
+- 涉及本地文件时，只处理用户明确指定的文件，并在上传前确认文件名、类型和用途。
 
-1. **只使用已在技能中声明的业务场景和命令 Ref**
-   - 不通过 `schema list` 或泛化搜索主动扩展能力范围
-   - 如果用户请求超出本技能业务范围，明确说明当前技能不支持
+## 常见问题
 
-2. **参数以 schema 为准**
-   - 执行具体命令前，使用 `xiaoe-cloud-cli schema <ref> --format json` 获取最新参数结构
-   - 根据 schema 判断必填字段、字段类型、默认值和请求体结构
-   - Skill 文档只保留业务规则、稳定约束和常用示例，不复制完整接口字段
-
-3. **只读命令显式只读**
-   - 查询、列表、详情、学员查询使用 `--read-only`
-   - 只读命令禁止携带 `--confirm`
-
-4. **写操作先预演再确认**
-   - 写操作先执行 `--dry-run`
-   - 向用户展示业务含义、关键参数、影响对象和风险
-   - 用户明确确认后才执行 `--confirm`
-
-5. **输出面向业务**
-   - 默认只展示用户关心的业务字段
-   - 不展示完整 payload、内部字段、调试信息或命令细节，除非用户要求或排障需要
-   - `--dry-run` 只能描述为“预演”，不能描述为“已完成”
-
-## 常见错误
-
-| 错误现象 | 原因 | 解决方案 |
-|---------|------|---------|
-| `xiaoe-cloud-cli: command not found` | CLI 未安装或 PATH 未生效 | 执行 `npm install -g --force xiaoe-cloud-cli` 并重新校验版本 |
-| 授权状态为空或过期 | 尚未登录或本地凭证失效 | 执行 `xiaoe-cloud-cli auth online` |
-| 缺少必填参数 | 用户未提供业务所需信息 | 明确列出缺失项并请求补充 |
-| dry-run 失败 | 参数、权限或业务规则校验失败 | 展示关键错误并停止正式执行 |
+- 连接失败：先在 WorkBuddy 连接器面板重新连接；如果仍然失败，请联系管理员检查服务的外网配置。
+- 可用工具为空：先确认登录成功和当前店铺选择无误；如果仍为空，可能是当前账号、店铺或能力策略未开放工具。
+- 能力不可用：刷新当前会话的可用工具并重新规划，不自动重放原请求。
+- 写操作要求确认：展示业务摘要并等待用户明确确认，不自动继续。

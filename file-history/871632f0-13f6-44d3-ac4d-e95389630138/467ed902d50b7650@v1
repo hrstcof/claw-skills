@@ -1,0 +1,14 @@
+# 2026-07-08 工作日志
+
+## Self-Improving 复盘（09:39）
+- 自动化系统健康：经典电影推荐、每日领券、self-improving 均 last_error = None
+- conversation_search 索引延迟扩大至 > 7 天（07-01~07-08 整窗口 0 命中），已更新 MEMORY.md「conversation_search 索引延迟规律」章节
+- 今日技术学习（用户早前沉淀）：GitHub clone 改用 ghproxy.net 镜像代理，已记录在 MEMORY.md「国内网络环境依赖安装规范」
+- 结论：self-improving 复盘依据从 conversation_search 切换为本地 daily log + MEMORY.md 显式日期条目
+
+## conversation_search 索引失效根因排查（09:46）
+- 结论：索引为**服务端（云端）索引**，本地无对话内容/向量索引（workbuddy.db 仅 7 表，全目录无 faiss/hnsw/chromadb 等）
+- 本地数据源健康：`sessions` 表 385 行写入至今天 09:39，7 月 28 个会话 → 排除本地写入中断
+- 时间锚点：`session_fragment_repair_done` 记录 06-29T00:11:52Z 与 07-06T00:23:33Z 两次会话碎片修复；索引冻结起点恰为 06-29（可检索最新会话 = 06-29）
+- 推断根因：06-29 会话碎片修复改动会话存储格式/session 映射，导致服务端索引摄取链路中断（数据源↔索引映射丢失）
+- 产出：详细报告 `conversation_search_根因分析_2026-07-08.md`；建议向 WorkBuddy 支持提交"06-29 修复→索引冻结"相关性请求服务端重索引

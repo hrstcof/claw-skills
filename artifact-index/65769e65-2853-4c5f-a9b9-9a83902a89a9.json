@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1783588335649,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783588335502,
+      "updatedAt": 1783588335502
+    }
+  ]
+}

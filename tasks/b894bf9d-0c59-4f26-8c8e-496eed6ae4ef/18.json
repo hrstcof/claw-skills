@@ -1,0 +1,9 @@
+{
+  "subject": "更新实体页与 index/log",
+  "description": "将营业执照工商信息写入 entity 页，更新 wiki/index.md（素材数 4→5）、wiki/log.md，并据执照真值闭合或更新相关缺口。",
+  "activeForm": "更新实体页与 index/log",
+  "status": "completed",
+  "id": "18",
+  "createdAt": 1784531017610,
+  "updatedAt": 1784531317863
+}

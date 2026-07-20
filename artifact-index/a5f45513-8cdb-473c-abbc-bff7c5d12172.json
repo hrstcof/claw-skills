@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "lastUpdated": 1784015966523,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1784015966492,
+      "updatedAt": 1784015966492
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1784015966492,
+      "updatedAt": 1784015966492
+    }
+  ]
+}

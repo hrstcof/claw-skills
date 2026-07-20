@@ -1,0 +1,16 @@
+# 2026-07-14 工作日志
+
+## 任务：下载 GitHub 上 khoj 的 docker-compose.yml（网络无法直连 GitHub）
+
+- 用户网络无法直连 github.com，需找可联通镜像源。
+- 实测镜像可达性：
+  - ✅ `ghproxy.net`：成功拉取单文件 raw（khoj docker-compose.yml，6260 字节完整）。
+  - ✅ `ghfast.top`：ghproxy.com 当前主域名（其首页公告），可用备用前缀。
+  - ❌ `mirror.ghproxy.com` / `github.moeyy.xyz` / `raw.kgithub.com`：当日均不可达（fetch failed）。
+- 已通过 Python urllib 经 ghproxy.net 将文件保存到工作区 `docker-compose.yml`。
+- 提醒用户：该 compose 引用的镜像在 `ghcr.io`，若其网络也不可达需改用 `ghcr.nju.edu.cn`（南京大学镜像）。
+- 已将此镜像可用性结论补录至 `~/.workbuddy/MEMORY.md`「GitHub 仓库克隆代理」章节。
+
+## 任务：将 compose 镜像改为南京镜像源（2026-07-14 续）
+- 将 `docker-compose.yml` 中所有 `ghcr.io/khoj-ai/...` 改写为 `ghcr.nju.edu.cn/khoj-ai/...`（共 5 处，含 2 处注释），已 grep 校验生效。
+- 未改动 `docker.io/pgvector` 与 `docker.io/searxng`：南京镜像 `ghcr.nju.edu.cn` 仅覆盖 ghcr.io，docker.io 需另配 Docker Hub 镜像；已提醒用户。

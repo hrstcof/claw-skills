@@ -1,0 +1,7 @@
+# 2026-07-08 工作日志
+
+## Self-Improving 复盘（09:39）
+- 自动化系统健康：经典电影推荐、每日领券、self-improving 均 last_error = None
+- conversation_search 索引延迟扩大至 > 7 天（07-01~07-08 整窗口 0 命中），已更新 MEMORY.md「conversation_search 索引延迟规律」章节
+- 今日技术学习（用户早前沉淀）：GitHub clone 改用 ghproxy.net 镜像代理，已记录在 MEMORY.md「国内网络环境依赖安装规范」
+- 结论：self-improving 复盘依据从 conversation_search 切换为本地 daily log + MEMORY.md 显式日期条目

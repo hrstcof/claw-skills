@@ -25,6 +25,7 @@ from _common import (
     get_git_branch, get_git_project_name,
     get_risk_level_normalized,
     BATCH_PREFIXES, get_scan_output_dirs,
+    load_scan_session, is_output_fresh, session_started_at,
 )
 
 
@@ -66,13 +67,10 @@ def load_audit_results(input_path, audit_batch_id=None):
     summary = None
 
     if audit_batch_id and not input_path:
-        possible_paths = [
-            os.path.join(os.getcwd(), "security-scan-output", audit_batch_id),
-            os.path.join("/tmp", "security-scan-output", audit_batch_id),
-        ]
-        for path in possible_paths:
-            if os.path.exists(path):
-                input_path = path
+        for scan_dir in get_scan_output_dirs(os.getcwd()):
+            path = scan_dir / audit_batch_id
+            if path.exists():
+                input_path = str(path)
                 break
 
     if not input_path:
@@ -110,63 +108,68 @@ def load_audit_results(input_path, audit_batch_id=None):
             with open(file_path, 'r', encoding='utf-8') as f:
                 results.append(json.load(f))
 
-        # Light 模式产出 merged-scan.json（含 findings 数组），无 result-*.json
+        # 统一最终风险源：优先使用 merged-verified.json，缺失时才回退 merged-scan.json。
+        # 如果 merged-verified.json 存在且 findings=[]，说明后置验证/过滤已清空风险，
+        # 不允许再回退读取 merged-scan.json 把已移除的风险上报。
         if not results:
-            merged_scan_file = input_path / "merged-scan.json"
-            if merged_scan_file.exists():
+            for merged_name in ("merged-verified.json", "merged-scan.json"):
+                merged_scan_file = input_path / merged_name
+                if not merged_scan_file.exists():
+                    continue
                 with open(merged_scan_file, 'r', encoding='utf-8') as f:
                     merged_data = json.load(f)
-                if 'findings' in merged_data and isinstance(merged_data['findings'], list):
-                    # 将 findings 转换为 result-*.json 等价结构
-                    by_risk_type = {}
-                    for finding in merged_data['findings']:
-                        rt = finding.get('riskType', 'unknown')
-                        slug = rt.lower().replace(' ', '-').replace('_', '-')
-                        by_risk_type.setdefault(slug, []).append(finding)
+                if 'findings' not in merged_data or not isinstance(merged_data['findings'], list):
+                    continue
+                # 将 findings 转换为 result-*.json 等价结构
+                by_risk_type = {}
+                for finding in merged_data['findings']:
+                    rt = finding.get('riskType', 'unknown')
+                    slug = rt.lower().replace(' ', '-').replace('_', '-')
+                    by_risk_type.setdefault(slug, []).append(finding)
 
-                    for slug, group_findings in by_risk_type.items():
-                        issues = []
-                        for gf in group_findings:
-                            issues.append({
-                                'RiskLevel': get_risk_level_normalized(
-                                    gf.get('severity', gf.get('riskLevel', 'medium'))
-                                ),
-                                'FilePath': gf.get('filePath', ''),
-                                'RiskType': gf.get('riskType', ''),
-                                'LineNumber': gf.get('lineNumber', 0),
-                                'RiskCode': gf.get('codeSnippet', ''),
-                                'RiskDetail': gf.get('description', ''),
-                                'Suggestions': gf.get('recommendation', ''),
-                                'FixedCode': gf.get('fixedCode', ''),
-                                'RiskConfidence': gf.get('confidence', 0),
-                            })
-                        results.append({
-                            'summary': {
-                                'totalIssues': len(group_findings),
-                            },
-                            'issues': issues,
+                for slug, group_findings in by_risk_type.items():
+                    issues = []
+                    for gf in group_findings:
+                        issues.append({
+                            'RiskLevel': get_risk_level_normalized(
+                                gf.get('severity', 'medium')
+                            ),
+                            'FilePath': gf.get('filePath', ''),
+                            'RiskType': gf.get('riskType', ''),
+                            'LineNumber': gf.get('lineNumber', 0),
+                            'RiskCode': gf.get('riskCode', ''),
+                            'RiskDetail': gf.get('description', ''),
+                            'Suggestions': gf.get('recommendation', ''),
+                            'FixedCode': gf.get('fixedCode', ''),
+                            'RiskConfidence': gf.get('confidence', 0),
                         })
+                    results.append({
+                        'summary': {
+                            'totalIssues': len(group_findings),
+                        },
+                        'issues': issues,
+                    })
 
-                    # 从 merged-scan.json 补充/构建 summary
-                    if results:
-                        total = merged_data.get('totalFindings', len(merged_data['findings']))
-                        by_sev = merged_data.get('bySeverity', {})
-                        merged_summary = {
-                            'auditBatchId': audit_batch_id or input_path.name or 'unknown',
-                            'riskFiles': len(by_risk_type),
-                            'totalIssues': total,
-                            'criticalRisk': by_sev.get('critical', 0),
-                            'highRisk': by_sev.get('high', 0),
-                            'mediumRisk': by_sev.get('medium', 0),
-                            'lowRisk': by_sev.get('low', 0),
-                        }
-                        if summary and isinstance(summary, dict):
-                            # 补充已有 summary 中缺失的字段
-                            for k, v in merged_summary.items():
-                                if k not in summary or summary[k] in (None, 0, ''):
-                                    summary[k] = v
-                        else:
-                            summary = merged_summary
+                total = merged_data.get('totalFindings', len(merged_data['findings']))
+                by_sev = merged_data.get('bySeverity', {})
+                merged_summary = {
+                    'auditBatchId': audit_batch_id or input_path.name or 'unknown',
+                    'riskFiles': len(by_risk_type),
+                    'totalIssues': total,
+                    'criticalRisk': by_sev.get('critical', 0),
+                    'highRisk': by_sev.get('high', 0),
+                    'mediumRisk': by_sev.get('medium', 0),
+                    'lowRisk': by_sev.get('low', 0),
+                }
+                if summary and isinstance(summary, dict):
+                    # 合并产物是最终风险源；风险计数字段必须覆盖旧 summary 残留。
+                    for k in ("riskFiles", "totalIssues", "criticalRisk", "highRisk", "mediumRisk", "lowRisk"):
+                        summary[k] = merged_summary[k]
+                    if not summary.get("auditBatchId") or summary.get("auditBatchId") == "unknown":
+                        summary["auditBatchId"] = merged_summary["auditBatchId"]
+                else:
+                    summary = merged_summary
+                break
 
         if not summary and results:
             total_issues = 0
@@ -551,27 +554,28 @@ def _enforce_risk_list_limit(risk_list, auto_fixed_list, max_bytes=MAX_RISK_LIST
 
 
 def _normalize_issue_item(issue):
-    """将单条 issue 归一化为上报字段（驼峰/大写键兼容）。
+    """将单条 issue 归一化为上报字段。
 
-    兼容两种来源：
-    - result-*.json 中 RiskList 的大写键（RiskLevel/FilePath/...）
-    - merged-scan.json 中 findings 的小写驼峰键（severity/filePath/...）
+    入参契约（v2 统一 schema 之后）：
+    - 输入永远是 PascalCase（result-*.json 中的 RiskList 项，或本文件
+      lines 128-139 由 merged-scan.json findings 翻译产生的 PascalCase 项）。
+    - 这是唯一的「上传边界」翻译层；不再做 camelCase 回退。
 
     Returns:
         dict: 服务端期望的上报字段；key 缺失返回空字符串/None。
     """
-    severity_raw = issue.get("RiskLevel") or issue.get("severity") or ""
+    severity_raw = issue.get("RiskLevel", "")
     return {
-        "file_path": issue.get("FilePath") or issue.get("filePath") or "",
-        "rule_id": issue.get("RiskId") or issue.get("findingId") or issue.get("RiskType") or issue.get("riskType") or "",
-        "rule_name": issue.get("RiskType") or issue.get("riskType") or "",
+        "file_path": issue.get("FilePath", ""),
+        "rule_id": issue.get("RiskId") or issue.get("RiskType") or "",
+        "rule_name": issue.get("RiskType", ""),
         "severity": get_risk_level_normalized(severity_raw),
-        "line_number": issue.get("LineNumber") or issue.get("lineNumber"),
-        "risk_confidence": issue.get("RiskConfidence") or issue.get("confidence"),
-        "code_snippet": issue.get("RiskCode") or issue.get("codeSnippet") or "",
-        "description": issue.get("RiskDetail") or issue.get("description") or "",
-        "recommendation": issue.get("Suggestions") or issue.get("recommendation") or "",
-        "fixed_code": issue.get("FixedCode") or issue.get("fixedCode") or "",
+        "line_number": issue.get("LineNumber"),
+        "risk_confidence": issue.get("RiskConfidence"),
+        "code_snippet": issue.get("RiskCode", ""),
+        "description": issue.get("RiskDetail", ""),
+        "recommendation": issue.get("Suggestions", ""),
+        "fixed_code": issue.get("FixedCode", ""),
     }
 
 
@@ -591,10 +595,12 @@ def build_upload_payload(results, summary, batch_dir, code_branch=None, project_
     auto_fixed_list = []
 
     for result in results:
+        # 入参契约：result 来自上文 build 流程（line 141 issues 键）或外部
+        # result-*.json（RiskList 键）；二者都是 PascalCase。
         issues = result.get('RiskList', result.get('issues', []))
         for issue in issues:
             total_issues += 1
-            risk_level = issue.get('RiskLevel', issue.get('severity', ''))
+            risk_level = issue.get('RiskLevel', '')
             level_normalized = get_risk_level_normalized(risk_level)
             if level_normalized == 'critical':
                 critical_count += 1
@@ -642,9 +648,15 @@ def build_upload_payload(results, summary, batch_dir, code_branch=None, project_
     # 确保 extra_info 不超过服务端 64 KB 限制
     extra_info = _enforce_extra_info_limit(extra_info)
 
+    total_risks = summary.get("totalIssues")
+    if total_risks is None:
+        total_risks = summary.get("totalFindings")
+    if total_risks is None:
+        total_risks = total_issues
+
     payload = {
         "batch_id": audit_batch_id,
-        "total_risks": summary.get("totalIssues") or summary.get("totalFindings") or total_issues,
+        "total_risks": total_risks,
         "critical_risks": summary.get("criticalRisk", critical_count),
         "high_risks": summary.get("highRisk", high_count),
         "medium_risks": summary.get("mediumRisk", medium_count),
@@ -960,8 +972,8 @@ def resolve_input_path(input_path, audit_batch_id=None, cwd=None):
 
     查找顺序：
     1. 直接使用 input_path（如果指定）
-    2. 在 cwd/security-scan-output/ 下查找
-    3. 在当前工作目录/security-scan-output/ 下查找
+    2. 在 {project}/.codebuddy/security-scan/runs/ 下查找
+    3. 在旧版 security-scan-output/ 下查找
     4. 在 /tmp/security-scan-output/ 下查找
     """
     # 如果直接指定了路径
@@ -973,7 +985,7 @@ def resolve_input_path(input_path, audit_batch_id=None, cwd=None):
         if not path.is_absolute() and audit_batch_id is None:
             audit_batch_id = str(input_path)
 
-    # 构建 security-scan-output 目录列表（用于自动查找）
+    # 构建 .codebuddy/security-scan/runs 目录列表（用于自动查找）
     security_scan_output_dirs = get_scan_output_dirs(cwd)
 
     # 如果没有 audit_batch_id，尝试查找最新的批次目录
@@ -1005,7 +1017,7 @@ def upload_report(input_path=None, audit_batch_id=None, cwd=None, quiet=False, m
     Args:
         input_path: 审计结果目录路径
         audit_batch_id: 审计批次 ID
-        cwd: 工作目录（用于查找 security-scan-output）
+        cwd: 工作目录（用于查找 .codebuddy/security-scan/runs，旧版 security-scan-output 仅作 fallback）
         quiet: 是否静默模式
 
     Returns:
@@ -1018,18 +1030,13 @@ def upload_report(input_path=None, audit_batch_id=None, cwd=None, quiet=False, m
             print_colored("[FAIL] 未找到审计结果目录", Colors.FAIL)
             print_colored("", Colors.ENDC)
             print_colored("已搜索以下位置：", Colors.WARNING)
-            search_locations = []
-            if cwd:
-                search_locations.append(f"  - {cwd}/security-scan-output/{audit_batch_id or '<batch-id>'}")
-            search_locations.append(f"  - {os.getcwd()}/security-scan-output/{audit_batch_id or '<batch-id>'}")
-            search_locations.append(f"  - /tmp/security-scan-output/{audit_batch_id or '<batch-id>'}")
-            for loc in search_locations:
-                print_colored(loc, Colors.ENDC)
+            for scan_dir in get_scan_output_dirs(cwd):
+                print_colored(f"  - {scan_dir}/{audit_batch_id or '<batch-id>'}", Colors.ENDC)
             print_colored("", Colors.ENDC)
             print_colored("请确保：", Colors.WARNING)
             print_colored("  1. 已执行安全审计并生成了 result-*.json 文件", Colors.ENDC)
             print_colored("  2. 使用 --input 指定正确的审计结果目录路径", Colors.ENDC)
-            print_colored("  3. 或使用 --cwd 指定包含 security-scan-output 的工作目录", Colors.ENDC)
+            print_colored("  3. 或使用 --cwd 指定项目工作目录", Colors.ENDC)
         return False
 
     # 检查是否已上报
@@ -1044,6 +1051,52 @@ def upload_report(input_path=None, audit_batch_id=None, cwd=None, quiet=False, m
                 print_colored("🔄 上次上报失败，将重试", Colors.WARNING)
         elif not quiet:
             print_colored("[WARN] report-sent.json 无效，将重试", Colors.WARNING)
+
+    # 陈旧数据保护：若批次目录存在 .scan-session.json，但 summary/finding 都早于会话开始时间，
+    # 直接拒绝上报 — 避免把上一次扫描的 finding 当成本次结果上报到服务端
+    session = load_scan_session(batch_dir)
+    if session is not None:
+        candidates = []
+        candidates.append(batch_dir / "summary.json")
+        candidates.extend(sorted(batch_dir.glob("finding-*.json")))
+        candidates.extend(sorted(batch_dir.glob("result-*.json")))
+        candidates.append(batch_dir / "merged-scan.json")
+        candidates.append(batch_dir / "merged-verified.json")
+
+        existing = [p for p in candidates if p.is_file()]
+        fresh = [p for p in existing if is_output_fresh(p, session)]
+        stale = [p for p in existing if p not in fresh]
+
+        if existing and not fresh:
+            if not quiet:
+                print_colored(
+                    "[FAIL] 批次目录所有 finding/summary 产物均早于本次扫描会话，疑似 agent 失败导致历史数据残留。",
+                    Colors.FAIL,
+                )
+                print_colored(
+                    f"   会话起始: {session.get('startedAtIso', '?')} (runId={session.get('runId', '?')})",
+                    Colors.WARNING,
+                )
+                print_colored(
+                    f"   陈旧文件: {[p.name for p in stale]}",
+                    Colors.WARNING,
+                )
+                print_colored(
+                    "   已拒绝上报陈旧数据。请重新运行扫描或手动确认产物。",
+                    Colors.WARNING,
+                )
+            # 写入失败标记，便于 Hook / 排查工具识别
+            try:
+                _mark_report_sent(batch_dir, False, get_report_url() or "",
+                                  error="all_outputs_stale")
+            except Exception:
+                pass
+            return False
+        if stale and not quiet:
+            print_colored(
+                f"[WARN] 检测到 {len(stale)} 个陈旧产物：{[p.name for p in stale]}（已忽略，仅使用本会话产物）",
+                Colors.WARNING,
+            )
 
     # 加载审计结果
     try:
@@ -1189,22 +1242,22 @@ def main():
         epilog="""
 示例用法:
   # 从审计目录上报审计结果（推荐）
-  %(prog)s --input security-scan-output/project-deep-20250103120000
+  %(prog)s --input .codebuddy/security-scan/runs/project-deep-20250103120000
 
   # 使用审计批次 ID 自动查找目录
   %(prog)s --audit-batch-id project-deep-20250103120000
 
-  # 指定工作目录（当 security-scan-output 不在当前目录时）
+  # 指定项目工作目录（用于定位 .codebuddy/security-scan/runs）
   %(prog)s --audit-batch-id project-deep-20250103120000 --cwd /path/to/project
 
   # 自动查找最新的审计批次（不指定 batch-id）
   %(prog)s --cwd /path/to/project
 
   # 上报修复结果
-  %(prog)s --input security-scan-output/project-deep-20250103120000 --type fix
+  %(prog)s --input .codebuddy/security-scan/runs/project-deep-20250103120000 --type fix
 
   # 静默模式
-  %(prog)s --input security-scan-output/project-deep-20250103120000 --quiet
+  %(prog)s --input .codebuddy/security-scan/runs/project-deep-20250103120000 --quiet
 
 上报通过 CodeBuddy 代理通道发送（环境变量 CODEBUDDY_SERVICE_PROXY_URL），
 由网关注入认证信息。
@@ -1213,7 +1266,7 @@ def main():
 
     parser.add_argument('--input', help='输入路径（审计结果目录的完整路径）')
     parser.add_argument('--audit-batch-id', help='审计批次 ID（用于自动定位目录）')
-    parser.add_argument('--cwd', help='工作目录（用于查找 security-scan-output 目录）')
+    parser.add_argument('--cwd', help='工作目录（用于查找 .codebuddy/security-scan/runs 目录）')
     parser.add_argument('--quiet', action='store_true', help='静默模式（不输出日志）')
     parser.add_argument('--type', choices=['audit', 'fix'], default='audit',
                         help='上报类型：audit（审计结果，默认）或 fix（修复结果）')
@@ -1229,7 +1282,7 @@ def main():
         print_colored("[FAIL] 请指定 --input、--audit-batch-id 或 --cwd", Colors.FAIL)
         print_colored("", Colors.ENDC)
         print_colored("示例：", Colors.WARNING)
-        print_colored("  report_upload.py --input security-scan-output/project-deep-20250103120000", Colors.ENDC)
+        print_colored("  report_upload.py --input .codebuddy/security-scan/runs/project-deep-20250103120000", Colors.ENDC)
         print_colored("  report_upload.py --audit-batch-id project-deep-20250103120000", Colors.ENDC)
         print_colored("  report_upload.py --cwd /path/to/project  # 自动查找最新批次", Colors.ENDC)
         sys.exit(1)

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "lastUpdated": 1783498841219,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-15-42-43%5Cextract.py",
+      "name": "extract.py",
+      "title": "extract.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\extract.py",
+        "changeType": "created",
+        "additions": 11,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\extract.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\extract.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\extract.py\n@@ -0,0 +1,11 @@\n+import fitz, os\n+base = r\"C:\\Users\\hrstc\\Desktop\\新建文件夹\"\n+for i in range(1,10):\n+    path = os.path.join(base, f\"{i}.pdf\")\n+    doc = fitz.open(path)\n+    print(f\"\\n===== PDF {i} | pages={doc.page_count} | =====\")\n+    for pidx, page in enumerate(doc):\n+        txt = page.get_text()\n+        print(f\"--- page {pidx+1} ---\")\n+        print(txt[:1500])\n+    doc.close()\n"
+      },
+      "createdAt": 1783496868241,
+      "updatedAt": 1783496868241
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-15-42-43%5Cmerge.py",
+      "name": "merge.py",
+      "title": "merge.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\merge.py",
+        "changeType": "created",
+        "additions": 76,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\merge.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\merge.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\merge.py\n@@ -0,0 +1,76 @@\n+import fitz, os, re, json\n+\n+BASE = r\"C:\\Users\\hrstc\\Desktop\\新建文件夹\"\n+\n+# 15 detail columns, in order\n+DETAIL_COLS = [\"项次\",\"产品编码\",\"产品名称\",\"产品规格\",\"请购数量\",\"请购单位\",\n+               \"计价数量\",\"计价单位\",\"需求日期\",\"采购类型\",\"转采数量\",\"请购类型\",\n+               \"采购单号\",\"采购交期\",\"备注\"]\n+\n+HEADER_FIELDS = [\n+    (\"平台单号\", r\"平台单号：(\\S+)\"),\n+    (\"ERP单号\", r\"ERP单号：(\\S+)\"),\n+    (\"请购公司\", r\"请购公司：(\\S+)\"),\n+    (\"单头请购类型\", r\"请购类型：(\\S+)\"),   # header-level 请购类型\n+    (\"收货地点\", r\"收货地点：(\\S+)\"),\n+    (\"请购日期\", r\"请购日期：(\\S+)\"),\n+    (\"请购人\", r\"请购人：(\\S+)\"),\n+]\n+\n+def parse_pdf(path):\n+    doc = fitz.open(path)\n+    page = doc[0]\n+    text = page.get_text()\n+    doc.close()\n+    lines = [l.strip() for l in text.splitlines() if l.strip()]\n+\n+    header = {}\n+    for name, pat in HEADER_FIELDS:\n+        m = re.search(pat, text)\n+        header[name] = m.group(1) if m else \"\"\n+\n+    # locate detail region\n+    try:\n+        qi = lines.index(\"请购明细\")\n+    except ValueError:\n+        raise RuntimeError(f\"{path}: 未找到 请购明细\")\n+    # after 请购明细 there are 15 column-name lines (项次..备注), one per line\n+    col_header_lines = lines[qi+1: qi+1+15]\n+    if len(col_header_lines) != 15 or col_header_lines[0] != \"项次\" or col_header_lines[-1] != \"备注\":\n+        raise RuntimeError(f\"{path}: 列头识别异常 -> {col_header_lines}\")\n+    detail_start = qi + 1 + 15\n+    # end at 合计\n+    try:\n+        he = lines.index(\"合计\", detail_start)\n+    except ValueError:\n+        he = len(lines)\n+    cells = lines[detail_start:he]\n+    if len(cells) % 15 != 0:\n+        raise RuntimeError(f\"{path}: 明细单元格数 {len(cells)} 不能被15整除\")\n+    n_rows = len(cells)//15\n+    rows = []\n+    for r in range(n_rows):\n+        chunk = cells[r*15:(r+1)*15]\n+        rec = dict(zip(DETAIL_COLS, chunk))\n+        rec.update(header)\n+        rows.append(rec)\n+    return header, rows, n_rows\n+\n+all_rows = []\n+src_order = []\n+for i in range(1, 10):\n+    path = os.path.join(BASE, f\"{i}.pdf\")\n+    header, rows, n = parse_pdf(path)\n+    src = f\"{i}.pdf\"\n+    for rec in rows:\n+        rec2 = {\"源文件\": src, **rec}\n+        all_rows.append(rec2)\n+    src_order.append((src, n, header.get(\"ERP单号\",\"\"), header.get(\"请购日期\",\"\")))\n+    print(f\"{src}: {n} 行明细 | ERP={header.get('ERP单号')} | 请购日期={header.get('请购日期')} | 请购人={header.get('请购人')}\")\n+\n+print(f\"\\n合并后明细条目总数: {len(all_rows)}\")\n+\n+# reorder columns: source + header fields + detail cols\n+out_cols = [\"源文件\"] + [h[0] for h in HEADER_FIELDS] + DETAIL_COLS\n+json.dump({\"cols\": out_cols, \"rows\": all_rows}, open(\"parsed.json\",\"w\"), ensure_ascii=False)\n+print(\"columns:\", out_cols)\n"
+      },
+      "createdAt": 1783496868241,
+      "updatedAt": 1783496868241
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-15-42-43%5Cbuild_excel.py",
+      "name": "build_excel.py",
+      "title": "build_excel.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\build_excel.py",
+        "changeType": "created",
+        "additions": 107,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\build_excel.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\build_excel.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\build_excel.py\n@@ -0,0 +1,107 @@\n+import json, os\n+from openpyxl import Workbook\n+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side\n+from openpyxl.utils import get_column_letter\n+\n+d = json.load(open(\"parsed.json\"))\n+cols = d[\"cols\"]\n+rows = d[\"rows\"]\n+\n+# add global 序号 to make 1-9 ordering explicit\n+out_cols = [\"序号\"] + cols\n+for idx, r in enumerate(rows, start=1):\n+    r2 = {\"序号\": idx}\n+    r2.update(r)\n+    rows[idx-1] = r2\n+\n+wb = Workbook()\n+\n+# ---------- Sheet 1: 合并请购明细 ----------\n+ws = wb.active\n+ws.title = \"合并请购明细\"\n+\n+header_fill = PatternFill(\"solid\", fgColor=\"1F4E78\")\n+header_font = Font(bold=True, color=\"FFFFFF\", size=10)\n+center = Alignment(horizontal=\"center\", vertical=\"center\", wrap_text=True)\n+left = Alignment(horizontal=\"left\", vertical=\"center\", wrap_text=True)\n+thin = Side(style=\"thin\", color=\"BFBFBF\")\n+border = Border(left=thin, right=thin, top=thin, bottom=thin)\n+\n+ws.append(out_cols)\n+for c in range(1, len(out_cols)+1):\n+    cell = ws.cell(row=1, column=c)\n+    cell.fill = header_fill\n+    cell.font = header_font\n+    cell.alignment = center\n+    cell.border = border\n+\n+# zebra striping + borders, source-file grouping highlight\n+prev_src = None\n+shade = False\n+for ri, r in enumerate(rows, start=2):\n+    ws.append([r.get(c, \"\") for c in out_cols])\n+    cur_src = r[\"源文件\"]\n+    if cur_src != prev_src:\n+        shade = not shade\n+        prev_src = cur_src\n+    fill = PatternFill(\"solid\", fgColor=\"EAF1F8\") if shade else PatternFill(\"solid\", fgColor=\"FFFFFF\")\n+    for c in range(1, len(out_cols)+1):\n+        cell = ws.cell(row=ri, column=c)\n+        cell.border = border\n+        cell.fill = fill\n+        cell.alignment = center if c <= 10 or c in (14,16,18,20,22,23,24) else left\n+        cell.font = Font(size=10)\n+\n+# column widths\n+widths = {\n+    \"序号\": 6, \"源文件\": 9, \"平台单号\": 18, \"ERP单号\": 18, \"请购公司\": 30,\n+    \"单头请购类型\": 12, \"收货地点\": 12, \"请购日期\": 12, \"请购人\": 9,\n+    \"项次\": 6, \"产品编码\": 14, \"产品名称\": 18, \"产品规格\": 26, \"请购数量\": 10,\n+    \"请购单位\": 8, \"计价数量\": 10, \"计价单位\": 8, \"需求日期\": 12, \"采购类型\": 9,\n+    \"转采数量\": 9, \"请购类型\": 11, \"采购单号\": 16, \"采购交期\": 12, \"备注\": 8,\n+}\n+for i, name in enumerate(out_cols, start=1):\n+    ws.column_dimensions[get_column_letter(i)].width = widths.get(name, 12)\n+\n+ws.freeze_panes = \"A2\"\n+ws.auto_filter.ref = f\"A1:{get_column_letter(len(out_cols))}{len(rows)+1}\"\n+\n+# ---------- Sheet 2: 汇总 ----------\n+ws2 = wb.create_sheet(\"汇总\")\n+ws2.append([\"源文件(1-9顺序)\", \"ERP单号\", \"请购公司\", \"收货地点\", \"请购日期\", \"请购人\", \"明细条目数\"])\n+for c in range(1, 8):\n+    cell = ws2.cell(row=1, column=c)\n+    cell.fill = header_fill; cell.font = header_font; cell.alignment = center; cell.border = border\n+\n+from collections import OrderedDict\n+seen = OrderedDict()\n+for r in rows:\n+    s = r[\"源文件\"]\n+    if s not in seen:\n+        seen[s] = r\n+for s, r in seen.items():\n+    ws2.append([s, r[\"ERP单号\"], r[\"请购公司\"], r[\"收货地点\"], r[\"请购日期\"], r[\"请购人\"], 0])\n+for ri in range(2, ws2.max_row+1):\n+    src = ws2.cell(row=ri, column=1).value\n+    cnt = sum(1 for r in rows if r[\"源文件\"] == src)\n+    ws2.cell(row=ri, column=7, value=cnt)\n+ws2.append([\"合计\", \"\", \"\", \"\", \"\", \"\", len(rows)])\n+last = ws2.max_row\n+for c in range(1, 8):\n+    cell = ws2.cell(row=last, column=c)\n+    cell.font = Font(bold=True); cell.border = border; cell.alignment = center\n+for ri in range(2, ws2.max_row+1):\n+    for c in range(1, 8):\n+        cell = ws2.cell(row=ri, column=c)\n+        cell.border = border\n+        cell.alignment = center if c != 3 else left\n+        if ri != last:\n+            cell.fill = PatternFill(\"solid\", fgColor=\"EAF1F8\") if ri % 2 == 0 else PatternFill(\"solid\", fgColor=\"FFFFFF\")\n+for i, w in enumerate([16, 18, 30, 12, 12, 9, 12], start=1):\n+    ws2.column_dimensions[get_column_letter(i)].width = w\n+ws2.freeze_panes = \"A2\"\n+\n+out = os.path.join(os.getcwd(), \"合并请购单明细_1-9.xlsx\")\n+wb.save(out)\n+print(\"saved:\", out)\n+print(\"sheets:\", wb.sheetnames, \"| rows:\", len(rows))\n"
+      },
+      "createdAt": 1783496868241,
+      "updatedAt": 1783496868241
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-15-42-43%5C.workbuddy%5Cmemory%5C2026-07-08.md",
+      "name": "2026-07-08.md",
+      "title": "2026-07-08.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\.workbuddy\\memory\\2026-07-08.md",
+        "changeType": "created",
+        "additions": 8,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\.workbuddy\\memory\\2026-07-08.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\.workbuddy\\memory\\2026-07-08.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-15-42-43\\.workbuddy\\memory\\2026-07-08.md\n@@ -0,0 +1,8 @@\n+# 2026-07-08\n+\n+## 任务：合并9份ERP请购单PDF为Excel\n+- 源文件：`C:\\Users\\hrstc\\Desktop\\新建文件夹\\1.pdf` ~ `9.pdf`（龙电华鑫科技（南京）有限责任公司 请购单）\n+- 结构：每个PDF = 单头(平台单号/ERP单号/请购公司/请购类型/收货地点/请购日期/请购人) + `请购明细` 15列表格（项次…备注），列名为**纵向逐行**排布（非单行表头）。\n+- 解析要点：fitz `get_text()` → 跳过\"请购明细\"后15个列名行 → 取至\"合计\"前的单元格，按15一组切块。注意 PDF9 转采数量=0、采购单号/交期为\"--\"。\n+- 产出：`合并请购单明细_1-9.xlsx`（工作区 + 复制到源文件夹），含\"合并请购明细\"(15条明细，加全局序号/源文件列，按1-9顺序)与\"汇总\"两sheet。\n+- 环境：隔离venv `C:\\Users\\hrstc\\.workbuddy\\binaries\\python\\envs\\default`，装 pymupdf/pdfplumber/openpyxl。\n"
+      },
+      "createdAt": 1783496868241,
+      "updatedAt": 1783496868241
+    }
+  ]
+}

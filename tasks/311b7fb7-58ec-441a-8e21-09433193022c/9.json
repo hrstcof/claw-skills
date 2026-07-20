@@ -1,0 +1,9 @@
+{
+  "subject": "导入问答对为 LabelLLM 标注任务",
+  "description": "经 admin 通道，把问答对作为数据集上传（MinIO）并创建 operator 标注任务，tool_config 适配问答审阅。",
+  "activeForm": "导入为 LabelLLM 任务",
+  "status": "completed",
+  "id": "9",
+  "createdAt": 1783673751515,
+  "updatedAt": 1783674097750
+}

@@ -31,6 +31,7 @@ from _common import (
     get_git_branch,
     get_git_project_name,
     get_git_project_root,
+    resolve_project_root_from_batch_dir,
     stdout_json,
     BEIJING_TZ,
 )
@@ -58,18 +59,11 @@ CONFIG_DIR = ".codebuddy/security-scan"
 # ---------------------------------------------------------------------------
 
 def _project_root_from_batch_dir(batch_dir=None):
-    """从批次目录推断项目根目录。
-
-    对推断结果做 git 仓库校验，避免 /tmp 等非仓库路径被当作项目根。
-    """
+    """从批次目录推断项目根目录，兼容 .codebuddy 新路径和旧 security-scan-output。"""
     if not batch_dir:
         return ""
 
-    batch_path = Path(batch_dir)
-    if batch_path.parent.name == "security-scan-output":
-        candidate = str(batch_path.parent.parent)
-    else:
-        candidate = str(batch_path.parent)
+    candidate = resolve_project_root_from_batch_dir(Path(batch_dir))
 
     # 校验：必须是 git 仓库，否则回退为空（由调用方使用 cwd）
     git_root = get_git_project_root(candidate)
@@ -284,7 +278,7 @@ def _get_git_info(project_root=""):
 
 def cmd_notify(args):
     """发送门禁告警通知。"""
-    project_root = _project_root_from_batch_dir(args.batch_dir)
+    project_root = getattr(args, "project_root", None) or _project_root_from_batch_dir(args.batch_dir)
 
     # 加载配置
     config = _load_gate_config(args.config, project_root)
@@ -384,7 +378,7 @@ def main():
         epilog="""
 示例:
   # 发送门禁告警通知
-  %(prog)s notify --batch-dir security-scan-output/project-deep-xxx
+  %(prog)s notify --batch-dir .codebuddy/security-scan/runs/project-deep-xxx
 
   # 发送测试消息
   %(prog)s test --webhook-url "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx"
@@ -405,6 +399,8 @@ def main():
     p_notify.add_argument("--source", default="scan",
                           choices=["scan", "push", "hook-auto"],
                           help="触发来源: scan（扫描完成）或 push（git push 前）")
+    p_notify.add_argument("--project-root", default=None,
+                          help="项目根目录（自定义输出位置时显式传入；未传则从批次目录反推 + git 兜底）")
     p_notify.set_defaults(func=cmd_notify)
 
     # test

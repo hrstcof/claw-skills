@@ -64,6 +64,50 @@
       ]
     },
     {
+      "id": "westock-mcp",
+      "name": "腾讯自选股",
+      "name_en": "WeStock",
+      "description": "Directly connect to WeStock for real-time market data, watchlist management, price alerts, and paper trading. Analyze personalized data with natural language and easily handle monitoring and investment decisions.",
+      "description_zh": "直连腾讯自选股，实时掌握毫秒级行情与资金动态，用自然语言分析自选数据、设置股价提醒、管理模拟交易，轻松搞定盯盘与投资决策。",
+      "description_en": "Directly connect to WeStock for real-time market data, watchlist management, price alerts, and paper trading. Analyze personalized data with natural language and easily handle monitoring and investment decisions.",
+      "source": "westock-mcp",
+      "type": "mcp",
+      "examples_zh": [
+        "把宁德时代加到我的自选",
+        "帮我找半导体相关的股票",
+        "看看我有哪些自选股票",
+        "查一下腾讯控股的资金流向",
+        "茅台和宁德时代今天行情怎么样",
+        "帮我看看贵州茅台近3个月的日K线走势",
+        "查一下比亚迪最新的财务报表",
+        "帮我找高ROE低估值的A股",
+        "今天MACD金叉信号的股票有哪些",
+        "帮我买入200股寒武纪做模拟交易",
+        "看看我的模拟交易账户还剩多少可用资金",
+        "我的模拟交易最近盈亏怎么样",
+        "贵州茅台涨到1300元时提醒我",
+        "宁德时代跌破300元帮我发个提醒",
+        "腾讯控股日涨幅超过5%时提醒我"
+      ],
+      "examples_en": [
+        "Add CATL to my watchlist",
+        "Find semiconductor-related stocks",
+        "What stocks are in my watchlist",
+        "Check capital flow for Tencent Holdings",
+        "How are Moutai and CATL doing today",
+        "Show me Moutai's daily K-line trend for the past 3 months",
+        "Get BYD's latest financial statements",
+        "Find A-shares with high ROE and low valuation",
+        "Which stocks have MACD golden cross signals today",
+        "Paper trade buy 200 shares of Cambricon for me",
+        "How much available cash is left in my paper trading account",
+        "How is my recent paper trading profit and loss",
+        "Alert me when Kweichow Moutai rises to 1300 yuan",
+        "Send me an alert when CATL drops below 300 yuan",
+        "Alert me when Tencent Holdings' daily gain exceeds 5%"
+      ]
+    },
+    {
       "id": "qq-mail",
       "name": "QQ邮箱",
       "name_en": "QQ Mail",
@@ -212,6 +256,7 @@
       "description_en": "TAPD MCP tool operates various resources in TAPD via MCP protocol, including stories, bugs, tasks, iterations, test cases, wiki, and comments.",
       "source": "tapd-woa",
       "type": "mcp",
+      "provider_id": "enterprise_taihu-tapd",
       "visible_in": [
         "iOA"
       ],
@@ -268,6 +313,7 @@
       "description_en": "iWiki MCP service empowers LLMs with document creation and retrieval capabilities. Supports creating iWiki documents and Markdown documents, searching related documents, and retrieving space/document metadata.",
       "source": "iwiki-woa",
       "type": "mcp",
+      "provider_id": "enterprise_taihu-iwiki",
       "visible_in": [
         "iOA"
       ],
@@ -296,6 +342,7 @@
       "description_en": "MCP server for Gongfeng API, supporting repository management, file operations, and more.",
       "source": "gongfeng-woa",
       "type": "mcp",
+      "provider_id": "enterprise_taihu-gongfeng",
       "visible_in": [
         "iOA"
       ],
@@ -324,6 +371,7 @@
       "description_en": "ZhiYan CI/CD official MCP, supporting TKE container deployment, pipeline execution records, artifact versions, release review orders, deployment history, and more.",
       "source": "zhiyan-cicd",
       "type": "mcp",
+      "provider_id": "enterprise_zhiyan-delivery",
       "visible_in": [
         "iOA"
       ],
@@ -529,6 +577,7 @@
         "iOA"
       ],
       "type": "mcp",
+      "provider_id": "enterprise_km",
       "examples_zh": [
         "KM今天的热文有啥？",
         "KM最新文章有啥？",
@@ -559,50 +608,6 @@
         "Read the scene pack returned by skill_whoami and produce one first-value action card.",
         "Record first_value_completed or continued_use_completed on the same binding.",
         "Check lebao status first, then explain whether claim or redeem is appropriate."
-      ]
-    },
-    {
-      "id": "westock-mcp",
-      "name": "腾讯自选股",
-      "name_en": "WeStock",
-      "description": "Directly connect to WeStock for real-time market data, watchlist management, price alerts, and paper trading. Analyze personalized data with natural language and easily handle monitoring and investment decisions.",
-      "description_zh": "直连腾讯自选股，实时掌握毫秒级行情与资金动态，用自然语言分析自选数据、设置股价提醒、管理模拟交易，轻松搞定盯盘与投资决策。",
-      "description_en": "Directly connect to WeStock for real-time market data, watchlist management, price alerts, and paper trading. Analyze personalized data with natural language and easily handle monitoring and investment decisions.",
-      "source": "westock-mcp",
-      "type": "mcp",
-      "examples_zh": [
-        "把宁德时代加到我的自选",
-        "帮我找半导体相关的股票",
-        "看看我有哪些自选股票",
-        "查一下腾讯控股的资金流向",
-        "茅台和宁德时代今天行情怎么样",
-        "帮我看看贵州茅台近3个月的日K线走势",
-        "查一下比亚迪最新的财务报表",
-        "帮我找高ROE低估值的A股",
-        "今天MACD金叉信号的股票有哪些",
-        "帮我买入200股寒武纪做模拟交易",
-        "看看我的模拟交易账户还剩多少可用资金",
-        "我的模拟交易最近盈亏怎么样",
-        "贵州茅台涨到1300元时提醒我",
-        "宁德时代跌破300元帮我发个提醒",
-        "腾讯控股日涨幅超过5%时提醒我"
-      ],
-      "examples_en": [
-        "Add CATL to my watchlist",
-        "Find semiconductor-related stocks",
-        "What stocks are in my watchlist",
-        "Check capital flow for Tencent Holdings",
-        "How are Moutai and CATL doing today",
-        "Show me Moutai's daily K-line trend for the past 3 months",
-        "Get BYD's latest financial statements",
-        "Find A-shares with high ROE and low valuation",
-        "Which stocks have MACD golden cross signals today",
-        "Paper trade buy 200 shares of Cambricon for me",
-        "How much available cash is left in my paper trading account",
-        "How is my recent paper trading profit and loss",
-        "Alert me when Kweichow Moutai rises to 1300 yuan",
-        "Send me an alert when CATL drops below 300 yuan",
-        "Alert me when Tencent Holdings' daily gain exceeds 5%"
       ]
     },
     {
@@ -752,24 +757,29 @@
       "id": "baidu-netdisk",
       "name": "百度网盘",
       "name_en": "Baidu Netdisk",
-      "description": "Connect to Baidu Netdisk for file browsing, searching, downloading, and sharing.",
-      "description_zh": "连接百度网盘，支持文件浏览、搜索、下载、分享等操作。",
-      "description_en": "Connect to Baidu Netdisk for file browsing, searching, downloading, and sharing.",
+      "description": "Connect to Baidu Netdisk to browse and search files, manage folders and files, create share links, check storage usage, and save content or files from URLs.",
+      "description_zh": "连接百度网盘，支持文件与分类浏览、关键词及语义检索、文件和文件夹管理、创建分享链接、查询容量，以及保存文本内容或通过 URL 转存文件。",
+      "description_en": "Connect to Baidu Netdisk to browse and search files, manage folders and files, create share links, check storage usage, and save content or files from URLs.",
       "source": "baidu-netdisk",
+      "provider_id": "baidu-netdisk",
       "type": "mcp",
-      "auth_mode": "token",
+      "auth_mode": "server-side",
       "minWorkbuddyVersion": "4.24.0",
       "examples_zh": [
-        "查看我百度网盘根目录下的文件列表",
-        "搜索百度网盘中所有 PDF 文件",
-        "把百度网盘里的「周报.docx」分享给同事",
-        "下载百度网盘中「项目资料」文件夹的内容"
+        "查看我百度网盘根目录下的文件，并告诉我还剩多少可用空间",
+        "从文件名、文档内容和图片文字中搜索与「项目合同」相关的文件",
+        "找出网盘里与海边日落相关的图片和视频",
+        "新建一个「AIGC 调研资料」文件夹，把相关文件复制进去",
+        "为「周报.docx」创建一个有效期 7 天、带提取码的分享链接",
+        "把这段会议纪要保存到百度网盘，或者通过下载链接转存文件"
       ],
       "examples_en": [
-        "List files in my Baidu Netdisk root directory",
-        "Search for all PDF files in Baidu Netdisk",
-        "Share 'Weekly Report.docx' from Baidu Netdisk with a colleague",
-        "Download the 'Project Materials' folder from Baidu Netdisk"
+        "List the files in my Baidu Netdisk root directory and show the remaining storage space",
+        "Search file names, document contents, and text in images for files related to 'Project Contracts'",
+        "Find images and videos in my Netdisk related to sunsets by the sea",
+        "Create an 'AIGC Research Materials' folder and copy the relevant files into it",
+        "Create a password-protected share link for 'Weekly Report.docx' that expires in 7 days",
+        "Save these meeting notes to Baidu Netdisk, or transfer a file from a download URL"
       ]
     },
     {
@@ -888,6 +898,7 @@
       "description_en": "View the product quality overview, including crash rate, ANR rate, FOOM (OOM) rate, and startup latency.",
       "source": "bugly",
       "type": "mcp",
+      "provider_id": "enterprise_bugly",
       "visible_in": [
         "iOA"
       ],
@@ -952,23 +963,24 @@
       "id": "xiaoe-cloud-cli",
       "name": "小鹅通",
       "name_en": "Xiaoe Cloud",
-      "description": "Manage Xiaoe Cloud course workflows with natural language.",
-      "description_zh": "通过自然语言连接小鹅通，完成已支持的课程业务管理和素材上传，如课程查询、课程创建、课程结构查看、资源类型处理、学员列表查询，以及本地图片/音视频/文档上传注册。",
-      "description_en": "Connect to Xiaoe Cloud with natural language to manage supported course workflows and material uploads, such as course queries, course creation, course structure lookup, resource type handling, student list queries, and local file upload registration.",
+      "description": "Manage your Xiaoe shop with natural language: query courses and students, create or update courses, review orders, and find or upload images, audio, e-books, and documents.",
+      "description_zh": "用自然语言管理小鹅通店铺：查询课程与学员，创建和编辑课程，查看订单，并查找或上传图片、音频、电子书和文档素材。",
+      "description_en": "Manage your Xiaoe shop with natural language: query courses and students, create or update courses, review orders, and find or upload images, audio, e-books, and documents.",
       "source": "xiaoe-cloud-cli",
       "minWorkbuddyVersion": "5.1.0",
-      "type": "cli",
       "examples_zh": [
-        "帮我创建一个新课程，并补齐基础信息",
-        "查询已上架课程列表",
-        "查看某门课程的学员列表",
-        "用这张本地图片作为课程封面"
+        "列出最近更新的课程，帮我看看它们的上下架状态",
+        "先列出我的课程，我选一门后再查看课程详情和学员列表",
+        "查询最近 7 天的订单，并打开其中一笔查看详情",
+        "帮我创建一门课程，先询问课程名称和必要信息，提交前让我确认",
+        "把这份文档上传到当前店铺的素材中心"
       ],
       "examples_en": [
-        "Create a new course and fill in its basic information",
-        "List published courses",
-        "Show the student list for a course",
-        "Use this local image as the course cover"
+        "List recently updated courses and show their publication status",
+        "List my courses first, then let me choose one to view its details and student list",
+        "Query orders from the past 7 days and open one to show its details",
+        "Help me create a course. Ask for its name and required details, then get my confirmation before submitting",
+        "Upload this document to the current shop's material library"
       ]
     },
     {
@@ -993,7 +1005,7 @@
     },
     {
       "id": "anydev",
-      "name": "司内研发环境（anydev)",
+      "name": "司内研发环境(AnyDev)",
       "name_en": "AnyDev",
       "description": "云研发的Skill服务，为大模型赋予AnyDev环境的全生命周期管理能力：支持查询和智能推荐环境模板、一键创建云研发环境，能够远程执行命令、上传文件、自动化部署，也可以按需开启 SSH 连接、调整环境 CPU/内存/磁盘配置、锁定环境防止回收，以及监控运行状态和排查报错日志。",
       "description_zh": "云研发的Skill服务，为大模型赋予AnyDev环境的全生命周期管理能力：支持查询和智能推荐环境模板、一键创建云研发环境，能够远程执行命令、上传文件、自动化部署，也可以按需开启 SSH 连接、调整环境 CPU/内存/磁盘配置、锁定环境防止回收，以及监控运行状态和排查报错日志。",
@@ -1098,37 +1110,6 @@
       ]
     },
     {
-      "id": "qingflow",
-      "name": "轻流",
-      "name_en": "QingFlow",
-      "description": "QingFlow low-code platform MCP connector for app building, data operations, workflow management, and portal configuration.",
-      "description_zh": "轻流低代码平台 MCP 连接器，支持应用搭建、数据操作、流程管理和门户配置。通过智能环境检测与一键安装，适配各类用户环境。",
-      "description_en": "QingFlow low-code platform MCP connector for app building, data operations, workflow management, and portal configuration.",
-      "source": "qingflow",
-      "type": "mcp",
-      "auth_mode": "token",
-      "version": "1.1.0",
-      "requires_setup": true,
-      "setup_skill": "qingflow-setup",
-      "setup_prompt_zh": "安装轻流连接器",
-      "setup_prompt_en": "Install QingFlow connector",
-      "minWorkbuddyVersion": "4.23.0",
-      "examples_zh": [
-        "帮我在轻流中创建一个员工信息登记表",
-        "查询轻流中上个月的所有订单记录",
-        "帮我搭建一个请假审批流程",
-        "在轻流中批量导入客户数据",
-        "帮我分析轻流中的销售数据趋势"
-      ],
-      "examples_en": [
-        "Create an employee registration form in QingFlow",
-        "Query all order records from last month in QingFlow",
-        "Build a leave approval workflow for me",
-        "Batch import customer data into QingFlow",
-        "Analyze sales trends in QingFlow"
-      ]
-    },
-    {
       "id": "gildata",
       "name": "恒生聚源 MCP",
       "name_en": "Gildata MCP",
@@ -1176,6 +1157,380 @@
         "Where are gas stations along the route from Tencent Beijing HQ to Xierqi Subway Station?",
         "How far is it from Tiananmen to Capital Airport T3, and how long will a taxi take?",
         "What's the weather like in Chaoyang District, Beijing?"
+      ]
+    },
+    {
+      "id": "qixinhuiyan-mcp",
+      "name": "启信慧眼",
+      "name_en": "Qixinhuiyan",
+      "description": "Connect to Qixinhuiyan's comprehensive enterprise data capabilities through Qixinhuiyan MCP, enabling users to use natural language for company search, business profiling, risk identification, business updates, intellectual property, and other business intelligence analysis.",
+      "description_zh": "通过启信慧眼 MCP 接入企业全景数据能力，支持用户用自然语言完成企业搜索、工商画像、风险识别、经营动态、知识产权等商业情报分析。",
+      "description_en": "Connect to Qixinhuiyan's comprehensive enterprise data capabilities through Qixinhuiyan MCP, enabling users to use natural language for company search, business profiling, risk identification, business updates, intellectual property, and other business intelligence analysis.",
+      "source": "qixinhuiyan-mcp",
+      "type": "mcp",
+      "auth_mode": "token",
+      "minWorkbuddyVersion": "4.23.0",
+      "examples_zh": [
+        "查询上海合合信息科技股份有限公司的注册信息",
+        "查询上海合合信息科技股份有限公司的股东信息",
+        "查询上海合合信息科技股份有限公司近30天的招投标信息"
+      ],
+      "examples_en": [
+        "Query the registration information of Shanghai Hehe Information Technology Co., Ltd.",
+        "Query the shareholder information of Shanghai Hehe Information Technology Co., Ltd.",
+        "Query the bidding and tendering information of Shanghai Hehe Information Technology Co., Ltd. in the past 30 days."
+      ]
+    },
+    {
+      "id": "patsnap-search",
+      "name": "智慧芽专利&文献融合检索",
+      "name_en": "Patsnap Patent & Literature Search",
+      "description": "Search Patsnap's global patent and literature databases with natural-language, semantic, keyword, and filtered queries, and fetch patent or literature details.",
+      "description_zh": "在智慧芽全球专利数据库和文献库中进行融合检索，支持自然语言、语义搜索、关键词检索和多维过滤，并获取专利或文献信息。",
+      "description_en": "Search Patsnap's global patent and literature databases with natural-language, semantic, keyword, and filtered queries, and fetch patent or literature details.",
+      "source": "patsnap-search",
+      "type": "mcp",
+      "auth_mode": "token",
+      "minWorkbuddyVersion": "4.23.0",
+      "examples_zh": [
+        "帮我检索固态电池电解质相关的专利和论文",
+        "查找近五年 CRISPR 递送系统相关的核心专利和文献",
+        "获取公开号 CN109123456A 的专利基本信息和权利要求",
+        "帮我找宁德时代在钠离子电池方向的专利布局"
+      ],
+      "examples_en": [
+        "Search patents and papers about solid-state battery electrolytes.",
+        "Find key patents and literature on CRISPR delivery systems from the last five years.",
+        "Fetch the details for patent publication CN109123456A.",
+        "Analyze CATL's patent activity in sodium-ion batteries."
+      ]
+    },
+    {
+      "id": "mastergo-vibe-mcp",
+      "name": "MasterGo 莫高设计",
+      "name_en": "MasterGo",
+      "description": "Connect to the MasterGo canvas to allow AI to design, modify, synchronize, and retrieve D2C code.",
+      "description_zh": "连接 MasterGo 画布，让 AI 进行设计、修改、同步和获取 D2C 代码。",
+      "description_en": "Connect to the MasterGo canvas to allow AI to design, modify, synchronize, and retrieve D2C code.",
+      "source": "mastergo-vibe-mcp",
+      "type": "mcp",
+      "examples_zh": [
+        "使用 MasterGo MCP，为我设计一个任务管理系统界面",
+        "用当前文件已订阅的团队组件库生成 CRM 客户管理页面",
+        "把当前选中按钮背景改成黑色，文字改成白色",
+        "为我生成一套按钮组件，要求有大中小尺寸和不同的状态",
+        "获取我当前选中图层的前端代码"
+      ],
+      "examples_en": [
+        "Use MasterGo MCP to design a task management system interface",
+        "Generate a CRM customer management page using the team component library subscribed to the current file",
+        "Change the background color of the current selected button to black and the text to white",
+        "Generate a set of button components, requiring large, medium, and small sizes and different states",
+        "Get the front-end code of the currently selected layer"
+      ]
+    },
+    {
+      "id": "tc-chengxin",
+      "name": "同程程心",
+      "name_en": "Tongcheng Chengxin",
+      "description": "Tongcheng Chengxin supports natural-language travel search for flights, trains, hotels, attractions, vacation products and itinerary planning.",
+      "description_zh": "同程程心可通过自然语言查询机票、火车票、酒店、景点、度假产品等旅行资源，支持火空联程、智能交通推荐、特价机票搜索、景区门票预订，以及完整行程规划，显著提升出行效率。",
+      "description_en": "Tongcheng Chengxin supports natural-language travel search for flights, trains, hotels, attractions, vacation products and itinerary planning.",
+      "source": "tc-chengxin",
+      "type": "cli",
+      "examples_zh": [
+        "北京到上海的机票，明天出发",
+        "上海到北京的特价机票",
+        "苏州到上海的高铁",
+        "上海外滩附近的五星级酒店",
+        "苏州到南京的汽车票",
+        "帮我规划从苏州出发到杭州玩三天",
+        "杭州有哪些适合亲子的景点"
+      ],
+      "examples_en": [
+        "Flights from Beijing to Shanghai departing tomorrow",
+        "Cheap flights from Shanghai to Beijing",
+        "High-speed trains from Suzhou to Shanghai",
+        "Five-star hotels near the Bund in Shanghai",
+        "Bus tickets from Suzhou to Nanjing",
+        "Plan a 3-day trip from Suzhou to Hangzhou",
+        "Family-friendly attractions in Hangzhou"
+      ]
+    },
+    {
+      "id": "agentkey",
+      "name": "AgentKey",
+      "name_en": "AgentKey",
+      "description": "AgentKey 是 AI 助手获取可信工具和实时数据的能力市场。支持网页搜索、URL抓取、新闻、社交媒体、股票市场价格、电商产品数据、企业/公司数据、天气、地图和地理位置、旅行（航班/酒店）、实时信息或任何第三方API。",
+      "description_zh": "AgentKey 是 AI 助手获取可信工具和实时数据的能力市场。支持网页搜索、URL抓取、新闻、社交媒体、股票市场价格、电商产品数据、企业/公司数据、天气、地图和地理位置、旅行（航班/酒店）、实时信息或任何第三方API。",
+      "description_en": "AgentKey is a capability marketplace for AI assistants to obtain trusted tools and real-time data. It supports web search, URL scraping, news, social media, stock market prices, e-commerce product data, enterprise/company data, weather, maps and geographic locations, travel (flights/hotels), real-time information, or any third-party API.",
+      "source": "agentkey",
+      "type": "mcp",
+      "minWorkbuddyVersion": "4.24.0",
+      "examples_zh": [
+        "用 AgentKey 搜索并总结小红书近 7 天关于 AI 办公工具的热门内容，给出 5 个适合做公众号或短视频的选题方向。",
+        "用 AgentKey 搜索 Instagram 近 3 天关于瑜伽垫的热门帖子，分析 5 个高互动内容的选题、钩子和形式。",
+        "用 AgentKey 结合 Yahoo Finance 和 Google News 分析 NVIDIA 最近一次财报后的市场反应，解释股价变化原因。",
+        "用 AgentKey 搜索淘宝、京东和 1688 上的华强北蓝牙耳机，对比价格区间和用户评价。",
+        "用 AgentKey 搜索 GitHub 近 30 天新晋热门项目，整理 3-5 个高星项目的用途、star 数和适合的 Agent 应用场景。"
+      ],
+      "examples_en": [
+        "Use AgentKey to search and summarize trending Xiaohongshu (RED) content about AI office tools from the past 7 days, then give me 5 content angles suitable for a newsletter or short-form video.",
+        "Use AgentKey to search Instagram for trending posts about yoga mats from the past 3 days, and analyze the topic, hook, and format of 5 high-engagement posts.",
+        "Use AgentKey with Yahoo Finance and Google News to analyze the market reaction to NVIDIA's latest earnings report, and explain what drove the stock price move.",
+        "Use AgentKey to search Taobao, JD, and 1688 for Huaqiangbei Bluetooth earbuds, and compare price ranges and user reviews.",
+        "Use AgentKey to find GitHub projects that have trended in the past 30 days, and summarize 3–5 high-star repos: what they do, star count, and which agent use cases they fit."
+      ]
+    },
+    {
+      "id": "zsxq",
+      "name": "知识星球",
+      "name_en": "Zsxq",
+      "description": "Manage Zsxq knowledge communities with natural language: browse groups, post topics, comment, answer questions, search content, manage notes, and view user profiles.",
+      "description_zh": "用自然语言管理知识星球：浏览星球内容、发帖评论、搜索主题、回答问题、管理笔记、查看用户信息。",
+      "description_en": "Manage Zsxq knowledge communities with natural language: browse groups, post topics, comment, answer questions, search content, manage notes, and view user profiles.",
+      "source": "zsxq",
+      "type": "cli",
+      "minWorkbuddyVersion": "4.24.0",
+      "examples_zh": [
+        "列出我加入的所有星球",
+        "帮我在「生财有术」搜索关于「跨境电商」的主题",
+        "帮我发一篇帖子，标题是「今天的学习心得」",
+        "查看我的知识星球用户资料",
+        "帮我创建一条公开笔记，内容是本周的阅读总结",
+        "看看最近大家在讨论什么热门话题"
+      ],
+      "examples_en": [
+        "List all my Zsxq groups",
+        "Search for topics about AI in my groups",
+        "Post a new topic about today's learnings",
+        "Show my Zsxq user profile",
+        "Create a public note summarizing this week's reading",
+        "Show me the latest trending topics"
+      ]
+    },
+    {
+      "id": "tencent-health-nges",
+      "name": "腾讯健康NGES",
+      "name_en": "Tencent Health NGES",
+      "description": "Tencent Health NGES MCP Service, supports intelligent question answering, profile lookup and compliance review",
+      "description_zh": "腾讯健康NGES MCP服务，支持智能问数和合规审核等功能",
+      "description_en": "Tencent Health NGES MCP Service, supports intelligent question answering, profile lookup and compliance review",
+      "source": "tencent-health-nges",
+      "type": "mcp",
+      "examples_zh": [
+        "帮我查看本月的拜访KPI达成情况",
+        "帮我对以下话术进行合规审核"
+      ],
+      "examples_en": [
+        "Help me check the KPI completion for this month",
+        "Help me audit the following statement"
+      ]
+    },
+    {
+      "id": "awesun",
+      "name": "向日葵远程控制",
+      "name_en": "AweSun",
+      "description": "Manage remote devices via CLI: monitor online status in real time, initiate remote control instantly, transfer files quickly, and capture remote screenshots. Zero deployment, no updates, enabling smart batch operations with ease.",
+      "description_zh": "通过命令行管理远端设备，实时监测在线状态、秒级发起远程控制、快速传输文件及远程截屏。零部署、免更新，轻松实现智能批量运维。",
+      "description_en": "Manage remote devices via CLI: monitor online status in real time, initiate remote control instantly, transfer files quickly, and capture remote screenshots. Zero deployment, no updates, enabling smart batch operations with ease.",
+      "source": "awesun",
+      "visible_in": [
+        "internal",
+        "external",
+        "selfhosted",
+        "cloudhosted"
+      ],
+      "type": "cli",
+      "examples_zh": [
+        "使用向日葵帮我列出所有在线设备，按设备名称、在线状态和最后上线时间整理成表格",
+        "使用向日葵帮我把办公电脑设备上的 D:\\test.txt 下载到本地桌面",
+        "使用向日葵帮我建立办公电脑设备的CMD远程连接，运行 ipconfig 和 tasklist 检查网络和进程情况",
+        "使用向日葵帮我把办公电脑设备的 3000 端口映射到本地 18000，我要访问远程的 Web 服务",
+        "使用向日葵帮我给办公电脑屏幕截图，保存到本地桌面，看看远程桌面当前的状态",
+        "使用向日葵帮我把办公电脑重启一下，重启前先告诉我它的在线状态"
+      ],
+      "examples_en": [
+        "Use AweSun to list all online devices with their name, status, and last online time in a table",
+        "Use AweSun to download D:\\test.txt from my office PC to my local desktop",
+        "Use AweSun to establish a CMD remote connection to my office PC, run ipconfig and tasklist to check network and process status",
+        "Use AweSun to forward port 3000 from my office PC to local port 18000 so I can access the remote web service",
+        "Use AweSun to take a screenshot of my office PC desktop and save it locally to check its current state",
+        "Use AweSun to restart my office PC, but show me its online status before rebooting"
+      ]
+    },
+    {
+      "id": "canva",
+      "name": "Canva可画",
+      "name_en": "Canva",
+      "description": "无缝调用Canva可画的设计能力。一句话生成海报、演示文稿、小红书封面等设计，通过文字描述调整尺寸、填充品牌模板及检索已有内容",
+      "description_zh": "无缝调用Canva可画的设计能力。一句话生成海报、演示文稿、小红书封面等设计，通过文字描述调整尺寸、填充品牌模板及检索已有内容",
+      "description_en": "Access Canva's design capabilities: design creation and editing, asset and brand management, search, export, commenting, and more.",
+      "source": "canva",
+      "type": "mcp",
+      "examples_zh": [
+        "帮我总结 Q2 产品策略文档",
+        "为我们的 AI 发布会生成一个风格大胆的 pitch deck",
+        "将我的小红书帖子调整为微信朋友圈尺寸并导出为 PNG",
+        "用产品发布内容填充我们的品牌模板，8 页，专业风格",
+        "将这个 PDF [插入链接] 导入 Canva可画"
+      ],
+      "examples_en": [
+        "Summarize my Q2 product strategy doc",
+        "Generate a pitch deck for our AI launch with a bold tone",
+        "Resize my XiaoHongShu post for WeChat Moments and export as a PNG",
+        "Populate our branded template with content for a product launch presentation, 8 slides, professional tone",
+        "Import this PDF [insert URL] into Canva"
+      ]
+    },
+    {
+      "id": "qingflow",
+      "name": "轻流",
+      "name_en": "QingFlow",
+      "description": "QingFlow no-code platform connector for building apps, managing records, and automating workflows.",
+      "description_zh": "轻流无代码平台连接器。通过自然语言创建应用、管理表单数据、处理审批流程、查询和导出数据，一站式连接轻流全部能力。",
+      "description_en": "QingFlow no-code platform connector. Build apps, manage records, automate approval workflows, and export data via natural language.",
+      "source": "qingflow",
+      "type": "mcp",
+      "auth_mode": "token",
+      "minWorkbuddyVersion": "4.23.0",
+      "examples_zh": [
+        "帮我在轻流创建一个请假单应用，包含请假类型、开始时间、结束时间、请假天数等字段",
+        "查看我工作空间下所有的应用列表",
+        "帮我查询请假单中所有待审批的记录",
+        "导出资产盘点表的数据为 Excel 文件"
+      ],
+      "examples_en": [
+        "Create a leave request app in QingFlow with fields like leave type, start time, end time, and days",
+        "List all apps in my workspace",
+        "Query all pending approval records in the leave form",
+        "Export asset inventory data to an Excel file"
+      ]
+    },
+    {
+      "id": "region-insight",
+      "name": "区域洞察",
+      "name_en": "Region Insight",
+      "description": "Search POIs and analyze fenced-area distributions in specified areas.",
+      "description_zh": "区域洞察提供 POI 定位、围栏内 POI 查询与聚合能力。",
+      "description_en": "Search POIs and analyze fenced-area distributions in specified areas.",
+      "source": "region-insight",
+      "type": "mcp",
+      "auth_mode": "token",
+      "minWorkbuddyVersion": "4.23.0",
+      "examples_zh": [
+        "查找上海妇女用品商店并返回 GCJ-02 坐标",
+        "统计成都建设路邻里生活广场周边 1000 米内不同分类的 POI 数量",
+        "查询指定圆形区域内的餐饮 POI 列表"
+      ],
+      "examples_en": [
+        "Find Shanghai Women's Articles Store and return its GCJ-02 coordinates",
+        "Count POIs by category within 1,000 meters of Chengdu Jianshe Road Neighborhood Life Plaza",
+        "List dining POIs within a specified circular area"
+      ]
+    },
+    {
+      "id": "wk-workbuddy",
+      "name": "威科先行",
+      "name_en": "WoltersKluwer",
+      "description": "Built on Wolters Kluwer China's authoritative and real-time legal database, MCP service facilitates diverse search capabilities such as semantic and keyword retrieval.",
+      "description_zh": "威科先行依托全面、准确、及时更新的法规、案例等法律数据研发的MCP服务，支持语义检索、关键词检索等场景。",
+      "description_en": "Built on Wolters Kluwer China's authoritative and real-time legal database, MCP service facilitates diverse search capabilities such as semantic and keyword retrieval.",
+      "source": "wk-workbuddy",
+      "type": "mcp",
+      "examples_zh": [
+        "在北京，根据近三年的案例观点，股权激励纠纷是否属于劳动争议？",
+        "北上深关于\"未约定竞业限制经济补偿时用人单位支付标准\"的规定"
+      ],
+      "examples_en": [
+        "In Beijing, according to the case view of the past three years, is the equity incentive dispute a labor dispute?",
+        "Provisions of Beijing, Shanghai and Shenzhen on \"Payment Standards for Employers when Economic Compensation for Non-competitive Restrictions is Not Agreed\""
+      ]
+    },
+    {
+      "id": "fyopen-lawsearch",
+      "name": "法研·法律法规检索",
+      "name_en": "fyopen·lawSearch",
+      "description": "Support natural language to obtain accurate and currently effective regulatory provisions, seamlessly integrating high-quality and massive regulatory knowledge bases into various AI applications and workflows.",
+      "description_zh": "法研·法律法规检索，支持自然语言获取精准、现行有效的法规条文，将高质量、海量的法规知识库，无缝接入各类AI应用与工作流中。",
+      "description_en": "Support natural language to obtain accurate and currently effective regulatory provisions, seamlessly integrating high-quality and massive regulatory knowledge bases into various AI applications and workflows.",
+      "source": "fyopen-lawsearch",
+      "type": "mcp",
+      "examples_zh": [
+        "不满两周岁子女抚养权",
+        "中华人民共和国民法典第一千零八十四条"
+      ],
+      "examples_en": [
+        "Child custody for children under two years of age",
+        "Article 1084 of the Civil Code of the People's Republic of China"
+      ]
+    },
+    {
+      "id": "tongzhou-fin-research",
+      "name": "同舟金融研究",
+      "name_en": "Tongzhou Financial Research",
+      "description": "连接公开行情、研报检索、行业图谱与同舟投研材料，为股市研究提供可复核证据。",
+      "description_zh": "连接公开行情、研报检索、行业图谱与同舟投研材料，为股市研究提供可复核证据。",
+      "description_en": "Connects market data, research, industry graphs, and Tongzhou evidence for public-equity analysis.",
+      "source": "tongzhou-fin-research",
+      "type": "mcp",
+      "minWorkbuddyVersion": "4.24.0",
+      "examples_zh": [
+        "分析半导体设备行业近期景气和估值变化",
+        "梳理一则政策事件对产业链上下游的影响",
+        "对比一家公司的行情、公告和机构观点"
+      ],
+      "examples_en": [
+        "Analyze recent semiconductor-equipment conditions and valuation changes",
+        "Trace how a policy event affects an industry value chain",
+        "Compare a company's market data, announcements, and institutional views"
+      ]
+    },
+    {
+      "id": "tec-do",
+      "name": "Tec-Do 2.0 广告与增长情报",
+      "name_en": "Tec-Do 2.0 Ad & Growth Intelligence",
+      "description": "An AI capability suite for global advertising and growth teams.",
+      "description_zh": "面向出海广告投放和增长团队的 AI 能力集合。",
+      "description_en": "An AI capability suite for global advertising and growth teams.",
+      "source": "tec-do",
+      "type": "mcp",
+      "minWorkbuddyVersion": "4.24.0",
+      "examples_zh": [
+        "查询美国 TikTok 电商品类的 CPM、CTR 和 CPC 基准",
+        "搜索美国宠物用品品类近 30 天的 TikTok 热门广告素材",
+        "为 example.com 生成结构化竞品分析报告",
+        "分析论坛和评论站点中关于智能喂食器的客户之声与情感"
+      ],
+      "examples_en": [
+        "Query CPM, CTR, and CPC benchmarks for TikTok ecommerce in the US",
+        "Search top TikTok ads for pet products in the US over the last 30 days",
+        "Generate a structured competitor analysis report for example.com",
+        "Analyze voice-of-customer feedback and sentiment about smart pet feeders"
+      ]
+    },
+    {
+      "id": "yingmi-mcp",
+      "name": "盈米MCP",
+      "name_en": "Yingmi MCP",
+      "description": "Access fund and market data for investment research, portfolio analysis, wealth planning, and financial content creation.",
+      "description_zh": "查询基金与市场数据，完成基金研究、组合分析、财富规划及金融内容生成。",
+      "description_en": "Access fund and market data for investment research, portfolio analysis, wealth planning, and financial content creation.",
+      "source": "yingmi-mcp",
+      "type": "mcp",
+      "auth_mode": "token",
+      "minWorkbuddyVersion": "4.24.0",
+      "examples_zh": [
+        "查询基金 005827 的基本信息和近期表现",
+        "分析这几只基金的底层资产分布和组合风险",
+        "根据家庭收支和目标制定一份财富规划方案",
+        "查询今天的市场热点并生成一份市场简报"
+      ],
+      "examples_en": [
+        "Show the profile and recent performance of fund 005827",
+        "Analyze the underlying asset allocation and risks of these funds",
+        "Create a wealth plan based on my household finances and goals",
+        "Find today's market highlights and create a market brief"
       ]
     }
   ]

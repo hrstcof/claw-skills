@@ -1,0 +1,173 @@
+# -*- coding: utf-8 -*-
+"""下载 20 部影片的封面(豆瓣海报, 失败回退百度百科 og:image)与剧照位(百度百科图库图)。
+幂等：已存在且 >10KB 的文件跳过，保留已成功的高清豆瓣海报。"""
+import urllib.request, urllib.parse, json, re, os, time, sys
+
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+OUT = "images"
+os.makedirs(OUT, exist_ok=True)
+
+films = [
+    {"slug": "the_400_blows",      "douban": "四百击",          "baike": ["四百击"], "year": 1959},
+    {"slug": "la_dolce_vita",      "douban": "甜蜜的生活",      "baike": ["甜蜜的生活"], "year": 1960},
+    {"slug": "8_half",             "douban": "八部半",          "baike": ["八部半", "八部半（电影）"], "year": 1963},
+    {"slug": "the_seventh_seal",   "douban": "第七封印",        "baike": ["第七封印"], "year": 1957},
+    {"slug": "citizen_kane",       "douban": "公民凯恩",        "baike": ["公民凯恩"], "year": 1941},
+    {"slug": "vertigo",            "douban": "迷魂记",          "baike": ["迷魂记", "迷魂记（电影）"], "year": 1958},
+    {"slug": "the_godfather_part_ii", "douban": "教父2",        "baike": ["教父2", "教父2（电影）"], "year": 1974},
+    {"slug": "2001_space_odyssey", "douban": "2001太空漫游",    "baike": ["2001太空漫游"], "year": 1968},
+    {"slug": "blade_runner",       "douban": "银翼杀手",        "baike": ["银翼杀手", "银翼杀手（电影）"], "year": 1982},
+    {"slug": "schindlers_list",    "douban": "辛德勒的名单",    "baike": ["辛德勒的名单"], "year": 1993},
+    {"slug": "tokyo_story",        "douban": "东京物语",        "baike": ["东京物语"], "year": 1953},
+    {"slug": "ghost_in_the_shell", "douban": "攻壳机动队",      "baike": ["攻壳机动队", "攻壳机动队（电影）"], "year": 1995},
+    {"slug": "drive_my_car",       "douban": "驾驶我的车",      "baike": ["驾驶我的车"], "year": 2021},
+    {"slug": "a_touch_of_zen",     "douban": "侠女",            "baike": ["侠女（电影）", "侠女（1971年电影）", "侠女"], "year": 1971},
+    {"slug": "chungking_express",  "douban": "重庆森林",        "baike": ["重庆森林", "重庆森林（电影）"], "year": 1994},
+    {"slug": "let_the_bullets_fly","douban": "让子弹飞",        "baike": ["让子弹飞"], "year": 2010},
+    {"slug": "hibiscus_town",      "douban": "芙蓉镇",          "baike": ["芙蓉镇（电影）", "芙蓉镇"], "year": 1987},
+    {"slug": "memories_of_murder", "douban": "杀人回忆",        "baike": ["杀人回忆", "杀人回忆（电影）"], "year": 2003},
+    {"slug": "the_handmaiden",     "douban": "小姐",            "baike": ["小姐（电影）", "小姐（2016年电影）", "小姐（韩影）", "小姐"], "year": 2016},
+    {"slug": "dangal",             "douban": "摔跤吧！爸爸",    "baike": ["摔跤吧！爸爸"], "year": 2016},
+]
+
+
+def fetch_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read().decode("utf-8", "ignore")
+
+
+def fetch_bytes(url, referer=None):
+    headers = {"User-Agent": UA}
+    if referer:
+        headers["Referer"] = referer
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read()
+
+
+def exists_good(path):
+    return os.path.exists(path) and os.path.getsize(path) > 10000
+
+
+def douban_poster(dq):
+    try:
+        q = urllib.parse.quote(dq)
+        data = fetch_text("https://movie.douban.com/j/subject_suggest?q=" + q)
+        arr = json.loads(data)
+        if not arr:
+            return None
+        return arr[0].get("img")
+    except Exception as e:
+        print("  [douban] err %s: %s" % (dq, e))
+        return None
+
+
+def baike_data(titles):
+    for bt in titles:
+        try:
+            html = fetch_text("https://baike.baidu.com/item/" + urllib.parse.quote(bt))
+            m = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+            og = m.group(1) if m else None
+            og_id = None
+            if og:
+                mm = re.search(r'/pic/([a-f0-9]+)', og)
+                if mm:
+                    og_id = mm.group(1)
+            pics = re.findall(
+                r'bkimg\.cdn\.bcebos\.com/pic/([a-f0-9]+)\?x-bce-process=image([^"\'< )]+)',
+                html)
+            cands = []
+            for pid, params in pics:
+                if 'w_82' in params or 'h_102' in params:
+                    continue
+                if pid == og_id:
+                    continue
+                cands.append(pid)
+            cand = cands[0] if cands else og_id
+            if og or cand:
+                return og, og_id, cand
+        except Exception as e:
+            print("  [baike] err %s: %s" % (bt, e))
+    return None, None, None
+
+
+def save(path, data):
+    with open(path, "wb") as fp:
+        fp.write(data)
+
+
+results = []
+for f in films:
+    print("== %s (%s) ==" % (f["slug"], f["douban"]))
+    pl = "%s/%s_poster.jpg" % (OUT, f["slug"])
+    sl = "%s/%s_still.jpg" % (OUT, f["slug"])
+
+    # ---- 封面 ----
+    poster_local = pl if exists_good(pl) else None
+    if not poster_local:
+        poster_url = douban_poster(f["douban"])
+        if poster_url:
+            big = poster_url.replace("/s_ratio_poster/", "/l/")
+            try:
+                b = fetch_bytes(big, referer="https://movie.douban.com/")
+                if len(b) > 3000:
+                    poster_url = big
+                else:
+                    b = fetch_bytes(poster_url, referer="https://movie.douban.com/")
+            except Exception:
+                try:
+                    b = fetch_bytes(poster_url, referer="https://movie.douban.com/")
+                except Exception as e:
+                    print("  [douban] poster dl failed: %s" % e)
+                    b = None
+            if b:
+                save(pl, b)
+                poster_local = pl
+                print("  poster: %s (%d bytes, douban)" % (pl, len(b)))
+        if not poster_local:
+            # 回退百度百科 og:image (放大到 w_800)
+            og, og_id, _ = baike_data(f["baike"])
+            if og_id:
+                url = "https://bkimg.cdn.bcebos.com/pic/%s?x-bce-process=image/resize,m_lfit,w_800,limit_1/quality,Q_85" % og_id
+                try:
+                    b = fetch_bytes(url)
+                    if len(b) > 3000:
+                        save(pl, b)
+                        poster_local = pl
+                        print("  poster: %s (%d bytes, baike)" % (pl, len(b)))
+                except Exception as e:
+                    print("  [baike] poster dl failed: %s" % e)
+        if not poster_local:
+            print("  poster: FAILED")
+
+    # ---- 剧照位 ----
+    still_local = sl if exists_good(sl) else None
+    if not still_local:
+        _, og_id, cand = baike_data(f["baike"])
+        if cand:
+            for url in (
+                "https://bkimg.cdn.bcebos.com/pic/%s?x-bce-process=image/resize,m_lfit,w_640,limit_1/quality,Q_82" % cand,
+                "https://bkimg.cdn.bcebos.com/pic/%s" % cand,
+            ):
+                try:
+                    b = fetch_bytes(url)
+                    if len(b) > 2000:
+                        save(sl, b)
+                        still_local = sl
+                        print("  still : %s (%d bytes) pic=%s" % (sl, len(b), cand))
+                        break
+                except Exception as e:
+                    print("  still dl err %s: %s" % (cand, e))
+        else:
+            print("  still : FAILED")
+    else:
+        print("  still : kept existing")
+
+    results.append((f["slug"], poster_local, still_local))
+    time.sleep(1.2)
+
+ok_p = sum(1 for _, p, _ in results if p)
+ok_s = sum(1 for _, _, s in results if s)
+print("\nSUMMARY: poster %d/20, still %d/20" % (ok_p, ok_s))

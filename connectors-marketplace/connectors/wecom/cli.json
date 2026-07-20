@@ -34,16 +34,5 @@
     "statusMatch": "\"id\"\\s*:\\s*\"",
     "authUrlDomain": "work.weixin.qq.com",
     "authWaitForExit": true,
-    "authQrModal": true,
-    "_sync": {
-        "version": {
-            "type": "npm",
-            "package": "@wecom/cli"
-        },
-        "skills": {
-            "type": "git",
-            "repo": "github:WecomTeam/wecom-cli",
-            "path": "skills"
-        }
-    }
+    "authQrModal": true
 }

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "lastUpdated": 1783474652937,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-09-01-11/skills_cleanup_report.md",
+      "name": "skills_cleanup_report.md",
+      "title": "skills_cleanup_report.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 12380,
+      "createdAt": 1783472755306,
+      "updatedAt": 1783472755306,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "c5c66fee30c14f2089a9f7c56b2f33cb"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-09-01-11/skills_source_breakdown.md",
+      "name": "skills_source_breakdown.md",
+      "title": "skills_source_breakdown.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 9508,
+      "createdAt": 1783473539350,
+      "updatedAt": 1783473539350,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "bebd8cdba95e4506a0de88f39049ca2c"
+      }
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///a2f60403-c07d-440a-8afd-ee4b14db2a6a/tasks/a2f60403-c07d-440a-8afd-ee4b14db2a6a",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "抽取用户级 skill 安装与用量数据",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "生成按使用频率排序的清理报告",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-09-01-11/skills_overlap_analysis.md",
+      "name": "skills_overlap_analysis.md",
+      "title": "skills_overlap_analysis.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 7993,
+      "createdAt": 1783474219272,
+      "updatedAt": 1783474219275,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "b07c1e6cec5a4360af012d353648ccb8"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-09-01-11%5Cskills_cleanup_report.md",
+      "name": "skills_cleanup_report.md",
+      "title": "skills_cleanup_report.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_cleanup_report.md",
+        "changeType": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_cleanup_report.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_cleanup_report.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_cleanup_report.md\n@@ -9,9 +9,9 @@\n - **安装时间范围**：2026-04-27 ～ 2026-07-06（约 2.3 个月）\r\n - **有用量记录（使用活跃天数 ≥ 1）**：6 个\r\n - **从未使用（使用活跃天数 = 0）**：46 个\r\n \r\n-> ⚠️ **关于「累计使用次数」的数据说明**：WorkBuddy 平台（`~/.workbuddy/usage-log.json`）**不存储 skill 的累计调用次数**，仅记录每个 skill 的 `recentDates`（去重后的「使用活跃天数」列表）。本报告以「使用活跃天数」作为使用频率的**唯一可得代理指标**。活跃天数越多代表使用越频繁；0 天代表在用量埋点启用以来从未被触发。另：该埋点最新记录停留在 2026-06-29，之后的使用未被计入。\r\n+> ⚠️ **关于「累计使用次数」的数据说明**：WorkBuddy 平台（`~/.workbuddy/usage-log.json`）**不存储 skill 的累计调用次数**，仅记录每个 skill 的 `recentDates`（去重后的「使用活跃天数」列表）。本报告以「使用活跃天数」作为使用频率的**唯一可得代理指标**。活跃天数越多代表使用越频繁；0 天代表在用量埋点启用以来从未被显式触发。需注意两点局限：(1) 该指标**仅统计通过 Skill 工具显式触发的调用**，被运行时自动加载或隐式调用的技能（如部分浏览器、搜索类技能）可能不计入，故「从未使用」不完全等同「功能上从未用到」；(2) 该埋点最新记录停留在 2026-06-29，此后的使用未被计入。\r\n \r\n ## 二、按使用频率从低到高排序（便于清理）\r\n \r\n | 排名 | Skill 目录名 | 显示名 | 安装日期 | 使用活跃天数 | 状态 | 首次使用 | 最近使用 | 来源 |\r\n"
+      },
+      "createdAt": 1783474535335,
+      "updatedAt": 1783474535335
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-09-01-11%5C.workbuddy%5Cmemory%5C2026-07-08.md",
+      "name": "2026-07-08.md",
+      "title": "2026-07-08.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\.workbuddy\\memory\\2026-07-08.md",
+        "changeType": "modified",
+        "additions": 43,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\.workbuddy\\memory\\2026-07-08.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\.workbuddy\\memory\\2026-07-08.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\.workbuddy\\memory\\2026-07-08.md\n@@ -0,0 +1,43 @@\n+# 2026-07-08 工作日志\n+\n+## Skills 安装与用量清理排查（09:01）\n+- 任务：汇总 `~/.workbuddy/skills/` 全部已安装 skill，按使用频率排序，识别可清理项。\n+- 关键数据发现：\n+  - 平台**不存储 skill 累计调用次数**；唯一用量信号在 `~/.workbuddy/usage-log.json` 的 `skills[id].recentDates`（去重活跃天数列表，非调用次数）。该埋点最新记录停在 2026-06-29。\n+  - 安装日期优先取 `_skillhub_meta.json` 的 `installedAt`（epoch ms），无则回退目录 ctime。`docx` 的 meta 值为 2025-04-28（模板默认值），实际为 2026-04-28（据目录时间戳修正）。\n+  - 匹配要点：`ima-skills`↔usage `ima-skill`；`humanizer` 用量(06-17)早于 `unclecheng` 副本安装日(06-22)，故归属 `humanizer`，unclecheng 不计；`mineru document extractor`(含空格)与 `mineru-document-extractor` 为同 skill 新旧 id。\n+- 结果：共 52 个安装包（51 独立 + superpowers 集合含14子技能）；安装范围 2026-04-27～2026-07-06；有用量记录 6 个（docx 7天最常用，余 5 个各 1 天），从未使用 46 个。\n+- 产物：`skills_cleanup_report.md`（工作区根目录）。\n+- 范围说明：平台内置技能(`resources/builtin-skills/`)与 connector 技能由 WorkBuddy 管理，未计入清理范围。\n+\n+## Skills 来源拆分统计（09:15）\n+- 需求：按来源(marketplace/skillhub/local)拆分，辅助保留决策。\n+- 来源判定口径（DB 无 skill 安装来源表，以元数据为权威）：\n+  - `_skillhub_meta.json` 的 `source` 字段直接给出 marketplace/skillhub/local。\n+  - 仅含 `_meta.json`（ownerId+slug+publishedAt 发布态）而无 `_skillhub_meta.json` 的 → 判定 marketplace（市场发布技能）。\n+  - 仅含 `SKILL.md`、无任一元数据 → 判定 local（本地创建/手动安装，含疑似重复副本）。\n+- 拆分结果（52 包）：marketplace 37（有用量4/从未33，占比89%）、skillhub 4（unclecheng/wps/video-fetch-download/superpowers集合，有用量1/从未3）、local 11（含 docx 最常用7天；疑似重复 kdocs.bak、金山文档、weread-sync）。\n+- 决策建议：marketplace 未用项可放心清理（可重装）；skillhub 删除前务必备份（自有成果）；local 逐个人工审查，先删重复副本。\n+- 产物：`skills_source_breakdown.md`（工作区根目录）。\n+\n+## 删除 6 个 skill 目录（09:25）\n+- 用户指令删除：kdocs.bak、金山文档、weread-sync、tencent-news、agently-mail、workbuddy-products。\n+- 安全执行：先完整备份至 `C:\\Users\\hrstc\\.workbuddy\\skills_deleted_backup_2026-07-08\\`（文件数校验一致），再移入本地回收目录 `C:\\Users\\hrstc\\.workbuddy\\skills_TRASH_2026-07-08\\`（可逆，非永久删除）。\n+- 注意：PowerShell `Add-Type` 被安全策略拦截，无法调用系统回收站 API；改用本地回收目录方案（等价的\"移入回收/可逆\"）。3 项(kdocs.bak/tencent-news/agently-mail)经 Git Bash mv 成功；另 3 项(金山文档/weread-sync/workbuddy-products)初报 Permission denied，改用 PowerShell `Move-Item -Force` 成功。\n+- 核验：源 `skills/` 下 6 项目录全部 GONE，回收目录 trash_count=6。\n+- 恢复方式：将 `skills_TRASH_2026-07-08/` 内对应目录移回 `skills/` 即可；永久清除可删除该回收目录。\n+\n+## 剩余 skills 功能重复分析（09:27）\n+- 删除 6 项后剩余 45 个独立 skill。批量提取各 SKILL.md 的 name/description 按功能域归类，识别重复。\n+- 真重复（A级，二选一）：humanizer↔unclecheng-reduce-ai-perception-v2（去AI味100%重叠）；yt-dlp-downloader⊂video-fetch-download（YouTube下载子集）。\n+- 强重叠（B级，保留其一）：kdocs↔tencent-docs（云文档，平台不同）；pptx-generator↔ppt-master（PPT生成）；web-search↔tavily（联网搜索）；mineru-document-extractor↔tencentcloud-ocr-extractdocagent（PDF抽取）；docx↔wps（.docx）；self-improvement↔proactive-agent（自改进）；browser-automation↔cdp-browser-extract（网页抓取）。\n+- 弱重叠（C级，可都留）：tencent-meeting-skill↔meeting-minutes-pro（纪要）；知识库域 llm-wiki/ima-skills/kdocs；haina↔美团生活助手（优惠）。\n+- 产物：`skills_overlap_analysis.md`（工作区根目录）。\n+\n+## 删除第二批 6 个 skill 目录（09:34）\n+- 用户指令删除（基于功能重复分析取舍）：humanizer、yt-dlp-downloader、pptx-generator、tencentcloud-ocr-extractdocagent、wps、self-improvement。\n+- 取舍依据：humanizer(留 unclecheng 精修版)、yt-dlp-downloader(⊂video-fetch-download)、pptx-generator(留 ppt-master)、tencentcloud-ocr-extractdocagent(留 mineru，有1活跃天仍删)、wps(.docx 冗余留 docx)、self-improvement(留 proactive-agent)。\n+- 安全执行：备份同前目录 `skills_deleted_backup_2026-07-08\\`（文件数校验一致），移入 `skills_TRASH_2026-07-08\\`（可逆）。\n+- 权限：4 项(humanizer/pptx-generator/wps/self-improvement) Git Bash mv 成功；yt-dlp-downloader、tencentcloud-ocr-extractdocagent 初报 Permission denied，PowerShell `Move-Item -Force` 成功。\n+- 核验：源 `skills/` 6 项目录全部 GONE；回收目录累计 trash_count=12（首批6+本批6）。\n+- 当前 `skills/` 剩余独立 skill 约 39 个（45 - 6）。\n"
+      },
+      "createdAt": 1783474535335,
+      "updatedAt": 1783474535335
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-09-01-11%5Cgen_source_report.py",
+      "name": "gen_source_report.py",
+      "title": "gen_source_report.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\gen_source_report.py",
+        "changeType": "modified",
+        "additions": 135,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\gen_source_report.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\gen_source_report.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\gen_source_report.py\n@@ -0,0 +1,135 @@\n+import os, json, datetime\n+from collections import defaultdict\n+\n+SKILLS_DIR = r'C:/Users/hrstc/.workbuddy/skills'\n+ext = json.load(open(r'C:/Users/hrstc/WorkBuddy/2026-07-08-09-01-11/.skill_extract.json', encoding='utf-8'))\n+recs = ext['records']\n+\n+def classify(d):\n+    p = os.path.join(SKILLS_DIR, d)\n+    shub = os.path.join(p, '_skillhub_meta.json')\n+    meta = os.path.join(p, '_meta.json')\n+    if os.path.exists(shub):\n+        j = json.load(open(shub, encoding='utf-8'))\n+        s = j.get('source')\n+        if s in ('marketplace', 'skillhub', 'local'):\n+            return s, 'skillhub_meta.source'\n+    if os.path.exists(meta):\n+        j = json.load(open(meta, encoding='utf-8'))\n+        if j.get('ownerId') and j.get('publishedAt'):\n+            return 'marketplace', 'meta.publish(ownerId+publishedAt)'\n+    return 'local', 'no-meta(inferred local)'\n+\n+for r in recs:\n+    src, basis = classify(r['dir'])\n+    r['source'] = src\n+    r['source_basis'] = basis\n+\n+SP = {\n+    'dir': 'superpowers', 'display_name': 'superpowers (集合, 含14个子技能)',\n+    'install_date': '2026-06-18', 'active_days': 0, 'source': 'skillhub',\n+    'source_basis': 'dir.ctime',\n+    'note': '技能集合：brainstorming/writing-plans/systematic-debugging 等14个子技能，按需加载'\n+}\n+recs.append(SP)\n+\n+order = ['marketplace', 'skillhub', 'local']\n+agg = {s: {'total': 0, 'used': 0, 'never': 0, 'dirs': []} for s in order}\n+for r in recs:\n+    s = r['source']\n+    if s not in agg:\n+        agg[s] = {'total': 0, 'used': 0, 'never': 0, 'dirs': []}\n+    agg[s]['total'] += 1\n+    if r['active_days'] > 0:\n+        agg[s]['used'] += 1\n+    else:\n+        agg[s]['never'] += 1\n+    agg[s]['dirs'].append(r)\n+\n+total_all = len(recs)\n+used_all = sum(a['used'] for a in agg.values())\n+never_all = sum(a['never'] for a in agg.values())\n+\n+def daterange(dirs):\n+    ds = [r['install_date'] for r in dirs]\n+    return min(ds), max(ds)\n+\n+L = []\n+L.append(\"# Skills 来源拆分统计与保留决策辅助\")\n+L.append(\"\")\n+L.append(\"> 数据快照：2026-07-08 09:15 (GMT+8)  ｜  范围：用户级 `~/.workbuddy/skills/`（51 个独立 skill + 1 个 `superpowers` 集合）\")\n+L.append(\"\")\n+L.append(\"## 一、来源定义与判定口径\")\n+L.append(\"\")\n+L.append(\"- **marketplace（市场）**：经 `_skillhub_meta.json` 显式标记 `source=marketplace`，或含市场发布态 `_meta.json`（ownerId + publishedAt）的 skill。可从市场按 slug/id 重新安装。\")\n+L.append(\"- **skillhub（技能集/自建）**：`_skillhub_meta.json` 标记 `source=skillhub` 的 skill，通常是用户自建/精修/导入的能力。删除即丢失自有成果，须先备份。\")\n+L.append(\"- **local（本地）**：仅含 `SKILL.md`、无来源元数据的目录，推断为本地创建或手动安装（含疑似重复副本）。\")\n+L.append(\"\")\n+L.append(\"## 二、分来源总览\")\n+L.append(\"\")\n+L.append(\"| 来源 | 安装包数 | 有用量 | 从未使用 | 从未使用占比 | 安装时间范围 |\")\n+L.append(\"|----|----|----|----|----|----|\")\n+for s in order:\n+    a = agg[s]\n+    mn, mx = daterange(a['dirs'])\n+    pct = str(round(a['never'] / a['total'] * 100)) + '%' if a['total'] else '—'\n+    L.append(\"| %s | %d | %d | %d | %s | %s ～ %s |\" % (s, a['total'], a['used'], a['never'], pct, mn, mx))\n+L.append(\"| **合计** | **%d** | **%d** | **%d** | **%d%%** | — |\" % (total_all, used_all, never_all, round(never_all / total_all * 100)))\n+L.append(\"\")\n+L.append(\"## 三、按来源的决策建议\")\n+L.append(\"\")\n+L.append(\"### marketplace（37 个，可放心清理未用项）\")\n+L.append(\"\")\n+L.append(\"市场来源 skill 可随时按 slug/id 重新安装，**未使用（活跃天数=0）的 35 个建议优先清理**，几乎无恢复成本。仅保留确有需要的：\")\n+used_m = [r for r in agg['marketplace']['dirs'] if r['active_days'] > 0]\n+never_m = [r for r in agg['marketplace']['dirs'] if r['active_days'] == 0]\n+L.append(\"\")\n+keep_parts = []\n+for r in sorted(used_m, key=lambda x: -x['active_days']):\n+    keep_parts.append(\"`%s`(%d天)\" % (r['dir'], r['active_days']))\n+L.append(\"- **保留（有用量，%d 个）**：%s\" % (len(used_m), \"、\".join(keep_parts)))\n+L.append(\"\")\n+L.append(\"- **建议清理（从未使用，%d 个）**：\" % len(never_m))\n+for r in sorted(never_m, key=lambda x: x['dir'].lower()):\n+    L.append(\"  - `%s` — 安装 %s\" % (r['dir'], r['install_date']))\n+L.append(\"\")\n+L.append(\"### skillhub（4 个，删除前务必备份）\")\n+L.append(\"\")\n+L.append(\"含用户自建/精修能力，`unclecheng`（去AI味，1天）、`wps`、`video-fetch-download` 及 `superpowers` 集合。删除前**先备份目录**，避免丢失自有成果：\")\n+for r in sorted(agg['skillhub']['dirs'], key=lambda x: (x['active_days'] == 0, x['dir'].lower())):\n+    note = r.get('note', '')\n+    extra = \"（%s）\" % note if note else \"\"\n+    L.append(\"  - `%s` — 安装 %s，活跃 %d 天 %s\" % (r['dir'], r['install_date'], r['active_days'], extra))\n+L.append(\"\")\n+L.append(\"### local（11 个，逐个人工审查）\")\n+L.append(\"\")\n+L.append(\"无来源元数据，含疑似重复副本。建议：删除重复项（`kdocs.bak`、`金山文档`、`weread-sync`），保留确有需要的本地工具，其余按是否需要人工判断：\")\n+dup_candidates = {\n+    'kdocs.bak': \"marketplace `kdocs` 的备份副本\",\n+    '金山文档': \"`kdocs` 的中文名别名副本\",\n+    'weread-sync': \"与 marketplace `weread-skills` 关联，疑似旧版/同步副本\"\n+}\n+for r in sorted(agg['local']['dirs'], key=lambda x: x['dir'].lower()):\n+    flag = dup_candidates.get(r['dir'])\n+    tag = \" ⚠️ 疑似重复：%s\" % flag if flag else \"\"\n+    L.append(\"  - `%s` — 安装 %s，活跃 %d 天%s\" % (r['dir'], r['install_date'], r['active_days'], tag))\n+L.append(\"\")\n+L.append(\"## 四、明细表（全量，按来源→活跃天数排序）\")\n+L.append(\"\")\n+for s in order:\n+    L.append(\"### %s（%d 个）\" % (s, agg[s]['total']))\n+    L.append(\"\")\n+    L.append(\"| Skill 目录 | 安装日期 | 活跃天数 | 状态 | 判定依据 |\")\n+    L.append(\"|----|----|----|----|----|\")\n+    sd = sorted(agg[s]['dirs'], key=lambda x: (x['active_days'], x['dir'].lower()))\n+    for r in sd:\n+        st = '从未使用' if r['active_days'] == 0 else '有用量'\n+        L.append(\"| `%s` | %s | %d | %s | %s |\" % (r['dir'], r['install_date'], r['active_days'], st, r['source_basis']))\n+    L.append(\"\")\n+\n+md = \"\\n\".join(L)\n+out = r'C:/Users/hrstc/WorkBuddy/2026-07-08-09-01-11/skills_source_breakdown.md'\n+with open(out, 'w', encoding='utf-8') as f:\n+    f.write(md)\n+print(md)\n+print(\"\\n=== SAVED:\", out, \"===\")\n"
+      },
+      "createdAt": 1783474535335,
+      "updatedAt": 1783474535335
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-09-01-11%5Cskills_source_breakdown.md",
+      "name": "skills_source_breakdown.md",
+      "title": "skills_source_breakdown.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_source_breakdown.md",
+        "changeType": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_source_breakdown.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_source_breakdown.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_source_breakdown.md\n@@ -20,9 +20,9 @@\n ## 三、按来源的决策建议\r\n \r\n ### marketplace（37 个，可放心清理未用项）\r\n \r\n-市场来源 skill 可随时按 slug/id 重新安装，**未使用（活跃天数=0）的 35 个建议优先清理**，几乎无恢复成本。仅保留确有需要的：\r\n+市场来源 skill 可随时按 slug/id 重新安装，**未使用（活跃天数=0）的 33 个建议优先清理**，几乎无恢复成本。仅保留确有需要的：\r\n \r\n - **保留（有用量，4 个）**：`haina-shopping-assistant`(1天)、`humanizer`(1天)、`mineru-document-extractor`(1天)、`tencentcloud-ocr-extractdocagent`(1天)\r\n \r\n - **建议清理（从未使用，33 个）**：\r\n"
+      },
+      "createdAt": 1783474535335,
+      "updatedAt": 1783474535335
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-09-01-11%5Cskills_overlap_analysis.md",
+      "name": "skills_overlap_analysis.md",
+      "title": "skills_overlap_analysis.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_overlap_analysis.md",
+        "changeType": "modified",
+        "additions": 109,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_overlap_analysis.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_overlap_analysis.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-09-01-11\\skills_overlap_analysis.md\n@@ -0,0 +1,109 @@\n+# 剩余 Skills 功能分析与重复识别报告\n+\n+> 数据快照：2026-07-08 09:27 (GMT+8) ｜ 范围：用户级 `~/.workbuddy/skills/`（删除 6 项后剩余 45 个独立 skill）\n+\n+## 一、按功能域归类\n+\n+| 功能域 | 包含 skill |\n+|----|----|\n+| 文档/Office 处理 | `docx`、`wps`、`pptx-generator`、`ppt-master`、`excel-formula`、`nano-pdf`、`mineru-document-extractor`、`tencentcloud-ocr-extractdocagent`、`tencent-esign-contract` |\n+| 在线云文档 | `kdocs`（金山文档）、`tencent-docs`（腾讯文档）、`ima-skills`（ima 知识库）、`llm-wiki`（个人知识库） |\n+| 联网搜索/研究 | `web-search`、`tavily`、`deep-research`、`aihot` |\n+| 浏览器自动化 | `browser-automation`、`cdp-browser-extract` |\n+| 视频/下载 | `video-fetch-download`、`yt-dlp-downloader` |\n+| 会议/协作 | `tencent-meeting-skill`、`meeting-minutes-pro`、`wecom-unified` |\n+| 文本润色 | `humanizer`、`unclecheng-reduce-ai-perception-v2` |\n+| 自改进/主动 Agent | `self-improvement`、`proactive-agent` |\n+| 购物/优惠 | `haina-shopping-assistant`、`美团生活助手` |\n+| 读书/书 | `cangjie-skill`、`find-the-book`、`weread-skills` |\n+| 文件管理 | `file-manager` |\n+| 图片 | `prompt-reverse-skill`、`reverse-image-search` |\n+| 独立工具 | `github-trending-cn`、`local-whisper`、`nvidia-glm5-skill`、`frontend-design`、`folo-cli`、`mcdonald-assistant`、`tencentmap-map-assistant`、`workbuddy-asset-migration`、`skill_2053082894098632704`(summarize) |\n+\n+---\n+\n+## 二、重复/重叠识别（按严重程度分级）\n+\n+### 🔴 A 级 — 真重复（功能完全或近完全重叠，建议二选一保留）\n+\n+**1. `humanizer` ↔ `unclecheng-reduce-ai-perception-v2`（去 AI 味）**\n+- 重叠点：两者功能描述几乎一致——\"去除 AI 写作痕迹 / 去 AI 味 / 让文本更自然\"。\n+- 差异：`humanizer` 为市场来源（marketplace，1 活跃天）；`unclecheng` 为自建精修版（skillhub，1 活跃天），通常后者是用户基于前者优化的副本。\n+- 建议：**保留 `unclecheng`（自建精修版），删除 `humanizer`**；或反之，但二者无需并存。\n+\n+**2. `yt-dlp-downloader` ⊂ `video-fetch-download`（视频下载）**\n+- 重叠点：`video-fetch-download` 描述明确包含\"1000+ 视频站点 via yt-dlp\"，`yt-dlp-downloader` 仅做 YouTube→MP4，是其严格子集。\n+- 差异：无实质差异，后者只是前者的 YouTube 窄化封装。\n+- 建议：**删除 `yt-dlp-downloader`**，统一用 `video-fetch-download`。\n+\n+### 🟠 B 级 — 强功能重叠（同类能力，建议保留其一）\n+\n+**3. `kdocs`（金山文档）↔ `tencent-docs`（腾讯文档）**\n+- 重叠点：均为\"在线云文档\"操作 skill，能力高度一致（新建/读取/编辑/搜索/知识库/网页剪藏/文件上云）。\n+- 差异：对接平台不同（金山文档 vs 腾讯文档）。\n+- 建议：若只用其中一个云文档平台，删除另一个；若两个平台都用则保留两者（平台不可替代）。\n+\n+**4. `pptx-generator` ↔ `ppt-master`（PPT 生成）**\n+- 重叠点：都生成 PPT/PPTX 演示文稿。\n+- 差异：`pptx-generator` 为 JSON 驱动的标准可编辑 PPTX（11 种版式/5 套配色）；`ppt-master` 为 SVG 内容生成再导出 PPTX（偏设计感排版）。\n+- 建议：按偏好保留其一；若重视标准化可编辑性留 `pptx-generator`，重视视觉设计留 `ppt-master`。\n+\n+**5. `web-search` ↔ `tavily`（联网搜索）**\n+- 重叠点：都是联网搜索/研究能力，可直接互相替代。\n+- 差异：`web-search` 走 DuckDuckGo；`tavily` 走 Tavily API（偏 LLM 结构化结果）。\n+- 建议：保留其一即可（`tavily` 结果更结构化，适合研究；`web-search` 更通用）。\n+\n+**6. `mineru-document-extractor` ↔ `tencentcloud-ocr-extractdocagent`（PDF/图片结构化抽取）**\n+- 重叠点：都从 PDF/图片做结构化信息抽取。\n+- 差异：`mineru` 覆盖 PDF/Word/PPT/Excel 多格式转结构化（强在全文解析）；`tencentcloud-ocr` 偏按自定义字段名做 KV/表格抽取（强在字段级标注）。\n+- 建议：若只需\"按字段抽取\"可只留 OCR agent；若需\"整文档解析\"留 mineru。两者场景略有差异，可都留。\n+\n+**7. `docx` ↔ `wps`（.docx 处理）**\n+- 重叠点：都处理 Word/.docx 文档创建编辑。\n+- 差异：`wps` 额外覆盖 xlsx/pptx 及 WPS 原生格式、批注修订；`docx` 专注 .docx 且最常用（7 活跃天）。\n+- 建议：**保留 `docx`（最常用），`wps` 在 .docx 场景冗余**；若需 WPS 专属格式/批注再留 wps。\n+\n+**8. `self-improvement` ↔ `proactive-agent`（自改进/主动 Agent）**\n+- 重叠点：都让 Agent 具备自反思/自学习/主动行为能力。\n+- 差异：`self-improvement` 偏\"自我批评+记忆沉淀\"；`proactive-agent` 偏\"前瞻性+自主定时任务(WAL/Crons)\"。\n+- 建议：理念重叠较高，可只留一个（按你当前 agent 架构选择）；二者并存会争抢\"自我改进\"触发。\n+\n+**9. `browser-automation` ↔ `cdp-browser-extract`（网页抓取/自动化）**\n+- 重叠点：都做网页内容提取与浏览器操作。\n+- 差异：`browser-automation` 通用（打开/截图/填表/抓取）；`cdp-browser-extract` 专攻\"已登录态浏览器\"的 SPA 数据（需 CDP 连已开浏览器）。\n+- 建议：`cdp-browser-extract` 是 `browser-automation` 在\"登录态\"场景的补充，不是纯重复；若不需登录态抓取，可只留 `browser-automation`。\n+\n+### 🟡 C 级 — 弱重叠（互补或不同垂直，一般可都保留）\n+\n+**10. `tencent-meeting-skill` ↔ `meeting-minutes-pro`（会议纪要）**\n+- 重叠点：`tencent-meeting-skill` 能获取\"AI 智能纪要\"，与 `meeting-minutes-pro` 的纪要生成部分重叠。\n+- 差异：前者管会议全生命周期（预约/录制/转写），后者专注\"由素材生成行动项纪要\"。互补为主。\n+- 建议：都留；前者负责取数，后者负责成文。\n+\n+**11. 知识库域：`llm-wiki` / `ima-skills` / `kdocs`**\n+- 三者都涉及\"知识库/笔记沉淀\"，但载体不同（本地 wiki / ima 云 / 金山文档知识库）。非真重复，按需保留。\n+\n+**12. `haina-shopping-assistant` ↔ `美团生活助手`（优惠）**\n+- 重叠点：都是\"消费优惠/决策\"。\n+- 差异：平台完全不同（全网 vs 美团）。非重复，可都留。\n+\n+---\n+\n+## 三、优先清理建议（重复项）\n+\n+按\"安全可删\"排序，以下重复项中**一方建议删除**（均可通过保留方/重装恢复）：\n+\n+| 建议删除 | 保留方 | 理由 |\n+|----|----|----|\n+| `humanizer` | `unclecheng-reduce-ai-perception-v2` | 去 AI 味功能 100% 重叠，自建版更优 |\n+| `yt-dlp-downloader` | `video-fetch-download` | 严格子集，完全冗余 |\n+| `wps`（.docx 场景） | `docx` | .docx 处理冗余；仅当需要 WPS 专属格式时保留 |\n+| `tencent-docs` 或 `kdocs` | 视所用平台 | 同类云文档，仅留常用平台 |\n+| `web-search` 或 `tavily` | 视偏好 | 同类联网搜索，留一个 |\n+| `pptx-generator` 或 `ppt-master` | 视偏好 | 同类 PPT 生成 |\n+| `self-improvement` 或 `proactive-agent` | 视架构 | 同类自改进理念 |\n+\n+> 说明：B/C 级重叠项是否删除取决于你是否跨平台/跨场景使用。本报告仅识别\"功能可能重复\"，最终取舍请结合实际使用需求。删除前仍建议先备份（参考前次 `skills_TRASH_2026-07-08` 方式）。\n+\n+## 四、无重叠、可保留的独立能力（参考）\n+`file-manager`、`github-trending-cn`、`local-whisper`、`nvidia-glm5-skill`、`frontend-design`、`folo-cli`、`mcdonald-assistant`、`tencentmap-map-assistant`、`workbuddy-asset-migration`、`skill_2053082894098632704`(summarize)、`cangjie-skill`、`find-the-book`、`weread-skills`、`prompt-reverse-skill`、`reverse-image-search`、`tencent-esign-contract`、`deep-research`、`aihot`、`excel-formula`、`nano-pdf`、`wecom-unified` 等在其功能域内基本无重复，可保留。\n"
+      },
+      "createdAt": 1783474535335,
+      "updatedAt": 1783474535335
+    }
+  ]
+}

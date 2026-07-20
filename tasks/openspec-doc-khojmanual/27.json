@@ -1,0 +1,9 @@
+{
+  "subject": "修订第2章（第3章口径核验修正）",
+  "description": "依据第3章检索核验修正第2章「安装与部署」：①删除独立 /config 路由（官方无此独立路由，配置后台实为 /server/admin 管理面板 + Web 应用内「Settings」页）；②管理面板访问地址统一为 http://localhost:42110/server/admin/（带末尾斜杠防 CSRF，勿用 127.0.0.1）。端口 42110、客户端 127.0.0.1:42110、云端 app.khoj.dev、硬件 RAM 8GB/16GB、磁盘 5GB 维持基线。修订后回传完整正文至 team-lead。",
+  "activeForm": "修订第2章（第3章口径核验修正）",
+  "status": "completed",
+  "id": "27",
+  "createdAt": 1784171044568,
+  "updatedAt": 1784171109848
+}

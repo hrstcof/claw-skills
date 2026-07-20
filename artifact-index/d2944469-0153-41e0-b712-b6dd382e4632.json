@@ -1,17 +1,5 @@
 {
   "version": 1,
-  "lastUpdated": 1778743440918,
-  "artifacts": [
-    {
-      "type": "media",
-      "uri": "file:///C:/Users/hrstc/Desktop/claw%E7%AC%94%E8%AE%B0%E6%95%B4%E7%90%86/claw%E7%AC%94%E8%AE%B0%E6%95%B4%E7%90%86.xlsx",
-      "name": "claw笔记整理.xlsx",
-      "title": "claw笔记整理.xlsx",
-      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "contentType": "spreadsheet",
-      "size": 7730,
-      "createdAt": 1778743431490,
-      "updatedAt": 1778743431524
-    }
-  ]
+  "lastUpdated": 1783643337030,
+  "artifacts": []
 }

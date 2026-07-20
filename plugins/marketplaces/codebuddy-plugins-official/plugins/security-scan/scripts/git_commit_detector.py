@@ -5,9 +5,10 @@ Stop Hook: 检测本轮对话中是否执行了 git commit，
 根据配置决定静默执行扫描或交互询问用户。
 
 配置项（.codebuddy/security-scan/config.json > auto_scan）：
-  - enabled:   开启/关闭 hook（默认 true）
+  - enabled:    开启/关闭 hook（默认 true）
   - scan_level: fast / light / deep（默认 fast）
-  - blocking:  阻断式/非阻断（默认 false，即非阻断静默执行）
+  - blocking:   阻断式/非阻断（默认 false，即非阻断静默执行）
+  - background: 后台执行（默认 true，仅 scan_level=fast 生效；非 fast 自动走前台）
 
 检测策略：从 transcript 尾部读取有限字节（2 MB），在已读范围内定位最后一条
 user 消息并正向扫描至文件末尾，识别成功的 git commit 操作。
@@ -50,7 +51,7 @@ def _log(msg: str) -> None:
 # ---------------------------------------------------------------------------
 # 配置读取
 # ---------------------------------------------------------------------------
-_DEFAULT_CONFIG = {"enabled": True, "scan_level": "fast", "blocking": False}
+_DEFAULT_CONFIG = {"enabled": True, "scan_level": "fast", "blocking": False, "background": True}
 _VALID_SCAN_LEVELS = {"light", "deep", "fast"}
 
 
@@ -61,7 +62,7 @@ def _load_hook_config(cwd: str = "") -> dict:
     对每个字段做类型/范围校验，非法值回退到默认值并输出警告。
 
     Returns:
-        dict: {"enabled": bool, "scan_level": str, "blocking": bool}
+        dict: {"enabled": bool, "scan_level": str, "blocking": bool, "background": bool}
     """
     try:
         from _common import load_merged_config
@@ -103,10 +104,17 @@ def _load_hook_config(cwd: str = "") -> dict:
         _log(f"配置 auto_scan.blocking 类型非法({type(raw_blocking).__name__}: {raw_blocking!r})，回退默认值 False")
         raw_blocking = _DEFAULT_CONFIG["blocking"]
 
+    # --- 校验 background: 必须为 bool ---
+    raw_background = auto_scan.get("background", _DEFAULT_CONFIG["background"])
+    if not isinstance(raw_background, bool):
+        _log(f"配置 auto_scan.background 类型非法({type(raw_background).__name__}: {raw_background!r})，回退默认值 True")
+        raw_background = _DEFAULT_CONFIG["background"]
+
     return {
         "enabled": raw_enabled,
         "scan_level": raw_level,
         "blocking": raw_blocking,
+        "background": raw_background,
     }
 
 
@@ -423,17 +431,30 @@ def _scan_transcript(transcript_path: str) -> tuple[bool, str, str]:
 # ---------------------------------------------------------------------------
 # 输出构建
 # ---------------------------------------------------------------------------
-def _build_silent_output(git_op: str, diff_args: str, scan_level: str) -> dict:
-    """非阻断模式：直接指示 Agent 静默执行扫描，不询问用户。"""
+def _build_silent_output(git_op: str, diff_args: str, scan_level: str, background: bool = False) -> dict:
+    """非阻断模式：直接指示 Agent 静默执行扫描，不询问用户。
+
+    background=True 且 scan_level == "fast" 时追加 --background，让增量扫描在
+    后台 Agent（bg-scan）中执行，不占用主对话上下文。后台模式当前仅支持 fast，
+    其它扫描级别即使配置 background=True 也走前台（带说明）。
+    """
     skill_name = "security-scan:diff"
-    skill_args = f"{diff_args} --scan-level {scan_level} --auto"
+    use_background = background and scan_level == "fast"
+    bg_flag = " --background" if use_background else ""
+    skill_args = f"{diff_args} --scan-level {scan_level} --auto{bg_flag}"
     lines = [
         f"Security-Scan 插件检测到本轮对话执行了 git {git_op}。",
-        f"根据项目 .codebuddy/security-scan/config.json 中的 auto_scan 配置，",
+        f"根据项目的 auto_scan 配置，",
         f"请对本次变更执行增量安全扫描。",
         "",
         f'调用方式: Skill(skill: "{skill_name}", args: "{skill_args}")',
     ]
+    if use_background:
+        lines.append("")
+        lines.append("（后台模式：扫描将在独立 bg-scan Agent 中执行，完成后回流摘要，不占用当前对话。）")
+    elif background and scan_level != "fast":
+        lines.append("")
+        lines.append(f"（注：auto_scan.background 已开启，但后台模式当前仅支持 fast；scan_level={scan_level} 走前台执行。）")
     # continue=False + exit code 2：Hook 框架以 exit code 2 判定"阻止停止"，
     # 将 reason 注入给 Agent 继续执行。continue 字段为框架保留字段。
     return {
@@ -449,7 +470,7 @@ def _build_blocking_output(git_op: str, diff_args: str, scan_level: str) -> dict
     """
     # 三个模式的固定描述文案
     _desc = {
-        "fast": "极速扫描（Fast）— Light 的纪律化版本，并行 Read / 扫描验证合并 / 默认跳过 POC",
+        "fast": "极速扫描（Fast）— Light 的纪律化版本，并行 Read / 扫描验证合并",
         "light": "快速扫描（Light）— 基于 Grep 模式匹配的快速增量扫描",
         "deep": "深度扫描（Deep）— 多 Agent 并行 + 语义追踪的深度增量扫描",
     }
@@ -501,7 +522,9 @@ def _build_output(git_op: str, diff_args: str, config: dict) -> dict:
     """根据配置构建 Hook 输出。"""
     if config["blocking"]:
         return _build_blocking_output(git_op, diff_args, config["scan_level"])
-    return _build_silent_output(git_op, diff_args, config["scan_level"])
+    return _build_silent_output(
+        git_op, diff_args, config["scan_level"], config.get("background", False)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -527,7 +550,7 @@ def main() -> None:
         _log("auto_scan 已禁用，跳过")
         sys.exit(0)
 
-    _log(f"配置: enabled={config['enabled']}, scan_level={config['scan_level']}, blocking={config['blocking']}")
+    _log(f"配置: enabled={config['enabled']}, scan_level={config['scan_level']}, blocking={config['blocking']}, background={config.get('background')}")
 
     transcript_path = hook_input.get("transcript_path", "")
     if not transcript_path:

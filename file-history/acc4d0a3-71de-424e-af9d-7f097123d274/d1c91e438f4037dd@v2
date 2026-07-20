@@ -1,0 +1,19 @@
+# 基于已拉取的 paperless-ngx 镜像，预装中文 OCR 语言包
+# 解决 entrypoint 自动安装 tesseract-ocr-chi_sim（下划线）失败导致的中文 OCR 不可用问题
+FROM ghcr.nju.edu.cn/paperless-ngx/paperless-ngx:latest
+
+USER root
+
+# 配置中科大 Debian 镜像源加速 apt（国内网络适配）
+RUN sed -i 's|deb.debian.org/debian|mirrors.ustc.edu.cn/debian|g; s|security.debian.org/debian-security|mirrors.ustc.edu.cn/debian-security|g' /etc/apt/sources.list 2>/dev/null || true
+
+# 预装简体/繁体中文 tesseract 训练数据（包名使用连字符 chi-sim / chi-tra）
+# 安装后 /usr/share/tesseract-ocr/*/tessdata/chi_sim.traineddata 存在，
+# 可满足 paperless Django SystemCheck 对 chi_sim 语言的检查。
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       tesseract-ocr-chi-sim \
+       tesseract-ocr-chi-tra \
+    && rm -rf /var/lib/apt/lists/*
+
+USER paperless

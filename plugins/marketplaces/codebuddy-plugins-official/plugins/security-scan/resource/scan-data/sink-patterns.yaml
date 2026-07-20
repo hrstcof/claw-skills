@@ -92,6 +92,25 @@ sink_types:
       - 'send_file\(|send_from_directory\('                                # Flask 文件下载路径穿越（knowledge/python-web.yaml）
       - 'new\s+ClassPathResource\(.*\+|new\s+FileSystemResource\(.*\+'     # Spring Resource 路径穿越（knowledge/spring-security.yaml）
 
+  - type: COS/万象 STS 鉴权缺失
+    tech_stack: ["*"]
+    patterns:
+      - '(putObject|uploadFile|sliceUploadFile|deleteObject|deleteMultipleObject|getObject|headObject|getObjectUrl|getSignedUrl|ciProcess|imageMogr2|ImageProcess)\s*\('
+      - '(COSClient|CosS3Client|COS\(|cos\.CosConfig|cos\.NewClient|cos-js-sdk|cos-nodejs-sdk-v5|cos-python-sdk-v5|cos-go-sdk-v5|cos-sdk-v5)'
+      - '(cos\.[a-z0-9-]+\.myqcloud\.com|\.file\.myqcloud\.com|ci\.[a-z0-9-]+\.myqcloud\.com)'
+      - '(Bucket\s*[:=]|Region\s*[:=]|Key\s*[:=]|ObjectKey\s*[:=]).*(key|fileName|filename|filePath|path|prefix|req\.|request\.|params|query|body)'
+      - '(logic\.cam\.sigAndAuth|ModeOnlyAuth|q-token|HTTP_X_CI_SECURITY_TOKEN|HTTP_X_COS_SECURITY_TOKEN)'
+      - '(X-CI-SIGN|GenerateCiKey)'
+    note: |
+      高信号候选 Sink：命中后必须 Read 上下文，确认是否为面向用户接口/转发链路、对象 Key 是否由用户补充、
+      内部签名/账号鉴权是否覆盖 STS/sessionToken/临时策略防御；ownerUin/ownerAppid/user_info/pic_process/CI_S3_ 等
+      低信号词只作为 knowledge 中的二次上下文证据，不单独进入 Fast/Deep S1 候选。
+      细化判定（fast/deep）：必须在 sink 所在的 if/switch 分支内（不是函数级）查找 STS 防御关键字，
+      以避免被同函数其他分支的 q-token/x-cos-security-token 字面量误导（典型反例：
+      `ModeAuthSign` 分支传 q-token，但 `ModeOnlyAuth` 分支只传 uin/ownerUin/ownerAppid）。
+      共享信号库：见 resource/knowledge/tencent-cloud-security.yaml > sts_authorization_check >
+      controllable_signals / sts_signals（fast 脚本 grep-cloud-resource-flow 与 light/fast 提示词共同消费）。
+
   - type: 拒绝服务
     tech_stack: ["*"]
     patterns:
@@ -299,6 +318,86 @@ sink_types:
       - 'ws\.on\s*\(\s*[''"]connection[''"]'
       - '@ServerEndpoint\('
       - 'new\s+WebSocket\s*\(\s*[''"]ws://'
+
+  # ── 移动客户端安全（Android / iOS / RN / Flutter） ──
+  - type: 组件暴露
+    tech_stack: ["android-*"]
+    patterns:
+      - 'android:exported\s*=\s*"true"'                                    # AndroidManifest 显式导出，需结合是否缺 android:permission
+      - 'android:permission'                                               # 反向：用于确认导出组件是否有权限保护
+      - 'grantUriPermissions\s*=\s*"true"'                                 # ContentProvider URI 授权放开
+    note: "exported=true 且无 android:permission 时标记组件暴露；ContentProvider 暴露重点关注"
+
+  - type: WebView 不安全配置
+    tech_stack: ["android-*", "ios-*", "react-native", "flutter"]
+    patterns:
+      - 'setJavaScriptEnabled\s*\(\s*true\s*\)'
+      - 'addJavascriptInterface\s*\('
+      - 'setAllowFileAccess\s*\(\s*true\s*\)'
+      - 'setAllowUniversalAccessFromFileURLs\s*\(\s*true\s*\)'
+      - 'setAllowFileAccessFromFileURLs\s*\(\s*true\s*\)'
+      - 'evaluateJavaScript\s*\('                                          # iOS WKWebView 拼接用户输入时
+    note: "setJavaScriptEnabled(true)+addJavascriptInterface 暴露原生方法是高危信号；File 域访问开启需结合 loadUrl 来源判断"
+
+  - type: 证书校验缺失
+    tech_stack: ["android-*", "ios-*", "react-native", "flutter"]
+    patterns:
+      - 'checkServerTrusted\s*\([^)]*\)\s*\{\s*\}'                          # 空实现 TrustManager
+      - 'X509TrustManager'
+      - 'ALLOW_ALL_HOSTNAME_VERIFIER'
+      - 'setHostnameVerifier\s*\('
+      - 'NSAllowsArbitraryLoads'
+      - 'getAcceptedIssuers\s*\([^)]*\)\s*\{\s*return\s+null'
+    note: "TrustManager 空实现 / HostnameVerifier 恒真 / 信任所有证书时标记；缺少证书或公钥固定为 medium"
+
+  - type: 移动端明文存储
+    tech_stack: ["android-*", "ios-*", "react-native", "flutter"]
+    patterns:
+      - 'getSharedPreferences\s*\('
+      - 'SharedPreferences\.Editor'
+      - 'NSUserDefaults'
+      - 'standardUserDefaults'
+      - 'MODE_WORLD_READABLE|MODE_WORLD_WRITEABLE'
+    note: "Token/密码/密钥写入 SharedPreferences / NSUserDefaults / 明文 SQLite 且未加密时标记"
+
+  - type: 明文流量与不安全清单配置
+    tech_stack: ["android-*", "ios-*"]
+    patterns:
+      - 'android:usesCleartextTraffic\s*=\s*"true"'
+      - 'android:debuggable\s*=\s*"true"'
+      - 'android:allowBackup\s*=\s*"true"'
+      - 'cleartextTrafficPermitted\s*=\s*"true"'
+      - 'NSAllowsArbitraryLoads</key>\s*<true'
+    note: "AndroidManifest / network_security_config / Info.plist 不安全开关；明文流量 low、debuggable/allowBackup low"
+
+  # ── 桌面与混合客户端安全（Electron） ──
+  - type: Electron 不安全配置
+    tech_stack: ["electron", "nodejs-*"]
+    patterns:
+      - 'nodeIntegration\s*:\s*true'
+      - 'contextIsolation\s*:\s*false'
+      - 'webSecurity\s*:\s*false'
+      - 'allowRunningInsecureContent\s*:\s*true'
+      - 'sandbox\s*:\s*false'
+      - 'enableRemoteModule\s*:\s*true'
+    note: "BrowserWindow webPreferences 高危开关；nodeIntegration:true / contextIsolation:false 为 critical 信号"
+
+  - type: Electron shell 命令注入
+    tech_stack: ["electron", "nodejs-*"]
+    patterns:
+      - 'shell\.openExternal\s*\('
+      - 'shell\.openPath\s*\('
+      - 'shell\.openItem\s*\('
+    note: "shell.openExternal/openPath 接收渲染进程或远程内容传入的 URL/路径且无 scheme 白名单时标记"
+
+  - type: Electron IPC 与远程内容
+    tech_stack: ["electron", "nodejs-*"]
+    patterns:
+      - 'ipcMain\.(handle|on)\s*\('
+      - 'contextBridge\.exposeInMainWorld\s*\('
+      - 'setAsDefaultProtocolClient\s*\('
+      - 'registerSchemesAsPrivileged\s*\('
+    note: "ipcMain 信任 renderer 参数执行特权操作、preload 过度暴露、自定义协议处理器拼接时标记，需结合上下文判定"
 
 
 

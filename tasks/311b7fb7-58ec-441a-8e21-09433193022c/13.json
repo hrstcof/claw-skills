@@ -1,0 +1,9 @@
+{
+  "subject": "导入 LabelLLM 实体抽取任务",
+  "description": "复用 admin 通道，把实体抽取配置（针对整段内容的分类/属性题）作为 LabelLLM 任务创建，并把文档段落灌入便于审阅。",
+  "activeForm": "导入 LabelLLM 实体抽取任务",
+  "status": "completed",
+  "id": "13",
+  "createdAt": 1783675294308,
+  "updatedAt": 1783675952562
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "更新 IP 相关页与 G2/G6 缺口",
+  "description": "将证书核验结果回填：更新摘要页/实体页的 IP 明细，并据证书真值修正或闭合《龙电高企-回原文核对清单》的 G2、G6 缺口。",
+  "activeForm": "更新 IP 相关页与 G2/G6 缺口",
+  "status": "completed",
+  "id": "13",
+  "createdAt": 1784529057677,
+  "updatedAt": 1784529432532
+}

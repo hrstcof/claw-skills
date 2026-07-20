@@ -35,10 +35,10 @@
 
 [插件根目录] CODEBUDDY_PLUGIN_ROOT={resolvedPluginRoot}
 所有 Bash 调用插件脚本前必须先 export：export CODEBUDDY_PLUGIN_ROOT="{resolvedPluginRoot}"
-[反幻觉契约] (1) FilePath 必须通过 Read/Glob 验证 (2) RiskCode 必须来自 Read 输出 (3) 确认漏洞前必须搜索防御措施 (4) 宁可漏报也不误报 (5) 安全分析必须使用工具层 Grep/Read/Glob/LSP，禁止通过 Bash grep/find/cat 执行安全分析。
+[反幻觉契约] (1) filePath 必须通过 Read/Glob 验证 (2) riskCode 必须来自 Read 输出 (3) 确认漏洞前必须搜索防御措施 (4) 宁可漏报也不误报 (5) 安全分析必须使用工具层 Grep/Read/Glob/LSP，禁止通过 Bash grep/find/cat 执行安全分析。
 [LSP 状态] {lspStatus}
-[项目上下文] Read: security-scan-output/{batch}/stage1-context.json
-[语义索引] security-scan-output/{batch}/project-index.db（通过 index_db.py query 按需查询）
+[项目上下文] Read: .codebuddy/security-scan/runs/{batch}/stage1-context.json
+[语义索引] .codebuddy/security-scan/runs/{batch}/project-index.db（通过 index_db.py query 按需查询）
 [输出文件] agents/{agent-name}.json
 [输出 Schema] 参见 {resolvedPluginRoot}/references/contracts/output-schemas.md > {agent-name}
 ```

@@ -85,9 +85,33 @@ vulnerability_knowledge:
 
   - file: tencent-cloud-security.yaml
     load_strategy: conditional
-    tech_stack: ["*"]  # 使用腾讯云服务时加载
-    description: 腾讯云安全检测模式（CAM 策略/COS 存储桶/IMDS 元数据/CVM 安全组/SCF 云函数/TKE 容器/CDB 数据库）
-    lines: 233
+    tech_stack: ["*"]  # 使用云服务时加载（含通用凭据/Endpoint 配置消费检查，跨云通用）
+    description: 云安全检测模式（CAM 策略/COS 与 STS 鉴权/凭据 Endpoint 配置消费层空值校验[语义角色，跨语言跨云通用]/数据万象/IMDS 元数据/CVM 安全组/SCF 云函数/TKE 容器/CDB 数据库）
+    lines: 657
+    inline_candidate: false
+
+  - file: ai-agent-security.yaml
+    load_strategy: conditional
+    tech_stack: ["python-*", "nodejs-*", "*"]
+    description: AI Agent 安全检测模式（提示词注入/工具执行/系统提示泄露/MCP 信任/Agent 输出 sink）— 场景 ai_agent_app 触发（仅 Light）
+    inline_candidate: false
+
+  - file: sandbox-escape-patterns.yaml
+    load_strategy: conditional
+    tech_stack: ["*"]
+    description: 沙箱逃逸检测模式（Node vm/Python eval/容器/seccomp/WASI/通用 eval）— 场景 sandbox_runtime 触发（仅 Light）
+    inline_candidate: false
+
+  - file: mobile-security-patterns.yaml
+    load_strategy: conditional
+    tech_stack: ["android-*", "ios-*", "react-native", "flutter"]
+    description: 移动客户端安全检测模式（组件暴露/WebView JS Bridge/证书校验缺失/本地明文存储/Intent 重定向/明文流量，对标 OWASP MASVS）— 场景 mobile_app 触发（仅 Light）
+    inline_candidate: false
+
+  - file: desktop-security-patterns.yaml
+    load_strategy: conditional
+    tech_stack: ["electron", "nodejs-*"]
+    description: 桌面/Electron 客户端安全检测模式（Node 集成/上下文隔离/webSecurity/IPC 无校验/shell 命令注入/远程内容/preload 暴露/自动更新验签，对标 Electron Security Checklist）— 场景 desktop_app 触发（仅 Light）
     inline_candidate: false
 
 

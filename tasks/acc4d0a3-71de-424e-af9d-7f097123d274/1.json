@@ -1,0 +1,9 @@
+{
+  "subject": "准备部署目录与配置文件",
+  "description": "创建项目目录，编写适配国内网络的 docker-compose.yml、docker-compose.env、.env（含中文OCR、时区、密钥、管理员账号）",
+  "activeForm": "准备部署目录与配置文件",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783930719629,
+  "updatedAt": 1783930814887
+}

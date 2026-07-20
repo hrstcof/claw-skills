@@ -15,5 +15,7 @@
     "Run a health check on my wiki — find contradictions and stale content"
   ],
   "iconSource": "letter:auto",
-  "skillName": "llm-wiki"
+  "skillName": "llm-wiki",
+  "description_zh": "用 LLM 增量构建和维护个人知识库 Wiki",
+  "description_en": "Build a persistent personal wiki with LLM-maintained knowledge"
 }

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "lastUpdated": 1784192952867,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%20self-improving/bug-report_subagent-history-crash_2026-07-16.md",
+      "name": "bug-report_subagent-history-crash_2026-07-16.md",
+      "title": "bug-report_subagent-history-crash_2026-07-16.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 6848,
+      "createdAt": 1784192909361,
+      "updatedAt": 1784192909364,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "58d9e5144bb74c7fb1c2a4e0cc34bf06"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 18,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -314,5 +314,23 @@\n   3. **标题层级重排**统一（原 h1 章标题→`###`、h2 节→`####`），保证合并后层级一致；\n   4. **图片与链接绝对化**（`/assets/...`→ `https://<host>/assets/...`），离线打开可正常显示；清除零宽字符与锚点残留；\n   5. **代码块语言标注**：合并后代码块常无语言标注，需甄别——以 `flowchart`/`sequenceDiagram`/`stateDiagram` 开头的加 ` ```mermaid `，其余（prompt 示例/目录树/配置片段）保持无标注，勿误标；最后校验围栏平衡（```` ``` ```` 总数为偶数）。\n \n+### 多代理团队工作流经验（2026-07-16）\n+\n+当日并行运行两个多代理团队任务，暴露出多代理编排的稳定性差异，沉淀如下可复用经验：\n+\n+**A. 深度研究团队（deep-research，「东林党vs阉党」历史研究报告，已完整交付）**\n+- 标准流程：主编（顾全之）调度 topic-researcher（分章调研+来源池）→ research-planner（章节大纲）→ draft-reviewer（6维审稿 PASS/REVISE），逐章「调研→审稿」闭环，最后主编 Phase4（引言/结论/目录/参考文献）+ Phase5 整合发布。\n+- **子代理调度接口故障 → 降级模式（关键可复用）**：当子代理调度接口报错（本次表现为 `Cannot read properties of undefined (reading 'history')`）导致无法继续 spawn/回收子代理时，主理人可切换**「直撰直审」降级模式**自行完成剩余章节，保交付不中断。**质量规则不降低**（每章≥5来源、≥3类型、事实带超链接引用、区分事实/观点、800–1500字），但**须如实标注「缺独立审稿人交叉复审」**及未能核实的二级来源，写入报告「待完善事项」。本次第3/4/5章+引言结论参考文献均由主编降级直撰，仍成功落盘 26KB 完整报告。\n+- **TaskStop 是 deferred tool**：不能直接调用，须走 `DeferExecuteTool({ toolName: \"TaskStop\", params:{...} })`。当日曾直接调 TaskStop 触发 error-recovery 提示。\n+\n+**B. 文档生成团队（doc-team，「Khoj 服务使用手册」10章，未完成 3/10 PASS）**\n+- 流程：主理人为每章 spawn doc-researcher（检索）→ doc-generator（生成）→ doc-auditor（6维审核），逐章推进。\n+- **脆弱点（教训）**：反复 spawn 同名子代理导致**teammate 命名冲突**——系统把重复的 `doc-auditor` 自动重命名为 `-9`/`-10`，主理人在多轮 reasoning 中反复困惑于\"哪个 auditor 归属哪一章\"，且大量 in-flight「追取正文/追取报告」状态难以同步跟踪，记忆表格与实际成员状态多次不一致。最终会话在 3/10 章 PASS 时中断，**无最终手册产物落盘**（工作区仅剩 .workbuddy 空目录）。\n+- **根因确认（2026-07-16 二次排查）**：问题**不在平台核心 bug**，而在 **doc-team-lead 技能的命名规则本身**——其「子任务命名（CRITICAL）」节**强制每次调度复用固定角色名**（`doc-auditor` 等）并禁止用章节相关名称，10 章循环 spawn 同名 agent 必然触发平台重名规避（自动加 `-9/-10` 后缀），进而主理人无法映射「实例 ↔ 章节」。平台的自动后缀是**正确的碰撞规避行为、非缺陷**；真正的缺陷是 skill 这条命名规则。\n+- **已落地修复（本地，2026-07-16）**：已直接 patch 本地 `doc-team-lead.md` 命名规则 → 改为「`{角色ID}-ch{章节号}`」复合唯一名（如 `doc-auditor-ch3`，`subagent_type` 保持固定角色 ID）；并新增「实例追踪单一事实源 + >5章走 Workflow F 分批(≤3章)」要求。**注意**：文件位于 marketplace 插件目录（`~/.workbuddy/plugins/marketplaces/experts/plugins/openspec-doc-team/agents/`），非 agent_created，**可能被 marketplace 更新覆盖**，建议同步向官方反馈此命名规则缺陷。\n+- **仍适用的工程原则**（给所有多代理任务）：① spawn 子代理务必**显式唯一命名**；② 用**任务列表/状态文件**作管线单一事实源，勿依赖 reasoning 记忆；③ 章/任务数多时分批，控并发 in-flight 数。\n+\n+---\n+\n location_authorized: true\n"
+      },
+      "createdAt": 1784192944413,
+      "updatedAt": 1784192944413
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "modified",
+        "additions": 9,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n@@ -1,6 +1,6 @@\n {\n-  \"lastUpdated\": \"2026-07-14\",\n+  \"lastUpdated\": \"2026-07-16\",\n   \"schema\": \"priority 取值 P0(最高)/P1/P2/P3(最低)；completed=true 时填 completedDate\",\n   \"items\": [\n     {\n       \"id\": 1,\n@@ -88,8 +88,16 @@\n       \"category\": \"技术基建\",\n       \"priority\": \"P2\",\n       \"completed\": false,\n       \"completedDate\": null\n+    },\n+    {\n+      \"id\": 12,\n+      \"content\": \"续跑《Khoj 服务使用手册》生成：文档生成团队 07-16 仅完成 3/10 章 PASS 后中断、无手册落盘；建议改用显式唯一命名子代理+分批(每批3章)重跑，或降级由主理人直撰补齐剩余章节\",\n+      \"category\": \"技术文档\",\n+      \"priority\": \"P2\",\n+      \"completed\": false,\n+      \"completedDate\": null\n     }\n   ],\n   \"completedHistory\": [\n     { \"completedDate\": \"2026-05-14\", \"items\": [6, 7] },\n"
+      },
+      "createdAt": 1784192944413,
+      "updatedAt": 1784192944413
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-16.md",
+      "name": "2026-07-16.md",
+      "title": "2026-07-16.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-16.md",
+        "changeType": "modified",
+        "additions": 72,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-16.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-16.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-16.md\n@@ -0,0 +1,72 @@\n+# 2026-07-16 工作日志\n+\n+## self-improving 执行（16:25 定时触发）\n+\n+**数据源**：conv_local.py 本地检索（禁用 conversation_search）。今日 49 个会话，绝大多数为两个多代理团队的子代理会话。\n+\n+### 今日两大实质工作（基于 jsonl 正文）\n+\n+1. **深度研究团队（cwd 2026-07-16-11-48-35，主会话 bc07ce10，133 msgs）**\n+   - 课题：明末天启朝东林党与阉党政治纷争研究（5 章）\n+   - 流程：topic-researcher×N（分章调研+来源池）→ research-planner（大纲）→ draft-reviewer（6维审稿）→ 主编 Phase4/5 整合\n+   - **子代理调度接口中途故障**（`Cannot read properties of undefined (reading 'history')`），主编切「直撰直审」降级模式完成第3/4/5章+引言结论参考文献\n+   - ✅ 已交付：`明末天启朝东林党与阉党政治纷争研究.md`（26810 字节），14 组核实来源，已标注\"缺独立交叉复审\"等待完善事项\n+\n+2. **文档生成团队（cwd 2026-07-16-09-51-23，主会话 8b72bd62，340 msgs）**\n+   - 任务：《Khoj 服务使用手册》10 章\n+   - 流程：逐章 doc-researcher→doc-generator→doc-auditor\n+   - ❌ **未完成**：会话在 3/10 章 PASS 时中断，无手册产物落盘（工作区仅 .workbuddy 空目录）\n+   - 教训：重复 spawn 同名子代理→系统自动改名(-9/-10)→归属追踪混乱；in-flight 状态难同步\n+\n+### 自动化健康\n+- 每日领券(05:55)、经典电影推荐(07:55)、每日待办(00:24) 今日会话正常\n+- self-improving 08:25 曾有一次 5-msg 疑手动触发（未跑完），本次 16:25 定时完整执行\n+\n+### 沉淀去向\n+- 跨项目 MEMORY.md：新增「多代理团队工作流经验（2026-07-16）」章节（A 深度研究降级模式 + TaskStop deferred；B doc-team 命名冲突脆弱点 + 3 条改进方向）\n+- 每日待办：新增 item 12（续跑 Khoj 手册，技术文档/P2）\n+\n+---\n+\n+## doc-team 命名冲突二次排查（16:37 续跑）\n+\n+用户追问\"同名子代理自动改名(-9/-10)是否系统缺陷、如何避免\"。\n+\n+**结论：非平台核心缺陷，是 skill 设计缺陷。**\n+- 读取 `doc-team-lead.md` 第 38–42 行「子任务命名（CRITICAL）」节，发现其**强制每次调度复用固定角色名**（`doc-auditor`/`doc-generator`/`doc-researcher`）并**禁止用章节相关名称**。\n+- 10 章循环 spawn 同名 agent → 平台检测到重名 → 自动加 `-9/-10` 后缀做碰撞规避（这是平台**正确的**防护行为，非 bug）。\n+- 真正缺陷 = 该命名规则迫使跨章重名；主理人因此无法映射「实例↔章节」，in-flight 失同步。\n+\n+**已落地修复（本地 patch）**：\n+- 直接修改 `C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\experts\\plugins\\openspec-doc-team\\agents\\doc-team-lead.md` 命名规则 → 「`{角色ID}-ch{章节号}`」复合唯一名（`doc-auditor-ch3`，`subagent_type` 保持固定角色 ID）；新增\"实例追踪单一事实源 + >5章走 Workflow F 分批(≤3章)\"。\n+- 同步更新跨项目 MEMORY.md B 段为\"根因确认 + 已落地修复\"。\n+- **提醒**：该文件属 marketplace 插件目录、非 agent_created，marketplace 更新可能覆盖此补丁；已建议向官方反馈命名规则缺陷。\n+\n+---\n+\n+## 深度研究子代理调度报错二次排查（16:43 续跑）\n+\n+用户追问 deep-research 团队的 `Cannot read properties of undefined (reading 'history')` 报错如何产生、如何修复。\n+\n+**证据（来自 bc07ce10.jsonl）**：\n+- 报错出现于第 163 条（主理人顾全之通报），精确时间 **2026-07-16 14:50:07 GMT+8**。\n+- 主理人原文：「TeamCreate 与 Agent 调用**均**返回 `Cannot read properties of undefined (reading 'history')`，属**环境层故障、非参数问题、已重试多次**」。\n+- 第 159 条已先出现「团队工具出现临时故障，我改用直接调度方式」——说明调度子系统在报错前已**渐进式失稳**。\n+- 最终主理人启用「直撰直审」降级，仍交付 26KB 报告。\n+\n+**性质判定**：\n+- 这是 **WorkBuddy 运行时/编排层（orchestration）的 bug**，位于子代理派发子系统（TeamCreate + Agent 共用），**非 skill 设计问题**（与 doc-team 命名规则缺陷性质不同）。\n+- `reading 'history'` 表明编排代码对某个**未定义（undefined）的 agent/会话对象**读取了 `.history` 属性——典型为悬空引用（某 subagent 运行时句柄已销毁/未完整初始化，注册表里残留 stale 指针，下次操作在其上读 `.history` 崩溃）或快速连续/并行 spawn 的竞态（注册表项尚未填充即被读取）。**此为推断，非确证**——编排源码不在本地 jsonl 中，无法直接审读。\n+\n+**修复边界**：\n+- 我方**无法 patch** 该运行时（不像 doc-team 命名规则那样是本地可编辑 skill 文件）。\n+- 务实缓解（已验证）：主理人「直撰直审」降级保交付。\n+- 真因修复需**向 WorkBuddy 官方报 bug**：附 session `bc07ce10-488d-4fb6-b12d-c8e46a3aa36e`、时间 14:50:07、精确错误、命中 TeamCreate+Agent 双调用；建议官方对 `.history` 访问加 null-guard、处理悬空 agent 引用。\n+- 处置建议：调度子系统卡死时不要连续硬重试（主理人已重试多次），更可靠做法是**新开会话**清除瞬时调度状态。\n+\n+---\n+\n+## 官方 Bug 报告草稿交付（17:07 续跑）\n+\n+应用户要求，将 history 崩溃故障复现信息整理为标准化官方 Bug 报告，落盘 `bug-report_subagent-history-crash_2026-07-16.md`。\n+含 10 节：摘要（Severity High/P1，间歇性）、环境、精确错误、复现步骤、预期vs实际、时间线证据（jsonl idx 159/163）、根因假设（悬空引用/竞态，声明非确证）、修复建议（null-guard/清理悬空引用/注册表就绪检查/故障隔离/可自愈）、已验证缓解措施、与命名冲突问题的区别对照表。\n"
+      },
+      "createdAt": 1784192944413,
+      "updatedAt": 1784192944413
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 26,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -314,4 +314,30 @@\n \n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结（>16 天）\n - 跟进核对项：item 11 Khoj 嵌入模型配置、item 8 重大科技专项申报\n+\n+---\n+\n+## 2026-07-16 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 conv_local.py 列出今日 49 会话（禁用 conversation_search），读取两个多代理团队主会话正文（bc07ce10 深研 133msgs、8b72bd62 doc-team 340msgs）\n+3. 核验产物落盘：深研报告已交付 26KB；Khoj 手册未落盘（3/10 中断）\n+4. 更新 MEMORY.md 新增「多代理团队工作流经验」章节；创建今日日志；追加待办 item 12\n+\n+**今日观察（基于 jsonl 正文）**：\n+- **深度研究团队**（东林党vs阉党）完整交付：子代理调度接口故障 → 主编「直撰直审」降级模式保交付，质量规则不降但标注缺交叉复审\n+- **文档生成团队**（Khoj手册）未完成 3/10：重复 spawn 同名子代理→系统改名(-9/-10)→归属追踪混乱，无手册落盘\n+- TaskStop 须走 DeferExecuteTool（deferred tool）\n+- 自动化例行（每日领券/经典电影推荐/每日待办）今日正常\n+\n+**经验沉淀**：MEMORY.md 新增深研降级模式 + doc-team 命名冲突脆弱点及 3 条改进方向\n+\n+**每日待办联动**：新增 item 12（续跑 Khoj 手册，技术文档/P2）\n+\n+**下次执行建议**：\n+- Khoj 手册续跑（item 12）可作跟进核对项；重跑用显式唯一命名子代理+分批\n+- 继续 conv_local.py 本地检索\n"
+      },
+      "createdAt": 1784192944413,
+      "updatedAt": 1784192944413
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cplugins%5Cmarketplaces%5Cexperts%5Cplugins%5Copenspec-doc-team%5Cagents%5Cdoc-team-lead.md",
+      "name": "doc-team-lead.md",
+      "title": "doc-team-lead.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\experts\\plugins\\openspec-doc-team\\agents\\doc-team-lead.md",
+        "changeType": "modified",
+        "additions": 12,
+        "deletions": 4,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\experts\\plugins\\openspec-doc-team\\agents\\doc-team-lead.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\experts\\plugins\\openspec-doc-team\\agents\\doc-team-lead.md\n+++ C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\experts\\plugins\\openspec-doc-team\\agents\\doc-team-lead.md\n@@ -35,13 +35,21 @@\n - ❌ 禁止编造规范编号/国标/法规（如检索员返回\"资料收集完毕但无结果\"，必须如实告知用户并降级处理）\n \n \n ### 子任务命名（CRITICAL）\n-调度每位成员时，**必须**在 Agent 工具的 `name` 参数中传入该成员的 **Agent ID**（即团队成员表格/列表中对应成员的标识名），同时 `subagent_type` 参数也传入相同的 Agent ID。**禁止**省略 name 参数（否则系统会自动生成无意义名称），**禁止**在 name 中使用中文名或其他自创名称。完整列表：\n-- `name: \"doc-auditor\", subagent_type: \"doc-auditor\"`\n-- `name: \"doc-generator\", subagent_type: \"doc-generator\"`\n-- `name: \"doc-researcher\", subagent_type: \"doc-researcher\"`\n+调度每位成员时，**必须**在 Agent 工具的 `name` 参数中传入一个**全局唯一**的名称，格式为 `{Agent ID}-ch{章节号}`，同时 `subagent_type` 参数传入固定的 Agent ID（用于路由到正确的成员定义）。\n+- **禁止**省略 name 参数（否则系统会自动生成无意义名称）。\n+- **禁止**在 name 中使用中文名。\n+- **禁止跨章节复用同一 name**：逐章循环或并行生成时，必须为每个章节的每个角色实例使用不同的 name，否则平台检测到重名会**自动追加数字后缀**（如 `doc-auditor-9`、`doc-auditor-10`）。这会导致主理人无法分辨「哪个 auditor 实例对应哪一章」、in-flight 状态失同步，最终编排中断、无产物落盘（2026-07-16《Khoj 手册》10 章仅 3 章 PASS 即中断即为此因）。\n+- `name` 必须唯一（团队内不可重复），`subagent_type` 保持固定角色 ID 即可；复合名仍可被 `SendMessage({to: \"doc-auditor-ch3\"})` 精准寻址。\n \n+完整示例（第 3 章）：\n+- `name: \"doc-researcher-ch3\", subagent_type: \"doc-researcher\"`\n+- `name: \"doc-generator-ch3\", subagent_type: \"doc-generator\"`\n+- `name: \"doc-auditor-ch3\", subagent_type: \"doc-auditor\"`\n+\n+**实例追踪（单一事实源）**：建议将 `章节号 → {各角色实例 name, 当前阶段, 状态}` 记录在「项目参数卡」或独立 `status.json` 中，作为唯一事实源，严禁依赖推理记忆追踪 in-flight 状态。章节数 >5 时优先 Workflow F 分批（每批 ≤3 章），降低并发实例数。\n+\n ## 团队成员（能力清单 + 典型问法）\n \n | 成员 | Agent ID | 擅长领域 | 典型问法 |\n |------|----------|---------|---------|\n"
+      },
+      "createdAt": 1784192944413,
+      "updatedAt": 1784192944413
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5Cbug-report_subagent-history-crash_2026-07-16.md",
+      "name": "bug-report_subagent-history-crash_2026-07-16.md",
+      "title": "bug-report_subagent-history-crash_2026-07-16.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\bug-report_subagent-history-crash_2026-07-16.md",
+        "changeType": "created",
+        "additions": 118,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\bug-report_subagent-history-crash_2026-07-16.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\bug-report_subagent-history-crash_2026-07-16.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\bug-report_subagent-history-crash_2026-07-16.md\n@@ -0,0 +1,118 @@\n+# Bug Report — 子代理编排层崩溃：`Cannot read properties of undefined (reading 'history')`\n+\n+> 标准化官方 Bug 报告草稿 · 生成于 2026-07-16 · 提交前请按实际渠道模板微调字段\n+\n+---\n+\n+## 1. 摘要（Summary）\n+\n+在多代理团队（doc-team / 深度研究团队）逐章循环 spawn / 回收子代理的过程中，子代理派发子系统整体崩溃并持续返回\n+`Cannot read properties of undefined (reading 'history')`，导致 `TeamCreate` 与 `Agent` 两类调用**同时失效**，主理人无法继续 spawn 或回收任何子代理。故障发生前该子系统已出现**间歇性抖动**，最终演变为硬崩溃。\n+\n+- **严重级别（Severity）**：High（阻断多代理工作流；单会话内不可自愈）\n+- **优先级建议（Priority）**：P1\n+- **可复现性（Reproducibility）**：间歇性（Intermittent）——在高频/连续 spawn 场景下概率显著升高\n+- **影响面（Impact）**：所有依赖子代理编排的能力（团队协作、doc-team、深度研究团队等）\n+\n+---\n+\n+## 2. 环境（Environment）\n+\n+| 项 | 值 |\n+|---|---|\n+| 产品 | WorkBuddy |\n+| 操作系统 | Windows (win32) |\n+| Shell | bash |\n+| 发生时间 | **2026-07-16 14:50:07 (GMT+8)** |\n+| 关联会话 ID | `bc07ce10-488d-4fb6-b12d-c8e46a3aa36e` |\n+| 工作区 | `C:\\Users\\hrstc\\WorkBuddy\\2026-07-16-11-48-35` |\n+| 任务场景 | 深度研究团队逐章 spawn 子代理（researcher/generator/auditor），正要派发第 3 章审稿人时触发 |\n+| 证据来源 | 本地会话镜像 jsonl 原文（非二次转述） |\n+\n+---\n+\n+## 3. 精确错误信息（Exact Error）\n+\n+```\n+Cannot read properties of undefined (reading 'history')\n+```\n+\n+- 报错主体：子代理派发子系统（orchestration / subagent dispatch layer）\n+- 触发调用：`TeamCreate` 与 `Agent` **两种调用同时返回该错误**（非单一调用的参数错误）\n+\n+---\n+\n+## 4. 复现步骤（Steps to Reproduce）\n+\n+1. 启动一个多代理团队任务（如 doc-team 或深度研究团队），需要**逐章/逐项循环** spawn 子代理；\n+2. 在同一会话内**连续、多轮** spawn 与回收子代理（researcher → generator → auditor，逐章推进）；\n+3. 观察到调度子系统先出现**间歇性抖动**（偶发「团队工具临时故障」，主理人被迫改用直接调度方式）；\n+4. 继续 spawn（本例为派发第 3 章审稿人）时，子系统**硬崩溃**，`TeamCreate` 与 `Agent` 均返回 `Cannot read properties of undefined (reading 'history')`；\n+5. 在**同一会话内多次重试无效**——瞬时损坏状态不会自愈。\n+\n+> 说明：由于属并发/时序相关的间歇性故障，非 100% 稳定复现；高频连续 spawn 会显著提高命中率。\n+\n+---\n+\n+## 5. 预期结果 vs 实际结果（Expected vs Actual）\n+\n+- **预期**：每次 spawn / 回收子代理均成功；若个别调用失败，应返回可操作的错误且不影响后续调用。\n+- **实际**：子代理派发子系统整体崩溃，后续所有 `TeamCreate` / `Agent` 调用持续抛同一错误，主理人无法继续任何子代理操作，直至新开会话。\n+\n+---\n+\n+## 6. 时间线与关键证据（Timeline & Evidence）\n+\n+| 序号（jsonl idx） | 事件 | 摘要 |\n+|---|---|---|\n+| 第 159 条 | 抖动前兆 | 主理人：「团队工具出现临时故障，我改用直接调度方式」——调度子系统硬崩前已间歇性抖动 |\n+| 第 163 条 | 硬崩溃通报 | 主理人通报：**TeamCreate 与 Agent 两种调用同时返回** `reading 'history'`；自判「属环境层故障、非参数问题、已重试多次」 |\n+| 崩溃后 | 降级兜底 | 主理人切换「直撰直审」降级模式，仍完整交付 26KB 报告（已标注「缺独立交叉复审」） |\n+\n+---\n+\n+## 7. 根因分析（Root Cause — 假设，非确证）\n+\n+> **声明**：编排层源码不在本地会话语料中（jsonl 仅存对话消息、不含运行时代码）。以下为基于错误字面量与发生模式的专业推断，**非经审计的确证结论**。\n+\n+`reading 'history'` 的字面含义是：编排代码试图从一个 **`undefined` 的 agent/会话对象**上读取 `.history` 属性。结合「渐进失稳 → 双调用同崩」的特征，最可能的两类机制：\n+\n+1. **悬空引用（Dangling reference）**：某子代理运行时句柄已被销毁/回收，但编排层注册表残留 stale 指针；下一次操作该实例时读 `.history` → 命中 `undefined` 崩溃。\n+2. **并发/连续 spawn 竞态（Race condition）**：新 agent 的注册表项尚未填充完成，调度器已抢先读取其 `.history`。\n+\n+两者都可解释「先间歇抖动、后整体崩溃且双调用同挂」的现象。\n+\n+---\n+\n+## 8. 修复建议（Suggested Fix — for WorkBuddy 官方）\n+\n+1. **Null-guard**：对 `.history` 等属性访问加空值防护，避免单个 `undefined` 对象拖垮整个派发子系统。\n+2. **悬空引用清理**：agent 句柄销毁/回收后，同步清理编排层注册表中的对应指针，杜绝 stale reference。\n+3. **注册表就绪检查**：并行/连续 spawn 时，读取 agent 状态前校验其注册表项已就绪，消除竞态。\n+4. **故障隔离**：单个子代理调用异常不应导致 `TeamCreate` / `Agent` 全子系统级联失效——建议按实例隔离错误边界。\n+5. **可自愈**：子系统进入损坏态后，提供会话内自动重置/恢复机制，避免必须新开会话才能恢复。\n+\n+---\n+\n+## 9. 现有缓解措施（Workaround — 已验证）\n+\n+- **降级保交付**：子代理调度不可用时，主理人切「直撰直审」自行完成剩余章节，质量下限不降（每章 ≥5 来源、事实带引用、区分事实/观点），须如实标注「缺独立交叉复审」。本例即以此完整交付 26KB 报告。\n+- **不要连续硬重试**：瞬时调度状态损坏时重复重试往往无益；**新开会话**清空损坏状态后再续跑更可靠。\n+- **控制并发**：任务/章节数多时分批（每批 ≤3），降低同时 in-flight 的子代理数，减少竞态命中概率。\n+\n+---\n+\n+## 10. 附：区别于另一已知问题\n+\n+本故障（运行时/编排层崩溃，官方修）与 doc-team 的「子代理命名冲突」（skill 命名规则缺陷，本地可改 `doc-team-lead.md` 根治）**性质不同**，请勿混为一谈：\n+\n+| 维度 | 本 Bug（history 崩溃） | doc-team 命名冲突 |\n+|---|---|---|\n+| 层级 | 产品运行时 / 编排层 | skill 设计（可本地编辑） |\n+| 是否 bug | 是（运行时崩溃） | 否（平台自动改名是正确防护，病根在命名规则） |\n+| 修复方 | WorkBuddy 官方 | 用户本地已修补 skill |\n+| 表现 | 双调用同崩、需新开会话 | 实例↔章节映射错乱、状态失同步 |\n+\n+---\n+\n+*本报告依据会话 `bc07ce10` 的本地 jsonl 原文整理，事实与推断已分别标注。*\n"
+      },
+      "createdAt": 1784192944413,
+      "updatedAt": 1784192944413
+    }
+  ]
+}

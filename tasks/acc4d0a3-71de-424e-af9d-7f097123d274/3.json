@@ -1,0 +1,9 @@
+{
+  "subject": "拉取镜像并启动服务",
+  "description": "处理 ghcr.io 镜像国内加速，docker compose pull 拉取 redis/postgres/paperless-ngx 镜像，up -d 启动",
+  "activeForm": "拉取镜像并启动服务",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1783930719654,
+  "updatedAt": 1783931940371
+}

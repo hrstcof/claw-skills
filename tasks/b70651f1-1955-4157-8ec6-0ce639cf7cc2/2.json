@@ -1,0 +1,9 @@
+{
+  "subject": "设计双向接入方案与工作流",
+  "description": "基于两方能力，设计 Obsidian ↔ WorkBuddy 双向接入的具体方案（WorkBuddy 控制 Obsidian、Obsidian 触发 WorkBuddy），归纳可落地的工作流（笔记-任务联动、知识库-项目管理结合等）。",
+  "activeForm": "设计双向接入方案与工作流",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783561825746,
+  "updatedAt": 1783562051124
+}

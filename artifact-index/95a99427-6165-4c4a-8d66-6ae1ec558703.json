@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lastUpdated": 1783649336921,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-10-10-05-14/skills-recommendation.md",
+      "name": "skills-recommendation.md",
+      "title": "skills-recommendation.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 10651,
+      "createdAt": 1783649311896,
+      "updatedAt": 1783649311897,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "ec8d3acf31d34008bac9b9051fa7be0c"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-10-10-05-14%5Cskills-recommendation.md",
+      "name": "skills-recommendation.md",
+      "title": "skills-recommendation.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\skills-recommendation.md",
+        "changeType": "created",
+        "additions": 146,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\skills-recommendation.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\skills-recommendation.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\skills-recommendation.md\n@@ -0,0 +1,146 @@\n+# WorkBuddy Skills 推荐清单（基于您的画像与工作流）\n+\n+> 分析依据：用户记忆（在职单位/项目需求/工作流规范）、已连接连接器（github、kdocs、ima、lexiang、wecom）、开发环境（Windows + Node 22 / Python 3.13 托管运行时）、当前可用 skills 池。\n+> 说明：标注「已装/已连」者已在您环境中就绪；标注「marketplace / builtin」者为可启用/安装的候选。\n+\n+---\n+\n+## 一、按使用场景分类推荐\n+\n+### 场景 A：高企认定 / JITRI 概念验证基金申报材料撰写（核心场景）\n+- **docx / pdf / pptx**（marketplace 文档技能）\n+  - 核心功能：创建、读取、编辑 Word / PDF / PowerPoint 文件（含合并、拆分、批注、格式处理）。\n+  - 适用场景：撰写高企认定申请书、JITRI 基金申报书（E-ALD 控铜箔结构，≤200 万）、整改说明、附件汇编；答辩 PPT。\n+  - 适合原因：您的申报材料要求严格格式、段落式排版（禁表格）、引用法规核实合规性、且对字数有硬约束；docx+pdf 覆盖本地正式文书全流程，pptx 用于汇报。\n+- **tencent-local-office-edit**（builtin）\n+  - 核心功能：通过本地 editor_sdk 实时读写本机 Office 文档（.docx/.xlsx/.pptx），编辑所见即所得、保存即落盘。\n+  - 适用场景：在您已用 WPS/Office 起草的申报稿上做增量修订、批注。\n+  - 适合原因：您已形成「WPS 云文档 + 本地 Office」习惯，该技能让 AI 直接操作本地文件、实时可见，避免反复导入导出。\n+- **tencent-esign-contract**（已装）\n+  - 核心功能：文书起草、审查、对比、法条法规检索。\n+  - 适用场景：核对高企认定书与通知文件的格式/用词/逻辑合规性；检索《高新技术企业认定管理办法》等依据。\n+  - 适合原因：您近期重点正是「引用法规核实合规性」，其法条检索能力直接命中需求。\n+\n+### 场景 B：科研文献与知识管理\n+- **MinerU Document Extractor**（已装）\n+  - 核心功能：PDF/扫描件/图片/Word/PPT/Excel/网页 → 结构化 Markdown。\n+  - 适用场景：论文、专利、标准文献批量抽取，接入 Obsidian/ClaudeCode 工作流。\n+  - 适合原因：您已安装 MinerU v0.1.29 与 mineru-open-api v0.5.9，正用其处理论文；该技能把能力封装为对话入口。\n+- **deep-research**（已装）\n+  - 核心功能：人机协同的结构化深度调研（outline → 并行 agent 调研 → 汇总报告）。\n+  - 适用场景：E-ALD 技术路线调研、AI 编程/具身智能竞品（Monday/ClickUp/Coda AI/Linear）分析。\n+  - 适合原因：您要求「覆盖所有技能/工具、附来源引用、未验证字段标不确定性」，deep-research 的结构化输出与该规范高度契合。\n+- **web-search / tavily**（已装）\n+  - 适合原因：您要求「数据穿透网络百科、追溯权威原始来源、排除 UGC」，web-search 通用检索 + tavily AI 优化检索可确保来源可追溯（见第三节重叠对比）。\n+- **ima-skills / lexiang-knowledge-base / llm-wiki**（ima、乐享已连接）\n+  - 适合原因：个人论文库用 ima；团队知识库用乐享（已连）；llm-wiki 维护个人主题 wiki。\n+\n+### 场景 C：办公协作、会议与通讯\n+- **meeting-minutes + tencent-meeting-skill / tmeet-skill**（已装/connector）\n+  - 核心功能：生成结构化会议纪要（决议、行动项、负责人、截止日）；腾讯会议预约/录制/智能纪要。\n+  - 适用场景：高企认定推进会、JITRI 申报协调会。\n+  - 适合原因：会议密集且需跟踪行动项，自动纪要显著降低行政负担。\n+- **wecom-unified / wecomcli-\\***（企业微信已连接）\n+  - 适合原因：内部沟通、文档协同、日程待办一站式处理。\n+- **folo-cli**（已装）\n+  - 适合原因：您用 Folo 管理 RSS（含微信 24h 热文榜），该技能直接用 CLI 管理订阅/浏览时间线。\n+\n+### 场景 D：金融与市场情报（金价 / AI 股研究）\n+- **wb-finance-skill**（builtin，优先级最高）\n+  - 核心功能：金融场景总入口，覆盖股票/基金/ETF/宏观/外汇/大宗商品/财报/估值/仓位。\n+  - 适合原因：您研究「金价与地缘政治/货币/通胀趋势」，该技能可直接查金价、宏观、外汇联动。\n+- **westock-data / neodata-financial-search**（builtin）\n+  - 适合原因：精确结构化数据查询 / 自然语言金融搜索（见第三节重叠对比）。\n+\n+### 场景 E：AI 资讯与竞品追踪\n+- **aihot**（已装）\n+  - 核心功能：中文 AI 资讯查询（AI HOT 日报/热点）。\n+  - 适合原因：您持续调研 AI 编程与具身智能竞品，aihot 提供每日 AI 圈动态。\n+- **github-trending-cn**（已装，低优先级）\n+  - 适合原因：跟踪 AI 开源趋势，辅助竞品技术研判。\n+\n+### 场景 F：自动化与 WorkBuddy 生态开发\n+- **github**（已连接）\n+  - 适合原因：您主导开发 WorkBuddy 工具，用 GitHub 做版本与协作。\n+- **skill-creator / expert-manager**（builtin）\n+  - 适合原因：您常沉淀可复用工作流，skill-creator 把流程固化为技能；expert-manager 管理专家包。\n+- **proactive-agent**（已装，低优先级）\n+  - 适合原因：让 agent 主动预判需求、持续改进（契合您运行 self-improving 的工作流）。\n+\n+---\n+\n+## 二、优先级排序总表（高 / 中 / 低）\n+\n+### 高（直接服务核心申报/科研工作，建议确保就绪）\n+1. docx / pdf —— 申报材料本地撰写（marketplace，建议启用）\n+2. tencent-local-office-edit —— 本地 Office 实时修订（builtin）\n+3. tencent-esign-contract —— 法规合规核对（已装）\n+4. MinerU Document Extractor —— 文献结构化（已装）\n+5. deep-research —— 技术/竞品深度调研（已装）\n+6. web-search —— 权威来源查证（已装）\n+7. kdocs —— 金山云文档协作（已连，ID:120393223）\n+8. github —— 版本/协作（已连）\n+\n+### 中（提升效率的辅助）\n+9. ppt-master / pptx —— 答辩汇报（ppt-master 已装）\n+10. meeting-minutes + 腾讯会议 —— 会议纪要（已装/connector）\n+11. wb-finance-skill / westock-data —— 金价研究（builtin）\n+12. aihot —— AI 资讯（已装）\n+13. ima-skills / lexiang —— 知识管理（已连）\n+14. folo-cli —— RSS（已装）\n+15. wecom-unified —— 企业微信（已装）\n+16. excel-formula / xlsx —— 表格公式（已装/marketplace）\n+17. tencent-docs —— 腾讯文档备选（已装）\n+18. skill-creator —— 自建技能（builtin）\n+\n+### 低（按需或 niche，避免全部装载增加 spawn 负载）\n+19. humanizer —— 去 AI 味（已装）\n+20. tavily / neodata —— 被高优先级技能覆盖（已装/builtin）\n+21. graphify / llm-wiki —— 知识图谱/个人 wiki（已装）\n+22. weread-skills —— 微信读书（已装）\n+23. github-trending-cn —— GitHub 趋势（已装）\n+24. reverse-image-search / prompt-reverse-skill —— 图像检索/反推（已装）\n+25. frontend-design / cloudstudio-deploy —— 前端/部署（已装/builtin）\n+26. video-fetch-download —— 视频下载（已装）\n+27. mcdonald/meituan/haina —— 生活消费（已装）\n+28. tencentmap-map-assistant —— 地图（已装）\n+29. local-whisper —— 语音转写（已装）\n+30. cangjie-skill / find-the-book —— 拆书/找书（已装）\n+31. nvidia-glm5 —— GLM API（已装）\n+32. superpowers 系列（brainstorming/writing-plans 等）—— 工程方法（已装）\n+\n+---\n+\n+## 三、功能重叠对比与选型建议\n+\n+**1. 文档编辑：docx/pdf/pptx vs tencent-local-office-edit vs kdocs vs tencent-docs**\n+- 差异：前两者操作本地文件，适合正式申报稿；kdocs/tencent-docs 是云端协作存储。\n+- 建议：正式材料用 docx/pdf + tencent-local-office-edit 在本地完成；协作与归档用 kdocs（您已连接金山文档）；tencent-docs 作跨团队备选。**不要混用本地与云端编辑同一文件，以免版本冲突。**\n+\n+**2. 搜索/调研：web-search vs tavily vs deep-research**\n+- 差异：web-search 通用联网检索；tavily AI 优化、摘要质量高；deep-research 是带大纲与人机协同的多 agent 深度调研。\n+- 建议：日常查证用 web-search；需「穿透百科、追溯权威来源」的严谨调研用 deep-research（可内部调度检索）；tavily 作补充，非必需。对您「排除 UGC、引用权威」的要求，deep-research + web-search 组合最稳。\n+\n+**3. 金融数据：wb-finance-skill vs westock-data vs neodata-financial-search**\n+- 差异：wb-finance-skill 总入口（优先级最高）；westock-data 结构化数据查询权威入口（A股/港股/美股/ETF/期货/外汇/可转债）；neodata 自然语言金融搜索。\n+- 建议：默认 wb-finance-skill；需精确行情/财报字段用 westock-data；neodata 做探索性提问。日常以 wb-finance-skill 为主。\n+\n+**4. PPT 生成：pptx vs ppt-master**\n+- 差异：pptx 标准 PowerPoint 增删改；ppt-master 把源文档（PDF/DOCX/URL/MD）转高质量 SVG 页面再导出 PPT，视觉更强。\n+- 建议：内容微调用 pptx；需「把申报书/技术报告一键转精美汇报」用 ppt-master。\n+\n+**5. 企业微信：wecom-unified vs wecomcli-\\***\n+- 差异：wecom-unified 全能 CLI 套件（通讯录/消息/文档/日程/会议/待办）；wecomcli-* 按业务域拆分的细分技能（doc/sheet/smartsheet/todo…）。\n+- 建议：日常统一用 wecom-unified；需精细操作某域（如批量写智能表格）时调用对应 wecomcli-* 子技能。\n+\n+**6. 知识库：ima-skills vs lexiang-knowledge-base vs kdocs vs llm-wiki**\n+- 差异：ima 个人知识库/笔记；乐享团队知识库（已连）；kdocs 云文档存储；llm-wiki 本地产出式 wiki。\n+- 建议：论文/个人资料 → ima；团队制度/项目文档 → 乐享；正式申报稿归档 → kdocs；长期主题沉淀 → llm-wiki。\n+\n+---\n+\n+## 四、结论与行动建议\n+- 您已是高度配置化的 power user：核心场景（申报、文献、知识、金融、协作）均有对应技能，且多数已装/已连。\n+- **补齐并固化**：确保 docx / pdf / pptx / xlsx / pdfkit-py 等 marketplace 文档技能处于启用状态（用于本地正式申报材料）；其余高优先级技能均已就绪。\n+- 重叠技能遵循「单一主入口 + 细分补充」原则，避免同一文件多工具并行导致版本冲突。\n+- 低优先级技能按需启用，不必全部装载——您曾因连接器过多触发 ENAMETOOLONG，控制 spawn 负载是必要约束。\n"
+      },
+      "createdAt": 1783649331804,
+      "updatedAt": 1783649331804
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-10-10-05-14%5C.workbuddy%5Cmemory%5C2026-07-10.md",
+      "name": "2026-07-10.md",
+      "title": "2026-07-10.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\.workbuddy\\memory\\2026-07-10.md",
+        "changeType": "created",
+        "additions": 6,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\.workbuddy\\memory\\2026-07-10.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\.workbuddy\\memory\\2026-07-10.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\.workbuddy\\memory\\2026-07-10.md\n@@ -0,0 +1,6 @@\n+# 2026-07-10 工作日志\n+\n+## Skills 推荐分析\n+- 基于用户画像（南京龙电华鑫科研行政、高企认定/JITRI基金申报、金价研究、AI竞品调研、WorkBuddy生态开发）及已连接连接器，输出结构化 skills 推荐报告。\n+- 产物：`C:\\Users\\hrstc\\WorkBuddy\\2026-07-10-10-05-14\\skills-recommendation.md`\n+- 核心结论：用户已是高度配置化 power user，高优先级技能（docx/pdf、tencent-local-office-edit、tencent-esign-contract、MinerU、deep-research、web-search、kdocs、github）基本就绪；建议确保 marketplace 文档技能启用，重叠技能遵循「单一主入口+细分补充」，控制 spawn 负载避免 ENAMETOOLONG。\n"
+      },
+      "createdAt": 1783649331804,
+      "updatedAt": 1783649331804
+    }
+  ]
+}

@@ -34,7 +34,12 @@ from _common import (
     severity_rank,
     get_risk_level_normalized,
     get_git_project_root,
+    resolve_project_root_from_batch_dir,
+    get_scan_output_dirs,
     BEIJING_TZ,
+    load_scan_session,
+    is_output_fresh,
+    session_started_at,
 )
 
 
@@ -143,71 +148,108 @@ def _parse_yaml_value(value_str):
 # 数据加载
 # ---------------------------------------------------------------------------
 
-def _load_summary(batch_dir):
-    """加载 summary.json。"""
+def _load_summary(batch_dir, session=None):
+    """加载 summary.json。
+
+    若提供了 session 且 summary.json mtime 早于会话起始，视为陈旧产物（来自上一次扫描），
+    返回空 dict 并记录 stderr 警告 — 防止门禁误读历史 0 漏洞 / 历史评分通过。
+    """
     path = Path(batch_dir) / "summary.json"
+    if session is not None and path.is_file() and not is_output_fresh(path, session):
+        log_warn(
+            f"summary.json 早于本次会话（陈旧），拒绝读取以避免门禁误判: {path}"
+        )
+        return {}
     data = load_json_file(str(path))
     if data is None:
         log_warn(f"summary.json 不存在: {path}")
     return data or {}
 
 
-def _load_all_findings(batch_dir):
+def _load_all_findings(batch_dir, session=None):
     """从 finding-*.json 加载所有 findings。
 
+    若提供了 session，每个候选文件都做新鲜度校验，陈旧文件不进入合并集合。
+
     Returns:
-        list[dict]: 合并后的 findings 列表
+        tuple[list[dict], dict]:
+            findings — 合并后的 findings 列表
+            stats    — {'staleFiles': [...], 'loadedFiles': [...]}
     """
     batch_path = Path(batch_dir)
     findings = []
+    stale_files = []
+    loaded_files = []
+
+    def _accept(path):
+        """根据 session 决定是否接受该 finding 源文件。"""
+        if session is None:
+            return True
+        if not path.is_file():
+            return False
+        if is_output_fresh(path, session):
+            return True
+        stale_files.append(str(path))
+        return False
 
     # Deep 模式: finding-*.json
     for fp in sorted(batch_path.glob("finding-*.json")):
+        if not _accept(fp):
+            continue
         data = load_json_file(str(fp))
         if data and isinstance(data, dict):
-            issues = data.get("RiskList", data.get("issues", []))
+            issues = data.get("findings", [])
             if isinstance(issues, list):
                 findings.extend(issues)
+                loaded_files.append(fp.name)
 
     # Light 模式: merged-scan.json
     if not findings:
-        merged = load_json_file(str(batch_path / "merged-scan.json"))
-        if merged and isinstance(merged, dict):
-            merged_findings = merged.get("findings", [])
-            if isinstance(merged_findings, list):
-                findings.extend(merged_findings)
+        merged_path = batch_path / "merged-scan.json"
+        if _accept(merged_path):
+            merged = load_json_file(str(merged_path))
+            if merged and isinstance(merged, dict):
+                merged_findings = merged.get("findings", [])
+                if isinstance(merged_findings, list):
+                    findings.extend(merged_findings)
+                    loaded_files.append(merged_path.name)
 
     # Deep 模式验证后: merged-verified.json
     if not findings:
-        verified = load_json_file(str(batch_path / "merged-verified.json"))
-        if verified and isinstance(verified, dict):
-            verified_findings = verified.get("findings", [])
-            if isinstance(verified_findings, list):
-                findings.extend(verified_findings)
+        verified_path = batch_path / "merged-verified.json"
+        if _accept(verified_path):
+            verified = load_json_file(str(verified_path))
+            if verified and isinstance(verified, dict):
+                verified_findings = verified.get("findings", [])
+                if isinstance(verified_findings, list):
+                    findings.extend(verified_findings)
+                    loaded_files.append(verified_path.name)
 
-    return findings
+    if stale_files:
+        log_warn(
+            f"陈旧数据保护：拒绝读取 {len(stale_files)} 个早于本次会话的 finding 源 — "
+            f"{[Path(p).name for p in stale_files]}"
+        )
+
+    return findings, {"staleFiles": stale_files, "loadedFiles": loaded_files}
 
 
 def _get_finding_confidence(finding):
-    """从 finding 中提取置信度（兼容多种字段名）。"""
-    for key in ("RiskConfidence", "confidence", "riskConfidence", "Confidence"):
-        val = finding.get(key)
-        if val is not None:
-            if isinstance(val, dict):
-                val = val.get("RiskConfidence", val.get("riskConfidence", 0))
-            try:
-                return int(val)
-            except (ValueError, TypeError):
-                pass
-    return 0
+    """从 finding 中提取置信度（v2: 严格 camelCase confidence）。"""
+    val = finding.get("confidence")
+    if val is None:
+        return 0
+    try:
+        return int(val)
+    except (ValueError, TypeError):
+        return 0
 
 
 def _get_finding_severity(finding):
-    """从 finding 中提取风险等级（标准化）。"""
-    for key in ("RiskLevel", "severity", "riskLevel", "risk_level"):
-        val = finding.get(key)
-        if val:
-            return get_risk_level_normalized(str(val))
+    """从 finding 中提取风险等级（v2: 严格 camelCase severity）。"""
+    val = finding.get("severity")
+    if val:
+        return get_risk_level_normalized(str(val))
     return "low"
 
 
@@ -376,15 +418,8 @@ def _default_policy_path():
 
 
 def _project_root_from_batch_dir(batch_dir: Path) -> str:
-    """从批次目录推断项目根目录。
-
-    对推断结果做 git 仓库校验，避免 /tmp 等非仓库路径被当作项目根。
-    """
-    if batch_dir.parent.name == "security-scan-output":
-        candidate = str(batch_dir.parent.parent)
-    else:
-        candidate = str(batch_dir.parent)
-
+    """从批次目录推断项目根目录，兼容 .codebuddy 新路径和旧 security-scan-output。"""
+    candidate = resolve_project_root_from_batch_dir(batch_dir)
     git_root = get_git_project_root(candidate)
     return git_root if git_root else ""
 
@@ -396,7 +431,7 @@ def _project_root_from_batch_dir(batch_dir: Path) -> str:
 def cmd_evaluate(args):
     """执行门禁评估，产出 gate-result.json。"""
     batch_dir = Path(args.batch_dir)
-    project_root = _project_root_from_batch_dir(batch_dir)
+    project_root = getattr(args, "project_root", None) or _project_root_from_batch_dir(batch_dir)
     policy_path = args.policy or _default_policy_path()
 
     # 1. 加载策略
@@ -424,8 +459,49 @@ def cmd_evaluate(args):
         stdout_json({"gateStatus": "unknown", "reason": "batch_dir_not_found"})
         return
 
-    summary = _load_summary(batch_dir)
-    findings = _load_all_findings(batch_dir)
+    # 加载会话锁（防止读到上一次扫描遗留的陈旧产物）
+    session = load_scan_session(batch_dir)
+    if session is None:
+        log_warn(
+            "未找到 .scan-session.json，按兼容模式评估门禁，无法保证产物属于本次扫描。"
+        )
+
+    summary = _load_summary(batch_dir, session=session)
+    findings, finding_stats = _load_all_findings(batch_dir, session=session)
+    stale_files = finding_stats.get("staleFiles", [])
+    loaded_files = finding_stats.get("loadedFiles", [])
+
+    # 陈旧保护：会话存在但所有产物都早于会话 → 标记为 stale，不沿用历史结果
+    if session is not None and not summary and not findings and stale_files:
+        reason = "all_outputs_stale"
+        log_error(
+            f"门禁评估失败：批次目录所有 summary/finding 产物均早于本次扫描会话 — {len(stale_files)} 个陈旧文件"
+        )
+        gate_result = {
+            "version": GATE_VERSION,
+            "batchId": batch_dir.name,
+            "evaluatedAt": datetime.now(BEIJING_TZ).isoformat(),
+            "gateMode": gate_mode,
+            "gateStatus": "stale",
+            "reason": reason,
+            "runId": session.get("runId"),
+            "sessionStartedAt": session_started_at(session),
+            "staleFiles": [Path(p).name for p in stale_files],
+            "summary": {
+                "totalFindings": 0,
+                "criticalRisk": 0,
+                "highRisk": 0,
+                "mediumRisk": 0,
+                "lowRisk": 0,
+                "highConfidenceCount": 0,
+            },
+            "violations": [],
+            "passedRules": [],
+            "message": "门禁评估终止：当前批次目录所有产物均早于本次扫描会话，疑似 agent 失败导致历史数据残留。",
+        }
+        write_json_file(str(batch_dir / GATE_RESULT_FILENAME), gate_result)
+        stdout_json(gate_result)
+        return
 
     log_info(f"加载扫描结果: {summary.get('totalIssues', 0) or summary.get('totalFindings', 0)} 个漏洞, {len(findings)} 个详细 findings")
 
@@ -510,7 +586,14 @@ def cmd_evaluate(args):
 
     if s_critical == 0 and s_high == 0 and s_medium == 0 and s_low == 0:
         # 兜底 1: 尝试从 merged-scan.json 的 bySeverity 读取
-        merged_scan = load_json_file(str(batch_dir / "merged-scan.json"))
+        # 注意：必须经过 session 新鲜度校验，否则会从上次扫描的陈旧 merged-scan.json
+        # 捞出历史分级统计，污染本次门禁结果
+        merged_scan_path = batch_dir / "merged-scan.json"
+        if session is not None and merged_scan_path.is_file() and not is_output_fresh(merged_scan_path, session):
+            log_warn("merged-scan.json 早于本次会话，跳过分级兜底")
+            merged_scan = None
+        else:
+            merged_scan = load_json_file(str(merged_scan_path))
         if merged_scan and isinstance(merged_scan, dict):
             by_sev = merged_scan.get("bySeverity", {})
             s_critical = by_sev.get("critical", 0) or 0
@@ -519,6 +602,7 @@ def cmd_evaluate(args):
             s_low = by_sev.get("low", 0) or 0
 
         # 兜底 2: 仍全为 0 但有 findings，从 findings 逐条统计
+        # findings 已经在 _load_all_findings 中做过 session 校验，此处可直接使用
         if s_critical == 0 and s_high == 0 and s_medium == 0 and s_low == 0 and findings:
             for f in findings:
                 sev = _get_finding_severity(f)
@@ -549,6 +633,15 @@ def cmd_evaluate(args):
         "passedRules": passed_rules,
         "message": message,
     }
+
+    # 注入会话标识与陈旧文件清单（便于事后排查）
+    if session is not None:
+        gate_result["runId"] = session.get("runId")
+        gate_result["sessionStartedAt"] = session_started_at(session)
+        if stale_files:
+            gate_result["staleFiles"] = [Path(p).name for p in stale_files]
+        if loaded_files:
+            gate_result["loadedFiles"] = loaded_files
 
     # 8. 写入 gate-result.json
     gate_result_path = batch_dir / GATE_RESULT_FILENAME
@@ -621,12 +714,13 @@ def cmd_check(args):
         if gate_path:
             gate_data = load_json_file(str(gate_path))
 
-    # 最后尝试 cwd/security-scan-output/
+    # 最后尝试默认扫描目录（新路径优先，旧路径兼容）
     if gate_data is None:
-        scan_dir = os.path.join(os.getcwd(), "security-scan-output")
-        gate_path = _find_latest_gate_result(scan_dir)
-        if gate_path:
-            gate_data = load_json_file(str(gate_path))
+        for scan_dir in get_scan_output_dirs(os.getcwd()):
+            gate_path = _find_latest_gate_result(str(scan_dir))
+            if gate_path:
+                gate_data = load_json_file(str(gate_path))
+                break
 
     if gate_data and isinstance(gate_data, dict) and "gateStatus" in gate_data:
         stdout_json(gate_data)
@@ -713,13 +807,13 @@ def main():
         epilog="""
 示例:
   # 执行门禁评估
-  %(prog)s evaluate --batch-dir security-scan-output/project-deep-xxx
+  %(prog)s evaluate --batch-dir .codebuddy/security-scan/runs/project-deep-xxx
 
   # 检查最近一次门禁状态（供 Hook 快速查询）
-  %(prog)s check --scan-output-dir security-scan-output
+  %(prog)s check --scan-output-dir .codebuddy/security-scan/runs
 
   # 输出门禁摘要
-  %(prog)s summary --batch-dir security-scan-output/project-deep-xxx
+  %(prog)s summary --batch-dir .codebuddy/security-scan/runs/project-deep-xxx
         """,
     )
 
@@ -731,6 +825,8 @@ def main():
                         help="扫描批次目录路径")
     p_eval.add_argument("--policy", default=None,
                         help="gate-policy.yaml 路径（默认: 插件 resource 目录）")
+    p_eval.add_argument("--project-root", default=None,
+                        help="项目根目录（自定义输出位置时显式传入；未传则从批次目录反推 + git 兜底）")
     p_eval.set_defaults(func=cmd_evaluate)
 
     # check
@@ -738,7 +834,7 @@ def main():
     p_check.add_argument("--batch-dir", default=None,
                          help="扫描批次目录路径")
     p_check.add_argument("--scan-output-dir", default=None,
-                         help="security-scan-output 目录")
+                         help=".codebuddy/security-scan/runs 目录")
     p_check.set_defaults(func=cmd_check)
 
     # summary

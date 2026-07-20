@@ -1,0 +1,9 @@
+{
+  "subject": "批量获取各知识条目内容",
+  "description": "调用 fetch/search 接口获取每个知识条目的正文内容，供后续知识点抽取使用。",
+  "activeForm": "获取知识条目内容",
+  "status": "in_progress",
+  "id": "3",
+  "createdAt": 1783567281062,
+  "updatedAt": 1783567405433
+}

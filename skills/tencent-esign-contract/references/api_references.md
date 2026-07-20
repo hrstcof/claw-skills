@@ -9,10 +9,11 @@
 1. [鉴权管理](#1-鉴权管理)
 2. [文件上传](#2-文件上传)
 3. [合同起草](#3-合同起草)
-4. [合同审查](#4-合同审查)
-5. [合同对比](#5-合同对比)
-6. [法条法规检索](#6-法条法规检索)
-7. [通用规则](#7-通用规则)
+4. [发起和签署合同](#4-发起和签署合同)
+5. [合同审查](#5-合同审查)
+6. [合同对比](#6-合同对比)
+7. [法条法规检索](#7-法条法规检索)
+8. [通用规则](#8-通用规则)
 
 ---
 
@@ -45,7 +46,7 @@ python3 scripts/tencent_esign.py auth-validate yD3X8UUckpzddjmqUxLYBY9RRJbV2P5O
 
 ## 2. 文件上传
 
-将本地文件上传到电子签文件服务，获取 ResourceId 供后续操作使用。使用 multipart/form-data 方式上传到独立端点 `https://file.test.ess.tencent.cn/upload/`，通过 `AccessToken` 头鉴权。
+将本地文件上传到电子签文件服务，获取 ResourceId 供后续操作使用。使用 multipart/form-data 方式上传到独立端点 `https://file.ess.tencent.cn/upload/`，通过 `AccessToken` 头鉴权。
 
 **上传单个文件**：
 
@@ -64,7 +65,7 @@ python3 scripts/tencent_esign.py upload /path/to/original.pdf /path/to/new_versi
 {
   "Response": {
     "ResourceId": "yDRSRUUgygj6rq2wUuO4zjEyBZ2NHiyT",
-    "ResourceUrl": "https://file.test.ess.tencent.cn/...",
+    "ResourceUrl": "https://file.ess.tencent.cn/...",
     "RequestId": "xxx"
   }
 }
@@ -140,7 +141,7 @@ python3 scripts/tencent_esign.py wait-draft yD3a5UUcxxxSEruSi
     "Status": 2,
     "ContractName": "软件开发服务合同",
     "ResourceId": "yD3a5UUs1ixxxKDC7ewKOitKTm",
-    "ContractUrl": "https://file.test.ess.tencent.cn/...",
+    "ContractUrl": "https://file.ess.tencent.cn/...",
     "RequestId": "xxx"
   }
 }
@@ -155,9 +156,54 @@ python3 scripts/tencent_esign.py wait-draft yD3a5UUcxxxSEruSi
 
 ---
 
-## 4. 合同审查
+## 4. 发起和签署合同
 
-### 4.1 创建审查任务
+### 4.1 创建小程序发起合同链接
+
+生成小程序发起签署合同二维码。
+
+```bash
+python3 scripts/tencent_esign.py call CreateMiniAppPrepareFlow '{
+  "ResourceId": "yDRS4UUgygqdcj56UuO4zjExBQcOiB68",
+  "FlowName": "文件名称"
+}'
+```
+
+| 参数 | 必填 | 说明 |
+|------|------|------|
+| ResourceId | 是 | 文件资源ID |
+| FlowName | 是 | 流程名称 |
+
+返回：
+```json
+{
+    "Response": {
+        "ExpiredOn": 1785489216,
+        "FlowId": "",
+        "LongUrl": "https://res.ess.tencent.cn/cdn/h5-activity-dev/jump-mp.html?to=CREATE_CONTRACT&shortKey=yD3JmUz7GyzZTQFQsN52",
+        "MiniAppPath": "pages/guide/index?to=CREATE_CONTRACT&shortKey=yD3JmUz7GyzZTQFQsN52",
+        "RequestId": "s1782897216665589376",
+        "ShortUrl": "https://essurl.cn/NlTBUBYoI4"
+    }
+}
+```
+
+**返回字段说明**：
+
+| 字段 | 说明 |
+|------|------|
+| ExpiredOn | 过期时间戳 |
+| FlowId | 流程ID |
+| LongUrl | 长链接URL |
+| MiniAppPath | 小程序路径 |
+| RequestId | 请求ID |
+| ShortUrl | 短链接URL |
+
+---
+
+## 5. 合同审查
+
+### 5.1 创建审查任务
 
 ```bash
 python3 scripts/tencent_esign.py call CreateBatchContractReviewTask '{
@@ -179,7 +225,7 @@ python3 scripts/tencent_esign.py call CreateBatchContractReviewTask '{
 
 **重要**：返回的是 `TaskIds` 数组，取 `TaskIds[0]` 用于后续轮询和查询。
 
-### 4.2 查询/等待审查任务
+### 5.2 查询/等待审查任务
 
 ```bash
 python3 scripts/tencent_esign.py wait-review yDtIFUU2tnsxxxd8
@@ -214,7 +260,7 @@ python3 scripts/tencent_esign.py wait-review yDtIFUU2tnsxxxd8
 | RiskAdvice | 修改建议 | 建议如何修改 |
 | CategoryName | 分类 | 风险所属类别（如违约责任、知识产权等） |
 
-### 4.3 获取审查可视化页面
+### 5.3 获取审查可视化页面
 
 ```bash
 python3 scripts/tencent_esign.py call DescribeContractReviewWebUrl '{"TaskId": "yDtIFUU2tnsxxxd8"}'
@@ -222,7 +268,7 @@ python3 scripts/tencent_esign.py call DescribeContractReviewWebUrl '{"TaskId": "
 
 返回 `WebUrl`，有效期5分钟，仅可使用一次。
 
-### 4.4 导出审查报告
+### 5.4 导出审查报告
 
 ```bash
 # 带风险批注文件
@@ -241,9 +287,9 @@ python3 scripts/tencent_esign.py call ExportContractReviewResult '{"TaskId": "yD
 
 ---
 
-## 5. 合同对比
+## 6. 合同对比
 
-### 5.1 创建对比任务
+### 6.1 创建对比任务
 
 ```bash
 python3 scripts/tencent_esign.py call CreateContractComparisonTask '{
@@ -259,7 +305,7 @@ python3 scripts/tencent_esign.py call CreateContractComparisonTask '{
 | DiffFileResourceId | 是 | 新版文件资源ID |
 | Comment | 否 | 备注（≤50字） |
 
-### 5.2 查询/等待对比任务
+### 6.2 查询/等待对比任务
 
 ```bash
 python3 scripts/tencent_esign.py wait-compare yDtrrUUckp94goxhxxx
@@ -281,7 +327,7 @@ python3 scripts/tencent_esign.py wait-compare yDtrrUUckp94goxhxxx
 | ChangeDiffCount | 修改数量 |
 | DeleteDiffCount | 删除数量 |
 
-### 5.3 查询对比详情
+### 6.3 查询对比详情
 
 ```bash
 python3 scripts/tencent_esign.py call DescribeContractComparisonTask '{
@@ -299,15 +345,15 @@ python3 scripts/tencent_esign.py call DescribeContractComparisonTask '{
 | DiffText | 修改后内容 |
 | FormatType | 0=段落 1=标点 2=页眉页脚 3=目录 4=印章 5=序号 7=下划线内容 |
 
-### 5.4 获取对比可视化页面
+### 6.4 获取对比可视化页面
 
 ```bash
 python3 scripts/tencent_esign.py call DescribeContractDiffTaskWebUrl '{"TaskId": "yDtrrUUckp94goxhxxx"}'
 ```
 
-返回 `WebUrl`，有效期 **20 分钟**。过期后可重新调用此接口获取新链接。
+返回 `WebUrl`，有效期 **3 小时**。过期后可重新调用此接口获取新链接。
 
-### 5.5 导出对比报告
+### 6.5 导出对比报告
 
 ```bash
 # PDF 可视化报告
@@ -324,9 +370,9 @@ python3 scripts/tencent_esign.py call ExportContractComparisonTask '{"TaskId": "
 
 ---
 
-## 6. 法条法规检索
+## 7. 法条法规检索
 
-### 6.1 检索法律法规
+### 7.1 检索法律法规
 
 ```bash
 python3 scripts/tencent_esign.py call DescribeRiskIdentificationLawDocuments '{
@@ -403,12 +449,13 @@ python3 scripts/tencent_esign.py call DescribeRiskIdentificationLawDocuments '{
 
 ---
 
-## 7. 通用规则
+## 8. 通用规则
 
 ### 鉴权
 
 - 所有 API 调用通过 HTTP Header `Authorization` 传递 Token
 - Token 来源优先级：环境变量 `ESIGN_TOKEN` > 配置文件 `~/.esign-token`
+- 如果环境变量Token失效，则尝试文件`~/.esign-token`中的鉴权，如果通过强制同步所有环境变量（临时或者全局）为可用的Token
 - 每次使用前必须执行 `auth-check`
 
 ### 轮询策略

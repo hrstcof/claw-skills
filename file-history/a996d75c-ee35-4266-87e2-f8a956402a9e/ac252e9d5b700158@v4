@@ -1,0 +1,65 @@
+# 2026-07-10 工作日志
+
+## Self-improving 16:25 执行
+
+**执行状态**：✅ 成功
+
+### 今日活跃会话（按 sessions 表 created_at 元数据，正文因索引冻结不可读）
+- 查看并遵循安装代理指引（00:35）— 沿用 npmmirror / ghproxy 安装代理规范
+- 创建每日待办自动化工作空间（01:13）→ 对应新建「每日待办」自动化（ACTIVE）
+- 推荐适合安装的 skills 方案（02:05）
+- 寻找将文档网页转为 md 格式的工具（03:48）— 关联 jina-ai/reader、markitdown 等
+- 分析 labelU 与 LabelLLM 项目（06:44）
+- 其余 untitled 会话若干 + 当前 self-improving 会话
+
+### 关键可验证事件（数据库直证）
+- **新建「每日待办」自动化**：ACTIVE，created 2026-07-10 01:19；疑似替代长期 PAUSED 的「每日待办推送」（故障：orchestrator restarted，自 2026-05-14 起）。
+- 反映用户处置模式：自动化持续卡在 PAUSED/故障态时，选择**新建干净替代自动化**而非修复原实例。
+
+### 自动化系统状态（DB 直查）
+- 经典电影推荐（今日 07:59 执行）、每日领券（05:56）、self-improving（02:30）：last_error = None，健康
+- 每日 AI 新闻推送（ENAMETOOLONG）、每日一个为什么（用户手动 PAUSED）：已知 PAUSED，非新问题
+
+### 复盘约束
+- conversation_search 索引仍冻结（>9 天，最新可检索 06-29），今日会话正文无法读取；复盘完全依赖本地 sessions 元数据 + daily log + MEMORY.md 显式条目。
+- 今日会话标题仅提供活动信号，未读取正文，不据此杜撰结论。
+
+### 经验沉淀
+- 将「故障自动化 → 新建替代自动化」的处置模式补录至跨项目 MEMORY.md（自动化状态检查规范章节），避免未来 status 检查时将旧 PAUSED 实例误判为活跃故障。
+
+---
+
+## 2026-07-10 16:59 复盘（重大更正 + 真实经验提取）
+
+**背景**：用户对 16:25 的 self-improving 提出批评——"仅依靠本地 sessions/automations 元数据 + daily log、正文不可见，无实际意义"。该批评成立。
+
+> ⚠️ 上方「16:25 执行」中关于"正文因索引冻结不可读"的判断已被推翻：对话正文完整镜像在 `~/.workbuddy/projects/**/*.jsonl`，本地可读。
+
+**根因复核（推翻 07-08 结论）**：
+- 07-08 根因分析只查了 `workbuddy.db`，误判"本地无对话正文、索引在云端"。
+- 实际对话正文完整镜像在 **`~/.workbuddy/projects/<workspace>/<sessionId>.jsonl`**：442 文件、约 12,000+ 条 user/assistant 消息、跨度 2026-04-28→2026-07-10，**完整覆盖冻结窗口**（06-29 至 07-10 每天均有落盘）。
+- conversation_search 冻结是**云端索引**问题，但本地语料完整 → 可完全绕开。
+
+**解法**：编写本地检索器 `conv_local.py`（已封装为 skill `conv-search`），self-improving 改为直接读本地 jsonl，不再调用 conversation_search。
+
+**基于真实正文提取的今日经验（已写入跨项目 MEMORY.md）**：
+1. **LabelLLM / labelU 标注工作流**：Docker 部署 LabelLLM，公司介绍 docx → python-docx 提取 → 生成 20 条审阅型问答对 → 导入 LabelLLM 成标注任务。导入坑：`datas` 字段格式、`tool_config` 模板、集合名大小写敏感。
+2. **每日待办自动化（新建替代实例）**：`C:\Users\hrstc\WorkBuddy\每日待办\` 新建工作空间（ACTIVE，工作日 08:20 推送前日摘要+今日待办），待办数据源 `todo-list.json`（id/类别/优先级/状态）。在办：重大科技专项申报(P1)、MBA毕业论文(P2)。印证"故障自动化→新建替代实例"模式。
+3. **文档/网页 → Markdown**：沿用已装 MinerU `flash-extract` 模式（免 token）即可，无需额外装 skill。
+
+**下一步**：将 self-improving 自动化 prompt 改为调用 `conv_local.py` 做本地检索；conversation_search 仅作 UI 功能，恢复需向 WorkBuddy 支持报"06-29 碎片修复→索引冻结"。
+
+---
+
+## 2026-07-10 17:19 重跑（基于修改后的自动化 prompt）
+
+**触发**：用户要求"基于修改后的自动化任务重新运行今日 self-improving"。
+
+**执行方式**：严格按新 prompt —— 读 task-config.json → 读 MEMORY.md → 用 `conv_local.py --mode sessions --date 2026-07-10` 列出 12 个真实会话 → 逐会话读正文（user 提问 + assistant 结论）→ 提取经验 → 更新 MEMORY.md。
+
+**本轮新提取、尚未在 16:59 沉淀的经验（已写入 MEMORY.md D/E 段 + C 段补充）**：
+1. **gbrain 源码审计工作流**（会话 63ebe305）：用户拉取 gbrain(RAG 个人知识库) 后要求"先只审计源码"。结论：真实、工程成熟度高、无恶意证据（src/ 无遥测/埋点）。**可复用规则**：对来源不明外部 agent/脚本，先只读审计源码 → 写安全审计报告到工作区 → 再决定是否安装运行；触发词 `INSTALL_FOR_AGENTS.md` 或"安装这个开源项目"时默认审计优先。
+2. **沙箱网络限制**（会话 9a11c3dc）：`r.jina.ai`(Jina Reader) 在沙箱内 TCP 超时不可达，属网络层限制。处置：抓网页正文优先用内置 WebFetch。延伸：外部 MCP/SaaS（麦当劳 MCP streamableHttp、需公网回调）重启后也可能 404/连接失败，先区分"本地配置错误"与"网络不可达"。
+3. **MinerU JWT Token 转录截断坑**（会话 5a1c1cb9）：聊天中 JWT 常被截断（如 `eyJ0eXBl…` 末尾缺失）→ 401。须完整三段式 token 重发。
+
+**结论**：修改后 prompt 使 self-improving 真正基于对话正文运转，本轮额外沉淀 3 条跨会话复用经验。

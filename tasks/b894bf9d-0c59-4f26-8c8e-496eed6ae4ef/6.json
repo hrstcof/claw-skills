@@ -1,0 +1,9 @@
+{
+  "subject": "重新抽取 docx 并定位 RD03–RD07 与 II 类知识产权明细",
+  "description": "重新用 Python 标准库抽取 raw/龙电高企.docx 文本，定位 RD03–RD07 的起止时间/经费明细，以及 4 件 II 类实用新型专利的明细（名称/专利号/权利人/授权日/与 RD 的对应）。",
+  "activeForm": "重新抽取 docx 并定位 RD03–RD07 与 II 类知识产权明细",
+  "status": "completed",
+  "id": "6",
+  "createdAt": 1784278244089,
+  "updatedAt": 1784278433570
+}

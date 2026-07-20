@@ -71,6 +71,11 @@
       "name": "meituan-living-assistant",
       "source": "./plugins/meituan-living-assistant",
       "description": "Meituan living deals assistant — one-click coupon collection, nearby group-buy food search and ordering, daily deals exploration for dining, coffee, milk tea, hotpot and more."
+    },
+    {
+      "name": "citongshuopro",
+      "source": "./plugins/citongshuopro",
+      "description": "刺桐说社群嘉宾团 - 将投资问题智能路由到4位专业嘉宾，模拟真实投资社群运作模式"
     }
   ]
 }

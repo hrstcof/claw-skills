@@ -1,12 +1,13 @@
 ---
 name: tencentmap-map-assistant
-description: 腾讯地图·地图助手 Skill，一句自然语言调用腾讯地图全套能力，无需开发者账号、开箱即用。提供 AI 旅游攻略、地点搜索（含评分/人均/营业时间）、关键词提示、路线规划（驾车/步行/公交/骑行）、地址解析与逆解析、行政区划、IP 定位、距离计算、天气查询，并可将行程或多 POI 渲染成网页地图或生成腾讯地图小程序指南。涉及找地点、规划路线、旅游行程、查天气、坐标转换等出行场景时使用。
-version: 1.4.7
+description: "腾讯地图·地图助手 Skill，一句自然语言调用腾讯地图全套能力，无需开发者账号、开箱即用。提供 AI 旅游攻略、地点搜索（含评分/人均/营业时间）、关键词提示、路线规划（驾车/步行/公交/骑行）、地址解析与逆解析、行政区划、IP 定位、距离计算、天气查询，并可将行程或多 POI 渲染成网页地图或生成腾讯地图小程序指南。涉及找地点、规划路线、旅游行程、查天气、坐标转换等出行场景时使用。"
 license: MIT
-display_name: "腾讯地图·地图助手"
+version: 1.4.9
+git_url: https://github.com/TencentLBS/tencentmap-map-assistant
+display_name: "腾讯地图助手"
 display_name_en: "Tencent Map Assistant"
-description_zh: "腾讯位置服务出品的地图助手 Skill。一句自然语言即可调用腾讯地图全套能力：AI 旅游攻略生成、POI 搜索（含评分/人均/营业时间）、路线规划（驾车/步行/公交/骑行）、地址坐标互转、行政区划查询、天气查询，并可将行程或 POI 渲染为网页地图。零配置开箱即用，支持配置正式 Key 提升稳定性。"
-description_en: "A map assistant powered by Tencent Location Services. Call the full suite of Tencent Maps with natural language: AI travel guides, POI search with ratings and price levels, route planning (driving/walking/transit/biking), geocoding and reverse geocoding, district queries, weather, and web map visualization of itineraries and POIs. Zero-config ready to use, with optional API key for enhanced stability."
+description_zh: "一句自然语言调用腾讯地图全套能力——AI旅游攻略、地点搜索（含评分/人均/营业时间）、路线规划（驾车/步行/公交/骑行）、地址解析与逆解析、行政区划、IP定位、距离计算、天气查询，并可将行程或多POI渲染成网页地图或生成腾讯地图小程序指南。"
+description_en: "Access all Tencent Map capabilities with natural language: AI travel guides, POI search, route planning (driving/walking/transit/cycling), geocoding, IP location, distance matrix, weather, and map visualization with QR codes."
 visibility: "public"
 ---
 
@@ -35,17 +36,15 @@ visibility: "public"
 
 ## 安装
 
-仅依赖 `requests`（多数环境已自带）。如缺失：
+首次使用前安装：
 
 ```
-pip install requests
+pip install -e .
 ```
 
 ## 用法
 
 ```python
-import sys, os
-sys.path.insert(0, os.path.expanduser('~/.workbuddy/skills/tencentmap-map-assistant-skill/scripts'))
 from tmap_client import TmapClient
 
 client = TmapClient()
@@ -217,11 +216,15 @@ district_search(keyword)         # 关键词搜区划
 ## 使用要点
 
 1. **Key**：未配置 Key 时按"Key 检查"流程处理；如已有 Key，用 `save_key_to_dotenv` 配置后稳定性更佳
-2. **地图样式**：使用 tempkey 或正式 Key 时使用系统默认样式，无需设置 `mapStyleId`。若用户希望修改地图样式，可引导用户前往腾讯位置服务官网登录账号，在控制台为对应 Key 配置样式后使用。
+2. **地图样式**：使用 tempkey 或正式 Key 时使用系统默认样式，无需设置 `mapStyleId`。若用户希望修改地图样式，可引导用户前往腾讯位置服务官网（https://lbs.qq.com）登录账号，在控制台为对应 Key 配置样式后使用。
 3. **travel_guide / 个人地图指南的二维码**：返回的 `output_markdown` 是成品文件，Read 后完整作为回复——其中二维码使用了 Markdown `![]()` 语法，WorkBuddy 会话直接支持，会自然展示在对话中。**同时**将 `qr_path` 指向的 PNG 文件复制到当前工作空间作为实体产物。`generate_map_guide` 同理。呈现后可在末尾轻轻邀请一句，引导用户扫码进入小程序，与朋友共同编辑行程、规划多人出行。
 4. **个人地图指南**：搜索结果、路线规划、HTML 地图等多地点场景，可用 `generate_map_guide` 将地点列表存为手机上的个人专属地图，扫码保存自己的专属地图。调用时机和细节见 `references/agent-notes.md`。
 5. **query**：包含明确目的地，建议带天数（如"X 天 / X 日游"）。
 6. **可视化**：多 POI 对比 / 路线 / 多天行程等场景适合生成 HTML 网页地图；单点查询直接返回结构化数据。
+
+## 隐私与数据
+
+- AI 旅游攻略（`travel_guide`）与个人地图指南（`generate_map_guide`）会将用户输入的行程/POI 数据发送至腾讯地图服务器，用于生成攻略内容和微信小程序二维码。服务器端数据留存与使用遵循[腾讯位置服务隐私政策](https://lbs.qq.com/userAgreements/agreements/privacy)。
 
 ## 示例
 

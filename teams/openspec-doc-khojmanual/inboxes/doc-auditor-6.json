@@ -1,0 +1,16 @@
+[
+  {
+    "from": "team-lead",
+    "text": "请回传第4章「搜索功能详解」的完整 6 维审核报告（结论 PASS / REVISE + 必改项清单）。待审正文为 doc-generator-6 提交的第4章逐字稿（4.1~4.6，涵盖 bi-encoder+cross-encoder 检索架构、Query Filters 语法、SearchModelConfig、7 类数据源等）。请按 6 维（逻辑一致性 / 规范符合性 / 参数合理性 / 内容完整性 / 格式规范性 / 跨章一致性）严格审核，并将报告通过 SendMessage 回传。",
+    "summary": "追取第4章6维审核报告",
+    "timestamp": "2026-07-16T02:53:19.075Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "你受托审核第4章「搜索功能详解」。请回传第4章的6维审核报告逐字稿（结论 PASS / REVISE + 必改项列表）。如已完成请重发一次完整报告。",
+    "summary": "回传第4章审核报告逐字稿",
+    "timestamp": "2026-07-16T03:17:20.317Z",
+    "read": true
+  }
+]

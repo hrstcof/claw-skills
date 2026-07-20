@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "lastUpdated": 1784536677964,
+  "artifacts": [
+    {
+      "type": "tasks",
+      "uri": "agent:///acc4d0a3-71de-424e-af9d-7f097123d274/tasks/acc4d0a3-71de-424e-af9d-7f097123d274",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "准备部署目录与配置文件",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "验证部署并交付访问信息",
+          "status": "pending"
+        },
+        {
+          "id": "3",
+          "content": "拉取镜像并启动服务",
+          "status": "in_progress"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-13-16-17-11/paperless-ngx/docker-compose.yml",
+      "name": "docker-compose.yml",
+      "title": "docker-compose.yml",
+      "mimeType": "text/plain",
+      "contentType": "document",
+      "size": 1778,
+      "createdAt": 1783930770474,
+      "updatedAt": 1783932247278,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "985fd21ec43f4fb0ad29b0cf8090577e"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-13-16-17-11/paperless-ngx/Dockerfile",
+      "name": "Dockerfile",
+      "title": "Dockerfile",
+      "mimeType": "application/octet-stream",
+      "contentType": "document",
+      "size": 937,
+      "createdAt": 1783932239872,
+      "updatedAt": 1783932239873,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "985fd21ec43f4fb0ad29b0cf8090577e"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-13-16-17-11/paperless-ngx/docker-compose.env",
+      "name": "docker-compose.env",
+      "title": "docker-compose.env",
+      "mimeType": "text/plain",
+      "contentType": "document",
+      "size": 1642,
+      "createdAt": 1783930794347,
+      "updatedAt": 1783993583034,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "62866617ba2d469d8a51371e69099ccb"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1784014727065,
+      "updatedAt": 1784014727065
+    }
+  ]
+}

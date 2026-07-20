@@ -1,0 +1,9 @@
+{
+  "subject": "抽取知识产权证书.pdf 文本",
+  "description": "用 PDF 能力抽取 raw/知识产权证书.pdf 文本，判断是文本型还是扫描图片型；定位各专利证书的关键字段（专利名称/授权号/授权日/专利权人/发明人）。",
+  "activeForm": "抽取知识产权证书.pdf 文本",
+  "status": "completed",
+  "id": "11",
+  "createdAt": 1784529041585,
+  "updatedAt": 1784529242983
+}

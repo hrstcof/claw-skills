@@ -54,6 +54,16 @@
     "en": "Help me conduct deep research on the development trends of AI Agents in enterprise applications",
     "zh": "帮我深度调研下AI Agent在企业级应用中的发展趋势"
   },
+  "tags": [
+    { "en": "Deep Research", "zh": "深度研究" },
+    { "en": "Industry Report", "zh": "行业报告" },
+    { "en": "Multi-source Citation", "zh": "多源引用" }
+  ],
+  "quickPrompts": [
+    { "en": "Help me conduct deep research on the development trends of AI Agents in enterprise applications", "zh": "帮我深度调研下AI Agent在企业级应用中的发展趋势" },
+    { "en": "Quick research on the latest progress of large language models in 2025", "zh": "快速研究2025年大语言模型的最新进展" },
+    { "en": "Help me write a competitive analysis report comparing mainstream cloud computing platforms", "zh": "帮我写一份主流云计算平台的竞品分析报告" }
+  ],
   "members": [
     {
       "id": "research-chief-editor",

@@ -7,5 +7,7 @@
   "iconSource": "deep-research",
   "preinstalledTemplate": true,
   "skillId": "skill_2053082035566706688",
-  "skillName": "deep-research"
+  "skillName": "deep-research",
+  "description_zh": "结构化深度调研工作流，支持大纲生成、并行搜索、报告输出",
+  "description_en": "Structured deep research workflow: outline, parallel search, report generation"
 }

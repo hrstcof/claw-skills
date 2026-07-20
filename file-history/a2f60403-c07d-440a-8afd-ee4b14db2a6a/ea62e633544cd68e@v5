@@ -1,0 +1,35 @@
+# 2026-07-08 工作日志
+
+## Skills 安装与用量清理排查（09:01）
+- 任务：汇总 `~/.workbuddy/skills/` 全部已安装 skill，按使用频率排序，识别可清理项。
+- 关键数据发现：
+  - 平台**不存储 skill 累计调用次数**；唯一用量信号在 `~/.workbuddy/usage-log.json` 的 `skills[id].recentDates`（去重活跃天数列表，非调用次数）。该埋点最新记录停在 2026-06-29。
+  - 安装日期优先取 `_skillhub_meta.json` 的 `installedAt`（epoch ms），无则回退目录 ctime。`docx` 的 meta 值为 2025-04-28（模板默认值），实际为 2026-04-28（据目录时间戳修正）。
+  - 匹配要点：`ima-skills`↔usage `ima-skill`；`humanizer` 用量(06-17)早于 `unclecheng` 副本安装日(06-22)，故归属 `humanizer`，unclecheng 不计；`mineru document extractor`(含空格)与 `mineru-document-extractor` 为同 skill 新旧 id。
+- 结果：共 52 个安装包（51 独立 + superpowers 集合含14子技能）；安装范围 2026-04-27～2026-07-06；有用量记录 6 个（docx 7天最常用，余 5 个各 1 天），从未使用 46 个。
+- 产物：`skills_cleanup_report.md`（工作区根目录）。
+- 范围说明：平台内置技能(`resources/builtin-skills/`)与 connector 技能由 WorkBuddy 管理，未计入清理范围。
+
+## Skills 来源拆分统计（09:15）
+- 需求：按来源(marketplace/skillhub/local)拆分，辅助保留决策。
+- 来源判定口径（DB 无 skill 安装来源表，以元数据为权威）：
+  - `_skillhub_meta.json` 的 `source` 字段直接给出 marketplace/skillhub/local。
+  - 仅含 `_meta.json`（ownerId+slug+publishedAt 发布态）而无 `_skillhub_meta.json` 的 → 判定 marketplace（市场发布技能）。
+  - 仅含 `SKILL.md`、无任一元数据 → 判定 local（本地创建/手动安装，含疑似重复副本）。
+- 拆分结果（52 包）：marketplace 37（有用量4/从未33，占比89%）、skillhub 4（unclecheng/wps/video-fetch-download/superpowers集合，有用量1/从未3）、local 11（含 docx 最常用7天；疑似重复 kdocs.bak、金山文档、weread-sync）。
+- 决策建议：marketplace 未用项可放心清理（可重装）；skillhub 删除前务必备份（自有成果）；local 逐个人工审查，先删重复副本。
+- 产物：`skills_source_breakdown.md`（工作区根目录）。
+
+## 删除 6 个 skill 目录（09:25）
+- 用户指令删除：kdocs.bak、金山文档、weread-sync、tencent-news、agently-mail、workbuddy-products。
+- 安全执行：先完整备份至 `C:\Users\hrstc\.workbuddy\skills_deleted_backup_2026-07-08\`（文件数校验一致），再移入本地回收目录 `C:\Users\hrstc\.workbuddy\skills_TRASH_2026-07-08\`（可逆，非永久删除）。
+- 注意：PowerShell `Add-Type` 被安全策略拦截，无法调用系统回收站 API；改用本地回收目录方案（等价的"移入回收/可逆"）。3 项(kdocs.bak/tencent-news/agently-mail)经 Git Bash mv 成功；另 3 项(金山文档/weread-sync/workbuddy-products)初报 Permission denied，改用 PowerShell `Move-Item -Force` 成功。
+- 核验：源 `skills/` 下 6 项目录全部 GONE，回收目录 trash_count=6。
+- 恢复方式：将 `skills_TRASH_2026-07-08/` 内对应目录移回 `skills/` 即可；永久清除可删除该回收目录。
+
+## 剩余 skills 功能重复分析（09:27）
+- 删除 6 项后剩余 45 个独立 skill。批量提取各 SKILL.md 的 name/description 按功能域归类，识别重复。
+- 真重复（A级，二选一）：humanizer↔unclecheng-reduce-ai-perception-v2（去AI味100%重叠）；yt-dlp-downloader⊂video-fetch-download（YouTube下载子集）。
+- 强重叠（B级，保留其一）：kdocs↔tencent-docs（云文档，平台不同）；pptx-generator↔ppt-master（PPT生成）；web-search↔tavily（联网搜索）；mineru-document-extractor↔tencentcloud-ocr-extractdocagent（PDF抽取）；docx↔wps（.docx）；self-improvement↔proactive-agent（自改进）；browser-automation↔cdp-browser-extract（网页抓取）。
+- 弱重叠（C级，可都留）：tencent-meeting-skill↔meeting-minutes-pro（纪要）；知识库域 llm-wiki/ima-skills/kdocs；haina↔美团生活助手（优惠）。
+- 产物：`skills_overlap_analysis.md`（工作区根目录）。

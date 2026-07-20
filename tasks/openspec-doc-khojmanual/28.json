@@ -1,0 +1,9 @@
+{
+  "subject": "审核第2章「安装与部署」质量（6维）",
+  "description": "依据项目参数卡基线 + 第3章检索要点，对 doc-generator-7 第2章修订版逐字稿进行 6 维质量审核（逻辑一致性/规范符合性/参数合理性/内容完整性/格式规范性/跨章一致性），输出 PASS/REVISE 结论与必改项清单，回传 team-lead。",
+  "activeForm": "审核第2章「安装与部署」质量",
+  "status": "completed",
+  "id": "28",
+  "createdAt": 1784171529566,
+  "updatedAt": 1784171595553
+}

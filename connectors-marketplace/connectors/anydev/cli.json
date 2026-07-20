@@ -41,16 +41,5 @@
     "statusMatch": "Logged in as",
     "authUrlDomain": "devc.woa.com",
     "authWaitForExit": true,
-    "authSuppressBrowser": false,
-    "_sync": {
-        "version": {
-            "type": "url",
-            "url": "https://mirrors.tencent.com/repository/generic/codev/any/dev/version_workbuddy"
-        },
-        "skills": {
-            "type": "url",
-            "url": "https://mirrors.tencent.com/repository/generic/codev/skill/dev/workbuddy.zip",
-            "path": "skills"
-        }
-    }
+    "authSuppressBrowser": false
 }

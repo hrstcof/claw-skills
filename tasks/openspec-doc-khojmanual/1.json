@@ -1,0 +1,9 @@
+{
+  "subject": "检索《Khoj 服务使用手册》第 6 章「桌面端与 Web 端使用」资料",
+  "description": "已用 WebSearch/WebFetch 完成 3 轮渐进检索（覆盖 docs.khoj.dev 的 clients/desktop、clients/web、features/keyboard_shortcuts、features/khoj_mini、category/features、get-started/setup 及 DeepWiki 架构页）。已整理结构化检索报告，含来源 URL + 相关度，并标注设置项/快捷键官方文档缺口。待回传 team-lead。",
+  "activeForm": "检索第 6 章桌面端与 Web 端资料",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1784166938110,
+  "updatedAt": 1784167086733
+}

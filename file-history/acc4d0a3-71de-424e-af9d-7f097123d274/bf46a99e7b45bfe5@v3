@@ -1,0 +1,35 @@
+###############################################################################
+# Paperless-ngx 配置（中国区适配）                                             #
+# 完整选项见 http://docs.paperless-ngx.com/configuration/                      #
+###############################################################################
+
+# 容器内运行用户的 UID/GID（Windows 下无需调整，保留默认）
+#USERMAP_UID=1000
+#USERMAP_GID=1000
+
+# 随机密钥（已自动生成，请勿泄露）
+PAPERLESS_SECRET_KEY=hc5Bn9bPxpMv1Kg2JmOF96f5jpBnIJYxtwKwqqHB3NWZULmWS8ety6mymPZ1cm-a
+
+# 时区
+PAPERLESS_TIME_ZONE=Asia/Shanghai
+
+# OCR 主语言：简体中文 + 英文
+PAPERLESS_OCR_LANGUAGE=chi_sim+eng
+
+# 额外安装的 OCR 语言包（简体中文、繁体中文）
+PAPERLESS_OCR_LANGUAGES=chi_sim chi_tra
+
+# 容错：Ghostscript 渲染 PDF/A 失败时继续 OCR，避免消费中断（仅跳过 PDF/A 归档转换，文本层仍保留）
+PAPERLESS_OCR_USER_ARGS={"continue_on_soft_render_error": true}
+
+# 关键修复：Ghostscript 10.05.1 在部分 PDF 上做 PDF/A 渲染会段错误(SIGSEGV)，continue_on_soft_render_error 无法兜住硬崩溃；
+# 改输出为普通 pdf（跳过 PDF/A 封装步骤，仍保留 OCR 文本层），从根本上避开崩溃。
+# 代价：文档不再是 PDF/A 归档格式（仍可被全文检索）。如需 PDF/A，需升级镜像内 Ghostscript 版本。
+PAPERLESS_OCR_OUTPUT_TYPE=pdf
+
+# 界面默认语言
+PAPERLESS_ADMIN_USER=admin
+PAPERLESS_ADMIN_PASSWORD=paperless
+
+# 首次启动自动创建的管理员账号（登录后请及时修改密码）
+# 用户名：admin  密码：paperless

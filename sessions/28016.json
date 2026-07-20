@@ -1,16 +1,16 @@
 {
   "pid": 28016,
-  "lastHeartbeat": 1779159641622,
-  "sessionId": "3f9ac1ed-3502-4688-99d1-cca69e3f3c15",
-  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\2026-05-15-task-33",
-  "startedAt": 1779158110568,
+  "lastHeartbeat": 1783416697510,
+  "sessionId": "interactive-28016",
+  "cwd": "C:\\Users\\hrstc\\AppData\\Local\\Temp\\workbuddy-host-cli\\__workbuddy_cli_host__-1-b9f27c07",
+  "startedAt": 1783409824797,
   "kind": "interactive",
-  "url": "http://127.0.0.1:64671",
-  "endpoint": "http://127.0.0.1:64671",
+  "url": "http://127.0.0.1:53421",
+  "endpoint": "http://127.0.0.1:53421",
   "mode": "local",
-  "version": "2.94.2",
+  "version": "2.106.4",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1779159641627
+  "updatedAt": 1783416697512
 }

@@ -1,0 +1,9 @@
+{
+  "subject": "确认管理员账号与访问密钥状态",
+  "description": "检查 Mongo 中是否已有管理员账号；若未注册，确认 LabelLLM 注册流程是否需要邮箱验证码，决定能否通过 API 无人值守完成创建任务。",
+  "activeForm": "确认管理员账号状态",
+  "status": "pending",
+  "id": "6",
+  "createdAt": 1783670913469,
+  "updatedAt": 1783670913469
+}

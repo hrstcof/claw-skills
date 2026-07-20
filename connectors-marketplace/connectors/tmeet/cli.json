@@ -14,7 +14,7 @@
             "linux": "tmeet --version",
             "win32": "tmeet.cmd --version"
         },
-        "minVersion": "1.0.10"
+        "minVersion": "1.0.11"
     },
     "auth": {
         "darwin": "tmeet auth login --no-browser",
@@ -32,16 +32,5 @@
         "win32": "tmeet.cmd auth status"
     },
     "statusMatch": "Logged in",
-    "authUrlDomain": "meeting.tencent.com",
-    "_sync": {
-        "version": {
-            "type": "npm",
-            "package": "@tencentcloud/tmeet"
-        },
-        "skills": {
-            "type": "git",
-            "repo": "github:TencentCloud/tencentmeeting-cli",
-            "path": "skills/tmeet-skill"
-        }
-    }
+    "authUrlDomain": "meeting.tencent.com"
 }

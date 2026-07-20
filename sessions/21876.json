@@ -1,16 +1,16 @@
 {
   "pid": 21876,
-  "lastHeartbeat": 1779242737969,
-  "sessionId": "3a9af590-2fcf-4674-9683-d5729af56e8a",
-  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\daily-todo",
-  "startedAt": 1779241237068,
+  "lastHeartbeat": 1783580044956,
+  "sessionId": "interactive-21876",
+  "cwd": "C:\\Users\\hrstc\\AppData\\Local\\Temp\\workbuddy-host-cli\\__workbuddy_cli_host__-0-758ee269",
+  "startedAt": 1783556898061,
   "kind": "interactive",
-  "url": "http://127.0.0.1:61986",
-  "endpoint": "http://127.0.0.1:61986",
+  "url": "http://127.0.0.1:59805",
+  "endpoint": "http://127.0.0.1:59805",
   "mode": "local",
-  "version": "2.94.2",
+  "version": "2.106.4",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1779242737971
+  "updatedAt": 1783580044957
 }

@@ -1,16 +1,16 @@
 {
   "pid": 16424,
-  "lastHeartbeat": 1781683868068,
-  "sessionId": "04a080bd-b28d-4fad-bfac-514b8cc7de99",
-  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\2026-06-17-14-22-41",
-  "startedAt": 1781682927907,
+  "lastHeartbeat": 1783499415496,
+  "sessionId": "871632f0-13f6-44d3-ac4d-e95389630138",
+  "cwd": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving",
+  "startedAt": 1783499113494,
   "kind": "interactive",
-  "url": "http://127.0.0.1:50497",
-  "endpoint": "http://127.0.0.1:50497",
+  "url": "http://127.0.0.1:50245",
+  "endpoint": "http://127.0.0.1:50245",
   "mode": "local",
-  "version": "2.103.3",
+  "version": "2.106.4",
   "os": "win32",
   "arch": "x64",
   "hostname": "HRan",
-  "updatedAt": 1781683868069
+  "updatedAt": 1783499415496
 }

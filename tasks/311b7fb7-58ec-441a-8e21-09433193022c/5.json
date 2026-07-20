@@ -1,0 +1,9 @@
+{
+  "subject": "探查 LabelLLM 任务创建 API 与认证机制",
+  "description": "读取 backend 的 openapi.json 与路由代码，确认注册/登录端点、创建任务端点、数据集上传端点及认证方式（AK/SK / 邮箱验证码）。",
+  "activeForm": "探查 LabelLLM 任务创建 API",
+  "status": "pending",
+  "id": "5",
+  "createdAt": 1783670913422,
+  "updatedAt": 1783670913422
+}

@@ -1,0 +1,13 @@
+{
+  "manual": {
+    "enabled": true,
+    "file": "todo-list.json"
+  },
+  "github": {
+    "enabled": false,
+    "token": "",
+    "repos": ["owner/repo1", "owner/repo2"],
+    "notes": "enabled=true 时，自动化先运行 sources/sync_github.py 拉取指派给当前用户的 open issues 合并进待办。token 可填此处，或设置环境变量 GITHUB_TOKEN；repos 填 owner/repo 列表。"
+  },
+  "notes": "数据源为可插拔架构：manual 始终启用；github 为示例 PM 同步源。后续可扩展 TAPD / 企业微信待办等，只需在 source-config.json 增加对应段并实现同名 sync_<source>.py。"
+}

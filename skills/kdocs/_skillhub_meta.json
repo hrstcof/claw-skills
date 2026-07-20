@@ -17,5 +17,7 @@
   "iconSource": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/kdocs.svg",
   "iconLocalPath": "C:\\Users\\hrstc\\.workbuddy\\skills\\kdocs\\_icon.svg",
   "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/kdocs.svg",
-  "skillName": "kdocs"
+  "skillName": "kdocs",
+  "description_zh": "金山文档官方 Skill。对话即操作——知识一键存入、碎片内容整理、接龙转表格、文档转 Markdown、表格美化、收发表生成，全在一句话内完成。",
+  "description_en": "Kdocs Skill. Turn conversations into actions — save knowledge instantly, organize fragments, convert to Markdown, beautify tables, generate forms, all within a conversation."
 }

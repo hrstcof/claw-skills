@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1779268840199,
+  "lastUpdated": 1783643239838,
   "artifacts": [
     {
       "type": "media",
@@ -75,6 +75,48 @@
       "size": 16783,
       "createdAt": 1779177327515,
       "updatedAt": 1779177327515
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5C%E6%96%87%E4%BB%B6%5C%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%5Coutput%5C%E7%BB%84%E7%BB%87%E5%A5%96_%E8%87%AA%E8%AF%84%E6%8A%A5%E5%91%8A.md",
+      "name": "组织奖_自评报告.md",
+      "title": "组织奖_自评报告.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\文件\\龙鑫市长质量奖\\output\\组织奖_自评报告.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783643239300,
+      "updatedAt": 1783643239300
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5C%E6%96%87%E4%BB%B6%5C%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%5Coutput%5C%E7%BB%84%E7%BB%87%E5%A5%96_%E7%BB%84%E7%BB%87%E6%A6%82%E8%BF%B0.md",
+      "name": "组织奖_组织概述.md",
+      "title": "组织奖_组织概述.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\文件\\龙鑫市长质量奖\\output\\组织奖_组织概述.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783643239300,
+      "updatedAt": 1783643239300
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5C%E6%96%87%E4%BB%B6%5C%E9%BE%99%E9%91%AB%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%5Coutput%5C%E7%BB%84%E7%BB%87%E5%A5%96_%E5%85%B8%E5%9E%8B%E6%A1%88%E4%BE%8B.md",
+      "name": "组织奖_典型案例.md",
+      "title": "组织奖_典型案例.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\文件\\龙鑫市长质量奖\\output\\组织奖_典型案例.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783643239300,
+      "updatedAt": 1783643239300
     }
   ]
 }

@@ -71,7 +71,6 @@ permissions_allow:
   - "Bash(python3 *lsp_setup.py*)"           # LSP 环境检测与 setupSteps 生成
   - "Bash(python3 *pattern_grep.py*)"        # Sink 模式 Grep 扫描（批量模式匹配）
   - "Bash(python3 *orchestration_helper.py*)"  # 编排辅助（check-phase-gate/should-launch-agent/detect-framework 等 6 个子命令）
-  - "Bash(python3 *poc_generator.py*)"         # POC 验证脚本生成与执行（generate/run）
 
   # ============================================================
   # Git 只读操作（5 个子命令）
@@ -85,18 +84,18 @@ permissions_allow:
   # ============================================================
   # 辅助工具（初始化 + 枚举 + 读取 + 查看 + 查找 + 报告预览）
   # ============================================================
-  - "Bash(mkdir -p *security-scan-output*)"   # 创建输出目录（兼容绝对路径）
+  - "Bash(mkdir -p *.codebuddy/security-scan/runs*)"   # 创建输出目录（兼容绝对路径）
   - "Bash(date *)"                           # 时间戳
   - "Bash(wc *)"                             # 行数统计
   - "Bash(sort *)"                           # 排序
-  - "Bash(cat *security-scan-output/*)"       # 读取产物（兼容绝对路径）
+  - "Bash(cat *.codebuddy/security-scan/runs/*)"       # 读取产物（兼容绝对路径）
   - "Bash(cd * && cat *)"                    # 带目录切换的 cat（含 heredoc 写入临时文件）
   - "Bash(head *)"                           # 文件头
   - "Bash(tail *)"                           # 文件尾
   - "Bash(find . -name*)"                    # 文件查找
   - "Bash(find . -type*)"                    # 按类型查找
   - "Bash(cd * && find *)"                   # 带目录切换的文件查找
-  - "Bash(open *security-scan-output/*)"      # 打开 HTML 报告（兼容绝对路径）
+  - "Bash(open *.codebuddy/security-scan/runs/*)"      # 打开 HTML 报告（兼容绝对路径）
 
   # ============================================================
   # 目录列表查看
@@ -133,7 +132,7 @@ permissions_allow:
   # ============================================================
   # Write：扫描输出目录（覆盖已有文件）
   # ============================================================
-  - "Write(*security-scan-output*)"          # 所有扫描产物（JSON/HTML/DB）— 相对路径
+  - "Write(*.codebuddy/security-scan/runs*)"          # 所有扫描产物（JSON/HTML/DB）— 相对路径
 
 # ============================================================
 # permissions.deny — 强制拦截规则（安全护栏）
@@ -175,25 +174,24 @@ permissions_deny:
 #       "Bash(python3 *lsp_setup.py*)",
 #       "Bash(python3 *pattern_grep.py*)",
 #       "Bash(python3 *orchestration_helper.py*)",
-#       "Bash(python3 *poc_generator.py*)",
 #
 #       "Bash(git diff*)",
 #       "Bash(git ls-files*)",
 #       "Bash(git log*)",
 #       "Bash(git status*)",
 #       "Bash(git rev-parse*)",
-#       "Bash(mkdir -p *security-scan-output*)",
+#       "Bash(mkdir -p *.codebuddy/security-scan/runs*)",
 #       "Bash(date *)",
 #       "Bash(wc *)",
 #       "Bash(sort *)",
-#       "Bash(cat *security-scan-output/*)",
+#       "Bash(cat *.codebuddy/security-scan/runs/*)",
 #       "Bash(cd * && cat *)",
 #       "Bash(head *)",
 #       "Bash(tail *)",
 #       "Bash(find . -name*)",
 #       "Bash(find . -type*)",
 #       "Bash(cd * && find *)",
-#       "Bash(open *security-scan-output/*)",
+#       "Bash(open *.codebuddy/security-scan/runs/*)",
 #       "Bash(ls *)",
 #       "Bash(export CODEBUDDY_PLUGIN_ROOT*)",
 #       "Bash(python3 -c *)",
@@ -202,12 +200,12 @@ permissions_deny:
 #       "Bash(cd * && sqlite3 *)",
 #       "Bash(sleep *)",
 #       "Bash(echo *)",
-#       "Write(security-scan-output/*)",
-#       "Write(*/security-scan-output/*)",
-#       "Write(/*/security-scan-output/*)",
-#       "CreateFile(security-scan-output/*)",
-#       "CreateFile(*/security-scan-output/*)",
-#       "CreateFile(/*/security-scan-output/*)"
+#       "Write(.codebuddy/security-scan/runs/*)",
+#       "Write(*/.codebuddy/security-scan/runs/*)",
+#       "Write(/*/.codebuddy/security-scan/runs/*)",
+#       "CreateFile(.codebuddy/security-scan/runs/*)",
+#       "CreateFile(*/.codebuddy/security-scan/runs/*)",
+#       "CreateFile(/*/.codebuddy/security-scan/runs/*)"
 #     ],
 #     "deny": [
 #       "Bash(rm -rf /)",

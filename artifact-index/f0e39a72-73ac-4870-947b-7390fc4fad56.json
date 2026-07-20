@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1778470894380,
+  "lastUpdated": 1783653932268,
   "artifacts": [
     {
       "type": "media",
@@ -34,6 +34,20 @@
       "size": 9489,
       "createdAt": 1778470894266,
       "updatedAt": 1778470894270
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Clocal-whisper%5CSKILL.md",
+      "name": "SKILL.md",
+      "title": "SKILL.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\local-whisper\\SKILL.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783653932247,
+      "updatedAt": 1783653932247
     }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "subject": "检索第3章「初始配置与账户管理」资料",
+  "description": "为《Khoj 服务使用手册》第3章执行联网检索：注册/登录(云端vs自托管)、连接数据源、配置大模型、设置界面、多设备同步。来源 docs.khoj.dev 与 github.com/khoj-ai/khoj。最多3轮渐进检索，结构化中文报告回传 team-lead。",
+  "activeForm": "检索第3章配置与账户管理资料",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1784166960209,
+  "updatedAt": 1784167124869
+}

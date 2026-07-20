@@ -1,0 +1,9 @@
+{
+  "subject": "第2轮审核第2章「安装与部署」修订版",
+  "description": "第2轮审核：验证第1轮2项必改（KHOJ_ADMIN_EMAIL口径统一、生产镜像单冒号）已关闭；回归检查7条建议A~G并入是否引入新问题；核查HTML注释/作者注记是否混入正文。结论回传 team-lead。",
+  "activeForm": "第2轮审核第2章修订版",
+  "status": "completed",
+  "id": "31",
+  "createdAt": 1784172035609,
+  "updatedAt": 1784172076690
+}

@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "lastUpdated": 1784100175169,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-14-15-27-09/docker-compose.yml",
+      "name": "docker-compose.yml",
+      "title": "docker-compose.yml",
+      "mimeType": "text/plain",
+      "contentType": "document",
+      "size": 6260,
+      "createdAt": 1784014165526,
+      "updatedAt": 1784014165526,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "af1fec048fc04493ba7dbaeb2bb5c61f"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/.khoj/docker-compose.yml",
+      "name": "docker-compose.yml",
+      "title": "docker-compose.yml",
+      "mimeType": "text/plain",
+      "contentType": "document",
+      "size": 6504,
+      "createdAt": 1784014505377,
+      "updatedAt": 1784014547804,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "9021bee180e243678639c3afa5a9878d"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/.khoj/patches/openai_utils.py",
+      "name": "openai_utils.py",
+      "title": "openai_utils.py",
+      "mimeType": "text/x-py",
+      "contentType": "code",
+      "size": 29560,
+      "createdAt": 1752615552000,
+      "updatedAt": 1784016751336,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "eb1dfa7cc9bd49009109c4e034005994"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1784100175081,
+      "updatedAt": 1784100175081
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.khoj%5Cdocker-compose.yml",
+      "name": "docker-compose.yml",
+      "title": "docker-compose.yml",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.khoj\\docker-compose.yml",
+        "changeType": "modified"
+      },
+      "createdAt": 1784100175081,
+      "updatedAt": 1784100175081
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.khoj%5Cpatches%5Copenai_utils.py",
+      "name": "openai_utils.py",
+      "title": "openai_utils.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.khoj\\patches\\openai_utils.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1784100175081,
+      "updatedAt": 1784100175081
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.khoj%5Crag_test.json",
+      "name": "rag_test.json",
+      "title": "rag_test.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.khoj\\rag_test.json",
+        "changeType": "created"
+      },
+      "createdAt": 1784100175081,
+      "updatedAt": 1784100175081
+    }
+  ]
+}

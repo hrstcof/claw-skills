@@ -1,0 +1,9 @@
+{
+  "subject": "设计并实现单文件 HTML 导航站",
+  "description": "实现含标题区、分类筛选区、工具卡片区、推荐区、对比表格区、总结区的单文件 HTML/CSS/JS 页面，科技感现代风格。支持分类筛选、关键词搜索、卡片展开、返回顶部。",
+  "activeForm": "实现单文件 HTML 导航站",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783479325672,
+  "updatedAt": 1783480040739
+}

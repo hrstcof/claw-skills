@@ -33,7 +33,7 @@ def check_permissions(settings_path: str, allowlist_path: str) -> dict:
             any("index_db" in p for p in current_perms)
             and any("merge_findings" in p for p in current_perms)
             and any("ts_parser" in p for p in current_perms)
-            and any("security-scan-output" in p for p in current_perms)
+            and any(".codebuddy/security-scan/runs" in p for p in current_perms)
         )
         if not has_core:
             return {"status": "missing", "missing": []}

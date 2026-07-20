@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "lastUpdated": 1784161528092,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/2026-07-16-daily-todo.md",
+      "name": "2026-07-16-daily-todo.md",
+      "title": "2026-07-16-daily-todo.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1170,
+      "createdAt": 1784161496923,
+      "updatedAt": 1784161496923,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "4d8a4d56544b43b893f401d31776b79f"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/memory/2026-07-16.md",
+      "name": "2026-07-16.md",
+      "title": "2026-07-16.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 314,
+      "createdAt": 1784161509288,
+      "updatedAt": 1784161509289,
+      "_meta": {
+        "sourceTool": "Checkpoint"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C2026-07-16-daily-todo.md",
+      "name": "2026-07-16-daily-todo.md",
+      "title": "2026-07-16-daily-todo.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-16-daily-todo.md",
+        "changeType": "created",
+        "additions": 18,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-16-daily-todo.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-16-daily-todo.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-16-daily-todo.md\n@@ -0,0 +1,18 @@\n+# 每日待办晨报 · 2026-07-16\n+\n+今日待办共 3 项，其中 P0 0 项、P1 1 项、P2 2 项。无最高优先级事项压顶，节奏以推进在途申报与两项个人/技术基建收尾为主。\n+\n+## 第一部分 · 前一日工作摘要（2026-07-15）\n+\n+以下由系统自动提取，待您确认：2026-07-15 当日捕获的本地会话共 4 个，全部为自动化例行任务（每日待办晨报生成、每日领券、经典电影推荐、self-improving 复盘），未捕获到属于您的实质工作会话。其中经典电影推荐自动化在推送《大地之歌》后，您就片中\"婆罗门贫苦家庭\"设定发起了几条追问与讨论，属观影延伸交流，非工作事项。因此当日无可提炼的待办类工作进展；如您有手写进展，可在 `worklog/2026-07-15.md` 覆盖本段。\n+\n+## 第二部分 · 今日待办清单\n+\n+### 项目申报\n+1. [P1] 重大科技专项申报\n+\n+### 个人发展\n+2. [P2] MBA毕业论文\n+\n+### 技术基建\n+3. [P2] 配置 Khoj 嵌入模型以启用 RAG（当前 huggingface.co 拉取 gte-small 失败、文档语义检索不可用）：本地 Ollama nomic-embed-text 或国内嵌入 API 二选一\n"
+      },
+      "createdAt": 1784161523846,
+      "updatedAt": 1784161523846
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Cmemory%5C2026-07-16.md",
+      "name": "2026-07-16.md",
+      "title": "2026-07-16.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-16.md",
+        "changeType": "created",
+        "additions": 3,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-16.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-16.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-16.md\n@@ -0,0 +1,3 @@\n+# 2026-07-16 运行记录\n+\n+- 08:24 每日待办晨报已生成。今日待办共 3 项（P1×1 重大科技专项申报；P2×2 MBA毕业论文、配置 Khoj 嵌入模型）。前日 2026-07-15 无实质用户工作会话（4 个会话均为自动化例行任务），Part 1 由自动提取并标注\"待确认\"。\n"
+      },
+      "createdAt": 1784161523846,
+      "updatedAt": 1784161523846
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C.workbuddy%5Cautomations%5Cautomation-1783646386673%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md",
+        "changeType": "modified",
+        "additions": 8,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n@@ -31,8 +31,16 @@\n - 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-15-daily-todo.md`（新建）。\n - 运行记录已追加至 `每日待办/memory/2026-07-15.md`。\n - 微信推送：成功（Server酱 pushid 45738764，code 0，Python urllib UTF-8）。\n \n+## 2026-07-16 08:24 执行\n+- 周四触发，前一日取 2026-07-15。\n+- 前日摘要（2026-07-15）：completedHistory 无该日条目，worklog/2026-07-15.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-15.auto.json（4 会话，全部 is_automation=true：每日待办/每日领券/经典电影推荐/self-improving），无实质用户工作会话。摘要已标注\"待确认\"，未编造事项。\n+- 今日待办：3 项（P1×1：重大科技专项申报；P2×2：MBA毕业论文、配置 Khoj 嵌入模型）。同步开关关闭，未运行 sync_github.py。\n+- 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-16-daily-todo.md`（新建）。\n+- 运行记录已写入 `每日待办/memory/2026-07-16.md`（新建）。\n+- 微信推送：成功（Server酱 pushid 45910148，code 0，Python urllib UTF-8）。\n+\n ## 2026-07-14 10:20 方案C（混合模式）试行改造\n - 用户反馈：前一日 07-13 有真实会话工作但晨报 Part 1 显示\"无记录\"，质疑 Part 1 是否有意义。诊断为数据源错配（仅读手动 worklog+completedHistory，看不到会话语料）。\n - 新增 `sources/extract_worklog.py`：解析 `~/.workbuddy/projects/**/*.jsonl`，剥离 XML 包装还原用户提问，抽取用户意图+助手完成动作，按 session 分组并标记 is_automation。对 2026-07-13 实跑成功。\n - Part 1 逻辑改为优先级：人工 worklog.md > 自动提取 .auto.json > completedHistory > 占位。自动提取摘要必须标注\"待确认\"。\n"
+      },
+      "createdAt": 1784161523846,
+      "updatedAt": 1784161523846
+    }
+  ]
+}

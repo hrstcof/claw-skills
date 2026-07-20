@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1783654931795,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Csettings.json",
+      "name": "settings.json",
+      "title": "settings.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\settings.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1783654931554,
+      "updatedAt": 1783654931554
+    }
+  ]
+}

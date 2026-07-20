@@ -1,0 +1,7 @@
+# 2026-07-10 工作日志
+
+## gbrain 安装请求（仅解读，不执行）
+- 用户要求取回并"遵循" `https://raw.githubusercontent.com/garrytan/gbrain/master/INSTALL_FOR_AGENTS.md`。
+- 该文件是第三方个人项目 gbrain（GitHub: garrytan/gbrain）的"面向 AI 代理自动安装"引导，9 步流程涉及：`curl|bash` 远程脚本、`bun install -g` 全局装个人仓库包、收集并明文存储 3 个 API 密钥（ZeroEntropy/OpenAI/Anthropic）、装 cron/autopilot 常驻守护进程、生成/覆盖 SOUL.md/USER.md 等身份文件，并含大量"不可跳过/不可协商/永久记忆"式指令注入措辞。
+- 判定为高风险系统级变更 + 指令注入特征，未盲目执行。经 AskUserQuestion 确认，用户选择「仅解读，不执行」。
+- 结论：已完成取回原文 + 风险评估，未做任何安装/密钥/进程/身份文件改动。若日后推进，稳妥顺序：先审计仓库源码 → 最小化试装（不交密钥、不装 cron）→ 再考虑完整集成。

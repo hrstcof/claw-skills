@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "lastUpdated": 1783491421759,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-11-15-27/report.html",
+      "name": "report.html",
+      "title": "report.html",
+      "mimeType": "text/html",
+      "contentType": "code",
+      "size": 23006,
+      "createdAt": 1783480999102,
+      "updatedAt": 1783480999102,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "8143243466c04679b9e274657188e6c2"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-11-15-25.md",
+      "name": "2026-07-08-11-15-25.md",
+      "title": "2026-07-08-11-15-25.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1843,
+      "createdAt": 1783482902761,
+      "updatedAt": 1783482902761,
+      "_meta": {
+        "sourceTool": "Checkpoint"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-11-15-27/github_radar.py",
+      "name": "github_radar.py",
+      "title": "github_radar.py",
+      "mimeType": "text/x-py",
+      "contentType": "code",
+      "size": 31112,
+      "createdAt": 1783480921298,
+      "updatedAt": 1783482685022,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "8143243466c04679b9e274657188e6c2"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-11-15-27/rebuild_offline.py",
+      "name": "rebuild_offline.py",
+      "title": "rebuild_offline.py",
+      "mimeType": "text/x-py",
+      "contentType": "code",
+      "size": 2601,
+      "createdAt": 1783482436254,
+      "updatedAt": 1783482436260,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "8143243466c04679b9e274657188e6c2"
+      }
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///91a8c520-04b9-4b8d-80a3-52dafa6cf0e2/tasks/91a8c520-04b9-4b8d-80a3-52dafa6cf0e2",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "探查 GitHub Trending 页面结构",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "编写 github_radar.py 抓取与分类脚本",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "生成 HTML 报告并验证可运行",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-11-15-25.md",
+      "name": "2026-07-08-11-15-25.md",
+      "title": "2026-07-08-11-15-25.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-11-15-25.md",
+        "changeType": "created"
+      },
+      "createdAt": 1783491421195,
+      "updatedAt": 1783491421195
+    }
+  ]
+}

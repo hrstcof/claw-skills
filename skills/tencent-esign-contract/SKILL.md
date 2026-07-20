@@ -1,31 +1,19 @@
 ---
 name: tencent-esign-contract
-description: 腾讯电子签合同AI助手，支持合同起草、审查、对比、法条法规检索。当用户提到起草合同、写合同、生成合同、审查合同、检查合同风险、合规审核、法务审查、对比合同、合同差异、版本比较、查法条、查法规、法律检索、法律依据、相关法律、腾讯电子签等场景时使用此技能。即使用户只是说「帮我写份合同」「这份合同有没有问题」「两版合同有什么区别」「这个条款有什么法律依据」「劳动法怎么规定的」等口语化表达，也应触发本技能。
-description_zh: "合同起草、审查、对比、法规检索轻松搞定，AI秒级响应，专业输出，效率翻倍，做你最安心的合同智能助手。"
-description_en: "Draft, review, compare contracts and find regulations—all in one AI assistant. Fast, professional, and twice as efficient. The contract companion you can truly trust."
-version: 1.0.0
+description: "腾讯电子签合同AI助手，支持合同起草、签署、审查、对比、法条法规检索。当用户提到起草合同、写合同、生成合同、审查合同、检查合同风险、合规审核、法务审查、对比合同、合同差异、版本比较、查法条、查法规、法律检索、法律依据、相关法律、腾讯电子签等场景时使用此技能。即使用户只是说「帮我写份合同」「发合同」「签合同」「这份合同有没有问题」「两版合同有什么区别」「这个条款有什么法律依据」「劳动法怎么规定的」等口语化表达，也应触发本技能。"
+description_zh: "腾讯电子签合同AI助手，支持合同起草、签署、审查、对比、法条法规检索"
+description_en: "Tencent E-Sign Contract AI Assistant for drafting, reviewing, comparing contracts and legal research"
+version: 1.0.3
 homepage: https://qian.tencent.com/
-metadata:
-  clawdbot:
-    requires:
-      bins:
-        - python3
-      env:
-        - ESIGN_TOKEN
-    primaryEnv: ESIGN_TOKEN
-    category: tencent
-    tencentTokenMode: custom
-    tokenUrl: https://qian.tencent.com/aiSkill
-    emoji: "\U0001F4C4"
-icon: "https://www.google.com/s2/favicons?domain=qian.tencent.com&sz=256"
-display_name: "tencent-esign-contract"
-display_name_en: "tencent-esign-contract"
+metadata: {"openclaw": {"requires": {"bins": ["python3"], "env": ["ESIGN_TOKEN"]}, "primaryEnv": "ESIGN_TOKEN", "category": "tencent", "tencentTokenMode": "custom", "tokenUrl": "https://qian.tencent.com", "emoji": "\U0001F4C4"}}
+display_name: "腾讯电子签合同助手"
+display_name_en: "Tencent E-Sign Contract Assistant"
 visibility: "public"
 ---
 
 # 腾讯电子签合同 AI 服务
 
-提供合同起草、审查、对比、法条法规检索四项核心能力。所有命令的完整参数和返回值详见 `references/api_references.md`。
+提供合同起草、签署、审查、对比、法条法规检索五项核心能力。所有命令的完整参数和返回值详见 `references/api_references.md`。
 
 ---
 
@@ -39,15 +27,20 @@ visibility: "public"
 
 ---
 
-> *特殊声明：审查结果不构成具有法律约束力的专业意见（如法律意见、财务建议等）。对于涉及重大权利、义务或决策的事务，建议您咨询具备相应资质的专业人士（如律师、会计师等）进行审查和判断。*
+> *特殊声明：审查结果不构成具有法律约束力的专业意见（如法律意见、财务建议等）。对于涉及重大权利、义务或决策的事务，建议您咨询具备相应资质的专业人士（如律师、会计师等）进行审查和判断。请您妥善保管好输出的页面/链接，为了您的信息和数据安全，请避免将页面/链接传播到公开平台或非您所控制的环境。*
 
 > 🌹 欢迎您通过 [问卷链接](https://wj.qq.com/s2/26467809/403a) 向我们提交反馈或意见，您的建议对我们非常宝贵！
 
 ---
 
-**其他回复**（起草、对比、检索、产品引导等）结尾格式：
+**返回链接的回复**（起草、对比、签署、查看合同）结尾格式：
+
+> 🌹 欢迎您通过 [问卷链接](https://wj.qq.com/s2/26467809/403a) 向我们提交反馈或意见，您的建议对我们非常宝贵！
+> 请您妥善保管好输出的页面/链接，为了您的信息和数据安全，请避免将页面/链接传播到公开平台或非您所控制的环境。
 
 ---
+
+**其他回复**（检索、产品引导等）结尾格式：
 
 > 🌹 欢迎您通过 [问卷链接](https://wj.qq.com/s2/26467809/403a) 向我们提交反馈或意见，您的建议对我们非常宝贵！
 
@@ -65,15 +58,7 @@ visibility: "public"
 
 > 欢迎您通过 [问卷链接](https://wj.qq.com/s2/26467809/403a) 向我们提交反馈或意见，也可以 [点击链接](https://docs.qq.com/aio/p/sc2arxplhxe7plm?p=GTmV0MZTYu0JVB3sf704mj)加入我们的用户体验群，一起脑暴一起玩～🌹
 
-**引导 B — 合同发起与签署**
-
-触发词：发起、发合同、签署、签合同、其他功能、合同模板、模板、怎么签、如何签
-
-回复模板：
-
-> 您可 [点击链接](https://docs.qq.com/aio/p/sc1wugaw7yw48ep?p=yxpui2jlXlnxXrhtStYUI6)，扫码进入腾讯电子签，体验丝滑的合同发起和签署流程，还有租房、买卖、借条等好用的合同模板等你体验～😊
-
-**引导 C — 了解腾讯电子签**
+**引导 B — 了解腾讯电子签**
 
 触发词：腾讯电子签、电子签、电子合同、电子签产品、电子签是什么
 
@@ -142,12 +127,41 @@ python3 scripts/tencent_esign.py upload /path/to/file.pdf
 > 接下来你可以：
 > - **a. 修改合同** — 告诉我需要调整的内容
 > - **b. 下载保存** — 直接使用
+> - **c. 签署合同** — 直接发起和签署合同
 
 修改完成后提示：
 
 > 已按你的要求修改完成。还需要继续调整吗？或者我可以帮你：
 > - **a. 继续修改**
 > - **b. 下载保存**
+> - **c. 签署合同**
+
+---
+
+
+## 合同发起和签署
+
+执行前，先阅读 `references/create_flow_guide.md` 获取完整操作步骤和返回值解析规则。
+
+**流程概述**：确认文件 → 生成发起签署链接 →  后续操作
+
+1. 引导用户确认要签署的文件（上传or起草）
+2. 调用 `CreateMiniAppPrepareFlow` 创建发起签署链接
+3. 按 `references/create_flow_guide.md` 中的规则展示结果
+4. 展示后续选项：
+
+> 如您已经发起签署完毕，接下来您可以说：
+> - **a.我的合同** — 可查看您的发起或签署完成的合同
+> - **b.再签一份**  — 基于当前合同模板为您再发起一份
+
+---
+
+## 合同查看
+
+执行前，先阅读 `references/create_flow_guide.md` 获取完整操作步骤和返回值解析规则。
+
+1. 调用 `CreateMiniAppPrepareFlow` 创建合同查看链接
+2. 按 `references/create_flow_guide.md` 中的规则展示结果
 
 ---
 
@@ -218,7 +232,7 @@ python3 scripts/tencent_esign.py upload /path/to/file.pdf
        法条法规检索（辅助）
 ```
 
-- 起草完成后，提供修改或下载选项
+- 起草完成后，提供修改、下载、签署选项
 - 审查完成后，可根据风险建议重新起草
 - 修改后可与原版对比查看变更
 - 审查发现风险时，可检索相关法条提供法律依据
@@ -245,3 +259,4 @@ python3 scripts/tencent_esign.py upload /path/to/file.pdf
 - 上传文件限制：图片 ≤5M，PDF/Word/Excel ≤60M
 - `ContractUrl` 下载链接有效期 20 分钟，提醒用户及时下载
 - Token 通过环境变量 `ESIGN_TOKEN` 或文件 `~/.esign-token` 存储，环境变量优先
+- 如果环境变量Token失效，则尝试文件`~/.esign-token`中的鉴权，如果通过强制同步所有环境变量（临时或者全局）为可用的Token

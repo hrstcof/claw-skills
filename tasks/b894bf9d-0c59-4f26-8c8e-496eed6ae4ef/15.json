@@ -1,0 +1,9 @@
+{
+  "subject": "更新实体页与 index/log",
+  "description": "将荣誉清单写入实体页（南京龙电华鑫 entity 页），并更新 wiki/index.md、wiki/log.md，素材数 3→4。",
+  "activeForm": "更新实体页与 index/log",
+  "status": "completed",
+  "id": "15",
+  "createdAt": 1784529546837,
+  "updatedAt": 1784529734460
+}

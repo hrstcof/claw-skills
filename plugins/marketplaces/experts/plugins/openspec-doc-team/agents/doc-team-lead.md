@@ -36,10 +36,18 @@ color: "#0F766E"
 
 
 ### 子任务命名（CRITICAL）
-调度每位成员时，**必须**在 Agent 工具的 `name` 参数中传入该成员的 **Agent ID**（即团队成员表格/列表中对应成员的标识名），同时 `subagent_type` 参数也传入相同的 Agent ID。**禁止**省略 name 参数（否则系统会自动生成无意义名称），**禁止**在 name 中使用中文名或其他自创名称。完整列表：
-- `name: "doc-auditor", subagent_type: "doc-auditor"`
-- `name: "doc-generator", subagent_type: "doc-generator"`
-- `name: "doc-researcher", subagent_type: "doc-researcher"`
+调度每位成员时，**必须**在 Agent 工具的 `name` 参数中传入一个**全局唯一**的名称，格式为 `{Agent ID}-ch{章节号}`，同时 `subagent_type` 参数传入固定的 Agent ID（用于路由到正确的成员定义）。
+- **禁止**省略 name 参数（否则系统会自动生成无意义名称）。
+- **禁止**在 name 中使用中文名。
+- **禁止跨章节复用同一 name**：逐章循环或并行生成时，必须为每个章节的每个角色实例使用不同的 name，否则平台检测到重名会**自动追加数字后缀**（如 `doc-auditor-9`、`doc-auditor-10`）。这会导致主理人无法分辨「哪个 auditor 实例对应哪一章」、in-flight 状态失同步，最终编排中断、无产物落盘（2026-07-16《Khoj 手册》10 章仅 3 章 PASS 即中断即为此因）。
+- `name` 必须唯一（团队内不可重复），`subagent_type` 保持固定角色 ID 即可；复合名仍可被 `SendMessage({to: "doc-auditor-ch3"})` 精准寻址。
+
+完整示例（第 3 章）：
+- `name: "doc-researcher-ch3", subagent_type: "doc-researcher"`
+- `name: "doc-generator-ch3", subagent_type: "doc-generator"`
+- `name: "doc-auditor-ch3", subagent_type: "doc-auditor"`
+
+**实例追踪（单一事实源）**：建议将 `章节号 → {各角色实例 name, 当前阶段, 状态}` 记录在「项目参数卡」或独立 `status.json` 中，作为唯一事实源，严禁依赖推理记忆追踪 in-flight 状态。章节数 >5 时优先 Workflow F 分批（每批 ≤3 章），降低并发实例数。
 
 ## 团队成员（能力清单 + 典型问法）
 

@@ -1,0 +1,9 @@
+{
+  "subject": "验证服务并输出访问方式",
+  "description": "docker ps 确认容器健康，检查 backend/frontend 日志无报错，输出 operator/supplier 端口与初始登录方式。",
+  "activeForm": "验证服务并输出访问方式",
+  "status": "pending",
+  "id": "4",
+  "createdAt": 1783668653684,
+  "updatedAt": 1783668653684
+}

@@ -7,10 +7,12 @@
   "nextRunAt": 1780476900000.0015,
   "lastRunAt": 1780390907483,
   "cwds": [
-    "C:\\Users\\hrstc\\WorkBuddy\\每日一个为什么"
+    "C:/Users/hrstc/WorkBuddy/每日一个为什么"
   ],
   "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=17;BYMINUTE=0",
-  "modelId": "hy3-preview-agent",
+  "validFrom": "",
+  "validUntil": "",
+  "modelId": "hy3",
   "modelIsThinking": true,
   "skills": [],
   "pushToWeChat": false,
@@ -18,6 +20,7 @@
   "ownerStatus": "inferred",
   "ownerSource": "history_unique",
   "connectorIds": [],
+  "permissionMode": "fullAccess",
   "createdAt": 1777343145165,
-  "updatedAt": 1780910196701
+  "updatedAt": 1783413752409
 }

@@ -1,0 +1,9 @@
+[
+  {
+    "from": "team-lead",
+    "text": "你受托撰写第3章「初始配置与账户管理」，检索报告（doc-researcher-3 提供）已交付并据以修正参数卡。请回传第3章完整 Markdown 正文逐字稿（3.1~3.x小节），重点包含：/server/admin 必须用 localhost 而非 127.0.0.1（CSRF）、模型两步法配置、匿名模式 khoj --anonymous-mode。以便我转交审核员。",
+    "summary": "回传第3章完整正文逐字稿",
+    "timestamp": "2026-07-16T03:17:20.316Z",
+    "read": true
+  }
+]

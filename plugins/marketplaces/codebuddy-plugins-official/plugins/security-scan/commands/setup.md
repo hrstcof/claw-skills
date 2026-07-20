@@ -173,7 +173,7 @@ Submit 后同时获得三个标签页的答案，分别处理：
 
 **自动扫描标签页**：
 
-- **选择 `使用默认配置`** → 设置 `auto_scan.enabled = true, auto_scan.scan_level = "fast", auto_scan.blocking = false`。
+- **选择 `使用默认配置`** → 设置 `auto_scan.enabled = true, auto_scan.scan_level = "fast", auto_scan.blocking = false, auto_scan.background = true`（`background` 仅在 `scan_level == "fast"` 时生效，让 commit 后的自动扫描走后台 bg-scan Agent，不占用主对话）。
 
 - **选择 `自定义配置`** → **必须**调用 `AskUserQuestion` 展示「扫描模式选择」追问（包含扫描模式和触发模式两个问题）。等待用户回答后，根据用户选择设置对应值，并设置 `auto_scan.enabled = true`。
 
@@ -230,6 +230,7 @@ AskUserQuestion:
           状态: 已启用
           扫描模式: {scan_level == "deep" ? "Deep（深度扫描）" : (scan_level == "fast" ? "Fast（极速扫描）" : "Light（快速扫描）")}
           触发模式: {blocking ? "阻断（询问用户）" : "非阻断（静默执行）"}
+          执行方式: {background && scan_level == "fast" ? "后台（bg-scan Agent，不占用主对话）" : "前台（主对话内联）"}
 
         请选择操作：
       options:
@@ -339,7 +340,7 @@ AskUserQuestion:
         请选择扫描模式：
       options:
         - label: "Fast 极速扫描"
-          description: "Light + 执行纪律（并行 Read / 扫描验证合并 / 默认跳过 POC）。Hook 场景推荐"
+          description: "Light + 执行纪律（并行 Read / 扫描验证合并）。Hook 场景推荐"
         - label: "Light 快速扫描"
           description: "基于 Grep 模式匹配的快速增量扫描"
         - label: "Deep 深度扫描"

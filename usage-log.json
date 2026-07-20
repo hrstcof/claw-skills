@@ -24,8 +24,10 @@
     "docx": {
       "id": "docx",
       "type": "skill",
-      "lastUsedDate": "2026-06-29",
+      "lastUsedDate": "2026-07-17",
       "recentDates": [
+        "2026-07-17",
+        "2026-07-13",
         "2026-06-29",
         "2026-06-26",
         "2026-06-25",
@@ -84,8 +86,9 @@
     "pdf": {
       "id": "pdf",
       "type": "skill",
-      "lastUsedDate": "2026-06-26",
+      "lastUsedDate": "2026-07-20",
       "recentDates": [
+        "2026-07-20",
         "2026-06-26"
       ],
       "firstSeenDate": "2026-06-26"
@@ -116,14 +119,70 @@
         "2026-06-29"
       ],
       "firstSeenDate": "2026-06-29"
+    },
+    "skills-security-check": {
+      "id": "skills-security-check",
+      "type": "skill",
+      "lastUsedDate": "2026-07-08",
+      "recentDates": [
+        "2026-07-08"
+      ],
+      "firstSeenDate": "2026-07-08"
+    },
+    "browser automation": {
+      "id": "browser automation",
+      "type": "skill",
+      "lastUsedDate": "2026-07-10",
+      "recentDates": [
+        "2026-07-10"
+      ],
+      "firstSeenDate": "2026-07-10"
+    },
+    "find-skills": {
+      "id": "find-skills",
+      "type": "skill",
+      "lastUsedDate": "2026-07-10",
+      "recentDates": [
+        "2026-07-10"
+      ],
+      "firstSeenDate": "2026-07-10"
+    },
+    "docker-deploy-cn": {
+      "id": "docker-deploy-cn",
+      "type": "skill",
+      "lastUsedDate": "2026-07-13",
+      "recentDates": [
+        "2026-07-13"
+      ],
+      "firstSeenDate": "2026-07-13"
+    },
+    "summarize": {
+      "id": "summarize",
+      "type": "skill",
+      "lastUsedDate": "2026-07-20",
+      "recentDates": [
+        "2026-07-20",
+        "2026-07-14"
+      ],
+      "firstSeenDate": "2026-07-14"
+    },
+    "browser-skill": {
+      "id": "browser-skill",
+      "type": "skill",
+      "lastUsedDate": "2026-07-20",
+      "recentDates": [
+        "2026-07-20"
+      ],
+      "firstSeenDate": "2026-07-20"
     }
   },
   "mcps": {
     "ima-mcp": {
       "id": "ima-mcp",
       "type": "mcp",
-      "lastUsedDate": "2026-06-15",
+      "lastUsedDate": "2026-07-09",
       "recentDates": [
+        "2026-07-09",
         "2026-06-15"
       ],
       "firstSeenDate": "2026-06-15"
@@ -131,14 +190,33 @@
     "github": {
       "id": "github",
       "type": "mcp",
-      "lastUsedDate": "2026-06-18",
+      "lastUsedDate": "2026-07-08",
       "recentDates": [
+        "2026-07-08",
         "2026-06-18"
       ],
       "firstSeenDate": "2026-06-18"
+    },
+    "mcdonalds": {
+      "id": "mcdonalds",
+      "type": "mcp",
+      "lastUsedDate": "2026-07-13",
+      "recentDates": [
+        "2026-07-13",
+        "2026-07-10"
+      ],
+      "firstSeenDate": "2026-07-10"
     }
   },
   "activeDays": [
+    "2026-07-20",
+    "2026-07-17",
+    "2026-07-16",
+    "2026-07-14",
+    "2026-07-13",
+    "2026-07-10",
+    "2026-07-09",
+    "2026-07-08",
     "2026-06-29",
     "2026-06-26",
     "2026-06-25",
@@ -149,5 +227,6 @@
     "2026-06-16",
     "2026-06-15"
   ],
-  "dismissedIdle": {}
+  "dismissedIdle": {},
+  "lastShownDate": "2026-07-20"
 }

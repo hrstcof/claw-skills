@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 工具导航站 · AI Tools Navigator</title>
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --bg-soft:#0f1424;
+    --panel:#121a2e;
+    --panel-2:#161f38;
+    --border:#243049;
+    --border-glow:#3a4a73;
+    --text:#e7ecf5;
+    --muted:#9aa7c2;
+    --muted-2:#6b7896;
+    --accent:#6d5efc;
+    --accent-2:#2dd4bf;
+    --accent-3:#38bdf8;
+    --warn:#fbbf24;
+    --grad:linear-gradient(120deg,#6d5efc 0%,#38bdf8 55%,#2dd4bf 100%);
+    --shadow:0 18px 50px -18px rgba(0,0,0,.65);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(1100px 520px at 12% -8%,rgba(109,94,252,.22),transparent 60%),
+      radial-gradient(900px 480px at 92% 4%,rgba(45,212,191,.16),transparent 55%),
+      var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px;}
+
+  /* ===== Hero ===== */
+  .hero{
+    position:relative;
+    padding:74px 0 46px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .hero .badge{
+    display:inline-block;
+    padding:6px 14px;
+    border:1px solid var(--border-glow);
+    border-radius:999px;
+    background:rgba(109,94,252,.08);
+    color:var(--accent-3);
+    font-size:13px;letter-spacing:.5px;
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(34px,6vw,58px);
+    margin:0 0 14px;
+    font-weight:800;
+    letter-spacing:-.5px;
+    background:var(--grad);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .hero p{
+    max-width:680px;margin:0 auto;
+    color:var(--muted);font-size:17px;
+  }
+  .stats{
+    display:flex;justify-content:center;gap:14px;flex-wrap:wrap;
+    margin-top:30px;
+  }
+  .stat{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 22px;min-width:120px;
+  }
+  .stat b{display:block;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .stat span{font-size:13px;color:var(--muted);}
+
+  /* ===== Controls ===== */
+  .controls{
+    position:sticky;top:0;z-index:30;
+    background:rgba(10,14,26,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+    padding:16px 0;
+  }
+  .controls .wrap{display:flex;flex-direction:column;gap:14px;}
+  .searchbox{position:relative;max-width:520px;width:100%;}
+  .searchbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:var(--muted-2);}
+  .searchbox input{
+    width:100%;padding:12px 14px 12px 42px;
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;color:var(--text);font-size:15px;outline:none;
+    transition:.2s;
+  }
+  .searchbox input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(109,94,252,.18);}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .chip{
+    cursor:pointer;user-select:none;
+    padding:8px 15px;border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:var(--muted);font-size:14px;
+    transition:.18s;display:inline-flex;align-items:center;gap:7px;
+  }
+  .chip:hover{border-color:var(--border-glow);color:var(--text);}
+  .chip.active{
+    background:var(--grad);color:#06121f;border-color:transparent;font-weight:700;
+    box-shadow:0 8px 22px -10px rgba(56,189,248,.6);
+  }
+  .chip .em{font-size:15px;}
+  .count{margin-left:auto;color:var(--muted-2);font-size:13px;}
+
+  /* ===== Section ===== */
+  section.block{padding:46px 0 10px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;}
+  .sec-head h2{font-size:26px;margin:0;font-weight:800;}
+  .sec-head .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+  .sec-head .tag{font-size:13px;color:var(--muted-2);}
+
+  /* ===== Cards ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;}
+  .card{
+    position:relative;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    transition:transform .2s,border-color .2s,box-shadow .2s;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:3px;
+    background:var(--grad);opacity:.85;
+  }
+  .card:hover{transform:translateY(-4px);border-color:var(--border-glow);box-shadow:var(--shadow);}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .card .name{font-size:19px;font-weight:700;margin:0;}
+  .card .company{font-size:13px;color:var(--accent-3);margin-top:2px;}
+  .cat-badge{
+    flex-shrink:0;font-size:12px;padding:4px 10px;border-radius:999px;
+    border:1px solid var(--border-glow);color:var(--muted);white-space:nowrap;
+    background:rgba(255,255,255,.02);
+  }
+  .card .purpose{margin:14px 0 12px;color:var(--text);font-size:14.5px;}
+  .card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+  .tagmini{font-size:12px;color:var(--muted);background:var(--bg-soft);border:1px solid var(--border);padding:3px 9px;border-radius:8px;}
+  .card .actions{display:flex;gap:10px;align-items:center;}
+  .btn{
+    cursor:pointer;border:none;font-size:14px;font-weight:600;
+    padding:9px 14px;border-radius:10px;transition:.18s;
+  }
+  .btn-link{background:var(--grad);color:#06121f;display:inline-flex;align-items:center;gap:6px;}
+  .btn-link:hover{filter:brightness(1.08);}
+  .btn-link svg{width:14px;height:14px;fill:currentColor;}
+  .btn-ghost{background:transparent;border:1px solid var(--border-glow);color:var(--muted);}
+  .btn-ghost:hover{color:var(--text);border-color:var(--accent-3);}
+  .details{
+    max-height:0;overflow:hidden;transition:max-height .3s ease;
+    border-top:1px dashed var(--border);margin-top:0;
+  }
+  .details.open{max-height:420px;margin-top:14px;padding-top:14px;}
+  .details .row{display:flex;gap:10px;font-size:13.5px;margin-bottom:8px;}
+  .details .row .k{color:var(--muted-2);min-width:74px;flex-shrink:0;}
+  .details .row .v{color:var(--text);}
+  .star{position:absolute;top:16px;right:16px;font-size:15px;display:none;}
+  .card.featured .star{display:block;}
+
+  /* ===== Recommended ===== */
+  .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;}
+  .rec{
+    position:relative;border-radius:14px;padding:20px;
+    background:linear-gradient(135deg,rgba(109,94,252,.16),rgba(45,212,191,.10));
+    border:1px solid var(--border-glow);
+  }
+  .rec .rk{font-size:12px;color:var(--accent-2);letter-spacing:1px;}
+  .rec .rn{font-size:20px;font-weight:800;margin:6px 0 8px;}
+  .rec .rd{font-size:13.5px;color:var(--muted);}
+  .rec .rl{display:inline-block;margin-top:14px;font-size:13px;color:var(--accent-3);font-weight:600;}
+
+  /* ===== Table ===== */
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--panel);}
+  table{width:100%;border-collapse:collapse;min-width:760px;}
+  thead th{
+    text-align:left;padding:14px 16px;font-size:13px;color:var(--muted-2);
+    background:var(--bg-soft);border-bottom:1px solid var(--border);
+    position:sticky;top:0;white-space:nowrap;
+  }
+  tbody td{padding:13px 16px;font-size:14px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tbody tr:hover{background:rgba(109,94,252,.06);}
+  tbody tr:last-child td{border-bottom:none;}
+  .pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--border-glow);color:var(--muted);white-space:nowrap;}
+  td a{color:var(--accent-3);border-bottom:1px dashed rgba(56,189,248,.4);}
+
+  /* ===== Summary ===== */
+  .summary{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--border);border-radius:var(--radius);padding:26px;
+  }
+  .summary h3{margin:0 0 10px;font-size:18px;}
+  .summary ul{margin:10px 0 0;padding-left:20px;color:var(--muted);}
+  .summary li{margin-bottom:8px;}
+  .summary b{color:var(--text);}
+  .note{font-size:13px;color:var(--muted-2);margin-top:18px;border-top:1px dashed var(--border);padding-top:14px;}
+  .sources{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .sources a{font-size:12.5px;color:var(--accent-3);border:1px solid var(--border);padding:4px 10px;border-radius:8px;background:var(--bg-soft);}
+
+  /* ===== Back to top ===== */
+  #backTop{
+    position:fixed;right:24px;bottom:24px;z-index:50;
+    width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--grad);color:#06121f;font-size:20px;font-weight:800;
+    box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(12px);
+    transition:.25s;display:flex;align-items:center;justify-content:center;
+  }
+  #backTop.show{opacity:1;visibility:visible;transform:translateY(0);}
+  #backTop:hover{filter:brightness(1.1);}
+
+  .empty{text-align:center;color:var(--muted-2);padding:50px 0;font-size:15px;}
+
+  footer{text-align:center;color:var(--muted-2);font-size:13px;padding:40px 0 60px;}
+
+  @media(max-width:560px){
+    .hero{padding:54px 0 32px;}
+    .count{margin-left:0;width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">AI TOOLS NAVIGATOR · 2026</span>
+    <h1>AI 工具导航站</h1>
+    <p>精选 20 款主流人工智能工具，覆盖写作、编程、图像、视频、搜索与办公六大场景。一站直达，按需筛选，轻松找到属于你的 AI 搭子。</p>
+    <div class="stats">
+      <div class="stat"><b>20</b><span>精选工具</span></div>
+      <div class="stat"><b>6</b><span>应用大类</span></div>
+      <div class="stat"><b>10+</b><span>国内外厂商</span></div>
+      <div class="stat"><b>100%</b><span>官方直达</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Controls ===== -->
+<div class="controls">
+  <div class="wrap">
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input id="searchInput" type="text" placeholder="搜索工具名称 / 公司 / 用途 / 人群…" />
+    </div>
+    <div class="filters" id="filters">
+      <span class="chip active" data-cat="all"><span class="em">🌐</span>全部</span>
+      <span class="chip" data-cat="writing"><span class="em">✍️</span>AI 写作</span>
+      <span class="chip" data-cat="coding"><span class="em">💻</span>AI 编程</span>
+      <span class="chip" data-cat="image"><span class="em">🎨</span>AI 图片</span>
+      <span class="chip" data-cat="video"><span class="em">🎬</span>AI 视频</span>
+      <span class="chip" data-cat="search"><span class="em">🔍</span>AI 搜索</span>
+      <span class="chip" data-cat="office"><span class="em">📊</span>AI 办公</span>
+    </div>
+    <div class="count" id="count">共 20 个工具</div>
+  </div>
+</div>
+
+<!-- ===== Tools ===== -->
+<section class="block" id="tools">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>工具清单</h2><div class="line"></div><span class="tag">点击卡片展开详情 · 点击「官网」直达</span>
+    </div>
+    <div class="grid" id="cardGrid"></div>
+    <div class="empty" id="empty" style="display:none;">未找到匹配的工具，换个关键词试试 🔍</div>
+  </div>
+</section>
+
+<!-- ===== Recommended ===== -->
+<section class="block" id="recommended">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>编辑精选推荐</h2><div class="line"></div><span class="tag">不同场景下的高口碑之选</span>
+    </div>
+    <div class="rec-grid" id="recGrid"></div>
+  </div>
+</section>
+
+<!-- ===== Compare ===== -->
+<section class="block" id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>横向对比表</h2><div class="line"></div><span class="tag">20 款工具一表速览</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>工具</th><th>所属公司</th><th>类别</th><th>主要用途</th><th>适合人群</th><th>收费模式</th><th>官网</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Summary ===== -->
+<section class="block" id="summary">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>选型总结与建议</h2><div class="line"></div>
+    </div>
+    <div class="summary">
+      <h3>如何快速选到合适的 AI 工具？</h3>
+      <ul>
+        <li><b>写作 / 文案 / 长文梳理</b>：优先试用 <b>ChatGPT</b>、<b>Claude</b>（逻辑强、长文本友好）；中文场景可叠加 <b>文心一言</b>、<b>Kimi</b>、<b>豆包</b>。</li>
+        <li><b>编程 / 工程提效</b>：日常补全用 <b>GitHub Copilot</b> 或 <b>Codeium</b>；想重构/多文件改写选 <b>Cursor</b>；自动化任务交给 <b>Claude Code</b>。</li>
+        <li><b>图像创作</b>：艺术风格首选 <b>Midjourney</b>，与 ChatGPT 联动用 <b>DALL·E 3</b>，国内免费出图用 <b>即梦 AI</b>。</li>
+        <li><b>视频生成</b>：时长与质感看 <b>Sora</b>、<b>Runway</b>；国内创作者可优先 <b>可灵 Kling</b>。</li>
+        <li><b>信息检索</b>：需要引用溯源选 <b>Perplexity</b>；中文/学术无广告检索用 <b>秘塔搜索</b>；顺手集成用 <b>360AI搜索</b>。</li>
+        <li><b>办公协同</b>：文档/表格/邮件智能化用 <b>Microsoft 365 Copilot</b>；团队协作与会议沉淀用 <b>飞书</b>。</li>
+      </ul>
+      <p class="note">
+        <b>使用提示：</b>大多数工具采用「免费版 + 会员订阅」模式，个人入门几乎零成本；企业级能力（权限、私有部署、团队协作）通常需付费方案。建议先用免费额度验证是否契合工作流，再决定是否订阅。
+      </p>
+      <p class="note" style="border-top:none;padding-top:0;">
+        <b>数据来源（检索整理，2026-07-08）：</b>各工具官方网站（见对比表「官网」列）；主流科技媒体与产品评测（极客日志、51CTO、掘金、稀土掘金、CSDN、搜狐科技、WPS 官方博客等关于 2025–2026 年 AI 写作/编程/图像/视频/搜索/办公工具的横向评测）。官网链接均指向各产品官方域名。
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 AI 工具导航站 · 纯前端单页 Demo · 数据仅供参考，请以各官网最新信息为准</div>
+</footer>
+
+<button id="backTop" title="返回顶部">↑</button>
+
+<script>
+/* ============ 结构化工具数据 ============ */
+const CAT = {
+  writing:{label:"AI 写作",em:"✍️"},
+  coding :{label:"AI 编程",em:"💻"},
+  image  :{label:"AI 图片",em:"🎨"},
+  video  :{label:"AI 视频",em:"🎬"},
+  search :{label:"AI 搜索",em:"🔍"},
+  office :{label:"AI 办公",em:"📊"}
+};
+
+const TOOLS = [
+  {id:1, name:"ChatGPT", company:"OpenAI", cat:"writing",
+   purpose:"全能对话、写作、翻译与代码助手", audience:["通用用户","创作者","开发者"],
+   site:"https://chat.openai.com",
+   desc:"由 OpenAI 推出的现象级对话式 AI，擅长通用问答、长文写作、文案润色、翻译与编程辅助，生态成熟、插件与 GPTs 丰富。",
+   pricing:"免费 + 订阅(Plus)", featured:true},
+
+  {id:2, name:"Claude", company:"Anthropic", cat:"writing",
+   purpose:"长文本写作、逻辑推理与代码", audience:["写作者","研究人员","开发者"],
+   site:"https://claude.ai",
+   desc:"Anthropic 出品的对话模型，以长上下文、严谨逻辑与「安全感」著称，适合长文档分析、学术写作与复杂推理任务。",
+   pricing:"免费 + 订阅", featured:true},
+
+  {id:3, name:"文心一言", company:"百度", cat:"writing",
+   purpose:"中文创作、问答与多模态理解", audience:["国内用户","内容创作者"],
+   site:"https://yiyan.baidu.com",
+   desc:"百度自研中文大模型，中文语义理解强，内置行业垂直模型，支持文生图、文档问答等多模态能力。",
+   pricing:"免费 + 会员", featured:false},
+
+  {id:4, name:"Kimi", company:"月之暗面 Moonshot AI", cat:"writing",
+   purpose:"超长文本处理与信息整理", audience:["研究者","学生","职场"],
+   site:"https://kimi.moonshot.cn",
+   desc:"主打长上下文（可达数十万字）的智能助手，擅长论文、报告、合同等长文档的总结、问答与翻译。",
+   pricing:"免费 + 会员", featured:false},
+
+  {id:5, name:"豆包", company:"字节跳动", cat:"writing",
+   purpose:"多模态对话、写作与翻译", audience:["通用用户","学生"],
+   site:"https://www.doubao.com",
+   desc:"字节跳动推出的 AI 智能伙伴，覆盖聊天、写作、绘画、翻译等场景，中文体验流畅，免费可用。",
+   pricing:"免费", featured:false},
+
+  {id:6, name:"GitHub Copilot", company:"Microsoft / GitHub", cat:"coding",
+   purpose:"代码补全与结对编程", audience:["开发者","团队"],
+   site:"https://github.com/features/copilot",
+   desc:"深度集成 VS Code 等编辑器的 AI 编程助手，实时补全整行/整段代码，支持自然语言对话与多文件编辑。",
+   pricing:"订阅(个人/企业)", featured:false},
+
+  {id:7, name:"Cursor", company:"Anysphere", cat:"coding",
+   purpose:"AI 原生代码编辑器", audience:["开发者"],
+   site:"https://cursor.com",
+   desc:"以 AI 为核心的代码编辑器，可基于整个代码库进行多文件改写、智能重构与自然语言指令编辑。",
+   pricing:"免费版 + 订阅", featured:true},
+
+  {id:8, name:"Claude Code", company:"Anthropic", cat:"coding",
+   purpose:"终端编码 Agent 与自动化任务", audience:["开发者","工程师"],
+   site:"https://claude.ai/code",
+   desc:"运行在终端的编码智能体，能读写文件、执行命令、跑测试，适合自动化重构、Bug 修复与复杂工程任务。",
+   pricing:"订阅(API / Max)", featured:false},
+
+  {id:9, name:"Codeium", company:"Codeium Inc.", cat:"coding",
+   purpose:"代码补全与 AI 聊天", audience:["开发者"],
+   site:"https://codeium.com",
+   desc:"支持 70+ 编程语言的免费 AI 编程助手，提供补全、Chat、上下文感知搜索，个人版可免费使用。",
+   pricing:"免费 + 订阅", featured:false},
+
+  {id:10, name:"Midjourney", company:"Midjourney, Inc.", cat:"image",
+   purpose:"艺术风格图像生成", audience:["设计师","艺术家","创作者"],
+   site:"https://www.midjourney.com",
+   desc:"以高质感、强艺术表现力著称的文生图工具，常用于概念设计、插画与创意视觉，社区生态活跃。",
+   pricing:"订阅制", featured:true},
+
+  {id:11, name:"DALL·E 3", company:"OpenAI", cat:"image",
+   purpose:"文生图、精准细节还原", audience:["通用用户","设计师"],
+   site:"https://openai.com/dall-e-3",
+   desc:"OpenAI 的图像生成模型，与 ChatGPT 深度集成，对提示词理解精准，擅长写实与细节可控的出图。",
+   pricing:"按量 / 订阅", featured:false},
+
+  {id:12, name:"即梦 AI", company:"字节跳动", cat:"image",
+   purpose:"文生图 / 图生图创作", audience:["国内创作者"],
+   site:"https://jimeng.jianying.com",
+   desc:"字节旗下 Dreamina（即梦）创作平台，支持文生图、图生图与 AI 绘画，国内访问顺畅、免费额度友好。",
+   pricing:"免费 + 会员", featured:false},
+
+  {id:13, name:"Sora", company:"OpenAI", cat:"video",
+   purpose:"文生视频 / 高质感短片", audience:["创作者","影视"],
+   site:"https://sora.com",
+   desc:"OpenAI 的视频生成模型，可根据文本生成连贯、富有镜头语言的高清视频，被视为视频生成的标杆之一。",
+   pricing:"订阅(Plus / Pro)", featured:true},
+
+  {id:14, name:"Runway", company:"Runway AI, Inc.", cat:"video",
+   purpose:"视频生成与智能后期", audience:["影视","设计师"],
+   site:"https://runwayml.com",
+   desc:"面向创作者的 AI 视频套件，提供文生视频、图生视频及去背、补帧、擦除等大量智能后期工具。",
+   pricing:"免费额度 + 订阅", featured:false},
+
+  {id:15, name:"可灵 Kling", company:"快手", cat:"video",
+   purpose:"文生视频 / 图生视频", audience:["国内创作者"],
+   site:"https://klingai.com",
+   desc:"快手自研视频大模型，对人物动作与物理运动还原度高，国内可用、生成效果领先，适合短视频创作。",
+   pricing:"免费 + 会员", featured:false},
+
+  {id:16, name:"Perplexity", company:"Perplexity AI", cat:"search",
+   purpose:"AI 问答搜索与引用溯源", audience:["研究者","通用用户"],
+   site:"https://www.perplexity.ai",
+   desc:"对话式 AI 搜索引擎，回答自带来源引用，擅长事实核查、深度研究与实时信息聚合。",
+   pricing:"免费 + 订阅(Pro)", featured:true},
+
+  {id:17, name:"秘塔搜索", company:"秘塔科技", cat:"search",
+   purpose:"无广告 AI 搜索、学术检索", audience:["国内用户","学生"],
+   site:"https://metaso.cn",
+   desc:"国内 AI 搜索产品，主打无广告、强结构化答案与学术模式，支持思维导图与文档解析。",
+   pricing:"免费 + 会员", featured:false},
+
+  {id:18, name:"360AI搜索", company:"360 集团", cat:"search",
+   purpose:"智能答案引擎、文档分析", audience:["国内用户"],
+   site:"https://so.360.com",
+   desc:"360 推出的 AI 搜索，具备答案引擎、视频/PDF/网页智能分析与思维导图生成能力，国内访问稳定。",
+   pricing:"免费", featured:false},
+
+  {id:19, name:"Microsoft 365 Copilot", company:"Microsoft", cat:"office",
+   purpose:"文档/表格/邮件 AI 助手", audience:["职场","企业"],
+   site:"https://www.microsoft.com/microsoft-365/copilot",
+   desc:"集成于 Word、Excel、PPT、Outlook 的 AI 助手，可自动起草、总结、分析与跨应用调度工作任务。",
+   pricing:"订阅(附加于 M365)", featured:true},
+
+  {id:20, name:"飞书", company:"字节跳动", cat:"office",
+   purpose:"协同办公 AI、文档与会议", audience:["企业","团队"],
+   site:"https://www.feishu.cn",
+   desc:"一站式协同办公平台，内置智能伙伴，覆盖智能文档、会议纪要、多维表格与 AI 工作流，适合团队协作。",
+   pricing:"免费版 + 企业付费", featured:false}
+];
+
+/* ============ 渲染逻辑 ============ */
+const grid = document.getElementById("cardGrid");
+const recGrid = document.getElementById("recGrid");
+const tableBody = document.getElementById("tableBody");
+const countEl = document.getElementById("count");
+const emptyEl = document.getElementById("empty");
+const searchInput = document.getElementById("searchInput");
+const filters = document.getElementById("filters");
+
+let activeCat = "all";
+let keyword = "";
+
+function renderCards(){
+  const kw = keyword.trim().toLowerCase();
+  const list = TOOLS.filter(t=>{
+    const okCat = activeCat==="all" || t.cat===activeCat;
+    if(!okCat) return false;
+    if(!kw) return true;
+    const hay = (t.name+" "+t.company+" "+t.purpose+" "+t.audience.join(" ")+" "+CAT[t.cat].label).toLowerCase();
+    return hay.includes(kw);
+  });
+
+  grid.innerHTML = list.map(t=>`
+    <div class="card ${t.featured?'featured':''}">
+      ${t.featured?'<span class="star" title="编辑精选">⭐</span>':''}
+      <div class="top">
+        <div>
+          <p class="name">${t.name}</p>
+          <div class="company">${t.company}</div>
+        </div>
+        <span class="cat-badge">${CAT[t.cat].em} ${CAT[t.cat].label}</span>
+      </div>
+      <p class="purpose">${t.purpose}</p>
+      <div class="meta">${t.audience.map(a=>`<span class="tagmini">${a}</span>`).join("")}</div>
+      <div class="actions">
+        <a class="btn btn-link" href="${t.site}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zM5 5h5V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-5h-2v5H5V5z"/></svg>
+          官网
+        </a>
+        <button class="btn btn-ghost" onclick="toggleDetails(${t.id}, this)">展开详情</button>
+      </div>
+      <div class="details" id="det-${t.id}">
+        <div class="row"><span class="k">详细介绍</span><span class="v">${t.desc}</span></div>
+        <div class="row"><span class="k">适合人群</span><span class="v">${t.audience.join("、")}</span></div>
+        <div class="row"><span class="k">收费模式</span><span class="v">${t.pricing}</span></div>
+        <div class="row"><span class="k">所属公司</span><span class="v">${t.company}</span></div>
+      </div>
+    </div>
+  `).join("");
+
+  emptyEl.style.display = list.length ? "none" : "block";
+  countEl.textContent = `共 ${list.length} 个工具` + (activeCat!=="all"?`（${CAT[activeCat].label}）`:"");
+}
+
+function toggleDetails(id, btn){
+  const el = document.getElementById("det-"+id);
+  if(el.classList.contains("open")){
+    el.classList.remove("open");
+    btn.textContent = "展开详情";
+  }else{
+    el.classList.add("open");
+    btn.textContent = "收起详情";
+  }
+}
+window.toggleDetails = toggleDetails;
+
+function renderRecommended(){
+  recGrid.innerHTML = TOOLS.filter(t=>t.featured).map(t=>`
+    <div class="rec">
+      <div class="rk">${CAT[t.cat].em} ${CAT[t.cat].label} · 精选</div>
+      <div class="rn">${t.name}</div>
+      <div class="rd">${t.purpose}</div>
+      <a class="rl" href="${t.site}" target="_blank" rel="noopener">前往官网 →</a>
+    </div>
+  `).join("");
+}
+
+function renderTable(){
+  tableBody.innerHTML = TOOLS.map(t=>`
+    <tr>
+      <td><b>${t.name}</b>${t.featured?' ⭐':''}</td>
+      <td>${t.company}</td>
+      <td><span class="pill">${CAT[t.cat].em} ${CAT[t.cat].label}</span></td>
+      <td>${t.purpose}</td>
+      <td>${t.audience.join("、")}</td>
+      <td>${t.pricing}</td>
+      <td><a href="${t.site}" target="_blank" rel="noopener">${t.site.replace(/^https?:\/\//,'')}</a></td>
+    </tr>
+  `).join("");
+}
+
+/* ============ 事件绑定 ============ */
+filters.addEventListener("click", e=>{
+  const chip = e.target.closest(".chip");
+  if(!chip) return;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+  chip.classList.add("active");
+  activeCat = chip.dataset.cat;
+  renderCards();
+});
+
+searchInput.addEventListener("input", e=>{
+  keyword = e.target.value;
+  renderCards();
+});
+
+/* ============ 返回顶部 ============ */
+const backTop = document.getElementById("backTop");
+window.addEventListener("scroll", ()=>{
+  if(window.scrollY > 400) backTop.classList.add("show");
+  else backTop.classList.remove("show");
+});
+backTop.addEventListener("click", ()=>window.scrollTo({top:0, behavior:"smooth"}));
+
+/* ============ 初始化 ============ */
+renderCards();
+renderRecommended();
+renderTable();
+</script>
+</body>
+</html>

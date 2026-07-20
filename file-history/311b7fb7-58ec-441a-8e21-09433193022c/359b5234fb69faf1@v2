@@ -1,0 +1,67 @@
+services:
+
+  redis:
+    image: redis:5.0
+    restart: always
+    ports:
+      - "16280:6379"
+    volumes:
+      - redis_data:/data
+
+  mongo:
+    image: mongo:4.2
+    restart: always
+    ports:
+      - "16019:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: mypassword
+    volumes:
+      - mongo_data:/data/db
+
+  minio:
+    image: minio/minio:latest
+    restart: always
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    environment:
+      - MINIO_ROOT_USER=user
+      - MINIO_ROOT_PASSWORD=password
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 user password 2>/dev/null;
+      do echo 'waiting for minio...'; sleep 3; done &&
+      mc mb -p local/label-llm-test &&
+      echo 'bucket label-llm-test ready' &&
+      exit 0
+      "
+
+  backend:
+    build: ./backend
+    ports:
+      - '16666:8080'
+    depends_on:
+      - mongo
+      - redis
+      - minio
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '8086:80'
+    depends_on:
+      - backend
+
+volumes:
+  redis_data:
+  mongo_data:
+  minio_data:

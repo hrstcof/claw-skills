@@ -7,5 +7,7 @@
   "skillId": "skill_2053082144792322048",
   "iconLocalPath": "C:\\Users\\hrstc\\.workbuddy\\skills\\ima-skills\\_icon.svg",
   "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/ima-skills.svg",
-  "skillName": "ima-skills"
+  "skillName": "ima-skills",
+  "description_zh": "ima笔记与知识库管理（读取、写入、检索）",
+  "description_en": "IMA notes & knowledge base management (read, write, search)"
 }

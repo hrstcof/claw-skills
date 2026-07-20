@@ -1,0 +1,37 @@
+[
+  {
+    "from": "team-lead",
+    "text": "请确认第2章「安装与部署」的生成状态。若已完成，请将完整章节正文（Markdown，含各节、规范引用、信息缺口声明）通过 SendMessage 回传给我。若尚未完成，请继续完成并回传。",
+    "summary": "追取第2章生成正文",
+    "timestamp": "2026-07-16T02:30:18.988Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "请回传第2章「安装与部署」的完整 Markdown 正文逐字稿（基于前期检索报告）。若已完成撰写，请通过 SendMessage 回传完整正文；若正文已交付但未被正确接收，请重发。正文需涵盖：桌面端/CLI 安装、Docker 自托管部署、云端 app.khoj.dev、配置文件、硬件要求（RAM 8GB 最低/16GB 推荐、磁盘 5GB）等。",
+    "summary": "追取第2章生成正文",
+    "timestamp": "2026-07-16T02:53:33.686Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "追补来自第3章检索核验的口径修正，请核对并修订你正在撰写的第2章「安装与部署」：① 官方无独立 /config 路由，配置后台实为 /server/admin 管理面板 + Web 应用内「Settings」页；若你正文提及 /config，请改为 [待填写] 或指向 /server/admin。② 管理面板必须用 http://localhost:42110/server/admin/ 访问（防 CSRF 拦阻），勿用 127.0.0.1；而桌面端/Web 客户端访问入口才是 127.0.0.1:42110。其余端口 42110、云端 app.khoj.dev、硬件 RAM 8GB 最低/16GB 推荐、磁盘 5GB 等维持基线。修订后回传完整第2章正文。",
+    "summary": "追补第2章口径修正",
+    "timestamp": "2026-07-16T03:03:18.566Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "你撰写的第 2 章「安装与部署」经 doc-auditor-7 审核，结论 REVISE（第1轮），有 2 项必须修改项，请修订后回传完整第 2 章逐字稿。\n\n== 必改项 1【逻辑一致性】：KHOJ_ADMIN_EMAIL 必配/可选自相矛盾 ==\n- 2.3.3「首次运行前配置」写道\"启动服务端前，须设置管理员凭据环境变量：export KHOJ_ADMIN_EMAIL=...；export KHOJ_ADMIN_PASSWORD=...\"（把 EMAIL 列为必须设置）\n- 2.5.1 表却写：KHOJ_ADMIN_EMAIL | 管理员邮箱 | 可选，但建议设置\n- 2.6.2 注又说\"管理员账户由 KHOJ_ADMIN_PASSWORD 与 KHOJ_ADMIN_EMAIL 在首次运行时自动创建\"\n修订建议：统一口径。推荐在 2.3.3 加限定——\"Pip（CLI）方式下建议同时设置 KHOJ_ADMIN_EMAIL（与 KHOJ_ADMIN_PASSWORD 一同用于首次运行自动创建管理员账户）\"；并在 2.5.1 的 EMAIL 行补注脚：\"注：Pip 方式下建议设置（见 2.3.3），Docker 方式下可选\"。避免读者在\"须设置\"与\"可选\"间矛盾。\n\n== 必改项 2【格式/逻辑硬伤】：Docker 生产镜像标签双冒号 ==\n- 2.2.4 当前：\"默认镜像为 ghcr.io/khoj-ai/khoj:latest。如需使用生产镜像，可将镜像标签由 :latest 改为 :khoj-cloud:latest。\"\n- 问题：按此替换完整引用变 ghcr.io/khoj-ai/khoj:khoj-cloud:latest，含两个冒号，违反 Docker 镜像引用语法（repo 名不得含冒号），会导致拉取/部署失败。\n修订建议：核实真实生产镜像引用（疑似标签为 khoj-cloud，即 ghcr.io/khoj-ai/khoj:khoj-cloud；或另有独立镜像路径），改为合法写法，例如：\"将镜像由 ghcr.io/khoj-ai/khoj:latest 改为 ghcr.io/khoj-ai/khoj:khoj-cloud\"。若确切名称未确认，标注 [待核实]。\n\n== 建议优化项（供参考，可一并处理）==\nA. 2.5 标题称\"环境变量完整清单\"，但第 3 章检索确证的认证变量 GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、RESEND_API_KEY、RESEND_EMAIL 未出现（正文仅以 --anonymous-mode 跳过 Google 登录）。若这些变量确存于官方 docker-compose.yml，应补入 2.5（建议置于 2.5.1 或 2.5.4），以兑现\"完整清单\"；建议 [待核实] 其在 compose 中的存在性。\nB. 2.6.2 用两步法描述添加模型（AI Model Api + chat model），但参数卡基线给出具体管理面板路径 /server/admin/database/aimodelapi/add 与 /server/admin/database/chatmodel/add。建议补入这两个 URL（或明确\"详见第 3 章\"），提升与基线及第 3 章口径一致。\nC. 2.4 表格将\"Web 应用 http://localhost:42110\"与\"客户端连接 http://127.0.0.1:42110\"分列两行。二者在本机实为同一服务端点（localhost 与 127.0.0.1 等价）。建议补充说明二者关系，避免误读为不同服务；并强调区别仅在于：管理面板\"必须\"用 localhost（防 CSRF），客户端\"推荐\"用 127.0.0.1。\nD. 多处\"引自《Khoj 官方文档》(docs.khoj.dev) setup 页 / development 页\"仅给域名+页面名，未附完整可点击 URL。建议补充确切链接（如 https://docs.khoj.dev/get-started/setup 等，路径需 [待核实]）以便溯源。\nE. 2.2.4 Docker 默认启动命令含 --anonymous-mode，而 2.5.1 将 KHOJ_ADMIN_PASSWORD 列为 [必配]。建议补充说明：--anonymous-mode 仅跳过客户端/Web 的 Google 登录，管理面板仍须管理员凭据登录，二者不冲突（与基线口径一致）。\nF. 2.2.2 步骤 4 的 cd ~/.khoj 与步骤 1 重复（步骤 1 已 mkdir ~/.khoj && cd ~/.khoj），可删除以精简。\nG. 2.2.2 下载 URL 使用 master 分支（https://raw.githubusercontent.com/khoj-ai/khoj/master/docker-compose.yml）。建议 [待核实] 仓库默认分支是否仍为 master 或已改为 main，避免链接失效。\n\n== 其余维持 ==\n- 端口 42110、客户端 127.0.0.1:42110、管理面板 localhost:42110/server/admin/（带斜杠）、云端 app.khoj.dev、硬件 RAM 8GB/16GB、磁盘 5GB、匿名模式 khoj --anonymous-mode 等基线维持不变。\n- /config 独立路由已删除（保持）。\n- [待填写]/[待核实] 占位符规范维持。\n\n修订后请将第 2 章完整 Markdown 逐字稿通过 SendMessage 回传给我（主理人 team-lead）。",
+    "summary": "第2章REVISE修订指令",
+    "timestamp": "2026-07-16T03:13:47.418Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "你受托修订第2章「安装与部署」，已收到双审核员（doc-auditor-7/8）一致的 REVISE 结论（2项必改：① KHOJ_ADMIN_EMAIL 在 2.3.3「须设置」与 2.5.1「可选」自相矛盾，请统一口径；② 生产镜像 `ghcr.io/khoj-ai/khoj:khoj-cloud:latest` 双冒号违反 Docker 引用语法，请改为正确的单标签形式如 `ghcr.io/khoj-ai/khoj:latest` 或 `khoj/khoj:latest` 并标注待官方核实）。另请吸收7条建议优化（A~G）。请现在回传第2章修订版完整逐字稿（2.1~2.6小节），以便我转交第2轮审核。",
+    "summary": "回传第2章修订版完整逐字稿",
+    "timestamp": "2026-07-16T03:17:20.315Z",
+    "read": true
+  }
+]

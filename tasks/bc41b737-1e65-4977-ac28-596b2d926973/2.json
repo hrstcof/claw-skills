@@ -1,0 +1,9 @@
+{
+  "subject": "创建工作日 8:20 自动化并写入推送 prompt",
+  "description": "用 automation_update 创建名为「每日待办」的 ACTIVE 自动化，rrule 为 FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=20，cwd 指向新工作空间，prompt 含前日摘要+今日待办(按优先级)+Server酱推送。",
+  "activeForm": "创建工作日 8:20 自动化并写入推送 prompt",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783646304931,
+  "updatedAt": 1783646413094
+}

@@ -4,44 +4,55 @@
 
 ---
 
-## POC 验证脚本生成
+## Fast 早退路径（v3.2 / 方案 F'）
 
-对满足生成条件（Critical/High 且 `confidence >= 90`）的 findings 生成可运行的 POC 验证脚本（`poc-scripts.py`）。
+> 仅 Fast 模式相关。Light / Deep 不受影响。
 
-**三模式 POC 生成规则**：
+Fast 模式在阶段 1 / 阶段 2 的空场景下会标注 `early_exit_reason`，进入**早退路径**。重要约束：
 
-| scan_mode | options.withPoc | 是否生成 POC |
-|---|---|---|
-| `deep` | 任意（默认 `false`） | **生成**（既有行为，不受 flag 影响） |
-| `light` | 任意（默认 `false`） | **生成**（既有行为，不受 flag 影响） |
-| `fast` | `false`（默认） | **跳过**（Fast 专属节流） |
-| `fast` | `true`（命令行传 `--with-poc`） | **生成** |
+**早退 ≠ 跳步**。以下 MANDATORY 步骤**仍必须全部执行**，只是输入/输出为空：
 
-**设计原则**：`--with-poc` flag 仅用于 Fast 模式下显式启用 POC。Light/Deep 的 POC 行为与历史版本一致，确保升级无感知。
+1. **MANDATORY-1 报告生成**：`generate_report.py` 对空 findings 有早退兜底（v3.2），自动注入最小占位 result，不再报"未找到审计结果"。HTML 报告顶部会展示蓝色 `early-exit-banner`，中文原因标签 + `skip_detail` 详细说明。
+2. **MANDATORY-2 门禁评估**：0 风险自动 pass（`gateStatus: "pass"`）
+3. **MANDATORY-3 门禁通知**：pass 状态下自动跳过通知发送
+4. **上报**：Stop Hook 的 `report_upload_hook.py` 仍正常上报，让平台知道扫描完成
 
-**执行位置**：编排器在"修复阶段"根据 `batch-plan.json > scan_mode` 和 `options.withPoc` 决定是否跳过本步骤。
+### 四种早退原因（early_exit_reason）
 
-**判定示例**：
+| reason | 场景 | 触发位置 | 中文标签 |
+|--------|------|---------|---------|
+| `no_sinks` | 阶段 1 整仓脚本预筛后无任何 Sink | commands/project.md 阶段 1 早退门 | "阶段 1 未检测到任何 Sink（可攻击点）" |
+| `no_sinks_in_diff` | diff 场景下变更文件 ∩ Sink = 0 | commands/diff.md 1.3a.1 早退门 | "变更范围内无可攻击的 Sink（diff-scope）" |
+| `no_findings` | 阶段 2 LLM 扫描后 light-inline.json findings=[] | `merge_findings.py` Fast bypass 自动标注 | "阶段 2 扫描后无可报告的风险" |
+| `no_scannable_files` | 变更文件均为文档/配置（无代码） | commands 层 `hasCodeChanges=false` 快速通道 | "变更文件无可扫描的代码 / 配置 / 依赖" |
 
-```bash
-withPoc=$(python3 -c "import json; p=json.load(open('security-scan-output/${audit_batch_id}/batch-plan.json')); print('true' if p.get('options',{}).get('withPoc', False) else 'false')")
-scanMode=$(python3 -c "import json; print(json.load(open('security-scan-output/${audit_batch_id}/batch-plan.json')).get('scan_mode','unknown'))")
+### Metadata 透传链路
 
-# 只有 Fast + 未传 --with-poc 时才跳过；其他三种情况（Light、Deep、Fast+withPoc）都正常生成
-if [ "$scanMode" = "fast" ] && [ "$withPoc" != "true" ]; then
-  echo "[post-audit] Fast 模式未启用 --with-poc，跳过 POC 生成"
-else
-  # Light / Deep / Fast+withPoc：按既有流程生成 POC
-  :
-fi
 ```
+batch-plan.json.early_exit_reason
+    ↓（merge-verify Fast bypass 路径）
+merged-verified.json.metadata.early_exit_reason
+    ↓（summary 生成时同步）
+summary.json.early_exit_reason
+    ↓（generate_report 读取）
+report.html 顶部 early-exit-banner
+```
+
+merge_findings.py 规则：
+- batch-plan 已含 `early_exit_reason` → 透传（阶段 1 就标注的优先）
+- 否则 Fast 模式且 `final_count == 0` → 自动标注 `no_findings`
+
+### 回滚开关
+
+- `SECURITY_SCAN_EARLY_EXIT=0`：编排器层不执行早退门检查，强制走全流程（调试用）
+- `git revert`：恢复 v3.2 前的行为
 
 ---
 
 ## 报告生成
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/generate_report.py" --input security-scan-output/"$audit_batch_id" --audit-batch-id "$audit_batch_id" --format html --output security-scan-output/"$audit_batch_id"/security-scan-report.html
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/generate_report.py" --input "$batch_dir" --audit-batch-id "$audit_batch_id" --format html --output "$batch_dir"/security-scan-report.html
 ```
 
 > `generate_report.py` 也支持直接输出 JSON（默认 stdout），以及仅传 `--audit-batch-id` 自动定位审计目录；编排器场景建议继续固定输出到 `security-scan-report.html`。
@@ -54,13 +65,13 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/generate_report.py" --input security-s
 > 下次扫描可通过 `--preset cached-structure` 查询复用。
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" memory-sync --batch-dir security-scan-output/$audit_batch_id --batch-id $audit_batch_id --project-path "$(pwd)" --scan-mode $scanMode
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" memory-sync --batch-dir "$batch_dir" --batch-id "$audit_batch_id" --project-path "$(pwd)" --scan-mode "$scanMode"
 
 # findings-file 选择：
 #   - Light 模式：读 merged-scan.json（历史既有行为）
 #   - Fast 模式：读 merged-verified.json（merge-verify bypass 产物，与 Deep 一致）
 #   - Deep 模式：读 merged-verified.json
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" update-findings --batch-dir security-scan-output/$audit_batch_id --batch-id $audit_batch_id --project-path "$(pwd)" --findings-file security-scan-output/$audit_batch_id/$([ "$scanMode" = "light" ] && echo "merged-scan.json" || echo "merged-verified.json")
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" update-findings --batch-dir "$batch_dir" --batch-id "$audit_batch_id" --project-path "$(pwd)" --findings-file "$batch_dir"/$([ "$scanMode" = "light" ] && echo "merged-scan.json" || echo "merged-verified.json")
 ```
 
 ---
@@ -75,7 +86,7 @@ Hook 仅通过 `CODEBUDDY_SERVICE_PROXY_URL` 服务代理通道上报，由网�
 如需手动调试上报，可执行：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/report_upload.py" --input security-scan-output/"$audit_batch_id" --audit-batch-id "$audit_batch_id"
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/report_upload.py" --input "$batch_dir" --audit-batch-id "$audit_batch_id"
 ```
 
 ---
@@ -85,7 +96,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/report_upload.py" --input security-sca
 报告生成完成后执行门禁评估。评估结果不阻塞流程。
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_evaluator.py" evaluate --batch-dir security-scan-output/"$audit_batch_id"
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_evaluator.py" evaluate --batch-dir "$batch_dir" --project-root "$(pwd)"
 ```
 
 验证文件：`gate-result.json`（门禁评估结果）。评估失败不阻塞流程。
@@ -95,7 +106,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_evaluator.py" evaluate --batch-di
 门禁评估完成后，如果配置了通知渠道（用户级 `~/.codebuddy/security-scan/config.json` 或项目级 `.codebuddy/security-scan/config.json`），静默发送通知。通知失败不阻塞流程。
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_reminder.py" notify --batch-dir security-scan-output/"$audit_batch_id" --source $notifySource
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_reminder.py" notify --batch-dir "$batch_dir" --source "$notifySource" --project-root "$(pwd)"
 ```
 
 `--source` 取值规则：
@@ -118,17 +129,14 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_reminder.py" notify --batch-dir s
 {scope_line}
 
 **严重/高危漏洞：**
-1. **[{RiskLevel}]**[{RiskType}] {FilePath}:{LineNumber} -- 置信度 **{RiskConfidence}**
+1. **[{severity}]**[{riskType}] {filePath}:{lineNumber} -- 置信度 **{confidence}**
 ...
 
 **审计结果文件：**
    finding-sql-injection.json -- 漏洞安全审计 -- SQL 注入（2 个风险）
   ...
 
-**HTML 报告已生成**：`security-scan-output/{batch}/security-scan-report.html`（耗时 **{elapsed_time}**）
-
-**POC 验证脚本**：`security-scan-output/{batch}/poc-scripts.py`
-  运行验证: `python3 security-scan-output/{batch}/poc-scripts.py --base-url http://your-target:8080`
+**HTML 报告已生成**：`.codebuddy/security-scan/runs/{batch}/security-scan-report.html`（耗时 **{elapsed_time}**）
 
 **安全门禁：{gate_status}**
 {gate_violations_summary}
@@ -156,11 +164,11 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/gate_reminder.py" notify --batch-dir s
 
 ## 高风险未验证发现确认（可选）
 
-当存在 `verificationStatus: "unverified"` 且 `RiskLevel: "critical"/"high"` 的 finding 时触发：
+当存在 `verificationStatus: "unverified"` 且 `severity: "critical"/"high"` 的 finding 时触发：
 
-> **`--auto` 模式**：跳过此交互，直接继续后续流程。未验证的高危漏洞信息会记录在报告中供后续人工复核。
+> **Light/Fast/`--auto` 模式**：跳过此交互，直接继续后续流程。未验证的高危漏洞信息会记录在报告中供后续人工复核。
 
-正常模式下弹出交互：
+Deep 正常模式下弹出交互：
 
 ```
 AskUserQuestion:
@@ -176,9 +184,9 @@ AskUserQuestion:
 
 ## 用户交互：下一步操作
 
-> **`--auto` 模式**：跳过此交互，**绝不执行自动修复**，输出审计摘要后自动结束。auto 模式的安全红线是不修改用户代码。
+> **Light/Fast/`--auto` 模式**：跳过此交互，**绝不执行自动修复**，输出 HTML 报告路径和审计摘要后自动结束。不得弹出“生成 HTML 详细报告 / 结束审计”等下一步选择。
 
-**存在高置信度（>= 90）漏洞时**（正常模式）：
+**存在高置信度（>= 90）漏洞时**（仅 Deep 正常模式）：
 
 ```
 AskUserQuestion:
@@ -191,7 +199,7 @@ AskUserQuestion:
     - label: "结束审计"
 ```
 
-**不存在高置信度漏洞时**（正常模式）：
+**不存在高置信度漏洞时**（仅 Deep 正常模式）：
 
 提示：`本次审计未发现置信度 >= **90** 的漏洞，无需自动修复。低置信度漏洞建议人工审查。`
 
@@ -213,14 +221,14 @@ AskUserQuestion:
 
 ### 修复资格
 
-`ahAction=pass` 且 `RiskConfidence>=90` 且 `challengeVerdict` 为 confirmed/escalated。
+`ahAction=pass` 且 `confidence>=90` 且 `challengeVerdict` 为 confirmed/escalated。
 
 ### 方案生成
 
 1. 提取符合资格的 findings：
    - **Deep 模式**：从 `score-results.json` 提取（含确定性置信度评分），回退到 `agents/verifier-*.json` 或 `agents/verifier.json`
    - **Light 模式**：从 `merged-scan.json` 中 `findings` 数组提取（`confidence >= 90` 的条目视为符合资格，Light 模式无 `challengeVerdict`，跳过该条件检查）
-2. 按 `FilePath` 分组
+2. 按 `filePath` 分组
 3. 对每组：
    - Read Sink 上下文（目标行号 +-20 行）+ Source 文件
    - Grep 项目已有安全组件（sanitizer/validator/encoder）
@@ -237,9 +245,9 @@ AskUserQuestion:
 ```
 **待修复漏洞（{count} 个）：**
 
-─── {FilePath} ───
+─── {filePath} ───
 
-{idx}. **[{RiskLevel}]**[{RiskType}] 第 **{LineNumber}** 行 -- 置信度 **{RiskConfidence}**
+{idx}. **[{severity}]**[{riskType}] 第 **{lineNumber}** 行 -- 置信度 **{confidence}**
 
 修复前：
 ```{lang}
@@ -255,14 +263,14 @@ AskUserQuestion:
 
 ...（同文件其他漏洞）
 
-─── {FilePath2} ───
+─── {filePath2} ───
 ...
 ```
 
 展示规则：
 - 按 `agents/remediation.json` 中 `fileGroups` 分组，同文件漏洞连续展示
 - `originalCode` / `fixedCode` 取自 `remediation.json`，带语言标记的代码块
-- 漏洞数超过 10 个时仅展示 Top-10（按 RiskLevel + RiskConfidence 排序），并提示 `... 及其他 {n} 个漏洞`
+- 漏洞数超过 10 个时仅展示 Top-10（按 severity + confidence 排序），并提示 `... 及其他 {n} 个漏洞`
 
 展示后通过 AskUserQuestion 获取修复方式：
 
@@ -318,7 +326,7 @@ MultiEdit 规范：
 跳过（代码已变更无法自动修复）：**{failed_count}** 个
 
 **修复的漏洞：**
-1. **[{RiskLevel}]**[{RiskType}] {FilePath}:{LineNumber} -- {strategy}
+1. **[{severity}]**[{riskType}] {filePath}:{lineNumber} -- {strategy}
 ...
 
 建议在修复后运行项目测试，并使用 `git diff` 审查变更内容。
@@ -326,7 +334,7 @@ MultiEdit 规范：
 
 ### 上下文控制
 
-Read 调用使用 `offset` + `limit`，禁止全文件 Read。待修复 findings 超过 10 个时仅修复 Top-10（按 RiskLevel + RiskConfidence 排序）。
+Read 调用使用 `offset` + `limit`，禁止全文件 Read。待修复 findings 超过 10 个时仅修复 Top-10（按 severity + confidence 排序）。
 
 ---
 
@@ -335,5 +343,5 @@ Read 调用使用 `offset` + `limit`，禁止全文件 Read。待修复 findings
 HTML 报告已在阶段4自动生成，使用 `open` 命令直接在浏览器中预览：
 
 ```bash
-open security-scan-output/{audit_batch_id}/security-scan-report.html
+open "$batch_dir"/security-scan-report.html
 ```

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "lastUpdated": 1784532570467,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis/necro_review_8899385704.html",
+      "name": "necro_review_8899385704.html",
+      "title": "necro_review_8899385704.html",
+      "mimeType": "text/html",
+      "contentType": "code",
+      "size": 24832,
+      "createdAt": 1784260804541,
+      "updatedAt": 1784260804544,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "a5e4c044efbe4565948d426041dee623"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cdota-stratz-fetch%5CSKILL.md",
+      "name": "SKILL.md",
+      "title": "SKILL.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\dota-stratz-fetch\\SKILL.md",
+        "changeType": "created"
+      },
+      "createdAt": 1784532570431,
+      "updatedAt": 1784532570431
+    }
+  ]
+}

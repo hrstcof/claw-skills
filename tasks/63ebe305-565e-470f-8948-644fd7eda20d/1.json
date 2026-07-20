@@ -1,0 +1,9 @@
+{
+  "subject": "只读克隆 gbrain 仓库到临时目录",
+  "description": "git clone --depth 1 https://github.com/garrytan/gbrain.git 到系统临时目录，仅用于源码审查，不执行任何安装脚本、不运行 bun install。",
+  "activeForm": "克隆 gbrain 仓库",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783645264046,
+  "updatedAt": 1783645436378
+}

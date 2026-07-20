@@ -1,0 +1,9 @@
+{
+  "subject": "撰写/更新 entity 与概况页",
+  "description": "基于公司介绍内容，更新或新建相关 entity/概念页（企业 entity 页、研究院概况、业务与技术方向、产能/资质等），与既有 龙电高企 申报页建立交叉引用。",
+  "activeForm": "撰写/更新 entity 与概况页",
+  "status": "completed",
+  "id": "9",
+  "createdAt": 1784528826029,
+  "updatedAt": 1784528971174
+}

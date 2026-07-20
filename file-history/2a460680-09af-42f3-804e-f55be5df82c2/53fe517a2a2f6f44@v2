@@ -1,0 +1,53 @@
+import struct, os, hashlib
+
+def jsize(b):
+    i=2; n=len(b)
+    while i < n-9:
+        if b[i]!=0xFF: i+=1; continue
+        m=b[i+1]
+        if m in (0xC0,0xC1,0xC2,0xC3,0xC5,0xC6,0xC7,0xC9,0xCA,0xCB,0xCD,0xCE,0xCF):
+            h=struct.unpack('>H',b[i+5:i+7])[0]; w=struct.unpack('>H',b[i+7:i+9])[0]; return w,h
+        i+=2+struct.unpack('>H',b[i+2:i+4])[0]
+    return None,None
+
+def is_jpeg(p):
+    with open(p,'rb') as f:
+        sig=f.read(3)
+    return sig==b'\xff\xd8\xff'
+
+dirr='images'
+posters={}
+for f in os.listdir(dirr):
+    if f.endswith('_poster.jpg'):
+        p=os.path.join(dirr,f)
+        posters[f]=hashlib.md5(open(p,'rb').read()).hexdigest()
+
+print('%-28s %8s %6s %5s  %s'%('still','bytes','WxH','orient','dup_poster'))
+issues=[]
+for f in sorted(os.listdir(dirr)):
+    if not f.endswith('_still.jpg'): continue
+    p=os.path.join(dirr,f)
+    b=open(p,'rb').read()
+    ok=is_jpeg(p)
+    w,h=jsize(b)
+    size=len(b)
+    orient='?'
+    if w and h:
+        orient='land' if w>h else ('port' if h>w else 'sq')
+    dup=''
+    md5=hashlib.md5(b).hexdigest()
+    for pf,ph in posters.items():
+        if ph==md5: dup='DUP:%s'%pf
+    flag=''
+    if not ok: flag+='[NOT-JPEG]'
+    if orient=='port': flag+='[PORTRAIT]'
+    if orient=='sq': flag+='[SQUARE]'
+    if dup: flag+='['+dup+']'
+    if w and w<400: flag+='[LOW-W]'
+    if flag: issues.append(f+flag)
+    print('%-28s %8d %6s %5s  %s %s'%(f,size,('%dx%d'%(w,h) if w else '?'),orient,dup,flag))
+
+print('\n=== SUMMARY ===')
+print('stills checked:', sum(1 for f in os.listdir(dirr) if f.endswith('_still.jpg')))
+print('ISSUES:', len(issues))
+for i in issues: print('  ', i)

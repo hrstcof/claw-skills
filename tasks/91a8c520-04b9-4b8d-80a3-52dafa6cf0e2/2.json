@@ -1,0 +1,9 @@
+{
+  "subject": "编写 github_radar.py 抓取与分类脚本",
+  "description": "基于探查到的结构，编写零依赖（仅标准库）的 Python 脚本：抓取 Trending 周榜、过滤 AI 项目、调用 GitHub API 补全 topics/更新时间、按规则自动分类、生成 report.html。",
+  "activeForm": "编写抓取与分类脚本",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783480621426,
+  "updatedAt": 1783482871860
+}

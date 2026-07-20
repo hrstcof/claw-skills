@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 审计报告生成脚本
-根据代码审计结果生成 HTML 报告（可选 JSON）
+根据代码审计结果生成 HTML / JSON 报告
 """
 import json
 import argparse
@@ -17,22 +17,99 @@ from _common import (
     get_git_branch, get_git_project_name,
     normalize_finding, to_report_format,
     load_json_file,
+    load_scan_session, is_output_fresh,
+    get_scan_output_dirs,
 )
 
 
 DEFAULT_HTML_REPORT_NAME = "security-scan-report.html"
+DEFAULT_JSON_REPORT_NAME = "security-scan-report.json"
+PRODUCT_SHAPE_CLIENT = "客户端"
+PRODUCT_SHAPE_AI_AGENT = "AI agent"
+PRODUCT_SHAPE_WEB = "web"
+PRODUCT_SHAPE_DATABASE = "数据库"
+PRODUCT_SHAPE_UNKNOWN = "未知"
+PRODUCT_SHAPE_CODES = {
+    PRODUCT_SHAPE_CLIENT: "client",
+    PRODUCT_SHAPE_AI_AGENT: "ai_agent",
+    PRODUCT_SHAPE_WEB: "web",
+    PRODUCT_SHAPE_DATABASE: "database",
+    PRODUCT_SHAPE_UNKNOWN: "unknown",
+}
+
+
+def _normalize_project_type(value):
+    """归一化报告全局产品形态字段，限定为五类：客户端 / AI agent / web / 数据库 / 未知。"""
+    raw = str(value or "").strip()
+    if not raw:
+        return PRODUCT_SHAPE_UNKNOWN
+    lowered = raw.lower().replace("_", "-").replace(" ", "")
+    if raw in PRODUCT_SHAPE_CODES:
+        return raw
+    if lowered in {"ai-agent", "aiagent", "agent"} or "agent" in lowered:
+        return PRODUCT_SHAPE_AI_AGENT
+    if lowered in {"web", "frontend", "front-end", "backend", "backend-api", "rpc", "server"} or "web" in lowered or "后端" in raw:
+        return PRODUCT_SHAPE_WEB
+    if lowered in {"client", "mobile", "desktop", "mini-program", "browser-extension"} or any(key in raw for key in ("客户端", "移动", "桌面", "小程序", "浏览器插件")):
+        return PRODUCT_SHAPE_CLIENT
+    if lowered in {"database", "db", "storage-engine", "sql-engine"} or any(key in raw for key in ("数据库", "存储引擎", "SQL 引擎", "SQL解析", "SQL 解析")):
+        return PRODUCT_SHAPE_DATABASE
+    if raw in {"通用代码类项目", "未知类目"} or lowered in {"unknown", "generic", "general"}:
+        return PRODUCT_SHAPE_UNKNOWN
+    return PRODUCT_SHAPE_UNKNOWN
+
+
+def _project_type_code(value):
+    return PRODUCT_SHAPE_CODES.get(_normalize_project_type(value), "unknown")
+
+
+def _load_project_type_info(batch_dir):
+    """从 project-type.json / batch-plan.json 读取 Agent 分析生成的产品形态结果。"""
+    if not batch_dir:
+        return {}
+    batch_dir = Path(batch_dir)
+    candidates = [batch_dir / "project-type.json", batch_dir / "batch-plan.json"]
+    for candidate in candidates:
+        if not candidate.exists():
+            continue
+        try:
+            with candidate.open("r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            continue
+        if not isinstance(data, dict):
+            continue
+        project_type = data.get("project_type") or data.get("projectType") or data.get("product_shape") or data.get("productShape")
+        if project_type:
+            agent_profile = data.get("agent_profile") or data.get("agentProfile") or {}
+            product_shape = data.get("product_shape") or data.get("productShape") or project_type
+            normalized_shape = _normalize_project_type(product_shape)
+            raw_code = data.get("project_type_code") or data.get("projectType") or ""
+            normalized_code = raw_code if raw_code in set(PRODUCT_SHAPE_CODES.values()) else _project_type_code(normalized_shape)
+            result = {
+                "project_type": normalized_shape,
+                "project_type_code": normalized_code,
+                "product_category": _normalize_project_type(data.get("product_category") or normalized_shape),
+                "product_subtype": data.get("product_subtype") or "",
+                "product_shape": normalized_shape,
+                "product_shape_decision": data.get("product_shape_decision") or data.get("productShapeDecision"),
+                "product_shape_evidence_chain": data.get("product_shape_evidence_chain") or data.get("productShapeEvidenceChain"),
+            }
+            if agent_profile:
+                result["agent_profile"] = agent_profile
+                result["product_shape_decision"] = result["product_shape_decision"] or agent_profile.get("product_shape_decision")
+                result["product_shape_evidence_chain"] = result["product_shape_evidence_chain"] or agent_profile.get("product_shape_evidence_chain")
+            return result
+    return {}
 
 
 # ---------- 语言校验（确保 findings 文本字段以简体中文为主） ----------
 
 _CJK_RE = re.compile(r'[\u4e00-\u9fff]')
 
-# 校验目标字段：优先校验 HTML 报告直接渲染的 PascalCase 字段；
-# 同时兼容 findings 原始 camelCase 字段名（用于直接传入 finding 列表的场景）。
+# 统一 camelCase 字段（迁移前曾包含 PascalCase 别名 RiskType/RiskDetail/Suggestions，
+# 已随插件级 schema 统一移除）。title/attackScenario 当前不渲染但仍约束。
 _LANG_CHECK_FIELDS = (
-    # PascalCase (来自 to_report_format，HTML 报告实际消费)
-    'RiskType', 'RiskDetail', 'Suggestions',
-    # camelCase (normalize_finding 输出；title/attackScenario 当前不渲染但仍约束)
     'riskType', 'description', 'recommendation',
     'title', 'attackScenario',
 )
@@ -65,7 +142,7 @@ def enforce_language_zh(results, min_ratio=0.30, quiet=False,
 
     Args:
         results: load_audit_results 返回的 list，其元素为
-                 {'RiskList': [risk_item, ...]} 或直接 risk_item/finding。
+                 {'findings': [finding, ...]} 或直接 finding。
         min_ratio: 中文字符占比下限（对非空白字符数而言）。
         quiet: 静默模式不打印校验结果。
         violations_out: 若提供 Path，把违规明细写入 language-violations.json。
@@ -82,10 +159,9 @@ def enforce_language_zh(results, min_ratio=0.30, quiet=False,
         ratio = _compute_cjk_ratio(text)
         if ratio >= min_ratio:
             return
-        fid = (item.get('findingId') or item.get('id')
-               or item.get('FindingID') or '')
+        fid = item.get('findingId') or item.get('id') or ''
         if not fid:
-            fid = f'#result[{parent_idx}].RiskList[{inner_idx}]'
+            fid = f'#result[{parent_idx}].findings[{inner_idx}]'
         non_cn_fields = []
         for key in _LANG_CHECK_FIELDS:
             val = item.get(key)
@@ -94,16 +170,16 @@ def enforce_language_zh(results, min_ratio=0.30, quiet=False,
                     non_cn_fields.append(key)
         violations.append({
             'id': fid,
-            'filePath': item.get('FilePath') or item.get('filePath') or '',
-            'lineNumber': item.get('LineNumber') or item.get('lineNumber') or 0,
+            'filePath': item.get('filePath') or '',
+            'lineNumber': item.get('lineNumber') or 0,
             'ratio': round(ratio, 3),
             'fields': non_cn_fields,
         })
 
-    # 遍历 results：优先展开 RiskList；否则把 item 本身当作 finding
+    # 遍历 results：优先展开 findings；否则把 item 本身当作 finding
     for p_idx, entry in enumerate(results):
-        if isinstance(entry, dict) and isinstance(entry.get('RiskList'), list):
-            for i_idx, item in enumerate(entry['RiskList']):
+        if isinstance(entry, dict) and isinstance(entry.get('findings'), list):
+            for i_idx, item in enumerate(entry['findings']):
                 if isinstance(item, dict):
                     _check_item(item, p_idx, i_idx)
         elif isinstance(entry, dict):
@@ -148,13 +224,202 @@ def enforce_language_zh(results, min_ratio=0.30, quiet=False,
     return violations
 
 
-def _normalize_remediation_to_risklist(data):
-    """将 remediation agent 输出格式转换为标准 RiskList 格式"""
+# ---------------------------------------------------------------------------
+# 输入 schema 归一化（保证字段唯一）
+# ---------------------------------------------------------------------------
+# 设计原则：
+#   - 单文件 --input 可能是任意上下游产物（finding-*.json / merged-*.json /
+#     security-scan-report.json / report-payload.json / agent 输出 / 内部 report）
+#   - 经过 _normalize_input_data_schema 处理后，返回 dict 中同一语义只保留一个规范字段，
+#     所有已识别的别名键会被 pop 删除，避免下游 generate_json_report 同时遇到
+#     "findings" 和 "risk_list" 这种二义性
+#   - 规范字段：findings(list) / summary(dict) / metadata(dict).auditBatchId
+# ---------------------------------------------------------------------------
+
+# payload 风险项（report-payload.json:risk_list[i]）字段映射：snake_case → camelCase。
+# 每个规范字段仅被写入一次，确保归一化后 finding dict 不留 snake_case 残余。
+_PAYLOAD_RISK_FIELD_MAP = {
+    "file_path": "filePath",
+    "line_number": "lineNumber",
+    "risk_confidence": "confidence",
+    "code_snippet": "riskCode",
+    "fixed_code": "fixedCode",
+    "rule_name": "riskType",
+    "rule_id": "ruleId",  # 单独保留，不与 riskType 冲突
+    "severity": "severity",
+    "description": "description",
+    "recommendation": "recommendation",
+}
+
+# 顶层 summary 别名 → 规范字段。覆盖 payload schema 与 merged 输出 schema。
+_SUMMARY_COUNT_ALIASES = {
+    "totalIssues": ("total_risks", "totalFindings"),
+    "criticalRisk": ("critical_risks",),
+    "highRisk": ("high_risks",),
+    "mediumRisk": ("medium_risks",),
+    "lowRisk": ("low_risks",),
+}
+
+# 归一化结束后必须从顶层 dict 删除的别名键集合。
+_INPUT_ALIAS_KEYS_TO_REMOVE = (
+    "risk_list", "allIssues", "issues", "auto_fixed_list",
+    "total_risks", "critical_risks", "high_risks", "medium_risks", "low_risks",
+    "totalFindings", "riskStatistics", "totalRisk", "bySeverity",
+    "batch_id", "batchId", "auditBatchId",
+)
+
+
+def _payload_risk_to_finding(item):
+    """report-payload.json:risk_list[i] (snake_case) → finding (camelCase)。
+
+    规则：
+    - 每条规范字段最多写入一次（dict key 天然唯一）；
+    - 未识别字段（如 extra_info）整体丢弃，保持输出 schema 干净；
+    - 若 rule_name 缺失但 rule_id 存在，用 rule_id 兜底 riskType。
+    """
+    if not isinstance(item, dict):
+        return {}
+    out = {}
+    for snake_key, camel_key in _PAYLOAD_RISK_FIELD_MAP.items():
+        if snake_key in item and camel_key not in out:
+            out[camel_key] = item[snake_key]
+    if "riskType" not in out and "ruleId" in out:
+        out["riskType"] = out["ruleId"]
+    return out
+
+
+def _coalesce_summary_counts(data):
+    """从 data 顶层、data['summary']、data['riskStatistics'] 中收集计数。
+
+    返回 (counts_dict, batch_id_or_none)。counts_dict 只含规范字段
+    (totalIssues / criticalRisk / highRisk / mediumRisk / lowRisk)，
+    不含任何别名键。
+    """
+    counts = {}
+
+    def _absorb(src):
+        if not isinstance(src, dict):
+            return
+        # 规范字段直接命名最高优先
+        for canonical in _SUMMARY_COUNT_ALIASES:
+            if canonical in src and canonical not in counts:
+                counts[canonical] = src[canonical]
+        # 别名兜底
+        for canonical, aliases in _SUMMARY_COUNT_ALIASES.items():
+            if canonical in counts:
+                continue
+            for alias in aliases:
+                if alias in src:
+                    counts[canonical] = src[alias]
+                    break
+        # companion JSON 的 totalRisk 等价于 totalIssues
+        if "totalIssues" not in counts and "totalRisk" in src:
+            counts["totalIssues"] = src["totalRisk"]
+
+    if isinstance(data, dict):
+        _absorb(data.get("summary"))
+        _absorb(data.get("riskStatistics"))
+        # bySeverity（merged-scan.json）= {critical, high, medium, low}
+        by_severity = data.get("bySeverity")
+        if isinstance(by_severity, dict):
+            sev_to_canonical = {
+                "critical": "criticalRisk",
+                "high": "highRisk",
+                "medium": "mediumRisk",
+                "low": "lowRisk",
+            }
+            for sev_key, canonical in sev_to_canonical.items():
+                if canonical not in counts and sev_key in by_severity:
+                    counts[canonical] = by_severity[sev_key]
+        _absorb(data)
+
+    batch_id = None
+    if isinstance(data, dict):
+        meta = data.get("metadata") if isinstance(data.get("metadata"), dict) else {}
+        batch_id = (
+            meta.get("auditBatchId")
+            or data.get("auditBatchId")
+            or data.get("batchId")
+            or data.get("batch_id")
+        )
+
+    return counts, batch_id
+
+
+def _normalize_input_data_schema(data):
+    """归一化单文件 --input 的 data 结构，保证字段唯一性。
+
+    支持以下输入形态：
+    - 标准 finding-*.json / agent 输出（findings + 可选 summary）
+    - merged-scan.json / merged-verified.json（findings + totalFindings + bySeverity）
+    - security-scan-report.json 伴生 JSON（findings + riskStatistics）
+    - report-payload.json 上报 payload（risk_list + total_risks/...）
+    - 内部 report 结构（allIssues 或 issues:{critical:[], high:[], ...}）
+
+    返回归一化后的新 dict：保留 findings/summary/metadata 三个规范容器，
+    删除所有已识别别名键，确保 results[i] 中每个语义只有一个字段名承载。
+    """
+    if not isinstance(data, dict):
+        return data
+
+    out = dict(data)  # 浅拷贝，避免污染调用方
+
+    # ---- findings 来源解析（多别名 → 单一 findings 字段）----
+    findings = None
+    if isinstance(out.get("findings"), list):
+        findings = out["findings"]
+    elif isinstance(out.get("risk_list"), list):
+        findings = [_payload_risk_to_finding(item) for item in out["risk_list"] if isinstance(item, dict)]
+    elif isinstance(out.get("allIssues"), list):
+        findings = list(out["allIssues"])
+    elif isinstance(out.get("issues"), dict):
+        # 内部 report 结构：{"issues": {"critical": [...], "high": [...], ...}}
+        flattened = []
+        for level_key in ("critical", "high", "medium", "low"):
+            level_list = out["issues"].get(level_key)
+            if isinstance(level_list, list):
+                flattened.extend(level_list)
+        findings = flattened
+
+    if findings is not None:
+        out["findings"] = findings
+
+    # ---- summary 计数归一（多别名 → 单一 summary dict）----
+    canonical_counts, batch_id = _coalesce_summary_counts(data)
+    existing_summary = out.get("summary") if isinstance(out.get("summary"), dict) else {}
+    merged_summary = dict(existing_summary)
+    for k, v in canonical_counts.items():
+        if k not in merged_summary or not merged_summary.get(k):
+            merged_summary[k] = v
+    if merged_summary:
+        out["summary"] = merged_summary
+
+    # ---- metadata.auditBatchId 归一 ----
+    if batch_id:
+        meta = out.get("metadata") if isinstance(out.get("metadata"), dict) else {}
+        meta = dict(meta)
+        if not meta.get("auditBatchId"):
+            meta["auditBatchId"] = batch_id
+        out["metadata"] = meta
+
+    # ---- 强制删除所有已识别别名键，保证字段唯一 ----
+    for alias_key in _INPUT_ALIAS_KEYS_TO_REMOVE:
+        out.pop(alias_key, None)
+
+    return out
+
+
+def convert_remediation_to_findings(data):
+    """将 remediation agent 输出格式转换为统一 camelCase findings 格式。
+
+    历史上此函数返回 {'RiskList': [...]}（PascalCase 报告契约），
+    迁移到统一 schema 后改为 {'findings': [...]} 单一规范。
+    """
     remediations = data.get('remediations', [])
     if not remediations:
         return None
 
-    risk_list = []
+    findings = []
     for r in remediations:
         # 使用集中式归一化函数统一字段
         normalized = normalize_finding(r)
@@ -170,15 +435,15 @@ def _normalize_remediation_to_risklist(data):
         discovery_method = r.get('discoveryMethod', '')
         if discovery_method:
             entry['discoveryMethod'] = discovery_method
-        risk_list.append(entry)
+        findings.append(entry)
 
     # 构造 summary
     critical = 0
     high = 0
     medium = 0
     low = 0
-    for entry in risk_list:
-        level = get_risk_level_normalized(entry.get('RiskLevel', 'low'))
+    for entry in findings:
+        level = get_risk_level_normalized(entry.get('severity', 'low'))
         if level == 'critical':
             critical += 1
         elif level == 'high':
@@ -190,8 +455,8 @@ def _normalize_remediation_to_risklist(data):
 
     # 收集涉及的文件
     file_set = {}
-    for entry in risk_list:
-        fp = entry.get('FilePath', '')
+    for entry in findings:
+        fp = entry.get('filePath', '')
         if fp:
             if fp not in file_set:
                 file_set[fp] = {'fileName': os.path.basename(fp), 'filePath': fp, 'issues': 0}
@@ -200,20 +465,20 @@ def _normalize_remediation_to_risklist(data):
     normalized = {
         'metadata': data.get('metadata', {}),
         'summary': {
-            'totalIssues': len(risk_list),
+            'totalIssues': len(findings),
             'criticalRisk': critical,
             'highRisk': high,
             'mediumRisk': medium,
             'lowRisk': low,
         },
-        'RiskList': risk_list,
+        'findings': findings,
         '_files': list(file_set.values()),
     }
 
-    # 保留攻击链信息
-    attack_chains = data.get('attackChains', data.get('chainVerification', []))
-    if attack_chains:
-        normalized['attackChains'] = attack_chains
+    # 保留攻击链信息（统一 schema 使用单数 attackChain）
+    attack_chain = data.get('attackChain', data.get('chainVerification', []))
+    if attack_chain:
+        normalized['attackChain'] = attack_chain
 
     return normalized
 
@@ -222,16 +487,15 @@ def load_audit_results(input_path, audit_batch_id=None):
     """加载审计结果"""
     results = []
     summary = None
+    # 走 is_dir 分支时会被填充早于会话锁的产物名；其他分支保持空列表
+    stale_files = []
 
     # 确定输入路径
     if audit_batch_id and not input_path:
-        possible_paths = [
-            os.path.join(os.getcwd(), "security-scan-output", audit_batch_id),
-            os.path.join("/tmp", "security-scan-output", audit_batch_id),
-        ]
-        for path in possible_paths:
-            if os.path.exists(path):
-                input_path = path
+        for scan_dir in get_scan_output_dirs(os.getcwd()):
+            path = scan_dir / audit_batch_id
+            if path.exists():
+                input_path = str(path)
                 break
 
     if not input_path:
@@ -244,10 +508,15 @@ def load_audit_results(input_path, audit_batch_id=None):
             data = json.load(f)
 
             # 如果是 remediation agent 格式，先转换
-            if 'remediations' in data and 'RiskList' not in data and 'issues' not in data:
-                normalized = _normalize_remediation_to_risklist(data)
+            if 'remediations' in data and 'findings' not in data:
+                normalized = convert_remediation_to_findings(data)
                 if normalized:
                     data = normalized
+
+            # 归一化多种单文件 schema（payload / merged / companion / 内部 report 等）
+            # 保证 data 含 findings + summary + metadata.auditBatchId 规范字段，
+            # 别名键（risk_list / total_risks / allIssues / issues / batchId 等）被删除。
+            data = _normalize_input_data_schema(data)
 
             results.append(data)
             if 'summary' in data:
@@ -267,8 +536,15 @@ def load_audit_results(input_path, audit_batch_id=None):
                 }
 
     elif input_path.is_dir():
+        # 加载会话锁 — 用于检测 summary/finding 是否为本次扫描的产物
+        # 报告生成不像 gate / upload 那样 fail-fast，但需要把陈旧情况标注给用户
+        scan_session = load_scan_session(input_path)
+        stale_files = []
+
         summary_file = input_path / "summary.json"
         if summary_file.exists():
+            if scan_session is not None and not is_output_fresh(summary_file, scan_session):
+                stale_files.append(summary_file.name)
             with open(summary_file, 'r', encoding='utf-8') as f:
                 summary = json.load(f)
             # 兼容 summary.json 中的不同字段名
@@ -285,31 +561,55 @@ def load_audit_results(input_path, audit_batch_id=None):
             elif not summary_id or summary_id == 'unknown':
                 summary['auditBatchId'] = input_path.name
 
-        # 从 batch-plan.json 补充 scanFiles（扫描文件总数）
+        # 从 batch-plan.json 补充 scanFiles（扫描文件总数）与扫描时间
         batch_plan_file = input_path / "batch-plan.json"
         if batch_plan_file.exists():
             with open(batch_plan_file, 'r', encoding='utf-8') as f:
                 batch_plan = json.load(f)
             total_files_from_plan = batch_plan.get('total_files', 0)
+            if summary is None:
+                summary = {}
             if total_files_from_plan > 0:
-                if summary is None:
-                    summary = {}
                 if not summary.get('totalFiles') and not summary.get('scanFiles'):
                     summary['totalFiles'] = total_files_from_plan
+            if batch_plan.get('scan_timestamp') and not summary.get('scanTime'):
+                summary['scanTime'] = batch_plan.get('scan_timestamp')
+            if batch_plan.get('scan_mode') and not summary.get('scanMode'):
+                summary['scanMode'] = batch_plan.get('scan_mode')
+        elif scan_session is not None:
+            if summary is None:
+                summary = {}
+            if scan_session.get('startedAtIso') and not summary.get('scanTime'):
+                summary['scanTime'] = scan_session.get('startedAtIso')
 
         for file_path in sorted(input_path.glob("finding-*.json")):
+            if scan_session is not None and not is_output_fresh(file_path, scan_session):
+                stale_files.append(file_path.name)
             with open(file_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-                if 'remediations' in data and 'RiskList' not in data and 'issues' not in data:
-                    normalized = _normalize_remediation_to_risklist(data)
+                if 'remediations' in data and 'findings' not in data:
+                    normalized = convert_remediation_to_findings(data)
                     if normalized:
                         data = normalized
                 results.append(data)
 
-        # 如果没有 finding-*.json，尝试加载 merged-scan.json（Light 模式产物）
+        # 如果没有 finding-*.json，尝试加载最终合并产物。
+        # 优先使用 merged-verified.json；存在且 findings=[] 时代表后置验证/过滤已清空风险，
+        # 不允许再回退 merged-scan.json。
         if not results:
-            merged_scan_file = input_path / "merged-scan.json"
-            if merged_scan_file.exists():
+            for merged_name in ("merged-verified.json", "merged-scan.json"):
+                merged_scan_file = input_path / merged_name
+                if not merged_scan_file.exists():
+                    continue
+                # 与 summary/finding-*.json 同样的 session 校验，
+                # 防止 finding-*.json 缺失时回退读到上次扫描遗留的合并产物。
+                if scan_session is not None and not is_output_fresh(merged_scan_file, scan_session):
+                    stale_files.append(merged_scan_file.name)
+                    print_colored(
+                        f"[generate_report] [WARN] {merged_name} 早于本次会话，跳过兜底加载",
+                        Colors.WARNING,
+                    )
+                    continue
                 with open(merged_scan_file, 'r', encoding='utf-8') as f:
                     merged_data = json.load(f)
                 if 'findings' in merged_data and isinstance(merged_data['findings'], list):
@@ -317,29 +617,38 @@ def load_audit_results(input_path, audit_batch_id=None):
                     if not merged_data['findings']:
                         results.append({
                             'metadata': {
-                                'fileName': 'merged-scan.json',
+                                'fileName': merged_name,
                                 'filePath': str(merged_scan_file),
                             },
                             'summary': {
                                 'totalIssues': 0, 'criticalRisk': 0,
                                 'highRisk': 0, 'mediumRisk': 0, 'lowRisk': 0,
                             },
-                            'RiskList': [],
+                            'findings': [],
                         })
-                        # 从 merged-scan.json 构建空 summary，并透传 early_exit 信息
-                        if not summary:
-                            merged_meta = merged_data.get('metadata', {})
-                            summary = {
-                                'auditBatchId': audit_batch_id or input_path.name or 'unknown',
-                                'riskFiles': 0,
-                                'totalIssues': 0,
-                                'criticalRisk': 0, 'highRisk': 0,
-                                'mediumRisk': 0, 'lowRisk': 0,
-                                'files': [],
-                            }
-                            if merged_meta.get('early_exit_reason'):
-                                summary['early_exit_reason'] = merged_meta['early_exit_reason']
-                                summary['skip_detail'] = merged_meta.get('skip_detail', '')
+                        # 从合并产物构建空 summary，并透传 early_exit 信息
+                        merged_meta = merged_data.get('metadata', {})
+                        merged_summary = {
+                            'auditBatchId': audit_batch_id or input_path.name or 'unknown',
+                            'riskFiles': 0,
+                            'totalIssues': 0,
+                            'criticalRisk': 0, 'highRisk': 0,
+                            'mediumRisk': 0, 'lowRisk': 0,
+                            'files': [],
+                        }
+                        if merged_meta.get('early_exit_reason'):
+                            merged_summary['early_exit_reason'] = merged_meta['early_exit_reason']
+                            merged_summary['skip_detail'] = merged_meta.get('skip_detail', '')
+                        if summary and isinstance(summary, dict):
+                            for k in ('riskFiles', 'totalIssues', 'criticalRisk', 'highRisk', 'mediumRisk', 'lowRisk', 'files'):
+                                summary[k] = merged_summary[k]
+                            if not summary.get('auditBatchId') or summary.get('auditBatchId') == 'unknown':
+                                summary['auditBatchId'] = merged_summary['auditBatchId']
+                            if merged_summary.get('early_exit_reason'):
+                                summary['early_exit_reason'] = merged_summary['early_exit_reason']
+                                summary['skip_detail'] = merged_summary.get('skip_detail', '')
+                        else:
+                            summary = merged_summary
                     else:
                         # 按 riskType 分组转换为 finding-*.json 等价结构
                         by_risk_type = {}
@@ -350,7 +659,7 @@ def load_audit_results(input_path, audit_batch_id=None):
 
                         for slug, group_findings in by_risk_type.items():
                             sev_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
-                            risk_list = []
+                            grouped = []
                             for gf in group_findings:
                                 # 归一化后转为报告格式
                                 nf = normalize_finding(gf)
@@ -368,12 +677,12 @@ def load_audit_results(input_path, audit_batch_id=None):
                                 elif attack_vector:
                                     source_file = nf.get('filePath', '')
                                     source_line = nf.get('lineNumber', 0)
-                                    sink_snippet = nf.get('codeSnippet', '')
+                                    sink_snippet = nf.get('riskCode', '')
                                     entry['attackChain'] = {
                                         'source': attack_vector,
                                         'sink': {'file': source_file, 'line': source_line, 'description': sink_snippet} if source_file else sink_snippet,
                                     }
-                                risk_list.append(entry)
+                                grouped.append(entry)
                             results.append({
                                 'metadata': {
                                     'fileName': f'finding-{slug}.json',
@@ -387,12 +696,12 @@ def load_audit_results(input_path, audit_batch_id=None):
                                     'mediumRisk': sev_counts['medium'],
                                     'lowRisk': sev_counts['low'],
                                 },
-                                'RiskList': risk_list,
+                                'findings': grouped,
                             })
 
-                        # 从 merged-scan.json 构建 summary
-                        if not summary and results:
-                            summary = {
+                        # 从合并产物构建 summary
+                        if results:
+                            merged_summary = {
                                 'auditBatchId': audit_batch_id or input_path.name or 'unknown',
                                 'riskFiles': len(by_risk_type),
                                 'totalIssues': merged_data.get('totalFindings', len(merged_data['findings'])),
@@ -405,6 +714,14 @@ def load_audit_results(input_path, audit_batch_id=None):
                                     for slug, gf_list in by_risk_type.items()
                                 ]
                             }
+                            if summary and isinstance(summary, dict):
+                                for k in ('riskFiles', 'totalIssues', 'criticalRisk', 'highRisk', 'mediumRisk', 'lowRisk', 'files'):
+                                    summary[k] = merged_summary[k]
+                                if not summary.get('auditBatchId') or summary.get('auditBatchId') == 'unknown':
+                                    summary['auditBatchId'] = merged_summary['auditBatchId']
+                            else:
+                                summary = merged_summary
+                    break
 
         # 如果仍无结果，尝试加载 agents 子目录中的 remediation.json 或 verifier.json
         if not results:
@@ -417,12 +734,12 @@ def load_audit_results(input_path, audit_batch_id=None):
                             data = json.load(f)
                         if 'remediations' in data or 'verifiedFindings' in data:
                             if 'remediations' in data:
-                                normalized = _normalize_remediation_to_risklist(data)
+                                normalized = convert_remediation_to_findings(data)
                             elif 'verifiedFindings' in data:
                                 # verifier 格式也做简单转换
                                 vdata = dict(data)
                                 vdata['remediations'] = vdata.pop('verifiedFindings', [])
-                                normalized = _normalize_remediation_to_risklist(vdata)
+                                normalized = convert_remediation_to_findings(vdata)
                             if normalized:
                                 results.append(normalized)
                                 break
@@ -480,6 +797,46 @@ def load_audit_results(input_path, audit_batch_id=None):
         if 'totalFindings' in summary and 'totalIssues' not in summary:
             summary['totalIssues'] = summary['totalFindings']
 
+    if summary is None:
+        summary = {}
+    if input_path.is_dir():
+        project_type_info = _load_project_type_info(input_path)
+    elif input_path.is_file():
+        project_type_info = _load_project_type_info(input_path.parent)
+    else:
+        project_type_info = {}
+    if project_type_info:
+        summary['project_type'] = project_type_info.get('project_type', PRODUCT_SHAPE_UNKNOWN)
+        if project_type_info.get('project_type_code'):
+            summary['project_type_code'] = project_type_info['project_type_code']
+        if project_type_info.get('product_category'):
+            summary['product_category'] = project_type_info['product_category']
+        if project_type_info.get('product_subtype'):
+            summary['product_subtype'] = project_type_info['product_subtype']
+        if project_type_info.get('product_shape'):
+            summary['product_shape'] = project_type_info['product_shape']
+        if project_type_info.get('product_shape_decision'):
+            summary['product_shape_decision'] = project_type_info['product_shape_decision']
+        if project_type_info.get('product_shape_evidence_chain'):
+            summary['product_shape_evidence_chain'] = project_type_info['product_shape_evidence_chain']
+        if project_type_info.get('agent_profile'):
+            summary['agent_profile'] = project_type_info['agent_profile']
+    elif not summary.get('project_type'):
+        summary['project_type'] = PRODUCT_SHAPE_UNKNOWN
+
+    # 注入陈旧文件警告（仅目录输入路径会设置 stale_files）
+    # 报告生成器不像 gate / upload 那样 fail-fast，因此把陈旧情况附在 summary 里
+    # 让 stderr 与上层 CLI 调用方都能感知，避免静默生成历史报告
+    if stale_files:
+        if summary is None:
+            summary = {}
+        summary['_staleFiles'] = stale_files
+        print_colored(
+            f"[generate_report] [WARN] 检测到 {len(stale_files)} 个早于本次扫描会话的产物：{stale_files}。"
+            "报告将基于这些文件生成，但可能反映上次扫描的结果。",
+            Colors.WARNING,
+        )
+
     return results, summary
 
 
@@ -535,16 +892,16 @@ def get_risk_level_normalized(level):
 def _build_fallback_attack_chain(issue, raw_issue):
     """Auto-construct attackChain from available finding fields when explicit chain is missing.
 
-    Uses attackVector/description for source, filePath+lineNumber+codeSnippet for sink.
+    Uses attackVector/description for source, filePath+lineNumber+riskCode for sink.
     Returns a dict {source, sink, traceMethod} or None if insufficient data.
     """
-    attack_vector = raw_issue.get('attackVector', raw_issue.get('AttackVector', ''))
+    attack_vector = raw_issue.get('attackVector', '')
     description = issue.get('description', '')
 
     file_path = issue.get('filePath', '')
     line_number = issue.get('lineNumber')
-    code_snippet = issue.get('codeSnippet', '') or issue.get('riskCode', '')
-    trace_method = raw_issue.get('traceMethod', raw_issue.get('TraceMethod', ''))
+    code_snippet = issue.get('riskCode', '')
+    trace_method = raw_issue.get('traceMethod', '')
 
     if not file_path and not code_snippet:
         return None
@@ -601,11 +958,177 @@ def _extract_scan_mode(scan_mode_arg, summary_scan_mode, batch_id):
     return '未知'
 
 
+# security-scan-report.json 对外风险项固定字段（统一 camelCase canonical schema）。
+# 字段集合与 merged-verified.json > findings、merge_findings.py 输出保持一致；
+# 即 merged-verified.json 缺失，也按这组字段从 finding-*.json / merged-scan.json 兜底转换。
+_EXTERNAL_RISK_LIST_FIELDS = (
+    'findingId', 'riskType', 'severity', 'filePath', 'lineNumber', 'confidence',
+    'title', 'description', 'attackScenario', 'recommendation', 'riskCode', 'fixedCode',
+    'sourceAgent', 'auditedBy', 'discoveryMethod', 'verificationStatus', 'challengeVerdict',
+    'traceMethod', 'confidenceBreakdown', 'confidenceCeiling', 'confidenceCeilingReason',
+    'defenses', 'attackPayload', 'attackChain', 'callChain', 'component', 'currentVersion',
+    'fixedVersion', 'cve', 'cwe', 'source', 'reasoning', 'dependencyFile', 'manifestFile',
+    'mergedId', 'isZeroDay', 'humanReviewRequired', 'originalSeverity',
+)
+
+
+def _load_plugin_metadata():
+    """读取当前插件的名称和版本，失败时返回保守默认值。"""
+    plugin_file = Path(__file__).resolve().parent.parent / ".codebuddy-plugin" / "plugin.json"
+    metadata = {"name": "security-scan", "version": "unknown"}
+    try:
+        with plugin_file.open('r', encoding='utf-8') as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            metadata["name"] = str(data.get("name") or metadata["name"])
+            metadata["version"] = str(data.get("version") or metadata["version"])
+    except Exception:
+        pass
+    return metadata
+
+
+def _to_int_or_default(value, default=0):
+    try:
+        if value is None or value == '':
+            return default
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _to_bool_or_default(value, default=False):
+    if isinstance(value, bool):
+        return value
+    if value in (None, ''):
+        return default
+    if isinstance(value, str):
+        return value.strip().lower() in {'1', 'true', 'yes', 'y', '是'}
+    return bool(value)
+
+
+def _format_external_risk_item(raw_issue, issue_entry=None):
+    """生成 security-scan-report.json 对外固定字段风险项（统一 camelCase）。
+
+    迁移说明：之前曾经从 PascalCase（FilePath/RiskLevel/RiskCode/...）以及内部
+    intermediate dict 多源回退取值。现在严格按 unified schema 只读 camelCase 规范字段，
+    issue_entry（来自 generate_json_report 内部 dict）也已经是 camelCase。
+    """
+    raw = raw_issue if isinstance(raw_issue, dict) else {}
+    issue = issue_entry if isinstance(issue_entry, dict) else {}
+
+    def _pick(key, default=''):
+        value = raw.get(key)
+        if value is None or value == '':
+            value = issue.get(key, default)
+        if value is None or value == '':
+            return default
+        return value
+
+    severity = get_risk_level_normalized(_pick('severity', 'low'))
+    line_number = _to_int_or_default(_pick('lineNumber', 0))
+    confidence = _to_int_or_default(_pick('confidence', 0))
+
+    trace_method = raw.get('traceMethod') or issue.get('traceMethod') or ''
+    if not trace_method and isinstance(raw.get('attackChain'), dict):
+        trace_method = raw['attackChain'].get('traceMethod') or ''
+
+    item = {
+        'findingId': str(_pick('findingId') or raw.get('id') or ''),
+        'riskType': _pick('riskType', '未知风险'),
+        'severity': severity,
+        'filePath': _pick('filePath'),
+        'lineNumber': line_number,
+        'confidence': confidence,
+        'title': _pick('title') or _pick('riskType'),
+        'description': _pick('description'),
+        'attackScenario': _pick('attackScenario'),
+        'recommendation': _pick('recommendation'),
+        'riskCode': _pick('riskCode'),
+        'fixedCode': _pick('fixedCode'),
+        'sourceAgent': _pick('sourceAgent'),
+        'auditedBy': raw.get('auditedBy') if isinstance(raw.get('auditedBy'), list) else issue.get('auditedBy', []),
+        'discoveryMethod': _pick('discoveryMethod'),
+        'verificationStatus': _pick('verificationStatus'),
+        'challengeVerdict': _pick('challengeVerdict'),
+        'traceMethod': trace_method,
+        'confidenceBreakdown': raw.get('confidenceBreakdown') if isinstance(raw.get('confidenceBreakdown'), dict) else issue.get('confidenceBreakdown', {}),
+        'confidenceCeiling': _pick('confidenceCeiling'),
+        'confidenceCeilingReason': _pick('confidenceCeilingReason'),
+        'defenses': raw.get('defenses', issue.get('defenses', [])),
+        'attackPayload': _pick('attackPayload'),
+        'attackChain': raw.get('attackChain', issue.get('attackChain', {})),
+        'callChain': raw.get('callChain', issue.get('callChain', [])),
+        'component': _pick('component'),
+        'currentVersion': _pick('currentVersion'),
+        'fixedVersion': _pick('fixedVersion'),
+        'cve': _pick('cve'),
+        'cwe': _pick('cwe'),
+        'source': _pick('source'),
+        'reasoning': _pick('reasoning'),
+        'dependencyFile': _pick('dependencyFile'),
+        'manifestFile': _pick('manifestFile'),
+        'mergedId': _pick('mergedId'),
+        'isZeroDay': _to_bool_or_default(_pick('isZeroDay'), False),
+        'humanReviewRequired': _to_bool_or_default(_pick('humanReviewRequired'), False),
+        'originalSeverity': _pick('originalSeverity'),
+    }
+    return {key: item.get(key) for key in _EXTERNAL_RISK_LIST_FIELDS}
+
+
+def _load_merged_findings_for_report(audit_dir):
+    """优先读取 merged-verified.json 的 findings，作为 security-scan-report.json 的 findings。"""
+    if not audit_dir:
+        return None, ""
+    audit_path = Path(audit_dir)
+    if audit_path.is_file():
+        audit_path = audit_path.parent
+    for file_name in ("merged-verified.json", "merged-scan.json"):
+        candidate = audit_path / file_name
+        if not candidate.exists():
+            continue
+        try:
+            with candidate.open("r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            continue
+        findings = data.get("findings") if isinstance(data, dict) else None
+        if isinstance(findings, list):
+            return [_format_external_risk_item(item) for item in findings if isinstance(item, dict)], file_name
+    return None, ""
+
+
+def align_report_findings_with_merged_findings(report, audit_dir):
+    """固化 security-scan-report.json 的 findings 字段；优先用 merged-verified，缺失时兜底转换。
+
+    迁移说明：之前此函数填充 report["RiskList"]，统一 schema 后改写到 report["findings"]。
+    """
+    findings, source = _load_merged_findings_for_report(audit_dir)
+    if findings is not None:
+        report["findings"] = findings
+        report.setdefault("metadata", {})["riskListSource"] = source
+        return report
+
+    fallback = report.get("findings")
+    if not isinstance(fallback, list):
+        fallback = report.get("allIssues", [])
+    report["findings"] = [
+        _format_external_risk_item(item)
+        for item in fallback
+        if isinstance(item, dict)
+    ]
+    report.setdefault("metadata", {})["riskListSource"] = "generated"
+    return report
+
+
 def generate_json_report(results, summary, code_branch=None, project_name=None, scan_mode=None):
     """生成 JSON 格式报告"""
     audit_batch_id = summary.get('auditBatchId') or 'unknown'
     timestamp = format_beijing_time(datetime.now(timezone.utc))
+    scan_time = format_beijing_time(
+        summary.get('scanTime') or summary.get('scan_timestamp') or timestamp
+    )
     code_branch_value = code_branch or "未知"
+    project_type = _normalize_project_type(summary.get('project_type') or summary.get('projectType'))
     total_issues = summary.get('totalIssues', 0)
     critical_count = summary.get('criticalRisk', 0)
     high_count = summary.get('highRisk', 0)
@@ -615,6 +1138,7 @@ def generate_json_report(results, summary, code_branch=None, project_name=None, 
 
     # 收集所有风险并分类
     all_issues = []
+    findings_list = []
     critical_issues = []
     high_issues = []
     medium_issues = []
@@ -626,17 +1150,19 @@ def generate_json_report(results, summary, code_branch=None, project_name=None, 
         file_name = result.get('metadata', {}).get('fileName', '')
         file_path_meta = result.get('metadata', {}).get('filePath', '')
 
-        # 收集攻击链
-        attack_chains = result.get('attackChains', result.get('chainVerification', []))
-        if attack_chains:
-            all_attack_chains.extend(attack_chains)
+        # 收集攻击链（统一 schema 使用 attackChain 单数；wrapper 层可能是 list 或单值）
+        result_chain = result.get('attackChain', result.get('chainVerification', []))
+        if result_chain:
+            if isinstance(result_chain, list):
+                all_attack_chains.extend(result_chain)
+            else:
+                all_attack_chains.append(result_chain)
 
-        issues = result.get('RiskList', result.get('issues', []))
+        issues = result.get('findings', [])
 
         for issue in issues:
-            risk_level = issue.get('RiskLevel', issue.get('riskLevel', ''))
-            level_normalized = get_risk_level_normalized(risk_level)
-            raw_file_path = issue.get('FilePath', issue.get('filePath', ''))
+            level_normalized = get_risk_level_normalized(issue.get('severity', ''))
+            raw_file_path = issue.get('filePath', '')
             file_path = _resolve_issue_file_path(raw_file_path, file_path_meta, file_name)
             file_name_value = file_name or os.path.basename(file_path) or "unknown"
 
@@ -652,22 +1178,21 @@ def generate_json_report(results, summary, code_branch=None, project_name=None, 
                 "issueId": len(all_issues),
                 "fileName": file_name_value,
                 "filePath": file_path,
-                "riskType": issue.get('RiskType', issue.get('riskType', '未知风险')),
-                "riskLevel": level_normalized,
-                "lineNumber": issue.get('LineNumber', issue.get('lineNumber')),
-                "riskCode": issue.get('RiskCode', issue.get('codeSnippet', '')),
-                "riskConfidence": issue.get('RiskConfidence', issue.get('confidence', issue.get('Confidence', ''))),
-                "description": issue.get('RiskDetail', issue.get('description', '')),
-                "recommendation": issue.get('Suggestions', issue.get('recommendation', '')),
-                "codeSnippet": issue.get('RiskCode', issue.get('codeSnippet', '')),
-                "fixedCode": issue.get('FixedCode', issue.get('fixedCode', '')),
+                "riskType": issue.get('riskType', '未知风险'),
+                "severity": level_normalized,
+                "lineNumber": issue.get('lineNumber'),
+                "riskCode": issue.get('riskCode', ''),
+                "confidence": issue.get('confidence', ''),
+                "description": issue.get('description', ''),
+                "recommendation": issue.get('recommendation', ''),
+                "fixedCode": issue.get('fixedCode', ''),
                 "isZeroDay": is_zero_day,
-                "findingId": issue.get('FindingId', issue.get('findingId', '')),
+                "findingId": issue.get('findingId', ''),
             }
             if issue.get('mergedId'):
                 issue_entry["mergedId"] = issue['mergedId']
             # 保留调用链数据（单漏洞 source→propagation→sink 路径）
-            attack_chain = issue.get('attackChain', issue.get('AttackChain'))
+            attack_chain = issue.get('attackChain')
             if attack_chain and isinstance(attack_chain, (dict, str)):
                 issue_entry["attackChain"] = attack_chain
             else:
@@ -677,6 +1202,7 @@ def generate_json_report(results, summary, code_branch=None, project_name=None, 
                     issue_entry["attackChain"] = fallback_chain
 
             all_issues.append(issue_entry)
+            findings_list.append(_format_external_risk_item(issue, issue_entry))
 
             if level_normalized == 'critical':
                 critical_issues.append(issue_entry)
@@ -726,19 +1252,38 @@ def generate_json_report(results, summary, code_branch=None, project_name=None, 
             "earlyExitReason": early_exit_reason,
             "skipDetail": skip_detail_val,
         }
+    plugin_meta = _load_plugin_metadata()
+    high_confidence_count = sum(
+        1 for issue in all_issues
+        if _is_high_confidence(issue.get("confidence"))
+    )
     report = {
         "success": True,
+        "project_type": project_type,
+        "productShape": _normalize_project_type(summary.get('product_shape') or project_type),
+        "productShapeDecision": summary.get('product_shape_decision', ''),
+        "productShapeEvidenceChain": summary.get('product_shape_evidence_chain', {}),
         "metadata": {
+            "pluginName": plugin_meta["name"],
+            "pluginVersion": plugin_meta["version"],
             "auditBatchId": audit_batch_id,
             "generatedAt": timestamp,
+            "scanTime": scan_time,
             "codeBranch": code_branch_value,
             "scanMode": scan_mode or "未知",
             "projectName": project_name or "",
+            "project_type": project_type,
+            "productCategory": summary.get('product_category', ''),
+            "productSubtype": summary.get('product_subtype', ''),
+            "productShape": _normalize_project_type(summary.get('product_shape') or project_type),
+            "productShapeDecision": summary.get('product_shape_decision', ''),
+            "productShapeEvidenceChain": summary.get('product_shape_evidence_chain', {}),
             **early_exit_meta,
         },
         "summary": {
             "scanFiles": summary.get('scanFiles', 0) or summary.get('totalFiles', 0),
             "riskFiles": risk_files_count,
+            "highConfidenceRisk": high_confidence_count,
             "totalIssues": total_issues,
             "criticalRisk": critical_count,
             "highRisk": high_count,
@@ -753,10 +1298,12 @@ def generate_json_report(results, summary, code_branch=None, project_name=None, 
             "low": low_issues
         },
         "allIssues": all_issues,
+        "findings": findings_list,
     }
 
     if all_attack_chains:
-        report["attackChains"] = all_attack_chains
+        # 统一 schema：使用单数 attackChain；多条目以列表传递
+        report["attackChain"] = all_attack_chains
 
     return report
 
@@ -766,12 +1313,9 @@ def resolve_input_path(input_path, audit_batch_id=None):
     if input_path:
         return Path(input_path)
     if audit_batch_id:
-        possible_paths = [
-            os.path.join(os.getcwd(), "security-scan-output", audit_batch_id),
-            os.path.join("/tmp", "security-scan-output", audit_batch_id),
-        ]
-        for path in possible_paths:
-            if os.path.exists(path):
+        for scan_dir in get_scan_output_dirs(os.getcwd()):
+            path = scan_dir / audit_batch_id
+            if path.exists():
                 return Path(path)
     return None
 
@@ -918,6 +1462,92 @@ def _is_high_confidence(raw_conf):
         return conf_value >= 90
     except (ValueError, TypeError):
         return False
+
+
+def resolve_companion_json_output_path(html_output_path):
+    """根据 HTML 输出路径推导同步 JSON 报告路径。"""
+    path = Path(html_output_path).expanduser()
+    if path.suffix:
+        return path.with_suffix('.json')
+    return Path(f"{path}.json")
+
+
+def generate_companion_json_report(report):
+    """生成 HTML 伴生 JSON 报告，作为 HTML 渲染的唯一数据源。
+
+    输出字段保持唯一（不存别名），覆盖 HTML 渲染所需的所有内容：
+      - 元数据：pluginName/pluginVersion/project_type/productCategory/productSubtype/
+        productShape/productShapeDecision/productShapeEvidenceChain/scanMode/
+        auditBatchId/scanTime/generatedAt/codeBranch/projectName
+      - 状态：success/earlyExitReason/skipDetail
+      - 统计：riskStatistics（含 scanFiles/riskFiles）
+      - 数据：findings（统一 camelCase）/files（受影响文件精简列表）
+    """
+    metadata = report.get("metadata", {})
+    summary = report.get("summary", {})
+    findings = report.get("findings")
+    if not isinstance(findings, list):
+        findings = report.get("allIssues", [])
+    findings = [
+        _format_external_risk_item(issue)
+        for issue in findings
+        if isinstance(issue, dict)
+    ]
+    high_confidence_count = summary.get("highConfidenceRisk")
+    if high_confidence_count is None:
+        high_confidence_count = sum(
+            1 for issue in report.get("allIssues", [])
+            if _is_high_confidence(issue.get("confidence"))
+        )
+    plugin_name = metadata.get("pluginName") or "security-scan"
+    plugin_version = metadata.get("pluginVersion") or "unknown"
+    project_type = _normalize_project_type(report.get("project_type") or metadata.get("project_type"))
+
+    # 精简 files 列表：HTML 只用到 path/issues/severity 等基础字段
+    files_compact = []
+    for f in report.get("files", []) or []:
+        if not isinstance(f, dict):
+            continue
+        entry = {
+            "path": f.get("path") or f.get("filePath") or "",
+            "issues": f.get("issues", 0),
+            "severity": f.get("severity", ""),
+            "timestamp": f.get("timestamp", ""),
+        }
+        # 去掉空值，保持紧凑
+        files_compact.append({k: v for k, v in entry.items() if v not in ("", None)})
+
+    return {
+        "pluginName": plugin_name,
+        "pluginVersion": plugin_version,
+        "project_type": project_type,
+        "productCategory": metadata.get("productCategory", ""),
+        "productSubtype": metadata.get("productSubtype", ""),
+        "productShape": metadata.get("productShape", report.get("productShape", "")),
+        "productShapeDecision": metadata.get("productShapeDecision", report.get("productShapeDecision", "")),
+        "productShapeEvidenceChain": metadata.get("productShapeEvidenceChain", report.get("productShapeEvidenceChain", {})),
+        "scanMode": metadata.get("scanMode", "未知"),
+        "auditBatchId": metadata.get("auditBatchId", "unknown"),
+        "scanTime": metadata.get("scanTime") or metadata.get("generatedAt", ""),
+        "generatedAt": metadata.get("generatedAt", ""),
+        "codeBranch": metadata.get("codeBranch", ""),
+        "projectName": metadata.get("projectName", ""),
+        "success": bool(report.get("success", False)),
+        "earlyExitReason": metadata.get("earlyExitReason", ""),
+        "skipDetail": metadata.get("skipDetail", ""),
+        "riskStatistics": {
+            "highConfidenceRisk": high_confidence_count,
+            "totalRisk": summary.get("totalIssues", 0),
+            "criticalRisk": summary.get("criticalRisk", 0),
+            "highRisk": summary.get("highRisk", 0),
+            "mediumRisk": summary.get("mediumRisk", 0),
+            "lowRisk": summary.get("lowRisk", 0),
+            "scanFiles": summary.get("scanFiles", 0) or summary.get("totalFiles", 0),
+            "riskFiles": summary.get("riskFiles", 0),
+        },
+        "findings": findings,
+        "files": files_compact,
+    }
 
 
 def _report_status(success, critical_count, high_count, medium_count, low_count):
@@ -1129,6 +1759,63 @@ def _format_attack_chain_html(attack_chain):
     """
 
 
+def _format_poc_html(poc):
+    """渲染攻击请求（PoC）可得性块。"""
+    if not poc or not isinstance(poc, dict):
+        return ""
+    available = (poc.get("available") or "").strip().lower()
+    if not available:
+        return ""
+
+    avail_labels = {
+        "yes": ("可构造攻击请求", "poc-yes"),
+        "conditional": ("有条件构造攻击请求", "poc-conditional"),
+        "no": ("无法构造攻击请求", "poc-no"),
+    }
+    reach_labels = {
+        "remote-direct": "可直接远程（无前置直达）",
+        "remote-conditional": "需前置条件方可远程触发",
+        "local-only": "仅本地 / 间接可控",
+        "none": "无可达入口",
+    }
+    label, cls = avail_labels.get(available, (escape(available), "poc-conditional"))
+    reach = poc.get("reachability") or ""
+    reach_text = reach_labels.get(reach, escape(str(reach))) if reach else ""
+
+    rows = [f'<div class="poc-badge {cls}">{label}</div>']
+    if reach_text:
+        rows.append(f'<div class="poc-meta">可达性：{reach_text}</div>')
+    entry_type = poc.get("entryType")
+    if entry_type and entry_type != "none":
+        rows.append(f'<div class="poc-meta">入口类型：{escape(str(entry_type))}</div>')
+
+    request = poc.get("request")
+    if request:
+        rows.append(
+            f'<div class="poc-meta">攻击请求 / 触发工件：</div>'
+            f'<pre class="issue-code"><code>{escape(str(request))}</code></pre>'
+        )
+
+    preconditions = poc.get("preconditions")
+    if isinstance(preconditions, list) and preconditions:
+        items = "".join(f"<li>{escape(str(p))}</li>" for p in preconditions)
+        rows.append(f'<div class="poc-meta">前置条件：</div><ul class="poc-pre">{items}</ul>')
+
+    if available == "no":
+        reason = poc.get("notObtainableReason") or "未说明"
+        rows.append(
+            f'<div class="poc-meta poc-no-reason">无法构造原因（已封顶中危并标记人工复核）：'
+            f'{escape(str(reason))}</div>'
+        )
+
+    return f"""
+        <div class="issue-section poc-section">
+            <div class="issue-section-title">攻击请求（PoC）可得性:</div>
+            <div class="poc-content">{''.join(rows)}</div>
+        </div>
+    """
+
+
 def _format_issue_html(issue, issue_id=None):
     file_name = escape(str(issue.get("fileName", ""))) or "未知文件"
     file_path = escape(str(issue.get("filePath", "")))
@@ -1136,13 +1823,12 @@ def _format_issue_html(issue, issue_id=None):
     risk_type_cn = _risk_type_chinese(risk_type_raw)
     # 如果有中文翻译，显示"中文名称 (分类代码)"，否则只显示分类代码
     risk_type = f"{risk_type_cn} ({risk_type_raw})" if risk_type_cn != risk_type_raw else risk_type_raw
-    risk_level = escape(str(issue.get("riskLevel", ""))).lower() or "low"
+    severity = escape(str(issue.get("severity", ""))).lower() or "low"
     line_number = issue.get("lineNumber")
     description = _format_description_html(issue.get("description", ""))
     recommendation = str(issue.get("recommendation", ""))
     risk_code = escape(str(issue.get("riskCode", "")))
-    risk_confidence = _confidence_chinese(issue.get("riskConfidence", ""))
-    code_snippet = escape(str(issue.get("codeSnippet", "")))
+    confidence = _confidence_chinese(issue.get("confidence", ""))
     fixed_code = escape(str(issue.get("fixedCode", "")))
     is_zero_day = issue.get("isZeroDay", False)
     
@@ -1151,7 +1837,7 @@ def _format_issue_html(issue, issue_id=None):
 
     line_display = f": {line_number}" if line_number else ""
     location = f"{file_name}{line_display}"
-    risk_label = _risk_label(risk_level)
+    risk_label = _risk_label(severity)
     if file_path and file_path != file_name:
         location = f"{file_path}{line_display}"
 
@@ -1161,17 +1847,16 @@ def _format_issue_html(issue, issue_id=None):
         zero_day_tag = '<span class="zero-day-tag">0-day线索</span>'
 
     confidence_html = ""
-    if risk_confidence and risk_confidence != "无":
-        confidence_html = f'<div class="issue-info-item"><span class="issue-info-label">置信度:</span><span class="mono">{escape(str(risk_confidence))}</span></div>'
+    if confidence and confidence != "无":
+        confidence_html = f'<div class="issue-info-item"><span class="issue-info-label">置信度:</span><span class="mono">{escape(str(confidence))}</span></div>'
 
     # Build risk code block
     risk_code_block = ""
-    actual_risk_code = risk_code or code_snippet
-    if actual_risk_code:
+    if risk_code:
         risk_code_block = f"""
             <div class="issue-section">
                 <div class="issue-section-title">风险代码:</div>
-                <pre class="issue-code"><code>{actual_risk_code}</code></pre>
+                <pre class="issue-code"><code>{risk_code}</code></pre>
             </div>
         """
 
@@ -1199,21 +1884,23 @@ def _format_issue_html(issue, issue_id=None):
     # Build attack call chain block
     attack_chain_block = _format_attack_chain_html(issue.get("attackChain"))
 
+    # Build PoC (attack request) availability block
+    poc_block = _format_poc_html(issue.get("poc"))
+
     # Build verification guide block - 根据漏洞类型生成验证指引
     verification_guide_block = ""
-    risk_type_raw_for_poc = issue.get("riskType", "") or issue.get("RiskType", "") or issue.get("category", "")
+    risk_type_raw_for_guide = issue.get("riskType", "") or issue.get("category", "")
 
-    # 生成有意义的 finding ID：优先使用 findingId/FindingId/id，否则根据文件+行号生成
-    # 注意：issue 对象可能使用 PascalCase 或 camelCase 字段名
-    finding_id = issue.get("findingId") or issue.get("FindingId") or issue.get("id", "")
+    # 生成有意义的 finding ID：优先使用 findingId/id，否则根据文件+行号生成
+    finding_id = issue.get("findingId") or issue.get("id", "")
     if not finding_id:
         # 生成格式如 "src/routes.js:39" 的标识符
         finding_id = f"{file_path}:{line_number}" if file_path and line_number else "unknown"
 
-    # 获取验证指引（新版：返回步骤列表，传入完整 issue 和 poc-manifest）
-    verification_steps, has_poc_script = _generate_verification_guide(
-        risk_type_raw_for_poc, finding_id, file_path, line_number,
-        issue=issue, poc_manifest=_poc_manifest_data,
+    # 获取验证指引（返回步骤列表）
+    verification_steps = _generate_verification_guide(
+        risk_type_raw_for_guide, finding_id, file_path, line_number,
+        issue=issue,
     )
 
     # 渲染步骤列表 HTML
@@ -1228,7 +1915,7 @@ def _format_issue_html(issue, issue_id=None):
                         <span class="verification-step-number">步骤 {idx}</span>
                         <span class="verification-step-desc">{step_desc}</span>
                     </div>
-                    <pre class="poc-command"><code>{escape(step_cmd)}</code></pre>
+                    <pre class="verification-command"><code>{escape(step_cmd)}</code></pre>
                 </div>
             """)
         else:
@@ -1242,12 +1929,11 @@ def _format_issue_html(issue, issue_id=None):
             """)
     steps_html = "\n".join(steps_html_parts)
 
-    poc_tag = '<span class="poc-badge">POC 脚本验证</span>' if has_poc_script else '<span class="manual-badge">手动验证</span>'
-    note_text = "请在授权的安全测试环境中执行验证，POC 脚本仅发送探测性请求。" if has_poc_script else "请在授权的安全测试环境中执行验证。"
+    note_text = "请在授权的安全测试环境中执行验证。"
 
     verification_guide_block = f"""
         <div class="issue-section verification-guide-section">
-            <div class="issue-section-title">漏洞验证指引: {poc_tag}</div>
+            <div class="issue-section-title">漏洞验证指引:</div>
             <div class="verification-guide-content">
                 <div class="verification-steps-list">
                     {steps_html}
@@ -1258,10 +1944,10 @@ def _format_issue_html(issue, issue_id=None):
     """
 
     return f"""
-        <article class="issue-card issue-{risk_level}"{id_attr}>
+        <article class="issue-card issue-{severity}"{id_attr}>
             <header class="issue-head">
-                <div class="issue-type" title="{risk_type_raw}">{risk_type}{zero_day_tag}</div>
-                <span class="severity-pill severity-{risk_level}">{risk_label}</span>
+                <div class="issue-type" title="{risk_type_raw}"><span class="issue-id mono">{escape(str(finding_id))}</span>{risk_type}{zero_day_tag}</div>
+                <span class="severity-pill severity-{severity}">{risk_label}</span>
             </header>
             <div class="issue-body">
                 <div class="issue-info">
@@ -1273,6 +1959,7 @@ def _format_issue_html(issue, issue_id=None):
                     <div class="issue-desc">{description}</div>
                 </div>
                 {attack_chain_block}
+                {poc_block}
                 {verification_guide_block}
                 {risk_code_block}
                 {recommendation_block}
@@ -1282,28 +1969,25 @@ def _format_issue_html(issue, issue_id=None):
     """
 
 
-def _generate_verification_guide(risk_type, finding_id, file_path, line_number, issue=None, poc_manifest=None):
+def _generate_verification_guide(risk_type, finding_id, file_path, line_number, issue=None):
     """根据风险类型生成具体可落地的验证指引
 
-    返回: (steps_list, has_poc_script)
-    - steps_list: list of dicts，每步 {"desc": "...", "cmd": "..."} 或 {"desc": "...", "cmd": None}
-    - has_poc_script: 是否有对应的 POC 脚本
+    返回: steps_list — list of dicts，每步 {"desc": "...", "cmd": "..."} 或 {"desc": "...", "cmd": None}
     """
 
     # 标准化风险类型
     risk_type_lower = (risk_type or "").lower().strip().replace(' ', '-').replace('_', '-')
     risk_type_code = (risk_type or "").lower().replace(".", "")
-    fid = finding_id or "unknown"
     fp = file_path or "<file>"
     ln = line_number or 0
 
-    # ── 分类一：适合 POC 动态验证的漏洞类型 ──
+    # ── 分类一：适合动态验证的漏洞类型 ──
     # 这些漏洞可通过 HTTP 请求实际验证（发请求、观察响应差异）
-    _poc_types = {
+    _dynamic_types = {
         # 注入类 — 发送恶意 payload 观察响应
         "sql-injection", "xss", "command-injection", "ssrf", "path-traversal",
         "idor", "open-redirect", "xxe", "csrf",
-        # 代码执行 — 写入无害 payload 并触发执行
+        # 代码执行
         "code-execution", "code-injection",
         # 认证授权 — 匿名/伪造凭证请求验证
         "access-control", "auth-bypass", "missing-auth", "missing-authentication",
@@ -1318,8 +2002,7 @@ def _generate_verification_guide(risk_type, finding_id, file_path, line_number, 
     }
 
     # ── 分类二：仅适合静态验证的漏洞类型 ──
-    # 这些是代码层面的问题，无法通过 HTTP 请求动态验证
-    # 不生成 POC 脚本，给出静态代码审查指引
+    # 这些是代码层面的问题，无法通过 HTTP 请求动态验证，给出静态代码审查指引
     _static_only_types = {
         # 弱加密/弱随机数 — 代码使用了不安全算法，发请求测不出来
         "weak-cryptography", "weak-crypto", "weak-random",
@@ -1340,155 +2023,45 @@ def _generate_verification_guide(risk_type, finding_id, file_path, line_number, 
     }
 
     # ── 分类三：高层分类码需推断 ──
-    # C3(认证授权) 多数适合 POC，但 subcategory=weak-crypto/CRUD-consistency 可能不适合
-    # C7(业务逻辑) 部分适合 POC（如 RCE、竞态），部分不适合（弱加密）
+    # C3(认证授权) 多数适合动态验证，但 subcategory=weak-crypto 可能仅适合静态验证
+    # C7(业务逻辑) 部分适合动态验证（如 RCE、竞态），部分仅适合静态验证（弱加密）
     if risk_type_code in ("c3", "c7") and issue:
-        # 从 subcategory/pocConcept/RiskDetail 推断是否适合动态验证
+        # 从 subcategory/description 推断是否适合动态验证
         subcat = (issue.get("subcategory", "") or "").lower()
         title = (issue.get("title", "") or "").lower()
-        poc_concept = (issue.get("pocConcept", "") or "").lower()
-        risk_detail = (issue.get("RiskDetail", "") or issue.get("description", "") or "").lower()
-        risk_code = (issue.get("RiskCode", "") or issue.get("codeSnippet", "") or "").lower()
-        combined = f"{subcat} {title} {poc_concept} {risk_detail} {risk_code}"
+        risk_detail = (issue.get("description", "") or "").lower()
+        risk_code = (issue.get("riskCode", "") or "").lower()
+        combined = f"{subcat} {title} {risk_detail} {risk_code}"
         # 弱加密类 → 静态验证
         if any(kw in combined for kw in ["weak-crypto", "sha-1", "sha1", "md5", "弱加密", "弱随机", "弱密码",
                                           "nonce", "hashlib", "random.rand", "getpass", "密码生成",
                                           "insecure-random", "plaintext-password"]):
-            is_poc_type = False
+            is_dynamic_type = False
         # 可动态验证的
         elif any(kw in combined for kw in ["eval", "rce", "exec(", "race-condition", "竞态",
                                            "auth-bypass", "idor", "越权", "认证绕过", "无认证",
                                            "匿名", "check_lock", "toctou", "权限",
                                            "permission_classes", "loginrequired", "allowany"]):
-            is_poc_type = True
+            is_dynamic_type = True
         else:
-            is_poc_type = False  # 默认不归为 POC 类型
+            is_dynamic_type = False  # 默认不归为动态验证类型
     else:
-        is_poc_type = risk_type_lower in _poc_types or risk_type_code in _poc_types
+        is_dynamic_type = risk_type_lower in _dynamic_types or risk_type_code in _dynamic_types
 
     is_static_only = risk_type_lower in _static_only_types
 
-    if is_poc_type:
-        return _build_poc_verification_steps(risk_type_lower, risk_type_code, fid, fp, ln, issue=issue, poc_manifest=poc_manifest), True
+    if is_dynamic_type:
+        return _build_manual_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=issue)
 
-    if is_static_only or (risk_type_code in ("c3", "c7") and not is_poc_type):
-        return _build_static_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=issue), False
+    if is_static_only or (risk_type_code in ("c3", "c7") and not is_dynamic_type):
+        return _build_static_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=issue)
 
     # 其他类型：给出简短的静态验证指引
-    return _build_static_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=issue), False
-
-
-def _build_poc_verification_steps(risk_type_lower, risk_type_code, fid, fp, ln, issue=None, poc_manifest=None):
-    """为有 POC 脚本的漏洞构建可执行验证步骤
-
-    优先使用 poc-manifest.json 中的端点和 POC 方法信息，
-    结合 pocConcept/pocMethod 生成动态验证指引。
-    """
-
-    steps = []
-
-    # 从 poc-manifest 查找当前 finding 的 POC 信息
-    poc_entry = None
-    if poc_manifest and isinstance(poc_manifest, dict):
-        for entry in poc_manifest.get("manifest", []):
-            if entry.get("findingId") == fid:
-                poc_entry = entry
-                break
-
-    # 获取端点和 POC 方法
-    endpoint_info = {}
-    poc_method_desc = ""
-    poc_request_type = ""
-    template_key = ""
-    if poc_entry:
-        endpoint_info = poc_entry.get("endpointInfo", {})
-        poc_method_desc = poc_entry.get("pocMethod", "")
-        poc_request_type = poc_entry.get("pocRequestType", "")
-        template_key = poc_entry.get("templateKey", "")
-    # 也尝试从 issue 直接获取
-    if not poc_method_desc and issue:
-        poc_method_desc = issue.get("pocMethod", "")
-        poc_request_type = issue.get("pocRequestType", "")
-
-    ep_path = endpoint_info.get("path", "")
-    ep_method = endpoint_info.get("method", "GET")
-    ep_param = endpoint_info.get("param", "")
-
-    # Step 1: 动态验证 — 运行 POC 脚本（核心步骤，放在最前）
-    poc_cmd = f"python3 poc-scripts.py --base-url http://<目标地址:端口> --finding {fid}"
-    # 如果端点已知，补充具体路径说明
-    endpoint_hint = ""
-    if ep_path:
-        endpoint_hint = f"\n\n目标端点: {ep_method} {ep_path}"
-    if ep_param:
-        endpoint_hint += f"\n关键参数: {ep_param}"
-    poc_desc = f"执行 POC 验证脚本（将 <目标地址:端口> 替换为实际服务地址，如 http://192.168.1.100:8080）"
-    if endpoint_hint:
-        poc_desc += endpoint_hint
-    steps.append({
-        "desc": poc_desc,
-        "cmd": poc_cmd
-    })
-
-    # Step 2: 结果判断 — 根据漏洞类型/模板给出具体判断标准
-    judge_map = {
-        "sql-injection": "查看输出 JSON 中 suspicious=true 的条目：时间盲注看 elapsed_seconds > 2.5s，布尔盲注看两次响应 response_length 差异",
-        "xss": "查看输出 JSON 中 reflected=true 的条目：payload 在响应中被原样反射即存在 XSS",
-        "command-injection": "查看输出 JSON 中 marker_found=true 的条目：注入命令的 marker 出现在响应中即存在命令注入",
-        "ssrf": "查看输出 JSON 中 vulnerable=true 的条目：服务端成功请求了内网地址或云元数据端点",
-        "path-traversal": "查看输出 JSON 中 suspicious=true 的条目：响应包含 root: 等系统文件内容即存在路径遍历",
-        "idor": "查看输出 JSON 中 suspicious=true 的条目：不同 test_id 返回了不同的有效数据即存在越权",
-        "open-redirect": "查看输出 JSON 中 suspicious=true 的条目：响应 Location 头指向 evil.com 即存在开放重定向",
-        "xxe": "查看输出 JSON 中 suspicious=true 的条目：响应包含 /etc/hostname 文件内容即 XXE 生效",
-        "csrf": "查看输出 JSON 中 suspicious=true 的条目：无 CSRF token 的跨域 POST 返回 2xx 即缺少防护",
-        "code-execution": "查看输出 JSON 中 status_code 为 200/201/204 的条目：如果 PUT 写入成功（状态码 2xx），说明可写入任意代码到 python_code 字段。进一步触发执行需手动 POST 到执行端点验证，无害 payload 2**10 成功时应返回 1024",
-        "code-injection": "查看输出 JSON 中 status_code 为 200/201/204 的条目：代码注入写入成功即表明漏洞存在",
-        "access-control": "查看输出 JSON 中 suspicious=true 的条目：匿名用户 GET/POST/DELETE 请求返回 200 即确认缺少认证保护",
-        "auth-bypass": "查看输出 JSON 中 suspicious=true 的条目：无认证头/伪造 token/空 Cookie 请求返回 200 即确认认证绕过",
-        "weak-cryptography": "查看输出 JSON 中 suspicious=true 的条目：静态检测结果确认源代码使用了弱加密，重放请求被接受说明缺少 nonce/anti-replay 保护",
-        "weak-crypto": "查看输出 JSON 中 suspicious=true 的条目：弱加密算法使用已通过静态检测确认",
-        "weak-random": "查看输出 JSON 中 suspicious=true 的条目：不安全随机数使用已通过静态检测确认",
-        "race-condition": "查看输出 JSON 中 suspicious=true 且 success_count > 1 的条目：多个并发请求全部成功即确认缺少互斥/锁保护",
-        "insecure-configuration": "查看输出 JSON 中 suspicious=true 的条目：检测到不安全配置项",
-    }
-    # 分类代码映射到 slug
-    code_to_slug = {
-        "c11": "sql-injection", "c12": "command-injection", "c13": "ssrf",
-        "c14": "sql-injection", "c15": "sql-injection",
-        "c41": "path-traversal", "c42": "path-traversal",
-        "c61": "ssrf", "c62": "xxe", "c72": "idor", "c73": "idor",
-        "c3": "auth-bypass", "c7": "code-execution",
-    }
-    slug_for_judge = code_to_slug.get(risk_type_code, risk_type_lower)
-    judge_text = judge_map.get(slug_for_judge, "查看输出 JSON 中 suspicious/vulnerable 字段，值为 true 表示漏洞可能存在")
-
-    # 补充 POC 方法说明
-    if poc_method_desc:
-        judge_text += f"\n\nPOC 验证方式: {poc_method_desc}"
-
-    steps.append({
-        "desc": f"结果判断：{judge_text}",
-        "cmd": None
-    })
-
-    # Step 3: 可选 — 带认证验证（针对需要登录的漏洞）
-    if template_key in ("code-execution", "access-control", "idor", "csrf") or risk_type_code in ("c3", "c7"):
-        steps.append({
-            "desc": "如需验证需认证的端点，提供登录 Cookie 或 Authorization 头",
-            "cmd": f"python3 poc-scripts.py --base-url http://<目标地址:端口> --finding {fid} --cookie \"sessionid=<你的session>\" --header \"Authorization: Bearer <你的token>\""
-        })
-
-    # Step 4: 保存结果到文件
-    steps.append({
-        "desc": "保存验证结果到文件（可选，用于存档或提交报告）",
-        "cmd": f"python3 poc-scripts.py --base-url http://<目标地址:端口> --finding {fid} --output poc-result-{fid}.json"
-    })
-
-    return steps
+    return _build_static_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=issue)
 
 
 def _build_manual_verification_steps(risk_type_lower, risk_type_code, fp, ln, issue=None):
-    """为无 POC 脚本的漏洞构建可执行的动态验证步骤
+    """为漏洞构建可执行的动态验证步骤
 
     优先使用 curl 等动态验证手段，仅将代码查看作为辅助参考。
     """
@@ -1496,7 +2069,7 @@ def _build_manual_verification_steps(risk_type_lower, risk_type_code, fp, ln, is
     # 提取可能的端点路径用于动态验证
     ep_path = ""
     if issue:
-        chain = issue.get("attackChain") or issue.get("AttackChain")
+        chain = issue.get("attackChain")
         if isinstance(chain, dict):
             source = str(chain.get("source", ""))
             import re as _re
@@ -1593,7 +2166,7 @@ def _build_manual_verification_steps(risk_type_lower, risk_type_code, fp, ln, is
         if ep_path:
             steps.append({
                 "desc": "并发请求测试（同时发送多个请求，检查是否全部成功）",
-                "cmd": f"for i in $(seq 1 10); do curl -s http://<目标地址:端口>{ep_path} -X POST -d 'test=poc_race_$i' & done; wait; echo '并发请求已完成，检查服务端数据是否一致'"
+                "cmd": f"for i in $(seq 1 10); do curl -s http://<目标地址:端口>{ep_path} -X POST -d 'test=race_test_$i' & done; wait; echo '并发请求已完成，检查服务端数据是否一致'"
             })
         else:
             steps.append({
@@ -1702,44 +2275,108 @@ def _build_static_verification_steps(risk_type_lower, risk_type_code, fp, ln, is
     return steps
 
 
-def generate_html_report(report):
-    """生成 HTML 格式报告"""
-    metadata = report.get("metadata", {})
-    summary = report.get("summary", {})
-    audit_batch_id = escape(str(metadata.get("auditBatchId", "unknown") or "unknown"))
-    generated_at = escape(str(metadata.get("generatedAt", "")))
-    code_branch = escape(str(metadata.get("codeBranch", ""))) or "未知"
-    project_name = escape(str(metadata.get("projectName", ""))) or "未知项目"
-    scan_mode = escape(str(metadata.get("scanMode", ""))) or "未知"
-    success = report.get("success", False)
-    total_issues = summary.get("totalIssues", 0)
-    critical_count = summary.get("criticalRisk", 0)
-    high_count = summary.get("highRisk", 0)
-    medium_count = summary.get("mediumRisk", 0)
-    low_count = summary.get("lowRisk", 0)
+def _format_product_shape_evidence_html(metadata, report):
+    """格式化产品形态证据链卡片：结论 + 实际文件证据。"""
+    chain = metadata.get("productShapeEvidenceChain") or report.get("productShapeEvidenceChain") or {}
+    product_shape = metadata.get("productShape") or report.get("productShape") or ""
+    if not isinstance(chain, dict):
+        chain = {}
+    conclusion = _normalize_project_type(chain.get("conclusion") or product_shape)
+    if not conclusion:
+        return ""
+
+    evidence = chain.get("evidence") if isinstance(chain.get("evidence"), list) else []
+    rows = [f'<p><strong>结论：</strong>{escape(str(conclusion))}</p>']
+    decision = chain.get("decision") or metadata.get("productShapeDecision") or report.get("productShapeDecision") or ""
+    if decision:
+        rows.append(f'<p><strong>判断说明：</strong>{escape(str(decision))}</p>')
+
+    evidence_rows = []
+    for item in evidence[:5]:
+        if not isinstance(item, dict):
+            continue
+        path = str(item.get("path") or "")
+        line = item.get("line") or item.get("lineNumber") or item.get("lines") or ""
+        snippet = str(item.get("snippet") or item.get("code") or item.get("signal") or "")
+        reason = str(item.get("reason") or item.get("category") or item.get("source") or "")
+        if not (path or snippet or reason):
+            continue
+        location = escape(path)
+        if line:
+            location = f"{location}:{escape(str(line))}" if location else escape(str(line))
+        snippet_html = f'<div><strong>片段：</strong><span class="mono">{escape(snippet[:240])}</span></div>' if snippet else ""
+        reason_html = f'<div><strong>依据：</strong>{escape(reason)}</div>' if reason else ""
+        evidence_rows.append(
+            "<li>"
+            f'<div><strong>位置：</strong><span class="mono">{location or "未标注"}</span></div>'
+            f"{snippet_html}"
+            f"{reason_html}"
+            "</li>"
+        )
+    if evidence_rows:
+        rows.append(f'<div><strong>实际举证：</strong><ul>{"".join(evidence_rows)}</ul></div>')
+    else:
+        rows.append('<p><strong>实际举证：</strong>未提供有效文件证据，产品形态应视为未知或需人工复核。</p>')
+
+    body = "\n            ".join(rows)
+    return f"""
+        <section class="card product-shape-card">
+            <div class="card-header">产品形态证据链</div>
+            {body}
+        </section>
+    """
+
+
+def generate_html_report(companion_json):
+    """生成 HTML 格式报告。
+
+    数据源唯一：完全从 companion_json（即 security-scan-report.json 的内存对象）读取，
+    不再回退访问内部 report 的 summary/allIssues/issues 等字段，保证 JSON 与 HTML 严格一致。
+
+    参数：
+      companion_json: dict，generate_companion_json_report() 的返回值
+    """
+    if not isinstance(companion_json, dict):
+        companion_json = {}
+
+    # ── 顶部元数据 ──
+    audit_batch_id = escape(str(companion_json.get("auditBatchId") or "unknown"))
+    generated_at = escape(str(companion_json.get("generatedAt", "")))
+    code_branch = escape(str(companion_json.get("codeBranch", ""))) or "未知"
+    project_name = escape(str(companion_json.get("projectName", ""))) or "未知项目"
+    project_type = escape(str(_normalize_project_type(companion_json.get("project_type"))))
+    scan_mode = escape(str(companion_json.get("scanMode", ""))) or "未知"
+
+    # 产品形态证据链卡片：构造一个最小入参满足 _format_product_shape_evidence_html
+    _shape_view = {
+        "productShape": companion_json.get("productShape", ""),
+        "productShapeDecision": companion_json.get("productShapeDecision", ""),
+        "productShapeEvidenceChain": companion_json.get("productShapeEvidenceChain", {}),
+    }
+    product_shape_evidence_html = _format_product_shape_evidence_html(_shape_view, _shape_view)
+
+    success = bool(companion_json.get("success", False))
+
+    # ── 风险统计（唯一来源：companion_json.riskStatistics） ──
+    risk_stats = companion_json.get("riskStatistics") or {}
+    total_issues = risk_stats.get("totalRisk", 0)
+    critical_count = risk_stats.get("criticalRisk", 0)
+    high_count = risk_stats.get("highRisk", 0)
+    medium_count = risk_stats.get("mediumRisk", 0)
+    low_count = risk_stats.get("lowRisk", 0)
+    high_confidence_count = risk_stats.get("highConfidenceRisk", 0)
+    scan_files = risk_stats.get("scanFiles", 0)
+    risk_files = risk_stats.get("riskFiles", 0)
     status_class, _, _ = _report_status(
         success, critical_count, high_count, medium_count, low_count
     )
 
-    critical_issues = report.get("issues", {}).get("critical", [])
-    high_issues = report.get("issues", {}).get("high", [])
-    medium_issues = report.get("issues", {}).get("medium", [])
-    low_issues = report.get("issues", {}).get("low", [])
-    all_issues = report.get("allIssues", [])
-
-    # 计算高置信度数量
-    high_confidence_count = sum(1 for issue in all_issues if _is_high_confidence(issue.get("riskConfidence")))
-
-    # 获取扫描文件总数（必需字段，由 batch-plan.json 或 --scan-files 参数保障）
-    scan_files = summary.get("scanFiles", 0) or summary.get("totalFiles", 0)
-    risk_files = summary.get("riskFiles", 0)
-    
     # 副标题固定格式：{N} 个扫描文件 · {M} 个风险文件
     scope = f"{scan_files} 个扫描文件 · {risk_files} 个风险文件"
 
-    # Early exit banner（无漏洞早退场景）
-    early_exit_reason = metadata.get("earlyExitReason", "")
-    skip_detail = metadata.get("skipDetail", "")
+    # ── 早退横幅 ──
+    early_exit_reason = companion_json.get("earlyExitReason", "")
+    skip_detail = companion_json.get("skipDetail", "")
     early_exit_banner = ""
     if early_exit_reason:
         reason_label = _EARLY_EXIT_REASON_LABELS.get(early_exit_reason, early_exit_reason)
@@ -1747,7 +2384,7 @@ def generate_html_report(report):
             f'<div style="margin-top:6px;font-size:13px;color:#555;">'
             f'{escape(str(skip_detail))}</div>'
         ) if skip_detail else ''
-        scan_mode_raw = metadata.get("scanMode", "")
+        scan_mode_raw = companion_json.get("scanMode", "")
         mode_note = (
             f'<div style="margin-top:6px;font-size:12px;color:#666;">'
             f'这是 {escape(str(scan_mode_raw))} 模式的预期行为，而非扫描失败。'
@@ -1762,36 +2399,39 @@ def generate_html_report(report):
             f'</section>'
         )
 
-    # 加载 poc-manifest.json（如果存在），用于生成动态验证指引
-    global _poc_manifest_data
-    _poc_manifest_data = None
-    audit_dir = metadata.get("_auditDir")  # 内部字段：审计目录路径
-    if not audit_dir:
-        # 尝试从 metadata 中的 batchId 推断
-        batch_id = metadata.get("auditBatchId", "")
-        if batch_id:
-            audit_dir = str(Path("security-scan-output") / batch_id)
-    if audit_dir:
-        manifest_path = Path(audit_dir) / "poc-manifest.json"
-        if manifest_path.exists():
-            _poc_manifest_data = load_json_file(str(manifest_path))
+    # ── findings 是唯一的风险数据源，按 severity 分桶 ──
+    all_issues = [f for f in (companion_json.get("findings") or []) if isinstance(f, dict)]
+    severity_buckets = {"critical": [], "high": [], "medium": [], "low": []}
+    for issue in all_issues:
+        sev = get_risk_level_normalized(issue.get("severity"))
+        if sev not in severity_buckets:
+            sev = "low"
+        severity_buckets[sev].append(issue)
+    critical_issues = severity_buckets["critical"]
+    high_issues = severity_buckets["high"]
+    medium_issues = severity_buckets["medium"]
+    low_issues = severity_buckets["low"]
 
-    # Build issue ID mapping for linking from the issues table
+    # 为每个 issue 派生稳定的 issueId（findingId 优先，否则用序号）
+    # 注意：不修改原 findings dict，避免污染 companion_json 内嵌入 HTML 的数据。
     issue_id_map = {}
     for idx, issue in enumerate(all_issues):
-        issue_id_map[id(issue)] = issue.get("issueId", idx)
+        issue_id_map[id(issue)] = issue.get("issueId") or issue.get("findingId") or idx
 
-    critical_html = "\n".join(_format_issue_html(i, i.get("issueId", issue_id_map.get(id(i)))) for i in critical_issues) or "<p class=\"empty-state\">暂无严重风险。</p>"
-    high_html = "\n".join(_format_issue_html(i, i.get("issueId", issue_id_map.get(id(i)))) for i in high_issues) or "<p class=\"empty-state\">暂无高危风险。</p>"
-    medium_html = "\n".join(_format_issue_html(i, i.get("issueId", issue_id_map.get(id(i)))) for i in medium_issues) or "<p class=\"empty-state\">暂无中危风险。</p>"
-    low_html = "\n".join(_format_issue_html(i, i.get("issueId", issue_id_map.get(id(i)))) for i in low_issues) or "<p class=\"empty-state\">暂无低危风险。</p>"
+    def _iid(issue):
+        return issue_id_map.get(id(issue))
+
+    critical_html = "\n".join(_format_issue_html(i, _iid(i)) for i in critical_issues) or "<p class=\"empty-state\">暂无严重风险。</p>"
+    high_html = "\n".join(_format_issue_html(i, _iid(i)) for i in high_issues) or "<p class=\"empty-state\">暂无高危风险。</p>"
+    medium_html = "\n".join(_format_issue_html(i, _iid(i)) for i in medium_issues) or "<p class=\"empty-state\">暂无中危风险。</p>"
+    low_html = "\n".join(_format_issue_html(i, _iid(i)) for i in low_issues) or "<p class=\"empty-state\">暂无低危风险。</p>"
 
     risk_type_stats = {}
     for issue in all_issues:
         risk_type = issue.get("riskType") or "未知风险"
         entry = risk_type_stats.setdefault(risk_type, {"count": 0, "max_level": "low"})
         entry["count"] += 1
-        level = (issue.get("riskLevel") or "").lower()
+        level = (issue.get("severity") or "").lower()
         if level in ("critical", "严重"):
             entry["max_level"] = "critical"
         elif level in ("high", "高") and entry["max_level"] not in ("critical",):
@@ -1817,33 +2457,50 @@ def generate_html_report(report):
 
     all_issues_rows = ""
     for idx, issue in enumerate(all_issues):
-        issue_id = issue.get("issueId", idx)
+        issue_id = issue_id_map.get(id(issue), idx)
+        risk_no = escape(str(issue.get("findingId") or issue_id))
         file_name = escape(str(issue.get("fileName", ""))) or "未知文件"
         file_path = escape(str(issue.get("filePath", "")))
         risk_type = str(issue.get("riskType", "")) or "未知风险"
         risk_type_cn = _risk_type_chinese(risk_type)
-        risk_level = escape(str(issue.get("riskLevel", ""))).lower() or "low"
+        severity = escape(str(issue.get("severity", ""))).lower() or "low"
         line_number = issue.get("lineNumber") or "无"
         description = escape(str(issue.get("description", ""))) or "无"
-        risk_confidence = escape(_confidence_chinese(issue.get("riskConfidence", "")))
+        risk_confidence = escape(_confidence_chinese(issue.get("confidence", "")))
         is_zero_day = issue.get("isZeroDay", False)
         zero_day_td = '<span class="zero-day-tag">0-day线索</span>' if is_zero_day else ''
 
         # 判断置信度等级（用于筛选）
-        confidence_level = "high" if _is_high_confidence(issue.get("riskConfidence")) else "all"
+        confidence_level = "high" if _is_high_confidence(issue.get("confidence")) else "all"
+
+        # issue_id 可能是字符串（如 "F-001"）或整数；直接插值进 onclick 会被 JS
+        # 当成表达式解析（F-001 → F 减 001 → NaN），导致弹窗找不到对应 article。
+        # 用 json.dumps 生成合法 JS 字符串字面量，再 HTML 转义以安全嵌入属性。
+        issue_id_js = escape(json.dumps(str(issue_id), ensure_ascii=False))
 
         all_issues_rows += f"""
-            <tr class="issue-row" data-issue-id="{issue_id}" data-confidence="{confidence_level}" data-risk-level="{risk_level}" onclick="openIssueModal({issue_id})">
+            <tr class="issue-row" data-issue-id="{escape(str(issue_id))}" data-confidence="{confidence_level}" data-severity="{severity}" onclick="openIssueModal({issue_id_js})">
+                <td><span class="mono">{risk_no}</span></td>
                 <td><span class="mono">{file_path or file_name}</span></td>
                 <td title="{escape(risk_type)}">{escape(risk_type_cn)}{zero_day_td}</td>
-                <td><span class="severity-pill severity-{risk_level}">{_risk_label(risk_level)}</span></td>
+                <td><span class="severity-pill severity-{severity}">{_risk_label(severity)}</span></td>
                 <td><span class="mono">{line_number}</span></td>
                 <td>{risk_confidence}</td>
                 <td>{description}</td>
             </tr>
         """
     if not all_issues_rows:
-        all_issues_rows = "<tr><td colspan=\"6\" class=\"empty-state\">暂无风险详情</td></tr>"
+        all_issues_rows = "<tr><td colspan=\"7\" class=\"empty-state\">暂无风险详情</td></tr>"
+
+    # 内嵌精简 JSON：用户复制 HTML 后仍可解析；同时避免 </script> 闭合突破。
+    # type="application/json" 不会被浏览器执行，仅在需要时用 JS 读取。
+    _embedded_payload = json.dumps(companion_json, ensure_ascii=False)
+    _embedded_payload = _embedded_payload.replace("</", "<\\/")
+    embedded_json_script = (
+        f'<script id="security-scan-report-data" type="application/json">'
+        f'{_embedded_payload}'
+        f'</script>'
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -2055,6 +2712,10 @@ def generate_html_report(report):
 
         section.card + section.card {{
             margin-top: 28px;
+        }}
+
+        .product-shape-card {{
+            margin-bottom: 28px;
         }}
 
         .card-header {{
@@ -2286,6 +2947,19 @@ def generate_html_report(report):
             font-weight: 700;
         }}
 
+        .issue-id {{
+            display: inline-block;
+            margin-right: 8px;
+            padding: 1px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--paper);
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 600;
+            vertical-align: middle;
+        }}
+
         .issue-info {{
             display: flex;
             flex-direction: column;
@@ -2501,6 +3175,46 @@ def generate_html_report(report):
             font-weight: 600;
         }}
 
+        .poc-content {{
+            padding: 8px 0;
+        }}
+        .poc-badge {{
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: var(--display);
+            margin-bottom: 6px;
+        }}
+        .poc-badge.poc-yes {{
+            background: rgba(220, 38, 38, 0.12);
+            color: #dc2626;
+        }}
+        .poc-badge.poc-conditional {{
+            background: rgba(217, 119, 6, 0.12);
+            color: #d97706;
+        }}
+        .poc-badge.poc-no {{
+            background: rgba(100, 116, 139, 0.15);
+            color: #475569;
+        }}
+        .poc-meta {{
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin: 4px 0 2px;
+        }}
+        .poc-no-reason {{
+            color: #475569;
+            font-style: italic;
+        }}
+        .poc-pre {{
+            margin: 2px 0 6px 18px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }}
+
         .advice {{
             background: var(--accent-soft);
             border-left: 4px solid var(--accent);
@@ -2605,34 +3319,6 @@ def generate_html_report(report):
             overflow-x: auto;
         }}
 
-        .poc-section {{
-            margin-top: 24px;
-            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-            border: 1px solid #0ea5e9;
-        }}
-
-        .poc-info {{
-            padding: 16px;
-        }}
-
-        .poc-info p {{
-            margin: 8px 0;
-            color: #0369a1;
-        }}
-
-        .poc-usage {{
-            background: #fff;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin: 12px 0;
-        }}
-
-        .poc-note {{
-            font-size: 0.9rem;
-            color: #64748b !important;
-            font-style: italic;
-        }}
-
         .verification-guide-section {{
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -2694,7 +3380,7 @@ def generate_html_report(report):
             flex: 1;
         }}
 
-        .poc-command {{
+        .verification-command {{
             background: #1e293b;
             color: #22d3ee;
             padding: 10px 14px;
@@ -2706,32 +3392,6 @@ def generate_html_report(report):
             white-space: pre-wrap;
             word-break: break-all;
             line-height: 1.6;
-        }}
-
-        .poc-badge {{
-            display: inline-block;
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #fff;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 2px 10px;
-            border-radius: 10px;
-            letter-spacing: 0.04em;
-            vertical-align: middle;
-            margin-left: 6px;
-        }}
-
-        .manual-badge {{
-            display: inline-block;
-            background: linear-gradient(135deg, #64748b, #475569);
-            color: #fff;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 2px 10px;
-            border-radius: 10px;
-            letter-spacing: 0.04em;
-            vertical-align: middle;
-            margin-left: 6px;
         }}
 
         .verification-note {{
@@ -2812,6 +3472,10 @@ def generate_html_report(report):
                         <span class="meta-value">{scan_mode}</span>
                     </div>
                     <div class="meta-item">
+                        <span class="meta-label">项目类型</span>
+                        <span class="meta-value">{project_type}</span>
+                    </div>
+                    <div class="meta-item">
                         <span class="meta-label">生成状态</span>
                         <span class="meta-value">{"成功" if success else "失败"}</span>
                     </div>
@@ -2820,6 +3484,8 @@ def generate_html_report(report):
         </header>
 
         {early_exit_banner}
+
+        {product_shape_evidence_html}
 
         <section class="metrics-grid">
             <div class="metric clickable" onclick="filterRiskTable('high')">
@@ -2894,27 +3560,19 @@ def generate_html_report(report):
                 <table class="data-table" id="risk-list-table">
                     <thead>
                         <tr>
-                            <th class="sortable" data-sort="string" onclick="sortTable(this, 0)">文件</th>
-                            <th class="sortable" data-sort="string" onclick="sortTable(this, 1)">风险类型</th>
-                            <th class="sortable" data-sort="severity" onclick="sortTable(this, 2)">级别</th>
-                            <th class="sortable" data-sort="number" onclick="sortTable(this, 3)">行号</th>
-                            <th class="sortable" data-sort="number" onclick="sortTable(this, 4)">置信度</th>
-                            <th class="sortable" data-sort="string" onclick="sortTable(this, 5)">描述</th>
+                            <th class="sortable" data-sort="string" onclick="sortTable(this, 0)">编号</th>
+                            <th class="sortable" data-sort="string" onclick="sortTable(this, 1)">文件</th>
+                            <th class="sortable" data-sort="string" onclick="sortTable(this, 2)">风险类型</th>
+                            <th class="sortable" data-sort="severity" onclick="sortTable(this, 3)">级别</th>
+                            <th class="sortable" data-sort="number" onclick="sortTable(this, 4)">行号</th>
+                            <th class="sortable" data-sort="number" onclick="sortTable(this, 5)">置信度</th>
+                            <th class="sortable" data-sort="string" onclick="sortTable(this, 6)">描述</th>
                         </tr>
                     </thead>
                     <tbody>
                         {all_issues_rows}
                     </tbody>
                 </table>
-            </div>
-        </section>
-
-        <section class="card poc-section">
-            <div class="card-header">POC 验证脚本</div>
-            <div class="poc-info">
-                <p>已生成 POC 验证脚本：<code class="mono">security-scan-output/{audit_batch_id}/poc-scripts.py</code></p>
-                <p class="poc-usage">运行方法：<code class="mono">python3 security-scan-output/{audit_batch_id}/poc-scripts.py --base-url http://your-target:9000</code></p>
-                <p class="poc-note">注意：POC 脚本仅发送探测性请求，不执行破坏性操作。请在授权的安全测试环境中使用。</p>
             </div>
         </section>
 
@@ -3060,8 +3718,8 @@ def generate_html_report(report):
 
             // 按风险级别过滤
             rows.forEach(row => {{
-                const riskLevel = row.dataset.riskLevel;
-                row.style.display = riskLevel === level ? '' : 'none';
+                const severity = row.dataset.severity;
+                row.style.display = severity === level ? '' : 'none';
             }});
 
             // 滚动到风险列表
@@ -3073,6 +3731,7 @@ def generate_html_report(report):
             filterRiskTable('high', false);
         }});
     </script>
+    {embedded_json_script}
 </body>
 </html>
 """
@@ -3086,28 +3745,28 @@ def main():
 输入支持：
   - 审计目录：包含 summary.json + finding-*.json 的批次目录
   - 单个 JSON：单个 finding 文件、summary 文件或 remediation/verifier 结果
-  - audit-batch-id：自动在当前工作目录 /tmp 下查找 security-scan-output/<batch>
+  - audit-batch-id：自动在当前工作目录 /tmp 下查找 .codebuddy/security-scan/runs/<batch>
 
 输出行为：
   - JSON：默认输出到 stdout；传 --output 时写入文件
-  - HTML：传 --format html 或输出文件以 .html 结尾时生成 HTML
-  - HTML 未传 --output 时：优先写入审计目录 `{DEFAULT_HTML_REPORT_NAME}`
+  - HTML：传 --format html 或输出文件以 .html 结尾时生成 HTML，并同步输出同名 JSON 报告
+  - HTML 未传 --output 时：优先写入审计目录 `{DEFAULT_HTML_REPORT_NAME}` 与 `{DEFAULT_JSON_REPORT_NAME}`
 
 示例用法:
   # 从审计目录输出 JSON 到 stdout
-  %(prog)s --input security-scan-output/audit-20250103120000
+  %(prog)s --input .codebuddy/security-scan/runs/audit-20250103120000
 
   # 使用审计批次 ID 自动查找目录
   %(prog)s --audit-batch-id audit-20250103120000
 
   # 输出 JSON 到文件
-  %(prog)s --input security-scan-output/audit-20250103120000 \\
-    --output security-scan-output/audit-20250103120000/report.json
+  %(prog)s --input .codebuddy/security-scan/runs/audit-20250103120000 \\
+    --output .codebuddy/security-scan/runs/audit-20250103120000/report.json
 
   # 输出 HTML 到固定报告文件
-  %(prog)s --input security-scan-output/audit-20250103120000 \\
+  %(prog)s --input .codebuddy/security-scan/runs/audit-20250103120000 \\
     --format html \\
-    --output security-scan-output/audit-20250103120000/{DEFAULT_HTML_REPORT_NAME}
+    --output .codebuddy/security-scan/runs/audit-20250103120000/{DEFAULT_HTML_REPORT_NAME}
         """
     )
 
@@ -3118,7 +3777,7 @@ def main():
     parser.add_argument('--audit-batch-id', help='审计批次 ID（用于自动定位目录）')
     parser.add_argument(
         '--output',
-        help='输出文件路径（JSON 默认 stdout；HTML 默认写入审计目录中的 security-scan-report.html）',
+        help='输出文件路径（JSON 默认 stdout；HTML 默认写入审计目录中的 security-scan-report.html，并同步写出同名 .json）',
     )
     parser.add_argument(
         '--format', choices=['json', 'html'], default='json',
@@ -3172,7 +3831,7 @@ def main():
                         'totalIssues': 0, 'criticalRisk': 0,
                         'highRisk': 0, 'mediumRisk': 0, 'lowRisk': 0,
                     },
-                    'RiskList': [],
+                    'findings': [],
                 }]
                 if not args.quiet:
                     print_colored("[INFO] 无 findings，生成 clean 报告", Colors.BLUE)
@@ -3216,64 +3875,31 @@ def main():
         report = generate_json_report(results, summary, code_branch=code_branch,
                                        project_name=project_name, scan_mode=scan_mode_value)
 
-        # 将审计目录路径注入 metadata，供 HTML 报告生成时加载 poc-manifest
         if resolved_input:
-            report.setdefault("metadata", {})["_auditDir"] = str(resolved_input)
+            align_report_findings_with_merged_findings(report, resolved_input)
 
         output_format = args.format
         if args.output and args.output.lower().endswith(".html"):
             output_format = "html"
 
-        # 在生成 HTML 报告前，重新生成完整的 POC 脚本
-        # 使用 poc_generator.py 生成支持 --finding 等参数的完整脚本
-        # Fast 模式例外：若 batch-plan.json.options.withPoc != true，跳过 POC 生成
-        poc_script_path = None
-        if output_format == "html" and resolved_input:
-            # 检查 Fast 模式的 POC 跳过规则
-            skip_poc = False
-            try:
-                batch_dir_for_plan = resolved_input if resolved_input.is_dir() else resolved_input.parent
-                batch_plan_path = batch_dir_for_plan / "batch-plan.json"
-                if batch_plan_path.exists():
-                    with open(batch_plan_path, 'r', encoding='utf-8') as f:
-                        bp = json.load(f)
-                    _bp_scan_mode = (bp.get('scan_mode') or '').lower()
-                    _bp_with_poc = bool(bp.get('options', {}).get('withPoc', False))
-                    if _bp_scan_mode == 'fast' and not _bp_with_poc:
-                        skip_poc = True
-                        if not args.quiet:
-                            print_colored("[INFO] Fast 模式未启用 --with-poc，跳过 POC 脚本生成", Colors.BLUE)
-            except Exception:
-                # 读取 batch-plan.json 失败不阻塞报告生成，走既有 POC 流程
-                pass
-
-            if not skip_poc:
-                try:
-                    import subprocess
-                    poc_gen_script = Path(__file__).parent / "poc_generator.py"
-                    if poc_gen_script.exists():
-                        batch_dir = resolved_input if resolved_input.is_dir() else resolved_input.parent
-                        poc_gen_cmd = [sys.executable, str(poc_gen_script), "generate", "--batch-dir", str(batch_dir)]
-                        poc_result = subprocess.run(poc_gen_cmd, capture_output=True, text=True, timeout=60)
-                        if poc_result.returncode == 0:
-                            poc_script_path = batch_dir / "poc-scripts.py"
-                            if not args.quiet:
-                                print_colored(f"[OK] POC 脚本已生成: {poc_script_path}", Colors.GREEN)
-                        else:
-                            if not args.quiet:
-                                print_colored(f"[WARN] POC 脚本生成失败: {poc_result.stderr[:100]}", Colors.WARNING)
-                except Exception as e:
-                    if not args.quiet:
-                        print_colored(f"[WARN] POC 脚本生成异常: {e}", Colors.WARNING)
-
         if output_format == "html":
-            html_output = generate_html_report(report)
+            # 标准流程：先生成 companion JSON（HTML 渲染的唯一数据源），再渲染 HTML。
+            companion_report = generate_companion_json_report(report)
             output_target = args.output or resolve_default_output_path(output_format, resolved_input, summary)
             output_path = ensure_output_parent(output_target)
+            companion_output_path = ensure_output_parent(resolve_companion_json_output_path(output_path))
+
+            # 先写 JSON：HTML 渲染失败时 JSON 仍然可用
+            with open(companion_output_path, 'w', encoding='utf-8') as f:
+                json.dump(companion_report, f, ensure_ascii=False, indent=2)
+
+            html_output = generate_html_report(companion_report)
             with open(output_path, 'w', encoding='utf-8') as f:
                 f.write(html_output)
+
             if not args.quiet:
-                print_colored(f"[OK] 报告已保存: {output_path}", Colors.GREEN)
+                print_colored(f"[OK] JSON 报告已保存: {companion_output_path}", Colors.GREEN)
+                print_colored(f"[OK] HTML 报告已保存: {output_path}", Colors.GREEN)
         else:
             # 输出 JSON
             indent = None if args.compact else 2

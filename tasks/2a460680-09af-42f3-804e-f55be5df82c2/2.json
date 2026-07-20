@@ -1,0 +1,9 @@
+{
+  "subject": "选定并验证替代图源",
+  "description": "验证豆瓣 Rexxar 移动端 API 可获取真实剧照（数百张/片，含宽高），移动 CDN qnmob3.doubanio.com 可高分辨率下载，中国可达。作为新剧照图源。",
+  "activeForm": "选定并验证替代图源",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783557670175,
+  "updatedAt": 1783557692143
+}

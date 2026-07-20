@@ -17,5 +17,7 @@
   "iconSource": "https://openplatform-cdn.codebuddy.cn/public/operation-platform/skill-icons/skill_2061810811874226176/32d3ca65bbfdf462.png",
   "iconLocalPath": "C:\\Users\\hrstc\\.workbuddy\\skills\\haina-shopping-assistant\\_icon.png",
   "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/operation-platform/skill-icons/skill_2061810811874226176/32d3ca65bbfdf462.png",
-  "skillName": "haina-shopping-assistant"
+  "skillName": "haina-shopping-assistant",
+  "description_zh": "什么值得买购物管家，基于什么值得买官方信息提供商品推荐、商品总结、商品对比和优惠好价查询。",
+  "description_en": "Haina Shopping Assistant is an AI shopping decision-support tool for product recommendations, product summaries, product comparisons, and best-price discovery across web sources."
 }

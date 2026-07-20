@@ -1,0 +1,13 @@
+{
+  "name": "PPT 演示文稿",
+  "slug": "pptx-generator",
+  "version": "2.0.3",
+  "installedAt": 1778038703340,
+  "source": "marketplace",
+  "iconSource": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/pptx-generator.svg",
+  "preinstalledTemplate": true,
+  "skillId": "skill_2053082606165762048",
+  "iconLocalPath": "C:\\Users\\hrstc\\.workbuddy\\skills\\pptx-generator\\_icon.svg",
+  "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/pptx-generator.svg",
+  "skillName": "pptx-generator"
+}

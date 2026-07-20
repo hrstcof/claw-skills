@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1780034281367,
+  "lastUpdated": 1783642936891,
   "artifacts": [
     {
       "type": "media",
@@ -75,6 +75,230 @@
       "size": 42045,
       "createdAt": 1780033674269,
       "updatedAt": 1780033995761
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cread_docx.py",
+      "name": "read_docx.py",
+      "title": "read_docx.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\read_docx.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Creview_docx.py",
+      "name": "review_docx.py",
+      "title": "review_docx.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\review_docx.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E5%B8%82%E9%95%BF%E8%B4%A8%E9%87%8F%E5%A5%96%E7%94%B3%E6%8A%A5%E6%9D%90%E6%96%99%E5%AE%A1%E9%98%85%E6%8A%A5%E5%91%8A.md",
+      "name": "市长质量奖申报材料审阅报告.md",
+      "title": "市长质量奖申报材料审阅报告.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\市长质量奖申报材料审阅报告.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Ccreate_review_report.py",
+      "name": "create_review_report.py",
+      "title": "create_review_report.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\create_review_report.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cmodify_applications.py",
+      "name": "modify_applications.py",
+      "title": "modify_applications.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\modify_applications.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cmodify_applications_v2.py",
+      "name": "modify_applications_v2.py",
+      "title": "modify_applications_v2.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\modify_applications_v2.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cmodify_applications_complete.py",
+      "name": "modify_applications_complete.py",
+      "title": "modify_applications_complete.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\modify_applications_complete.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cmodify_award_applications.py",
+      "name": "modify_award_applications.py",
+      "title": "modify_award_applications.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\modify_award_applications.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Ccreate_enhanced_org.py",
+      "name": "create_enhanced_org.py",
+      "title": "create_enhanced_org.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\create_enhanced_org.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Ccreate_enhanced_individual.py",
+      "name": "create_enhanced_individual.py",
+      "title": "create_enhanced_individual.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\create_enhanced_individual.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Ccreate_enhanced_individual_v2.py",
+      "name": "create_enhanced_individual_v2.py",
+      "title": "create_enhanced_individual_v2.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\create_enhanced_individual_v2.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Ccomplete_individual_award.py",
+      "name": "complete_individual_award.py",
+      "title": "complete_individual_award.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\complete_individual_award.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cexpand_individual_v2.py",
+      "name": "expand_individual_v2.py",
+      "title": "expand_individual_v2.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\expand_individual_v2.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cexpand_individual_v3.py",
+      "name": "expand_individual_v3.py",
+      "title": "expand_individual_v3.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\expand_individual_v3.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cexpand_individual_v4.py",
+      "name": "expand_individual_v4.py",
+      "title": "expand_individual_v4.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\expand_individual_v4.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cexpand_individual_v5.py",
+      "name": "expand_individual_v5.py",
+      "title": "expand_individual_v5.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\expand_individual_v5.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783642936347,
+      "updatedAt": 1783642936347
     }
   ]
 }

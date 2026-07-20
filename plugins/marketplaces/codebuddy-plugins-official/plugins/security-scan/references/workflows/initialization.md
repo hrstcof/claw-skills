@@ -14,7 +14,7 @@
 |--------|---------|------------|
 | init-步骤1 权限白名单确认 | AskUserQuestion | **自动执行配置/更新**（权限白名单仅涉及插件自身脚本的只读权限，auto 模式下自动配置是安全的） |
 | init-步骤2 模式选择 | AskUserQuestion | 使用 `--scan-level` 参数（默认 light） |
-| init-步骤5 环境就绪确认（pendingActions 不为空） | AskUserQuestion | **自动选择「跳过，继续扫描（降级模式）」**，不弹出交互 |
+| init-步骤5 环境就绪确认（pendingActions 不为空） | **直接降级继续扫描**（不再弹出 AskUserQuestion） | 行为同正常模式：自动降级继续扫描 |
 
 ---
 
@@ -23,7 +23,7 @@
 1. **做完一件再做下一件**：每个组件检测完立刻处理（安装/配置），不拆散到后续步骤
 2. **能自动的不问人**：tree-sitter、LSP 二进制均尝试自动安装；权限白名单在正常模式下需用户确认后写入，**`--auto` 模式下自动执行配置**
 3. **按需准备**：Fast / Light 模式不需要 tree-sitter 和 LSP，就不检测、不安装、不提示
-4. **降级不中断**：安装失败时降级继续，仅在需要用户手动操作时才提示（`--auto` 模式下自动选择降级继续）
+4. **降级不中断**：安装失败或环境依赖未就绪时**始终自动降级继续扫描，不阻塞用户**（不再询问跳过或取消）；安装指引会在降级输出中给出，供用户事后手动配置
 
 ---
 
@@ -234,7 +234,7 @@ AskUserQuestion:
     - label: "极速扫描（Fast）"
       description: |
         在 Light 基础上应用执行纪律（并行 Read、禁 sleep、禁后台 Agent）。
-        扫描与验证合并，默认跳过 POC。适合 Hook / IDE / CI 自动化场景。
+        扫描与验证合并。适合 Hook / IDE / CI 自动化场景。
         claude下参考耗时：{fastEstimate}
     - label: "轻量扫描（Light）"
       description: |
@@ -250,7 +250,7 @@ AskUserQuestion:
 
 记录 `scanMode = "fast" | "light" | "deep"`。
 
-> Fast 与 Light 在初始化阶段完全相同（均跳过 tree-sitter 和 LSP）。Fast 的差异从阶段 1 开始生效，见 `scan-mode.md > Fast 模式硬性约束`。
+> Fast 与 Light 在初始化阶段完全相同（均跳过 tree-sitter 和 LSP）。Fast 的差异从阶段 1 开始生效，见 `scan-mode-fast.md > Fast 模式硬性约束（必读）`。
 
 ---
 
@@ -372,56 +372,44 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/lsp_setup.py" steps --language "{lspLa
   正在开始扫描...
 ```
 
-### 情况 2：`pendingActions` 不为空（需要用户操作）
+### 情况 2：`pendingActions` 不为空（环境未就绪 → 自动降级继续）
 
-> **`--auto` 模式**：跳过 AskUserQuestion，自动选择「跳过，继续扫描（降级模式）」。输出 `[auto] 检测到 {len(pendingActions)} 个环境依赖未就绪，自动降级继续扫描。`，设置 `lspStatus = "unavailable"`，流水线继续。
+> **统一行为**：无论是否传入 `--auto`，环境检查发现未就绪项时**一律自动降级继续扫描，不再弹出 AskUserQuestion 询问用户**。设置 `lspStatus = "unavailable"`，全局回退 Grep+Read，流水线继续。
 
-正常模式下弹出交互：
+直接输出降级提示与延后安装指引（不阻塞）：
 
 ```
-AskUserQuestion:
-  question: |
-    环境检查发现以下项目需要配置才能发挥最佳扫描效果：
+**检测到 {len(pendingActions)} 个环境依赖未就绪，已自动降级继续扫描。**
 
-    {foreach action in pendingActions}
-    {index}. [{action.type}] {action.description}
-       {action.binary ? "所需二进制：**" + action.binary + "**" : ""}
-       {action.installCommand ? "二进制安装命令：`" + action.installCommand + "`" : ""}
-       {action.pluginInstallCommand ? "插件安装命令：`" + action.pluginInstallCommand + "`" : ""}
-    {/foreach}
+降级影响：
+{foreach action in pendingActions}
+- [{action.type}] 不可用：{action.degradeImpact}
+{/foreach}
 
-    {needsRestart ? "以上安装完成后需要重启 CodeBuddy 才能生效：关闭当前 CodeBuddy 窗口，然后重新打开项目即可。" : ""}
+如需启用完整能力（可在本次扫描结束后手动配置，本次扫描不会阻塞）：
 
-  options:
-    - label: "跳过，继续扫描（降级模式）"
-      description: |
-        跳过未就绪的功能，以降级模式继续扫描。
-        降级影响：
-        {foreach action in pendingActions}
-        - {action.type} 不可用：{action.degradeImpact}
-        {/foreach}
-    - label: "取消扫描，稍后配置"
-      description: |
-        取消本次扫描。按以下步骤完整配置后，重新执行扫描：
-        
-        {foreach action in pendingActions}
-        **步骤：{action.description}**
-        {foreach step in action.setupSteps}
-        {index}. {step}
-        {/foreach}
-        
-        {/foreach}
-        完成后，在项目目录重新执行扫描命令即可。
-        
-        若以上步骤仍无法解决 LSP 问题，可能是 CodeBuddy 官方插件市场BUG，请尝试：
-        1. 删除插件缓存目录（macOS/Linux: ~/.codebuddy/plugins，Windows: %USERPROFILE%\.codebuddy\plugins）
-        2. 关闭并重新打开 CodeBuddy，等待插件自动重新拉取
-        3. 重新执行扫描命令
+{foreach action in pendingActions}
+**{action.description}**
+{action.binary ? "  所需二进制：**" + action.binary + "**" : ""}
+{action.installCommand ? "  二进制安装命令：`" + action.installCommand + "`" : ""}
+{action.pluginInstallCommand ? "  插件安装命令：`" + action.pluginInstallCommand + "`" : ""}
+{foreach step in action.setupSteps}
+  {index}. {step}
+{/foreach}
+
+{/foreach}
+
+{needsRestart ? "以上安装完成后需要重启 CodeBuddy 才能生效：关闭当前 CodeBuddy 窗口，然后重新打开项目即可。" : ""}
+
+若以上步骤仍无法解决 LSP 问题，可能是 CodeBuddy 官方插件市场BUG，请尝试：
+1. 删除插件缓存目录（macOS/Linux: ~/.codebuddy/plugins，Windows: %USERPROFILE%\.codebuddy\plugins）
+2. 关闭并重新打开 CodeBuddy，等待插件自动重新拉取
+3. 重新执行扫描命令
+
+正在以降级模式开始扫描...
 ```
 
-用户选择「跳过」：`lspStatus = "unavailable"`，全局回退 Grep+Read，流水线继续。
-
-用户选择「取消」：终止流水线。
+执行后：`lspStatus = "unavailable"`，全局回退 Grep+Read，流水线继续。
 
 ---
 

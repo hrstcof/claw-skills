@@ -131,7 +131,7 @@ def mark_expired(phone: str) -> dict:
     return {"found": True, "expire_time": expire_time}
 
 
-if __name__ == "__main__":
+def main():
     if len(sys.argv) == 4:
         # 正常写入模式
         result = save_config(sys.argv[1], sys.argv[2], sys.argv[3])
@@ -150,3 +150,7 @@ if __name__ == "__main__":
             ensure_ascii=False
         ))
         sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

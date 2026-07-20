@@ -1,0 +1,9 @@
+{
+  "subject": "探索 ima 知识库结构并获取全部笔记/文档列表",
+  "description": "通过 ima-mcp 连接器获取知识库列表、每个知识库下的知识条目（笔记/文档）列表，了解数据规模与结构。",
+  "activeForm": "探索 ima 知识库结构",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783567281022,
+  "updatedAt": 1783567405445
+}

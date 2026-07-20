@@ -1,0 +1,19 @@
+import fitz
+from PIL import Image
+import os
+
+path = r"C:\Users\hrstc\Desktop\文件\企业资料\企业荣誉.pdf"
+doc = fitz.open(path)
+page = doc[0]
+pix = page.get_pixmap(matrix=fitz.Matrix(4, 4))
+out_path = r"C:\Users\hrstc\WorkBuddy\2026-07-17-16-18-41\pdf_pages\page1_4x.png"
+pix.save(out_path)
+img = Image.open(out_path)
+w, h = img.size
+print(w, h)
+# bottom right plaque region (adjust based on full page)
+box = (int(w*0.65), int(h*0.68), w, h)
+crop = img.crop(box)
+crop_path = r"C:\Users\hrstc\WorkBuddy\2026-07-17-16-18-41\pdf_pages\crops\bot_right_4x.png"
+crop.save(crop_path)
+print("saved", crop_path, crop.size)

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1783928121604,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cmcp.json",
+      "name": "mcp.json",
+      "title": "mcp.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\mcp.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1783928121582,
+      "updatedAt": 1783928121582
+    }
+  ]
+}

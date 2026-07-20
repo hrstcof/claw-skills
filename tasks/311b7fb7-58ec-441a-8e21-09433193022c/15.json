@@ -1,0 +1,9 @@
+{
+  "subject": "构建知识图谱数据模型",
+  "description": "定义节点（核心技术/产品/资质 + 子类别）与边（归属/研发/认证/应用于/属于等关系），输出结构化 JSON（nodes/edges）。",
+  "activeForm": "构建知识图谱数据模型",
+  "status": "completed",
+  "id": "15",
+  "createdAt": 1783675294340,
+  "updatedAt": 1783675952546
+}

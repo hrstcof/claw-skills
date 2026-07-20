@@ -40,7 +40,7 @@
 
 > Ref: `${CODEBUDDY_PLUGIN_ROOT}/references/workflows/initialization.md > LSP 降级规则`（完整降级策略和错误处理表见该节）
 
-通过 AskUserQuestion 让用户选择降级（Grep+Read）或安装后重试。禁止静默降级。
+自动降级为 Grep+Read 继续扫描，不询问用户；扫描完成后在报告或日志中提示用户安装 LSP 以获得更高置信度。
 
 ### 增量写入失败
 

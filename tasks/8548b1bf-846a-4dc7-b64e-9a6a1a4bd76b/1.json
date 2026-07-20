@@ -1,0 +1,9 @@
+{
+  "subject": "分析 Graphify 项目文档与源码",
+  "description": "通过 GitHub MCP/WebFetch 阅读 https://github.com/Graphify-Labs/graphify 的 README、源码结构、核心 API 与设计理念，形成对功能与安装方式的完整理解。",
+  "activeForm": "分析 Graphify 项目文档与源码",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783490443775,
+  "updatedAt": 1783491068753
+}

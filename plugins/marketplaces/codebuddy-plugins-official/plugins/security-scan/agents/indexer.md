@@ -35,7 +35,7 @@ tools: Read, Grep, Glob, Bash, Write, LSP
 
 ```bash
 # 查询索引数据库摘要
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset summary
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset summary
 ```
 
 **判断逻辑**：
@@ -76,7 +76,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/orchestration_helper.py" detect-framew
 **增量写入**：枚举完成后立即写入 `files` 表和 `project_meta`：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir security-scan-output/{batch} --data '{"phase":"phase1","phase_status":"in_progress","tables":{"files":[{"path":"...","language":"java","lines":100,"category":"controller"}],"project_meta":[]},"meta":{"framework":"spring-boot","languages":"java"}}'
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir "$batch_dir" --data '{"phase":"phase1","phase_status":"in_progress","tables":{"files":[{"path":"...","language":"java","lines":100,"category":"controller"}],"project_meta":[]},"meta":{"framework":"spring-boot","languages":"java"}}'
 ```
 
 ### indexer-1.2 入口点文件枚举
@@ -84,7 +84,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir securit
 **脚本化批量检测**：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-entries --batch-dir security-scan-output/{batch} --project-path .
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-entries --batch-dir "$batch_dir" --project-path .
 ```
 
 脚本自动检测所有框架的入口点模式，更新 `files.is_entry=1`。缓存命中时仅对 `changedFiles` 执行，合并缓存中已有入口点列表。
@@ -94,7 +94,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-entries --batch-
 **脚本化批量检测**：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-attack-surface --batch-dir security-scan-output/{batch} --project-path .
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-attack-surface --batch-dir "$batch_dir" --project-path .
 ```
 
 自动 Grep 文件上传、WebSocket、定时任务、消息队列、RPC、GraphQL 等模式，结果直接写入 `attack_surface` 表。
@@ -105,7 +105,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-attack-surface -
 
 ```bash
 python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-sinks \
-  --batch-dir security-scan-output/{batch} \
+  --batch-dir "$batch_dir" \
   --patterns-file "${CODEBUDDY_PLUGIN_ROOT}/resource/scan-data/sink-patterns.yaml" \
   --project-path .
 ```
@@ -132,7 +132,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-sinks \
 **脚本化检测**：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-secrets --batch-dir security-scan-output/{batch} --project-path .
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-secrets --batch-dir "$batch_dir" --project-path .
 ```
 
 脚本自动检测硬编码凭证、AWS Key、Private Key、数据库连接串等，结果直接写入 `indexer_findings` 表。
@@ -146,10 +146,10 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-secrets --batch-
 
 ```bash
 # 写入补充发现（如有）
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir security-scan-output/{batch} --data '{"phase":"phase1","table":"indexer_findings","rows":[{"type":"cve","severity":"high","file_path":"{filePath}","line":{lineNumber},"title":"{标题}","detail":"{描述}","evidence":"{CVE编号}"}]}'
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir "$batch_dir" --data '{"phase":"phase1","table":"indexer_findings","rows":[{"type":"cve","severity":"high","file_path":"{filePath}","line":{lineNumber},"title":"{标题}","detail":"{描述}","evidence":"{CVE编号}"}]}'
 
 # 标记 phase1 完成（触发编排器启动 vuln-scan / red-team）
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir security-scan-output/{batch} --data '{"phase":"phase1","phase_status":"completed"}'
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir "$batch_dir" --data '{"phase":"phase1","phase_status":"completed"}'
 ```
 
 > **关键**：`phase1_status=completed` 是编排器启动扫描 Agent 的门控条件。
@@ -206,7 +206,7 @@ setup 自动 `pip install tree-sitter tree-sitter-languages`，安装失败时�
 对入口点文件（`is_entry=1`）和含 Sink 的文件批量解析，结果持久化到 `project-index.db`：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/ts_parser.py" persist --batch-dir security-scan-output/{batch} --file-list <entry-and-sink-files.txt> --max-files 100
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/ts_parser.py" persist --batch-dir "$batch_dir" --file-list <entry-and-sink-files.txt> --max-files 100
 ```
 
 产出：`ast_functions`、`ast_calls`、`ast_parse_meta` 表。
@@ -228,7 +228,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/ts_parser.py" refine-sinks --file <sin
 
 ```bash
 # 将 refine-sinks 的 JSON 结果通过 update-sinks 回写到 sinks 表
-echo '<refine-sinks-output-json>' | python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" update-sinks --batch-dir security-scan-output/{batch}
+echo '<refine-sinks-output-json>' | python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" update-sinks --batch-dir "$batch_dir"
 ```
 
 > 注意：AST 精化结果**直接更新 sinks 表**的 ast_verified、enclosing_func、func_range_start/end、call_expression、param_variables、parser_engine 字段。
@@ -240,10 +240,10 @@ echo '<refine-sinks-output-json>' | python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/in
 
 ```bash
 # 查询某文件的所有函数（AST 缓存）
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/ts_parser.py" cached-query --batch-dir security-scan-output/{batch} --preset functions --filter-file <file>
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/ts_parser.py" cached-query --batch-dir "$batch_dir" --preset functions --filter-file <file>
 
 # 查询某行所在函数
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/ts_parser.py" cached-query --batch-dir security-scan-output/{batch} --preset function-for-line --filter-file <file> --target-line <line>
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/ts_parser.py" cached-query --batch-dir "$batch_dir" --preset function-for-line --filter-file <file> --target-line <line>
 ```
 
 可用 preset：
@@ -253,7 +253,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/ts_parser.py" cached-query --batch-dir
 ### indexer-2.写入
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir security-scan-output/{batch} --data '{"phase":"phase1_5","phase_status":"completed"}'
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir "$batch_dir" --data '{"phase":"phase1_5","phase_status":"completed"}'
 ```
 
 ---
@@ -280,7 +280,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir securit
 **脚本化基础防御检测**：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-defenses --batch-dir security-scan-output/{batch} --project-path .
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/pattern_grep.py" grep-defenses --batch-dir "$batch_dir" --project-path .
 ```
 
 脚本自动检测全局过滤器（Spring Security / middleware / WAF）、参数化查询、编码/转义、限流等模式，写入 `defenses` 表。
@@ -360,28 +360,28 @@ MyBatis XML -> namespace + `${}` 检测；AOP -> Pointcut 表达式；消息队�
 
 ```bash
 # 项目概况
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset summary
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset summary
 
 # 按严重度查 Sink（限 30 条）
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset sinks-by-severity --limit 30
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset sinks-by-severity --limit 30
 
 # 未追踪的 Sink
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset sinks-untraced
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset sinks-untraced
 
 # 无认证端点
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset endpoints-noauth
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset endpoints-noauth
 
 # 按文件过滤调用图
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset call-graph --filter-file src/controllers/UserController.java
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset call-graph --filter-file src/controllers/UserController.java
 
 # 自定义 SQL（仅 SELECT）
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --sql "SELECT file_path, type, severity_level FROM sinks WHERE type='sql-injection' AND defense_status='undefended'"
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --sql "SELECT file_path, type, severity_level FROM sinks WHERE type='sql-injection' AND defense_status='undefended'"
 
 # 查询长期记忆提示
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset memory-hints --project-path /path/to/project
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset memory-hints --project-path /path/to/project
 
 # 写入数据（stdin 管道）
-echo '{"phase":"phase1","table":"sinks","rows":[{"file_path":"src/Dao.java","line":45,"type":"sql-injection","severity_level":1}]}' | python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir security-scan-output/{batch}
+echo '{"phase":"phase1","table":"sinks","rows":[{"file_path":"src/Dao.java","line":45,"type":"sql-injection","severity_level":1}]}' | python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" write --batch-dir "$batch_dir"
 ```
 
 > 💡 当 preset 无法满足需求时，也可使用 `python3 -c "..."` 内联 SQLite 查询（**必须单行格式**，用 `;` 分隔语句，参见 agent-rules.md 单行命令约束）。

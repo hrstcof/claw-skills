@@ -1,0 +1,23 @@
+[
+  {
+    "from": "team-lead",
+    "text": "你负责的第5章是「聊天与AI助手」（Chat 功能、支持模型 OpenAI/Anthropic/Gemini/Ollama/Offline、vision 仅 OpenAI 等）。请立即将你为第5章编制的完整结构化检索报告（含来源+相关度）回传给我。如已完成直接回传；如未完成请尽快补完。",
+    "summary": "回传第5章检索报告",
+    "timestamp": "2026-07-16T02:17:55.985Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "请确认第5章「聊天与 AI 助手」的检索状态。若已完成，请将完整检索报告通过 SendMessage 回传给我。若尚未完成，请继续完成并回传。",
+    "summary": "追取第5章检索报告",
+    "timestamp": "2026-07-16T02:30:18.989Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "你已完成第5章「聊天与 AI 助手」的检索，但回传通知未包含检索报告正文。请将完整检索报告（含来源与相关度）通过 SendMessage 回传给我。",
+    "summary": "追取第5章检索报告正文",
+    "timestamp": "2026-07-16T02:32:54.067Z",
+    "read": true
+  }
+]

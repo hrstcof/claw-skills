@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "lastUpdated": 1783472478832,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-08-35-53/bl-demo-out/demo.png",
+      "name": "demo.png",
+      "title": "demo.png",
+      "mimeType": "image/png",
+      "contentType": "image",
+      "size": 5843023,
+      "createdAt": 1783472158353,
+      "updatedAt": 1783472158360,
+      "width": 2048,
+      "height": 2048,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "77c1a188ac3c4edeae75c43b958b61de"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-08-35-53/bl-demo-out/demo.mp3",
+      "name": "demo.mp3",
+      "title": "demo.mp3",
+      "mimeType": "audio/mpeg",
+      "contentType": "audio",
+      "size": 280891,
+      "createdAt": 1783472253008,
+      "updatedAt": 1783472253116,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "77c1a188ac3c4edeae75c43b958b61de"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783472478804,
+      "updatedAt": 1783472478804
+    }
+  ]
+}

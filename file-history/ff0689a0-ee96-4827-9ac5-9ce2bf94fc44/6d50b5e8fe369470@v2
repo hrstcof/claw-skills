@@ -1,0 +1,15 @@
+# 2026-07-08 工作日志
+
+## 安装阿里云百炼 CLI（bailian-cli）
+- 来源说明：https://bailian.aliyun.com/cli/install.md
+- 环境：Node v22.22.2 / npm 10.9.7（已满足 ≥22.12.0）；npm registry 已为 npmmirror.com
+- 步骤：
+  1. `npm install -g bailian-cli` → 成功，`bl` / `bailian` 均可用，版本 **1.6.1**，全局 bin 在 managed node prefix（已在 PATH）
+  2. `npx skills add modelstudioai/cli --all -g` → github.com 直连被重置，配置 `git insteadOf` 走 `ghproxy.net` 后成功；skill 装入 `~/.agents/skills/bailian-cli/`（SKILL.md + reference + assets）
+  3. 鉴权：`bl auth login --console --console-site domestic`（沙箱无法自动开浏览器，输出手动授权 URL，用户在浏览器完成授权）→ 本地端口回调成功，config 写入 `C:\Users\hrstc\.bailian\config.json`
+- 验证结果：
+  - `bl auth status`：`authenticated: true`，`access_token` 已配置（masked b30e...8944），但 `api_key.configured: false`
+  - `bl text chat --message ping`：返回 **401 Incorrect API key** —— 模型推理（text/image/video 等）需要独立的 **DashScope API Key**，控制台登录只给了 access token，未自动取到 API Key
+  - `bl usage free`：返回 `BailianGateway.Team.NotAuthorised` —— 该账号未在百炼团队中授权控制台网关
+- 待办：需用户到百炼控制台 API Key 页面创建/复制 API Key，再执行 `bl auth login --api-key <key>`（或 `bl config set --key api_key --value <key>`）以启用模型推理能力。
+- 备注：安装文档强调控制台登录须带 `--console-site domestic|international`，不可裸跑 `bl auth login --console`。

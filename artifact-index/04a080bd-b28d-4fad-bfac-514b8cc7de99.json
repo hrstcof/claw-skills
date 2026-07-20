@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1782097561861,
+  "lastUpdated": 1783643645615,
   "artifacts": [
     {
       "type": "file-changes",
@@ -13,50 +13,8 @@
         "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\skill_2053082097175687168\\SKILL.md",
         "changeType": "modified"
       },
-      "createdAt": 1782097561831,
-      "updatedAt": 1782097561831
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cskill_2053082097175687168%5Creferences%5Cstructures.md",
-      "name": "structures.md",
-      "title": "structures.md",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\skill_2053082097175687168\\references\\structures.md",
-        "changeType": "created"
-      },
-      "createdAt": 1782097561831,
-      "updatedAt": 1782097561831
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cskill_2053082097175687168%5Creferences%5Cexamples.md",
-      "name": "examples.md",
-      "title": "examples.md",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\skill_2053082097175687168\\references\\examples.md",
-        "changeType": "created"
-      },
-      "createdAt": 1782097561831,
-      "updatedAt": 1782097561831
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cskill_2053082097175687168%5Creferences%5Cphrases.md",
-      "name": "phrases.md",
-      "title": "phrases.md",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\skill_2053082097175687168\\references\\phrases.md",
-        "changeType": "created"
-      },
-      "createdAt": 1782097561831,
-      "updatedAt": 1782097561831
+      "createdAt": 1783643645591,
+      "updatedAt": 1783643645591
     }
   ]
 }

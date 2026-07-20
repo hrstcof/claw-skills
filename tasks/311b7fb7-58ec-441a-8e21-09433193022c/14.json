@@ -1,0 +1,9 @@
+{
+  "subject": "读取并分析文档抽取实体",
+  "description": "读取 LabelLLM-QA/source_extracted.txt，从中抽取\"核心技术/产品/资质\"三类实体并细分二级类别，确保每条实体可溯源到文档原文。",
+  "activeForm": "分析文档抽取实体",
+  "status": "completed",
+  "id": "14",
+  "createdAt": 1783675294323,
+  "updatedAt": 1783675952535
+}

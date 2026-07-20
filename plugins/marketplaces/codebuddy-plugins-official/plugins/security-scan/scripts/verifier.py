@@ -78,6 +78,72 @@ LINE_TOLERANCE = 5
 # 代码片段不匹配时置信度扣减
 MISMATCH_PENALTY = 15
 
+# 严重级别 rank ↔ severity 反向映射（用于 §4 确定性级别收敛）
+RANK_TO_SEVERITY = {4: 'critical', 3: 'high', 2: 'medium', 1: 'low'}
+
+# ---------------------------------------------------------------------------
+# 聚焦模式黑名单（focus-filter 确定性过滤使用）
+# 来源: resource/high-focus-sinks.yaml > focus_blacklist（拍平为 set）
+# 不在黑名单中的类型 → 保留（宁可放过，不可误杀）
+# ---------------------------------------------------------------------------
+
+FOCUS_BLACKLIST = {
+    # 需用户交互
+    "xss", "csrf", "open-redirect", "clickjacking",
+    # 间接利用 / 需链式组合
+    "ssrf", "path-traversal", "xxe", "file-upload",
+    "ldap-injection", "crlf-injection", "second-order-injection",
+    # 需认证 + 特定上下文
+    "idor", "access-control", "mass-assignment", "session-fixation",
+    "credential-enumeration",
+    # DoS 类
+    "denial-of-service", "redos", "xml-bomb", "zip-bomb",
+    "resource-exhaustion",
+    # 线索级
+    "information-leak", "insecure-config", "weak-crypto",
+    "missing-security-headers", "csv-injection",
+    "weak-password-hash", "missing-security-audit",
+    "brute-force-unprotected", "missing-lockfile",
+    "insecure-cookie", "jwt-weak-key", "jwt-algorithm-confusion",
+    "log-injection", "predictable-reset-token",
+    "sensitive-data-logging", "endpoint-exposure",
+    "plaintext-password",
+    # 前端 / 客户端本地攻击面
+    "prototype-pollution", "postmessage-origin-bypass",
+    "dom-clobbering", "websocket-hijacking",
+    "cors-misconfiguration", "client-side-bypass",
+    "insecure-localstorage", "exported-component",
+    "insecure-webview", "electron-node-integration",
+    "electron-disabled-websecurity",
+    "electron-shell-command-injection", "electron-ipc-no-validation",
+    "electron-remote-content", "electron-preload-overexposure",
+    "unsigned-auto-update", "protocol-handler-hijack",
+    "cleartext-traffic", "debuggable-backup-enabled",
+    "screen-data-leak", "weak-root-jailbreak-detection",
+    "improper-cert-validation", "insecure-mobile-storage",
+    "intent-redirection",
+    # 业务逻辑
+    "race-condition", "business-logic", "missing-idempotency",
+    "data-isolation-failure", "missing-audit-log", "callback-trust",
+    "transaction-integrity", "input-boundary", "rate-limit-missing",
+    "state-machine-violation",
+    # 依赖/配置低风险
+    "dependency-confusion", "typosquatting", "insecure-dependency-source",
+    # 低风险云配置
+    "serverless-no-auth", "cloud-db-exposed", "iam-overprivilege",
+    "cloud-imds",
+    # AI Agent 低风险
+    "system-prompt-leak", "vector-store-poisoning",
+    # Ghost Bits
+    "ghost-bits-truncation",
+}
+
+
+def _rank_to_severity(rank):
+    """将 rank 数值收敛到合法区间 [1,4] 并映射回 severity 字符串。"""
+    rank = max(1, min(4, int(rank)))
+    return RANK_TO_SEVERITY[rank]
+
 
 # ---------------------------------------------------------------------------
 # 分级判定
@@ -237,7 +303,7 @@ def run_pre_check(batch_dir, input_file=None, source_agent=None):
         f = normalize_finding(f)
         file_path = f.get('filePath', '')
         line = f.get('lineNumber', 0)
-        code_sample = f.get('codeSnippet', '')
+        code_sample = f.get('riskCode', '')
 
         # 1. 分级
         grade = classify_verification_grade(f)
@@ -697,9 +763,8 @@ def run_score(batch_dir):
         fid = f.get('findingId', '')
         if fid and fid in merged_index:
             merged_f = merged_index[fid]
-            for key in ('riskType', 'RiskType', 'filePath', 'FilePath',
-                        'lineNumber', 'LineNumber', 'severity', 'RiskLevel',
-                        'attackChain', 'sourceAgent', 'traceMethod', 'codeSnippet'):
+            for key in ('riskType', 'filePath', 'lineNumber', 'severity',
+                        'attackChain', 'sourceAgent', 'traceMethod', 'riskCode'):
                 if not f.get(key) and merged_f.get(key):
                     f[key] = merged_f[key]
         f = normalize_finding(f)
@@ -1038,6 +1103,125 @@ def _call_graph_reachable(conn, source_file, sink_file, max_depth=5):
         return False
 
 
+# 攻击请求（PoC）可得性封顶：豁免类型（按存在性定级，不受 PoC 封顶约束）
+POC_CAP_EXEMPT_SLUGS = {
+    'malicious-package', 'vulnerable-dependency', 'typosquatting',
+    'dependency-confusion',
+    'hardcoded-secret', 'hardcoded-credentials', 'sensitive-info-leak',
+    'public-bucket', 'public-storage', 'iam-overprivilege', 'cam-overprivilege',
+}
+
+# 无需认证即视为可直接远程的 auth_type 取值
+_OPEN_AUTH_TYPES = {'', 'none', 'public', 'anonymous', 'no', 'null'}
+
+
+def _endpoint_auth_type(conn, file_path, line_number, line_tolerance=10):
+    """查询 endpoints 表中匹配位置的 auth_type；找到返回字符串（小写），否则返回 None。"""
+    if not conn or not file_path:
+        return None
+    try:
+        cur = conn.execute(
+            "SELECT line_number, auth_type FROM endpoints WHERE file_path = ? OR file_path LIKE ?",
+            (file_path, f"%{file_path}")
+        )
+        rows = cur.fetchall()
+        if not rows:
+            return None
+        best = None
+        for row in rows:
+            ln = row['line_number'] if 'line_number' in row.keys() else row[0]
+            auth = row['auth_type'] if 'auth_type' in row.keys() else row[1]
+            auth = (auth or '').strip().lower()
+            if ln is None:
+                return auth
+            try:
+                if abs(int(ln) - int(line_number)) <= line_tolerance:
+                    return auth
+            except (TypeError, ValueError):
+                pass
+            if best is None:
+                best = auth
+        return best
+    except Exception as e:
+        log_warn(f"_endpoint_auth_type 查询失败: {e}")
+        return None
+
+
+def _derive_poc_hint(conn, finding, source_file, source_line, sink_file,
+                     source_verified, sink_verified, path_exists, has_endpoints):
+    """基于索引派生 poc 初值（保守：仅给正向 / 不确定提示，绝不主动判 available='no'，
+    避免索引不全导致误杀；available='no' 由 verifier Agent 实证后填写）。
+
+    返回 poc dict 或 None（无足够信息 / 已有 agent 产出时不写）。
+    """
+    existing = finding.get('poc')
+    if isinstance(existing, dict) and existing.get('available'):
+        return None  # 不覆盖 agent 已产出的 poc
+
+    # 仅在有触发路径（sink 存在且可达）时给出初值
+    if not (path_exists and sink_verified):
+        return None
+
+    auth_type = (_endpoint_auth_type(conn, source_file or sink_file, source_line)
+                 if has_endpoints else None)
+    evidence = []
+    if source_verified:
+        evidence.append(f"endpoints/functions: {source_file}:{source_line}")
+    if sink_verified:
+        evidence.append(f"sinks: {sink_file}")
+
+    if auth_type is not None:
+        if auth_type in _OPEN_AUTH_TYPES:
+            reachability, available = 'remote-direct', 'yes'
+        else:
+            reachability, available = 'remote-conditional', 'conditional'
+        evidence.append(f"endpoints.auth_type={auth_type or 'none'}")
+        entry_type = 'http'
+    elif source_verified:
+        reachability, available, entry_type = 'remote-conditional', 'conditional', 'none'
+    else:
+        # 有 sink/路径但未定位外部入口 → 不确定，交由 Agent 实证
+        reachability, available, entry_type = 'none', 'conditional', 'none'
+
+    return {
+        'available': available,
+        'entryType': entry_type,
+        'reachability': reachability,
+        'evidenceRefs': evidence,
+        'derivedBy': 'verifier.py:chain-verify',
+    }
+
+
+def _poc_cap_severity(finding):
+    """攻击请求(PoC)不可得封顶：poc.available=='no' 且非豁免类型时，severity 封顶 Medium。
+
+    返回 severityCorrection dict（若发生封顶）或 None。
+    """
+    poc = finding.get('poc')
+    if not isinstance(poc, dict):
+        return None
+    if (poc.get('available') or '').strip().lower() != 'no':
+        return None
+
+    slug = _normalize_risk_slug(finding.get('riskType', ''))
+    if slug in POC_CAP_EXEMPT_SLUGS:
+        return None
+
+    sev_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
+    current = (finding.get('severity') or '').lower()
+    if current not in sev_order or sev_order[current] <= sev_order['medium']:
+        return None  # 已 <= medium 或非法值，无需封顶
+
+    finding['severity'] = 'medium'
+    finding['humanReviewRequired'] = True
+    return {
+        'from': current,
+        'to': 'medium',
+        'reason': 'poc_not_obtainable',
+        'correctedBy': 'verifier.py:challenge',
+    }
+
+
 def _db_query_defenses(conn, file_path, line_number=0, tolerance=10):
     """从 defenses 表查询指定位置的防御记录。"""
     try:
@@ -1200,6 +1384,16 @@ def run_chain_verify(batch_dir):
                 result['verdict'] = 'unverified'
                 unverified_count += 1
 
+            # 派生攻击请求(PoC)可得性初值（保守：绝不主动判 no，仅给正向/不确定提示）
+            poc_hint = _derive_poc_hint(
+                conn, f, source_file, source_line, sink_file,
+                result['sourceVerified'], result['sinkVerified'],
+                result['pathExists'], has_endpoints,
+            )
+            if poc_hint:
+                f['poc'] = poc_hint
+                result['poc'] = poc_hint
+
             results.append(result)
 
     finally:
@@ -1287,6 +1481,77 @@ def _normalize_risk_slug(risk_type):
     if not risk_type:
         return ''
     return str(risk_type).strip().lower().replace(' ', '-').replace('_', '-')
+
+
+def correct_one_severity(finding, severity_defaults, corrected_by='verifier.py:challenge'):
+    """对单个 finding 执行 agent-rules.md §4 + taxonomy.severity_default 的确定性级别收敛。
+
+    纯函数，**不依赖 index.db / 攻击链**，仅基于 finding 自身字段
+    （severity / severityRationale / riskType）与 taxonomy 基线。可被
+    challenge 阶段（Deep/Fast）与 Light bypass 路径共同复用，确保级别契约单一来源。
+
+    规则（与 §4.2 完全一致）：
+      - 基线优先：以 taxonomy.severity_default 为基线
+      - 越级且无 severityRationale → 强制回落基线
+      - 越级有 severityRationale 但超过 +1 档 → 上限收敛到 default+1
+      - 线索级(default=low)因 +1 封顶，任何理由都不得升到 high/critical
+
+    命中收敛时就地修改 finding['severity'] 与 finding['severityCorrection']，
+    返回 severityCorrection dict；无需收敛时返回 None。
+    """
+    if not severity_defaults:
+        return None
+    risk_type_slug = _normalize_risk_slug(finding.get('riskType', ''))
+    if not risk_type_slug:
+        return None
+    actual_sev = str(finding.get('severity', '')).strip().lower()
+    default_sev = severity_defaults.get(risk_type_slug)
+    if not (default_sev and actual_sev):
+        return None
+    actual_rank = SEVERITY_ORDER.get(actual_sev, 0)
+    default_rank = SEVERITY_ORDER.get(default_sev, 0)
+    has_rationale = bool(str(finding.get('severityRationale', '')).strip())
+    target_sev = None
+    correction_reason = None
+    if actual_rank > default_rank:
+        if not has_rationale:
+            target_sev = default_sev
+            correction_reason = ('agent-rules.md §4：越级且无 severityRationale，'
+                                 '强制回落 taxonomy.severity_default')
+        elif actual_rank > default_rank + 1:
+            target_sev = _rank_to_severity(default_rank + 1)
+            correction_reason = ('agent-rules.md §4：越级超过 +1 档，'
+                                 '上限收敛到 severity_default+1')
+    if target_sev and target_sev != actual_sev:
+        record = {
+            'from': actual_sev,
+            'to': target_sev,
+            'reason': correction_reason,
+            'correctedBy': corrected_by,
+        }
+        finding['severity'] = target_sev
+        finding['severityCorrection'] = record
+        return record
+    return None
+
+
+def apply_severity_compliance(findings, severity_defaults=None,
+                              corrected_by='verifier.py:severity-compliance'):
+    """对一批 findings 执行确定性级别合规收敛（agent-rules.md §4），返回修正数量。
+
+    供 Light bypass 路径复用：Light 不跑完整 challenge（无 index.db / 攻击链验证），
+    但级别合规校验本就只依赖 taxonomy 基线 + finding 字段，可零额外开销地强制执行，
+    避免越级噪声直接进报告打扰用户。severity_defaults 缺省时自动加载 taxonomy。
+    """
+    if severity_defaults is None:
+        severity_defaults = _load_taxonomy_severity_defaults()
+    if not severity_defaults:
+        return 0
+    corrected = 0
+    for f in findings or []:
+        if correct_one_severity(f, severity_defaults, corrected_by=corrected_by):
+            corrected += 1
+    return corrected
 
 
 def _is_test_file(file_path):
@@ -1428,33 +1693,41 @@ def run_challenge(batch_dir):
                 })
 
             # 4.5 严重级别合规校验（agent-rules.md §4 + taxonomy.severity_default）
-            # 越级且无 severityRationale → 强制下调到 severity_default
+            # 确定性规则（与 §4.2 完全一致）：
+            #   - 基线优先：以 taxonomy.severity_default 为基线
+            #   - 越级且无 severityRationale → 强制回落基线
+            #   - 越级有 severityRationale 但超过 +1 档 → 上限收敛到 default+1
+            #   - 线索级(default=low)因 +1 封顶自动限制为最高 medium，任何理由都不得升到 high/critical
+            # 复用 correct_one_severity（与 Light bypass 单一来源），保持行为一致
             severity_correction_record = None
             if severity_defaults and risk_type_slug:
-                actual_sev = str(f.get('severity', '')).strip().lower()
-                default_sev = severity_defaults.get(risk_type_slug)
-                if default_sev and actual_sev:
-                    actual_rank = SEVERITY_ORDER.get(actual_sev, 0)
-                    default_rank = SEVERITY_ORDER.get(default_sev, 0)
-                    has_rationale = bool(str(f.get('severityRationale', '')).strip())
-                    if actual_rank > default_rank and not has_rationale:
-                        # 越级且无合理升级说明 → 强制下调
-                        severity_correction_record = {
-                            'from': actual_sev,
-                            'to': default_sev,
-                            'reason': 'agent-rules.md §4 + taxonomy.severity_default',
-                            'correctedBy': 'verifier.py:challenge',
-                        }
-                        f['severity'] = default_sev
-                        f['severityCorrection'] = severity_correction_record
-                        challenges.append({
-                            'type': 'severity_violation',
-                            'fromSeverity': actual_sev,
-                            'toSeverity': default_sev,
-                            'riskType': risk_type_slug,
-                            'verdict': 'downgrade',
-                        })
-                        severity_corrected_count += 1
+                severity_correction_record = correct_one_severity(
+                    f, severity_defaults, corrected_by='verifier.py:challenge'
+                )
+                if severity_correction_record:
+                    challenges.append({
+                        'type': 'severity_violation',
+                        'fromSeverity': severity_correction_record['from'],
+                        'toSeverity': severity_correction_record['to'],
+                        'riskType': risk_type_slug,
+                        'verdict': 'downgrade',
+                    })
+                    severity_corrected_count += 1
+
+            # 4.5b 攻击请求(PoC)不可得封顶（agent-rules.md §4.2 规则 6）
+            # poc.available=='no' 且非豁免类型 → severity 封顶 Medium + humanReviewRequired
+            poc_correction = _poc_cap_severity(f)
+            if poc_correction:
+                challenges.append({
+                    'type': 'poc_not_obtainable',
+                    'fromSeverity': poc_correction['from'],
+                    'toSeverity': poc_correction['to'],
+                    'riskType': risk_type_slug,
+                    'verdict': 'downgrade',
+                })
+                severity_corrected_count += 1
+                # PoC 封顶为最终（更低）约束，作为绑定的 severityCorrection 记录
+                severity_correction_record = poc_correction
 
             # 4.6 跨 finding 冲突检查
             # （在后面的全局阶段处理，此处仅标记）
@@ -1543,6 +1816,141 @@ def run_challenge(batch_dir):
 # CLI
 # ---------------------------------------------------------------------------
 
+def run_focus_filter(batch_dir):
+    """聚焦模式确定性过滤（纯函数，不依赖 LLM / index.db）。
+
+    5 条硬规则：
+      1. severity 非 critical/high → 排除
+      2. severity 违反 taxonomy.severity_default → 收敛后不在 critical/high → 排除
+      3. poc.available == "no" → 封顶 medium → 排除
+      4. poc.reachability 为 local-only/none → 排除
+      5. riskType slug 在黑名单中 → 排除
+
+    输入: merged-verified.json
+    输出: focus-filtered.json（保留）, focus-excluded.json（排除+原因）
+    更新: merged-verified.json, summary.json
+    """
+    batch_path = Path(batch_dir)
+    merged_file = batch_path / 'merged-verified.json'
+
+    if not merged_file.exists():
+        log_warn("merged-verified.json 不存在，跳过聚焦过滤")
+        stdout_json({"status": "skip", "message": "merged-verified.json not found"})
+        return
+
+    merged = load_json_file(merged_file)
+    if not merged:
+        log_warn("merged-verified.json 为空，跳过聚焦过滤")
+        stdout_json({"status": "skip", "message": "merged-verified.json empty"})
+        return
+
+    findings = merged.get('findings', [])
+    if not findings:
+        log_info("无 findings，跳过聚焦过滤")
+        stdout_json({"status": "ok", "totalKept": 0, "totalExcluded": 0})
+        return
+
+    # 加载 taxonomy 基线
+    severity_defaults = _load_taxonomy_severity_defaults()
+
+    kept, excluded = [], []
+    exclude_counts = {}
+
+    for f in findings:
+        reasons = []
+        slug = _normalize_risk_slug(f.get('riskType', ''))
+
+        # 规则 2a: severity_default 基线校验（复用现有纯函数）
+        if severity_defaults and slug:
+            correct_one_severity(f, severity_defaults,
+                                 corrected_by='verifier.py:focus-filter')
+
+        # 规则 2b: PoC 不可得封顶（复用现有纯函数）
+        _poc_cap_severity(f)
+
+        # 规则 1: severity 排除
+        sev = str(f.get('severity', '')).lower()
+        if sev not in ('critical', 'high'):
+            reasons.append({
+                'rule': 'severity_below_high',
+                'severity': sev,
+            })
+
+        # 规则 3: 外部可控性
+        poc = f.get('poc', {})
+        if isinstance(poc, dict):
+            reach = (poc.get('reachability') or '').lower()
+            if reach in ('local-only', 'none'):
+                reasons.append({
+                    'rule': 'not_externally_reachable',
+                    'reachability': reach,
+                })
+
+        # 规则 4: 风险类型黑名单
+        if slug in FOCUS_BLACKLIST:
+            reasons.append({
+                'rule': 'risk_type_not_high_focus',
+                'riskType': slug,
+            })
+
+        if reasons:
+            f['_focusExcludeReasons'] = reasons
+            excluded.append(f)
+        else:
+            kept.append(f)
+
+    # 统计排除原因
+    for e in excluded:
+        for r in e.get('_focusExcludeReasons', []):
+            rule_name = r['rule']
+            exclude_counts[rule_name] = exclude_counts.get(rule_name, 0) + 1
+
+    # 写入聚焦产物
+    write_json_file(batch_path / 'focus-filtered.json', {
+        'findings': kept,
+        'totalFindings': len(kept),
+        'filteredAt': datetime.now(timezone.utc).isoformat(),
+    })
+    write_json_file(batch_path / 'focus-excluded.json', {
+        'findings': excluded,
+        'totalExcluded': len(excluded),
+        'filteredAt': datetime.now(timezone.utc).isoformat(),
+    })
+
+    # 更新 downstream 产物
+    merged['findings'] = kept
+    summary = merged.get('summary', {})
+    if summary:
+        summary['mediumRisk'] = 0
+        summary['lowRisk'] = 0
+        summary['focusFiltered'] = len(excluded)
+        summary['totalFindings'] = len(kept)
+        summary['focusMode'] = True
+    merged['summary'] = summary
+    write_json_file(merged_file, merged)
+
+    # 同步更新 summary.json
+    summary_file = batch_path / 'summary.json'
+    if summary_file.exists():
+        sm = load_json_file(summary_file)
+        if sm:
+            sm['mediumRisk'] = 0
+            sm['lowRisk'] = 0
+            sm['focusFiltered'] = len(excluded)
+            sm['totalFindings'] = len(kept)
+            sm['focusMode'] = True
+            write_json_file(summary_file, sm)
+
+    log_ok(f"聚焦过滤完成：保留 {len(kept)} 个，排除 {len(excluded)} 个")
+    stdout_json({
+        'status': 'ok',
+        'focusMode': True,
+        'kept': len(kept),
+        'excluded': len(excluded),
+        'excludeReasons': exclude_counts,
+    })
+
+
 def main():
     parser = argparse.ArgumentParser(
         description='验证脚本：确定性验证 + 智能分级 + 并行拆分 + 攻击链索引验证 + 对抗审查 + 置信度评分 + 质量评估',
@@ -1556,17 +1964,19 @@ def main():
   score         确定性置信度评分（三维度 + traceMethod 上限 + 门控）
   quality       确定性全局审计质量评估（覆盖率 + 盲点 + 一致性）
   coverage      Deep 模式覆盖率门控检查
+  focus-filter  聚焦模式确定性过滤（仅保留 critical+high，排除黑名单类型）
 
 示例：
-  %(prog)s pre-check --batch-dir security-scan-output/project-deep-20260325120000
-  %(prog)s pre-check --batch-dir security-scan-output/project-deep-20260325120000 --input agents/vuln-scan.json --source-agent vuln-scan
-  %(prog)s chain-verify --batch-dir security-scan-output/project-deep-20260325120000
-  %(prog)s split --batch-dir security-scan-output/project-deep-20260325120000
-  %(prog)s split --batch-dir security-scan-output/project-deep-20260325120000 --input filtered-findings-vuln.json
-  %(prog)s challenge --batch-dir security-scan-output/project-deep-20260325120000
-  %(prog)s score --batch-dir security-scan-output/project-deep-20260325120000
-  %(prog)s quality --batch-dir security-scan-output/project-deep-20260325120000
-  %(prog)s coverage --batch-dir security-scan-output/project-deep-20260325120000
+  %(prog)s pre-check --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000
+  %(prog)s pre-check --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000 --input agents/vuln-scan.json --source-agent vuln-scan
+  %(prog)s chain-verify --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000
+  %(prog)s split --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000
+  %(prog)s split --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000 --input filtered-findings-vuln.json
+  %(prog)s challenge --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000
+  %(prog)s score --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000
+  %(prog)s quality --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000
+  %(prog)s coverage --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000
+  %(prog)s focus-filter --batch-dir .codebuddy/security-scan/runs/project-deep-20260325120000
         """
     )
     subparsers = parser.add_subparsers(dest='command')
@@ -1610,6 +2020,11 @@ def main():
     sp_quality.add_argument('--batch-dir', required=True,
                             help='批次目录路径')
 
+    sp_focus = subparsers.add_parser('focus-filter',
+                                      help='聚焦模式确定性过滤（仅保留 critical+high）')
+    sp_focus.add_argument('--batch-dir', required=True,
+                           help='批次目录路径')
+
     args = parser.parse_args()
 
     if not args.command:
@@ -1635,6 +2050,8 @@ def main():
         run_score(batch_dir)
     elif args.command == 'quality':
         run_quality(batch_dir)
+    elif args.command == 'focus-filter':
+        run_focus_filter(batch_dir)
 
 
 if __name__ == '__main__':

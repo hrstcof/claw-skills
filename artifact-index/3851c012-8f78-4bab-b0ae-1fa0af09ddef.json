@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "lastUpdated": 1783645853013,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cmcp.json",
+      "name": "mcp.json",
+      "title": "mcp.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\mcp.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1783645852966,
+      "updatedAt": 1783645852966
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CAppData%5CRoaming%5Cnpm%5Cnode_modules%5Csse-email-mcp-server%5Cbin%5Csse-email-mcp.js",
+      "name": "sse-email-mcp.js",
+      "title": "sse-email-mcp.js",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\AppData\\Roaming\\npm\\node_modules\\sse-email-mcp-server\\bin\\sse-email-mcp.js",
+        "changeType": "modified"
+      },
+      "createdAt": 1783645852966,
+      "updatedAt": 1783645852966
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cexmail-minimal.js",
+      "name": "exmail-minimal.js",
+      "title": "exmail-minimal.js",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\exmail-minimal.js",
+        "changeType": "modified"
+      },
+      "createdAt": 1783645852966,
+      "updatedAt": 1783645852966
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cexmail-server%5Clist-emails.js",
+      "name": "list-emails.js",
+      "title": "list-emails.js",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\exmail-server\\list-emails.js",
+        "changeType": "modified"
+      },
+      "createdAt": 1783645852966,
+      "updatedAt": 1783645852966
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cexmail-server%5Csend-email.js",
+      "name": "send-email.js",
+      "title": "send-email.js",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\exmail-server\\send-email.js",
+        "changeType": "modified"
+      },
+      "createdAt": 1783645852966,
+      "updatedAt": 1783645852966
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cexmail-server%5Cexmail-list.sh",
+      "name": "exmail-list.sh",
+      "title": "exmail-list.sh",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\exmail-server\\exmail-list.sh",
+        "changeType": "created"
+      },
+      "createdAt": 1783645852966,
+      "updatedAt": 1783645852966
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cexmail-server%5Cexmail-send.sh",
+      "name": "exmail-send.sh",
+      "title": "exmail-send.sh",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\exmail-server\\exmail-send.sh",
+        "changeType": "created"
+      },
+      "createdAt": 1783645852966,
+      "updatedAt": 1783645852966
+    }
+  ]
+}

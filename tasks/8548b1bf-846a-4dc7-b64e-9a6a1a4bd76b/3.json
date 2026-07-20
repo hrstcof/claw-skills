@@ -1,0 +1,9 @@
+{
+  "subject": "安装配置 graphify skill",
+  "description": "将 graphify 能力封装为 WorkBuddy skill（SKILL.md + 必要脚本/参考文件），完成安全审计与安装，确认可调用。",
+  "activeForm": "安装配置 graphify skill",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1783490443791,
+  "updatedAt": 1783491068763
+}

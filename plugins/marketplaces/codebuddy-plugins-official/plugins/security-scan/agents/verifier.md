@@ -45,8 +45,8 @@ verifier Agent 读取这些脚本产出作为输入上下文，在此基础上�
 3. Read `challenge-results.json`（确定性对抗审查结果，可选）
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset call-graph
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset defenses
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset call-graph
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset defenses
 ```
 
 输出任务摘要：
@@ -65,7 +65,6 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir securit
 2. **数据流完整性验证**：沿攻击链追踪，确认每个 propagation 节点数据确实传递
 3. **防御有效性验证**：Grep Sink 周围防御模式 + 查 defenses 表，评估防御是否可绕过
 4. **多态性评估**：检查参数是否经过类型转换/编码/加工，是否有绕过防御的可能
-5. **PoC 概念构建**：为 Critical/High 构造概念性 PoC（不执行），验证攻击链的实际可行性
 
 判定规则：
 - 攻击链完整 + 无有效防御 → `verificationStatus: "verified"`
@@ -73,7 +72,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir securit
 - 攻击链不可达或有效防御 → `verificationStatus: "unverified"`
 
 对脚本已产出 `chain-verify` 结果的 finding：
-- 脚本 `verified` → 跳过 LSP 追踪，直接确认，聚焦防御验证和 PoC
+- 脚本 `verified` → 跳过 LSP 追踪，直接确认，聚焦防御验证
 - 脚本 `partially_verified` → 补充 LSP 验证不完整环节
 - 脚本 `unverified` → 完整执行 verifier-步骤1
 
@@ -101,11 +100,18 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir securit
        "challengeVerdict": "downgraded"
      }
      ```
+   - **+1 档封顶**：即便提供了 `severityRationale`，越级也最多允许 `severity_default + 1`；超过部分上限收敛到 `default+1`。线索级（`default=low`）类型因此最高只能到 medium，任何理由都不得升到 high/critical。
    - 典型越级模式（必须降级）：
-     - weak-crypto / weak-password-hash 标 high/critical → 强制 low
-     - hardcoded-secret 标 critical（除非 secret 直连生产数据库/支付密钥） → 强制 high
+     - weak-crypto / weak-password-hash（线索级，default=low）标 high/critical → 无理由强制 low；即便有理由也封顶 medium（+1），任何情况不得到 high/critical
+     - hardcoded-secret（凭据泄漏，default=medium）标 critical → 强制 high（+1 封顶；除非 secret 直连生产数据库/支付密钥另有强 rationale）
      - information-disclosure 标 high（仅泄露版本号/路径，无敏感数据） → 强制 medium
      - business-logic / race-condition 标 high（除非涉及资金/权限突破） → 强制 medium
+6. **攻击请求（PoC）实证 + 不可得封顶中危（强制 / 第 6 维度）**：verifier 是「能否构造出攻击请求」的最终实证者。
+   - **实证补全**：基于 `chain-verify` 已派生的 `poc` 初值（reachability/available）+ `endpoints` 的 `auth_type` + LSP `incomingCalls`，尝试为该 finding 构造出**具体、可复现的攻击请求 / 触发工件**，写入 `poc.request`（HTTP 请求 / Intent / IPC / MQ 消息 / 反序列化载荷 / CLI 等，二阶用多步序列）、`poc.preconditions`、`poc.evidenceRefs`。
+   - **封顶规则**：若确实**构造不出任何攻击请求**（公网及任何入口均无法让外部输入到达 Sink）→ 置 `poc.available: "no"` + `poc.notObtainableReason`，并将 severity **封顶 Medium（中危）**、置 `humanReviewRequired: true`、`challengeVerdict: "downgraded"`，写入 `severityCorrection`（reason 填 `poc_not_obtainable`）。
+   - 可达性对应上限：`remote-direct`→可 Critical；`remote-conditional`→封顶 High；`local-only`/间接→封顶 Medium；`none`/`available=no`→封顶 Medium。
+   - **豁免**：供应链类（malicious-package / vulnerable-dependency / typosquatting）、凭据·配置存在性类（hardcoded-secret / AKSK / public-bucket / iam-overprivilege）按存在性定级，不触发本封顶。
+   - 与脚本协同：`verifier.py challenge` 已对 `poc.available=="no"` 做确定性封顶（`poc_not_obtainable`），verifier 须继承该结果；若脚本未捕获而 verifier 实证造不出 PoC → verifier 仍须执行封顶，reason 标 `agent-poc-detected`。
 
 对脚本已产出 `challenge` 结果的 finding：
 - 脚本 `confirmed` → 跳过 1-4 维，但仍必须执行第 5 维（严重级别校验）
@@ -164,7 +170,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir securit
 编排器通过 `verifier.py split` 按 `sourceAgent` 拆分 findings：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" split --batch-dir security-scan-output/{batch}
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" split --batch-dir "$batch_dir"
 ```
 
 产出：
@@ -190,14 +196,9 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" split --batch-dir securit
   "verificationStatus": "verified | partially_verified | unverified",
   "challengeVerdict": "confirmed | downgraded | dismissed",
   "verificationDetail": "验证过程的简要描述",
-  "defenseSearchRecord": "搜索过的防御措施及结果",
-  "pocConcept": "概念性 PoC 描述（仅 Critical/High）",
-  "pocMethod": "POC 验证方式描述（如 'HTTP 请求注入探测：向目标参数发送 SQL 探测 payload'）",
-  "pocRequestType": "POC 请求类型（如 'HTTP GET/POST'、'HTTP POST (XML)'、'无（静态发现）'）"
+  "defenseSearchRecord": "搜索过的防御措施及结果"
 }
 ```
-
-> `pocMethod` / `pocRequestType` 由 `poc_generator.py` 在验证阶段自动注入到 findings 中，verifier Agent 无需手动填写。如 Agent 在 PoC 概念构建时确定了更精确的验证方式，可覆盖自动值。
 
 ---
 
@@ -213,22 +214,23 @@ Critical findings > High findings > Medium findings。Low findings 仅做代码�
 
 verifier 是 §4 契约的**最终执行者**。除自身产出（链式组合 finding）需遵守 §4 外，必须主动校验上游（vuln-scan / logic-scan / red-team）是否有越级。
 
-**6 条强制规则：**
+**7 条强制规则：**
 
 1. 严格遵守 `agent-rules.md §4 严重级别规则`（4 级：Critical / High / Medium / Low）；遵守 `resource/risk-type-taxonomy.yaml` 中各 riskType 的 `severity_default`。
-2. **第 5 维度审查**（在 verifier-步骤2 中执行）：每个 finding 必须对照 §4 + taxonomy.severity_default 校验 severity 字段，越级且无 `severityRationale` → 强制下调。
+2. **第 5 维度审查**（在 verifier-步骤2 中执行）：每个 finding 必须对照 §4 + taxonomy.severity_default 校验 severity 字段，越级且无 `severityRationale` → 强制回落基线；有 `severityRationale` 但越级超过 +1 档 → 上限收敛到 `severity_default+1`。
 3. 当下调发生时：写入 `severityCorrection` 对象（含 from/to/reason/correctedBy）和 `challengeVerdict: "downgraded"`，确保审计可追溯。
 4. **不允许越级反向操作**（即不允许把 sourceAgent 标 low 的 weak-crypto 升为 high）；如需升级必须有强 `severityRationale`（如证明该 weak-crypto 直接保护生产支付密钥）。
 5. 链式组合 finding（verifier-步骤2.5）的 `combinedSeverity` 也必须遵守 §4：单点最高级 + 是否真正放大危害决定 combined 级别，不得简单 +1。
 6. verifier 自身的 `severity` 决策依据必须写入 `verificationDetail` 字段尾部，格式："severity依据：§4 [类别] 或 taxonomy.severity_default=<level>"。
+7. **第 6 维度（攻击请求实证）**：尽力为每个 finding 构造可复现 PoC 并写入 `poc.request`；**造不出攻击请求（`poc.available="no"`）→ severity 封顶 Medium（中危）、置 `humanReviewRequired: true`、`severityCorrection.reason="poc_not_obtainable"`**（豁免类型除外）。
 
 **典型越级降级清单（自动触发）：**
 
 | sourceAgent 标级 | riskType / 模式 | 强制降级到 | 触发原因 |
 |------------------|-----------------|-----------|----------|
-| high / critical | weak-crypto（AES/ECB、DES、RC4） | low | §4 明列 Low |
-| high / critical | weak-password-hash（MD5、SHA-1/256 直接哈希） | low | §4 明列 Low |
-| critical | hardcoded-secret（非生产密钥） | high | §4 默认 High |
+| high / critical | weak-crypto（AES/ECB、DES、RC4） | low（无理由）/ medium（有理由，+1 封顶） | §4 明列 Low（线索级） |
+| high / critical | weak-password-hash（MD5、SHA-1/256 直接哈希） | low（无理由）/ medium（有理由，+1 封顶） | §4 明列 Low（线索级） |
+| critical | hardcoded-secret（凭据泄漏，default=medium） | high（+1 封顶） | §4 凭据泄漏=Medium |
 | high | information-disclosure（仅版本/路径泄露） | medium | §4 默认 Medium |
 | high | business-logic / race-condition（无资金/权限影响） | medium | §4 默认 Medium |
 | high | exception-path-info-leak（堆栈泄露给认证用户） | low/medium | 视暴露面而定 |
@@ -238,3 +240,102 @@ verifier 是 §4 契约的**最终执行者**。除自身产出（链式组合 f
 - `verifier.py challenge` 脚本会产出确定性 severity 校验，verifier Agent 必须读取 `challenge-results.json` 中的 `severityCorrection` 字段并继承
 - 若脚本未捕获但 verifier 发现越级 → verifier 仍必须执行下调，并在 `severityCorrection.reason` 标注 "agent-step5-detected"
 - 若脚本下调与 verifier 判断冲突 → 以更低的 severity 为准（保守原则），冲突原因记入 `verificationDetail`
+
+---
+
+## 聚焦挑战模式（focusMode == "high" 时生效）
+
+> 编排器传入 `[聚焦模式]` 标记时，verifier 进入挑战模式。
+
+### 角色切换
+
+你不是确认者（confirm），你是挑战者（refute）。
+默认立场：**怀疑**。除非找到充分代码证据支持高危判定，否则应降级。
+
+### 信息隔离
+
+聚焦挑战模式下，**不读取**以下文件以保持判断独立性：
+
+- `chain-verify-results.json` — 含扫描 Agent 的攻击链推理，避免确认偏误
+- `challenge-results.json` — 含前序确定性审查的判定，避免锚定效应
+
+**只读取**：
+
+1. `filtered-findings-{group}.json`（finding 的客观字段：`filePath` / `lineNumber` /
+   `riskCode` / `attackChain` / `poc`）
+2. 通过 Read / Grep / LSP 对代码做**独立审查**
+
+### 判定方式：信号匹配，不是开放推理
+
+**不要做"我认为是否危险"的开放推理。** 逐条对照信号速查表，命中即降级。
+
+#### 公网可达信号（Grep 入口 / 注解 / 配置）
+
+| Grep 目标 | 信号 | → 结论 |
+|----------|------|--------|
+| 入口注解 | `@InternalOnly` / `@RequireInternalIp` / `internal_only` | internal_only |
+| IP 白名单 | `allowlist` / `whitelist` 仅含 `10.` / `172.16-31` / `192.168.` | internal_only |
+| 来源校验 | `req.remote_addr` / `request.remoteAddress` 仅允许内网段 | internal_only |
+| 触发方式 | 仅 `@Scheduled` / `@Cron` / MQ consumer 触发（无 HTTP 入口） | internal_only |
+| K8s 网络 | `ClusterIP` / 仅 Service 间通信 / 无 Ingress | internal_only |
+| 容器网络 | 仅 `localhost` / `127.0.0.1` 绑定 | internal_only |
+| 以上无一命中 | — | 假设公网可达 |
+
+#### 可直接利用信号（Grep 认证 / 鉴权）
+
+| Grep 目标 | 信号 | → 结论 |
+|----------|------|--------|
+| 认证注解 | `@PreAuthorize` / `@RequireAuth` / `@Authenticated` | require_auth |
+| Session 校验 | `req.session` / `getSession()` / JWT cookie 校验 | require_auth |
+| 权限校验 | `@RolesAllowed` / `hasRole(` / `require_admin` | require_privilege |
+| CSRF 防护 | `_csrf` / `@CSRF` / 状态变更需 token | require_user_context |
+| 回调验签 | webhook callback + 签名校验 | require_callback_sig |
+| 多因素认证 | 需 MFA / 二次验证 / 手机验证码 | require_mfa |
+| 以上无一命中 | — | 假设可直接访问 |
+
+#### 危害过高信号（Grep 权限限制 / 隔离）
+
+| Grep 目标 | 信号 | → 结论 |
+|----------|------|--------|
+| DB 权限 | `readonly` / `SELECT_ONLY` / 只读连接串 | limited_db_privilege |
+| 容器限制 | `SecurityContext` / `runAsNonRoot` / `readOnlyRootFilesystem` | sandboxed |
+| 命令范围 | 命令白名单仅含安全指令 / 参数强校验 | limited_command_scope |
+| 数据范围 | Sink 输出仅限当前用户自己的数据 | self_contained |
+| 以上无一命中 | — | 假设危害确实过高 |
+
+#### 判定矩阵（强制）
+
+| 公网可达 | 可直接利用 | 危害过高 | → challengeVerdict |
+|---------|-----------|---------|-------------------|
+| 是 | 是 | 是 | confirmed |
+| 是 | 是 | 否 | downgraded（降一级） |
+| 是 | 否 | — | downgraded（降一级） |
+| 否 | — | — | downgraded（reason: internal_only） |
+
+#### 禁止行为
+
+- 不因为"扫描 Agent 标了高危"而维持高危
+- 不因为"安全最佳实践建议修复"而维持高危
+- 不确定时**降级**（不确定 = 证据不足 = 不应标为高危）
+- 不编造攻击场景来维持高危级别
+
+#### 典型降级场景
+
+| 场景 | 信号 | → 动作 |
+|------|------|--------|
+| 越权漏洞(IDOR)在内网/网关后 | `req.remote_addr` 仅含内网段 | downgraded (internal_only) |
+| SQL注入但数据库只读用户/受限Schema | 只读连接串 | downgraded (limited_impact) |
+| 命令注入但进程运行在受限容器 | `runAsNonRoot` / `SecurityContext` | downgraded (sandboxed) |
+| RCE 入口需管理员 Cookie + CSRF Token | `@PreAuthorize` + `_csrf` | downgraded (require_privileged_context) |
+| 反序列化入口仅内部 MQ 消费，无外部投递 | `@KafkaListener` 无 HTTP | downgraded (no_external_entry) |
+| 硬编码凭证但仅有读权限/测试环境 | 读权限 token | downgraded (limited_privilege) |
+
+#### 验证流程
+
+1. 按 `verifier-步骤0` 加载 findings（仅客观字段）
+2. 对每个 finding 按信号速查表 Grep 对应的代码信号
+3. 按判定矩阵输出 `challengeVerdict`
+4. 按 `verifier-步骤3` 写入结果（增量写入）
+
+> 聚焦模式下跳过 `verifier-步骤1`（攻击链深度验证）和 `verifier-步骤2.5`（链式组合分析），
+> 仅执行信号匹配 + 判定矩阵。

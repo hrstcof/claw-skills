@@ -1,0 +1,13 @@
+# 2026-07-10 工作日志
+
+## 14:44 分析 OpenDataLab 两个标注项目
+- 分析了 `opendatalab/labelU` 与 `opendatalab/LabelLLM`（GitHub API 核对：labelU 1619★/Python 主/my 2022 创建；LabelLLM 1252★/TypeScript 主/2024 创建；均 Apache-2.0）。
+- labelU：CV/音频标注 + 内置 AI 自动标注（Florence-2/SAM）；LabelLLM：LLM 对话标注 + 任务管理/角色分权。
+- 解释了数据标注意义、以及对个人办公的价值（本地化、私人知识结构化、喂个人 AI）。
+
+## 14:53 尝试部署 LabelLLM（未完成，环境受限）
+- 本沙箱：git 可用，Docker 未安装 → 无法 `docker compose up`。
+- 关键发现：**LabelLLM main 分支 `backend/.env` 在 2026-07-02 提交 "Update .env file to mask sensitive information" 中被打码为 xxx**，官方 README 的默认 AK/SK（MekKrisWUnFFtsEk/XK4uxD1czzYFJCRTcM70jVrchccBdy6C）已失效。
+- 已生成部署产物（修正版 .env + 部署手册）：`LabelLLM-deploy/backend.env.example`、`LabelLLM-deploy/DEPLOY-GUIDE.md`。
+- 部署要点：git clone → 补全 backend/.env（minio=user/password，mongo=root/mypassword，随机 SECRET_KEY）→ `docker compose up -d` → 访问 8086/operator 与 /supplier；登录 AK/SK 需自行在运营端创建。
+- docker-compose 服务：redis:5.0、mongo:4.2、minio:2022、backend(build)、frontend(build)；前端映射 8086（README 的 9001 已过时）。

@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "lastUpdated": 1783996064595,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/2026-07-14-daily-todo.md",
+      "name": "2026-07-14-daily-todo.md",
+      "title": "2026-07-14-daily-todo.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1137,
+      "createdAt": 1783989278480,
+      "updatedAt": 1783989278481,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "a27295f087db4c40b5adad460c9dbd99"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/memory/2026-07-14.md",
+      "name": "2026-07-14.md",
+      "title": "2026-07-14.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 160,
+      "createdAt": 1783989292404,
+      "updatedAt": 1783989292404,
+      "_meta": {
+        "sourceTool": "Checkpoint"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C2026-07-14-daily-todo.md",
+      "name": "2026-07-14-daily-todo.md",
+      "title": "2026-07-14-daily-todo.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-14-daily-todo.md",
+        "changeType": "modified",
+        "additions": 27,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-14-daily-todo.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-14-daily-todo.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-14-daily-todo.md\n@@ -0,0 +1,27 @@\n+# 每日待办晨报 · 2026-07-14（周二）\n+\n+今日待办共 3 项，其中 P0 0 项、P1 1 项、P2 2 项。整体无最高优先级压顶事项，可将主要精力投向唯一的 P1 申报任务，并在余力范围内推进两项 P2 长线事项。\n+\n+## 一、前一日工作摘要（2026-07-13）\n+\n+> 说明：以下内容由系统从前一日本地会话语料自动提取，**仅摘录已发生的动作、不作推断，待您确认**。如需修正，可在 `worklog/2026-07-13.md` 手写覆盖，人工记录优先级高于自动提取。\n+\n+昨日实质工作集中在三条线。其一，围绕南京市及长三角科技计划申报，基于所上传文件与政府门户链接，连续完成四份正式公文汇报稿：2026 年市创新联合体备案申报要点、南京市重大科技专项（前沿技术）、南京市重大科技专项（重大科技），以及长三角创新联盟第四批概念验证项目征集要点，均按\"正式、简练、供向上级汇报\"的要求整理为 Word 汇报稿。其二，就个人工作场景（文档撰写、文档总结、办公自动化等）征询并获得适合本机安装的 Docker 项目推荐清单。其三，研究并完成 paperless-ngx 的 Docker 部署：采用 PostgreSQL 完整方案共 5 个容器协同，预装中文 OCR（chi_sim/chi_tra），将 4 份 .docx 申报文档成功入库并验证中文全文检索命中；期间定位并复盘了一次\"只说不做\"（意图-动作落差）的执行失误，已写入长期记忆。此外还顺带执行了一次美团一键领券。\n+\n+## 二、今日待办清单（按优先级排列）\n+\n+在 todo-list.json 中筛选未完成事项，按优先级由高到低排列，同优先级按类别分组。数据源同步开关处于关闭状态，本次未执行 GitHub 同步，全部条目来自手动清单。\n+\n+**项目申报（P1）**\n+\n+1. [P1] 重大科技专项申报\n+\n+**个人发展（P2）**\n+\n+2. [P2] MBA毕业论文\n+\n+**技术基建（P2）**\n+\n+3. [P2] 完成 paperless-ngx Docker 部署并验证 Web 可访问（端口 8000）；当前容器未运行、镜像拉取未完成\n+\n+> 备注：根据前一日自动提取记录，paperless-ngx 昨日已完成部署并验证 4 份文档入库、中文全文检索可用。本条清单状态与该记录可能存在出入，建议核实后在 todo-list.json 中更新 id=10 的完成状态。\n"
+      },
+      "createdAt": 1783996055339,
+      "updatedAt": 1783996055339
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Cmemory%5C2026-07-14.md",
+      "name": "2026-07-14.md",
+      "title": "2026-07-14.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-14.md",
+        "changeType": "modified",
+        "additions": 4,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-14.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-14.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-14.md\n@@ -0,0 +1,4 @@\n+# 2026-07-14 运行记录\n+\n+- 08:33 每日待办自动化运行，生成晨报（前日 2026-07-13 无可追溯记录；今日待办 3 项：P1×1、P2×2）。\n+- 10:20 试行方案C（混合模式）：新增 sources/extract_worklog.py 从本地会话语料自动提取前日工作摘要；对 2026-07-13 实跑成功，还原真实工作（4份南京/长三角科技计划汇报稿、Docker 推荐、paperless-ngx 部署验证）。重生成 2026-07-14 晨报 Part 1（标注\"待确认\"），并更新自动化 prompt 固化该流程。\n"
+      },
+      "createdAt": 1783996055339,
+      "updatedAt": 1783996055339
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C.workbuddy%5Cautomations%5Cautomation-1783646386673%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md",
+        "changeType": "modified",
+        "additions": 15,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n@@ -14,4 +14,19 @@\n - 今日待办：2 项（P1×1：重大科技专项申报；P2×1：MBA毕业论文）。同步开关关闭，未运行 sync_github.py。\n - 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-13-daily-todo.md`（新建）。\n - 运行记录已追加至 `每日待办/memory/2026-07-13.md`。\n - 微信推送：成功（Server酱 pushid 45396071，code 0，Python urllib UTF-8）。\n+\n+## 2026-07-14 08:33 执行\n+- 周二触发，前一日取 2026-07-13。\n+- 前日摘要（2026-07-13）：completedHistory 无该日条目，worklog/2026-07-13.md 不存在 → 输出「暂无可追溯系统记录」，未编造。\n+- 今日待办：3 项（P1×1：重大科技专项申报；P2×2：MBA毕业论文、paperless-ngx Docker 部署）。同步关闭，未运行 sync_github.py。\n+- 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-14-daily-todo.md`（新建）。\n+- 运行记录已追加至 `每日待办/memory/2026-07-14.md`。\n+- 微信推送：成功（Server酱 pushid 45571957，code 0，Python urllib UTF-8）。\n+\n+## 2026-07-14 10:20 方案C（混合模式）试行改造\n+- 用户反馈：前一日 07-13 有真实会话工作但晨报 Part 1 显示\"无记录\"，质疑 Part 1 是否有意义。诊断为数据源错配（仅读手动 worklog+completedHistory，看不到会话语料）。\n+- 新增 `sources/extract_worklog.py`：解析 `~/.workbuddy/projects/**/*.jsonl`，剥离 XML 包装还原用户提问，抽取用户意图+助手完成动作，按 session 分组并标记 is_automation。对 2026-07-13 实跑成功。\n+- Part 1 逻辑改为优先级：人工 worklog.md > 自动提取 .auto.json > completedHistory > 占位。自动提取摘要必须标注\"待确认\"。\n+- 已更新自动化 prompt（step 2 改为方案C 混合模式）并重生成 2026-07-14 晨报作为示范。\n+- 详见项目 MEMORY.md「方案C 混合模式」。\n"
+      },
+      "createdAt": 1783996055339,
+      "updatedAt": 1783996055339
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Csources%5Cextract_worklog.py",
+      "name": "extract_worklog.py",
+      "title": "extract_worklog.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\sources\\extract_worklog.py",
+        "changeType": "created",
+        "additions": 128,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\sources\\extract_worklog.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\sources\\extract_worklog.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\sources\\extract_worklog.py\n@@ -0,0 +1,128 @@\n+#!/usr/bin/env python3\n+# -*- coding: utf-8 -*-\n+\"\"\"\n+前一日工作摘要 · 本地对话语料提炼脚本（方案 C 试行）\n+\n+原则：仅摘录，不推断。抽取指定日期（UTC+8）本地会话语料中的\n+  - 用户实质消息（input_text，代表工作意图/指令）\n+  - 助手最终文本回复（output_text，代表已完成动作/产物说明）\n+按 session 分组输出结构化原始素材，供晨报 Part 1 组织为\"自动提取、待确认\"摘要。\n+\n+用法：\n+  python extract_worklog.py [YYYY-MM-DD]\n+  不带参数时默认取“昨天”（UTC+8）。\n+输出：\n+  stdout 打印 JSON（sessions 列表），同时写入 ../worklog/{date}.auto.json\n+\"\"\"\n+import sys, os, json, glob, datetime, re\n+\n+TZ = datetime.timezone(datetime.timedelta(hours=8))  # UTC+8\n+PROJECTS = os.path.expanduser(r\"~/.workbuddy/projects\")\n+\n+# 自动化 session 目录特征（这些属于计划任务噪声，单独标注）\n+AUTOMATION_HINTS = (\"每日待办\", \"每日领券\", \"经典电影推荐\", \"self-improving\", \"每日 self\")\n+\n+def target_date():\n+    if len(sys.argv) > 1:\n+        return datetime.datetime.strptime(sys.argv[1], \"%Y-%m-%d\").date()\n+    now = datetime.datetime.now(TZ)\n+    return (now - datetime.timedelta(days=1)).date()\n+\n+def ms_to_date(ms):\n+    return datetime.datetime.fromtimestamp(ms/1000, TZ).date()\n+\n+def strip_wrappers(t):\n+    \"\"\"剥离交互会话中包裹用户真实提问的系统样板块（system-reminder / cb_summary 等）。\"\"\"\n+    t = re.sub(r\"<system-reminder[\\s\\S]*?</system-reminder>\", \"\", t)\n+    t = re.sub(r\"<cb_summary>[\\s\\S]*?</cb_summary>\", \"\", t)\n+    t = re.sub(r\"<cb_[a-z_]+>[\\s\\S]*?</cb_[a-z_]+>\", \"\", t)\n+    t = re.sub(r\"<[^>]+>\", \"\", t)  # 残余单标签\n+    return t.strip()\n+\n+def extract_text(content, is_user=False):\n+    \"\"\"从 content(list/str) 中抽取纯文本。用户消息额外剥离系统样板包装。\"\"\"\n+    if isinstance(content, str):\n+        raw = content.strip()\n+        return strip_wrappers(raw) if is_user else raw\n+    if isinstance(content, list):\n+        parts = []\n+        for it in content:\n+            if isinstance(it, dict) and it.get(\"type\") in (\"input_text\", \"output_text\", \"text\"):\n+                t = it.get(\"text\")\n+                if t:\n+                    parts.append(str(t).strip())\n+        raw = \"\\n\".join(parts).strip()\n+        return strip_wrappers(raw) if is_user else raw\n+    return \"\"\n+\n+def clean(s, limit=400):\n+    s = re.sub(r\"\\s+\", \" \", s).strip()\n+    return s[:limit] + (\"…\" if len(s) > limit else \"\")\n+\n+def main():\n+    d = target_date()\n+    dstr = d.strftime(\"%Y-%m-%d\")\n+    sessions = []\n+    files = glob.glob(os.path.join(PROJECTS, \"*\", \"*.jsonl\"))\n+    for fp in files:\n+        # 用 mtime 预筛，减少解析量（会话若在目标日活跃，mtime 必 >= 目标日）\n+        try:\n+            mt = datetime.datetime.fromtimestamp(os.path.getmtime(fp), TZ).date()\n+        except OSError:\n+            continue\n+        if mt < d or (mt - d).days > 2:\n+            continue\n+        proj = os.path.basename(os.path.dirname(fp))\n+        is_auto = any(h in proj for h in AUTOMATION_HINTS)\n+        users, assists = [], []\n+        try:\n+            with open(fp, encoding=\"utf-8\") as fh:\n+                for line in fh:\n+                    try:\n+                        o = json.loads(line)\n+                    except Exception:\n+                        continue\n+                    if o.get(\"type\") != \"message\":\n+                        continue\n+                    ts = o.get(\"timestamp\")\n+                    if not isinstance(ts, (int, float)):\n+                        continue\n+                    if ms_to_date(ts) != d:\n+                        continue\n+                    role = o.get(\"role\")\n+                    txt = extract_text(o.get(\"content\"), is_user=(role == \"user\"))\n+                    if not txt:\n+                        continue\n+                    # 过滤自动化协议样板与残余噪声\n+                    if \"自动化任务启动协议\" in txt or txt.startswith(\"<\"):\n+                        continue\n+                    if role == \"user\":\n+                        users.append(clean(txt, 300))\n+                    elif role == \"assistant\":\n+                        assists.append(clean(txt, 400))\n+        except OSError:\n+            continue\n+        if not users and not assists:\n+            continue\n+        sessions.append({\n+            \"project\": proj,\n+            \"is_automation\": is_auto,\n+            \"user_messages\": users,\n+            \"assistant_replies\": assists,\n+        })\n+\n+    # 用户真实会话排前，自动化噪声排后\n+    sessions.sort(key=lambda s: (s[\"is_automation\"], s[\"project\"]))\n+    result = {\"date\": dstr, \"session_count\": len(sessions), \"sessions\": sessions}\n+\n+    out_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), \"worklog\")\n+    os.makedirs(out_dir, exist_ok=True)\n+    out_fp = os.path.join(out_dir, f\"{dstr}.auto.json\")\n+    with open(out_fp, \"w\", encoding=\"utf-8\") as f:\n+        json.dump(result, f, ensure_ascii=False, indent=2)\n+\n+    print(json.dumps(result, ensure_ascii=False, indent=2))\n+    print(f\"\\n[written] {out_fp}\", file=sys.stderr)\n+\n+if __name__ == \"__main__\":\n+    main()\n"
+      },
+      "createdAt": 1783996055339,
+      "updatedAt": 1783996055339
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Cworklog%5CREADME.md",
+      "name": "README.md",
+      "title": "README.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\worklog\\README.md",
+        "changeType": "modified",
+        "additions": 11,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\worklog\\README.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\worklog\\README.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\worklog\\README.md\n@@ -23,5 +23,15 @@\n - 参加携客云培训，梳理 BOM 同步流程\n ```\n \n 次日 8:20 自动化运行时会自动读取 `worklog/昨日日期.md` 并将其纳入晨报摘要。\n-如无需自由文本，可不建文件——系统仅依赖 completedHistory 也能生成摘要。\n+\n+## 方案C 混合模式（2026-07-14 起启用）\n+\n+若某日未手写 `YYYY-MM-DD.md`，晨报会自动回退：运行 `sources/extract_worklog.py {昨日}`\n+解析本地会话语料，生成 `YYYY-MM-DD.auto.json`（结构化原始素材），再由晨报组织成\n+一段\"仅摘录、不推断\"的摘要，并显式标注\"待确认\"。\n+\n+优先级：**人工 `YYYY-MM-DD.md`（最高） > 自动提取 `.auto.json` > completedHistory > 无记录占位**。\n+\n+即：想要精确记录就手写当日 md（会覆盖自动提取）；懒得写则由系统从对话语料自动兜底。\n+`.auto.json` 为中间产物，可随时删除，下次运行会重建。\n"
+      },
+      "createdAt": 1783996055339,
+      "updatedAt": 1783996055339
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C.workbuddy%5Cmemory%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\memory\\MEMORY.md",
+        "changeType": "created",
+        "additions": 17,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\memory\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\memory\\MEMORY.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\memory\\MEMORY.md\n@@ -0,0 +1,17 @@\n+# 每日待办项目 · 长期记忆\n+\n+## 晨报数据源与 Part 1 生成逻辑（2026-07-14 起 · 方案C 混合模式）\n+\n+「前一日工作摘要」（Part 1）数据源优先级：\n+1. **人工 `worklog/YYYY-MM-DD.md`**（最高，存在即以其为准）\n+2. **自动提取 `worklog/YYYY-MM-DD.auto.json`**（人工缺失时回退）——由 `sources/extract_worklog.py {日期}` 从本地会话语料 `~/.workbuddy/projects/**/*.jsonl` 解析生成\n+3. `todo-list.json` 的 completedHistory（勾选完成项）\n+4. 均无则输出占位『昨日暂无可追溯的系统记录，可在此补充。』\n+\n+**背景**：原设计 Part 1 仅依赖手动 worklog + completedHistory，而用户实际工作发生在与助手的会话中，导致 Part 1 长期为空、无实际价值（2026-07-13 有大量真实工作但晨报显示\"无记录\"）。方案C 用会话语料自动兜底解决此错配。\n+\n+**extract_worklog.py 要点**：\n+- 剥离用户消息中的 system-reminder/cb_summary 等 XML 包装块，还原真实提问\n+- 抽取 user input_text（意图）+ assistant output_text（已完成动作），不做推断\n+- 按 session 分组，`is_automation` 标记区分用户真实会话与计划任务噪声（领券/电影/self-improving/每日待办自身）\n+- 自动提取的摘要在晨报中必须标注\"待确认\"，严禁将推测写成事实\n"
+      },
+      "createdAt": 1783996055339,
+      "updatedAt": 1783996055339
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/sources/extract_worklog.py",
+      "name": "extract_worklog.py",
+      "title": "extract_worklog.py",
+      "mimeType": "text/x-py",
+      "contentType": "code",
+      "size": 5165,
+      "createdAt": 1783995744842,
+      "updatedAt": 1783995844749,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "2e4873997a294574a5edd47405bf5bfe"
+      }
+    }
+  ]
+}

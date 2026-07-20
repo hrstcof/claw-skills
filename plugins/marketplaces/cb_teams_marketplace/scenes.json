@@ -84,36 +84,6 @@
     "target": "all"
   },
   {
-    "id": 50,
-    "name": "高考我帮你",
-    "icon": "education",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "gaokao-advisor",
-        "marketplaceName": "cb_teams_marketplace"
-      }
-    ],
-    "prompts": [
-      "帮我查找2026年「xx省」高考真题",
-      "帮我整理「xx省」高考查分和报志愿的时间节点",
-      "帮我讲清楚高考志愿冲、稳、保该怎么分配",
-      "一分一段表怎么换算历年同位分",
-      "为什么大家都说看位次比看分数准",
-      "帮我对比近3年「xx省」省控线涨跌趋势"
-    ],
-    "promptTitles": [
-      "查找高考真题",
-      "整理志愿时间线",
-      "志愿冲稳保分配",
-      "一分一段换算",
-      "看位次的原因",
-      "对比省控线趋势"
-    ],
-    "target": "all"
-  },
-  {
     "id": 8,
     "name": "数据分析及可视化",
     "icon": "data-visualization",
@@ -184,6 +154,12 @@
         "marketplaceName": "cb_teams_marketplace"
       }
     ],
+    "expert": {
+      "id": "ex_HwSX2ZgPg1EG",
+      "name": "动画画",
+      "profession": "视频生成专家"
+    },
+    "insertSceneTag": false,
     "prompts": [
       "做一条 20 秒的全球 Top 10 大模型榜单视频（1080x1920，30fps）。\r数据来源为 openrouter。\r要求：\r- 每个条目 1.5–2s，条形进度条从 0 动画到 value 对应比例\r- 排名变化要平滑（不要跳动），数字要计数动画\r- 背景干净、字体统一、配色克制（最多 2 个主色）\r- 片头 2s：标题 + 数据来源（小字）\r- 片尾 2s：总结一句洞察",
       "帮我生成一条 OpenClaw 的介绍视频",

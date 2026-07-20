@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1783589261859,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cfolo-cli%5CSKILL.md",
+      "name": "SKILL.md",
+      "title": "SKILL.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\folo-cli\\SKILL.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783589261713,
+      "updatedAt": 1783589261713
+    }
+  ]
+}

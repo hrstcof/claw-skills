@@ -10,7 +10,7 @@
 
 Fast 模式**默认跳过独立的阶段 3 verifier Agent**，但在 bypass 路径上保留确定性脚本兜底（`run_pre_check` + Critical/High Fast+ 校验）。验证分四层：
 
-1. **阶段 2 LLM 内联**：Read Sink 上下文时同时完成 Source 可达性三判 + 代码存在性校验 + 防御检查（详见 `scan-mode.md > 阶段 2 Fast`），打标 `verificationStatus: "inline-verified" | "inline-dismissed"`。
+1. **阶段 2 LLM 内联**：Read Sink 上下文时同时完成 Source 可达性三判 + 代码存在性校验 + 防御检查（详见 `scan-mode-fast.md > 阶段 2: 扫描 + 内联验证（纪律化）`），打标 `verificationStatus: "inline-verified" | "inline-dismissed"`。
 2. **bypass 路径前置 pre-check 兜底**：`merge_findings.py merge-verify` 检测到 `scan_mode == "fast"` 且既无 `pre-check-results.json` 也无分片时，自动调用 `verifier.run_pre_check(batch_dir)`：
    - 复用 Deep 模式确定性校验逻辑：文件存在性、行号范围、代码片段模糊匹配（60% token 覆盖）
    - 产物 `pre-check-results.json` 由 bypass 流程原有加载逻辑自然应用
@@ -34,6 +34,7 @@ Fast 模式**默认跳过独立的阶段 3 verifier Agent**，但在 bypass 路�
 1. **代码存在性校验**：Glob + Read 验证文件/行号/代码片段是否匹配
 2. **基础防御检查**：Grep 搜索 Sink 周围的防御模式
 3. 对通过校验的 finding，基于代码上下文评估置信度（上限 90）
+4. **§4 严重级别合规校验（确定性，强制）**：`merge-verify` 在 Light bypass 路径调用 `verifier.apply_severity_compliance()`（纯函数，仅依赖 taxonomy.severity_default + finding 字段，不依赖 index.db），对越级 finding 强制收敛——越级无 `severityRationale` 回落基线、有理由也最多 +1 档封顶、线索级不得升至 high/critical。**目的：避免越级噪声直接进报告打扰用户。** 该校验与 Deep/Fast 的 challenge 第 4.5 步共用同一份收敛逻辑（`verifier.correct_one_severity`），三模式级别契约完全一致。
 
 ---
 
@@ -44,7 +45,7 @@ Fast 模式**默认跳过独立的阶段 3 verifier Agent**，但在 bypass 路�
 ### Stage 1: 代码存在性校验 + 分级（脚本）
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" pre-check --batch-dir security-scan-output/{audit_batch_id}
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" pre-check --batch-dir "$batch_dir"
 ```
 
 输出：
@@ -56,7 +57,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" pre-check --batch-dir sec
 利用 `project-index.db` 对每个 finding 的攻击链进行确定性验证。
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" chain-verify --batch-dir security-scan-output/{audit_batch_id}
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" chain-verify --batch-dir "$batch_dir"
 ```
 
 输出：`chain-verify-results.json`
@@ -74,7 +75,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" chain-verify --batch-dir 
 对 verified/partially_verified 的 finding 执行自动化对抗审查。
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" challenge --batch-dir security-scan-output/{audit_batch_id}
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" challenge --batch-dir "$batch_dir"
 ```
 
 输出：`challenge-results.json`
@@ -93,7 +94,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" challenge --batch-dir sec
 按 sourceAgent 拆分 findings 并启动并行 verifier 实例：
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" split --batch-dir security-scan-output/{audit_batch_id}
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" split --batch-dir "$batch_dir"
 ```
 
 产出：
@@ -102,7 +103,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" split --batch-dir securit
 - `filtered-findings-redteam.json`
 
 verifier Agent 执行：
-1. **攻击链深度验证**：LSP incomingCalls/outgoingCalls 确认入口可达性、数据流完整性、防御有效性、多态性评估、PoC 概念构建
+1. **攻击链深度验证**：LSP incomingCalls/outgoingCalls 确认入口可达性、数据流完整性、防御有效性、多态性评估
 2. **对抗审查**（仅 Critical/High）：红队视角挑战 verified findings，搜索全局防御、扩展上下文、评估攻击可行性
 
 按 sourceAgent 并行启动 verifier 实例：
@@ -111,7 +112,7 @@ verifier Agent 执行：
 Task(verifier-vuln):
   prompt:
     验证 vuln-scan findings 的攻击链可达性和防御有效性。
-    [batch-dir] security-scan-output/{audit_batch_id}
+    [batch-dir] "$batch_dir"
     [findings-file] filtered-findings-vuln.json
     [输出文件] agents/verifier-vuln.json
   max_turns: 20
@@ -120,7 +121,7 @@ Task(verifier-vuln):
 Task(verifier-logic):
   prompt:
     验证 logic-scan findings 的攻击链可达性和防御有效性。
-    [batch-dir] security-scan-output/{audit_batch_id}
+    [batch-dir] "$batch_dir"
     [findings-file] filtered-findings-logic.json
     [输出文件] agents/verifier-logic.json
   max_turns: 20
@@ -129,7 +130,7 @@ Task(verifier-logic):
 Task(verifier-redteam):
   prompt:
     验证 red-team findings 的攻击链可达性和防御有效性。
-    [batch-dir] security-scan-output/{audit_batch_id}
+    [batch-dir] "$batch_dir"
     [findings-file] filtered-findings-redteam.json
     [输出文件] agents/verifier-redteam.json
   max_turns: 20
@@ -141,7 +142,7 @@ verifier Agent 会读取 chain-verify 和 challenge 脚本产出，跳过已被�
 ### Stage 5: 置信度评分 + 质量评估（脚本）
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" score --batch-dir security-scan-output/{audit_batch_id}
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" score --batch-dir "$batch_dir"
 ```
 
 输出：`score-results.json`
@@ -156,7 +157,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" score --batch-dir securit
 > ```
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" quality --batch-dir security-scan-output/{audit_batch_id}
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" quality --batch-dir "$batch_dir"
 ```
 
 输出：`quality-assessment.json`
@@ -164,7 +165,7 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/verifier.py" quality --batch-dir secur
 ### 最终: 合并验证结果
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-verify --batch-dir security-scan-output/{audit_batch_id}
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-verify --batch-dir "$batch_dir"
 ```
 
 ---
@@ -179,5 +180,5 @@ python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/merge_findings.py" merge-verify --batc
 | 攻击链索引验证 | 无 | 无 | 有（利用 project-index.db） |
 | LLM 深度验证 | 无 | 无 | 有（verifier Agent 按 sourceAgent 并行分片） |
 | 对抗审查 | 无 | 无 | 脚本确定性审查 + LLM 对抗审查 |
+| §4 级别合规校验（确定性） | 有（bypass challenge 兜底，Critical/High） | 有（apply_severity_compliance 纯函数兜底，全量） | 有（challenge 第 4.5 步，全量） |
 | 质量评估 | 无 | 无 | 有 |
-| POC 脚本生成 | 默认跳过（`--with-poc` 开启） | 有 | 有 |

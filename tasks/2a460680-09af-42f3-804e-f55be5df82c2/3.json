@@ -1,0 +1,9 @@
+{
+  "subject": "下载豆瓣剧照并替换本地文件",
+  "description": "对20部影片：subject_suggest取subject id与海报pid；Rexxar API取type=S剧照，筛选宽幅（width>height）并排除海报pid，取最高分辨率，用移动CDN w/1280 下载覆盖 images/<slug>_still.jpg。失败时保留原百度图。",
+  "activeForm": "下载豆瓣剧照并替换本地文件",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1783557676526,
+  "updatedAt": 1783560118014
+}

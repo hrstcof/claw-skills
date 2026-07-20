@@ -1,0 +1,9 @@
+{
+  "subject": "抽取企业荣誉.pdf 文本",
+  "description": "用 pdftotext 抽取 raw/企业荣誉.pdf 文本（中文名先复制为 ASCII 副本）。判断文本型/扫描型，定位各荣誉/资质的名称、颁发机构、获得时间。",
+  "activeForm": "抽取企业荣誉.pdf 文本",
+  "status": "completed",
+  "id": "16",
+  "createdAt": 1784529546881,
+  "updatedAt": 1784529734429
+}

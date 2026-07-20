@@ -1,0 +1,27 @@
+import os, re, base64, json
+
+home = os.environ.get("USERPROFILE") or os.path.expanduser("~")
+p = os.path.join(home, ".mineru", "config.yaml")
+
+token = "eyJ0eXBlIjoiS1dUIiwiYWxnIjoiSFM1MTIifQ.eyJqdGkiOiIzNzYwMDcwOSIsInJvbCI6IlJPTEVfUkVHSVNURVIiLCJpc3MiOiJPcGVuWExhYiIsImlhdCI6MTc4MzY2MjY4NSwiY2xpZW50SWQiOiJsa3pkeDU3bnZ5MjJqa3BxOXgydyIsInBob25lIjoiMTc2MDE1NTY0MDIiLCJvcGVuSWQiOm51bGwsInV1aWQiOiI1ZmUyNmI0MC1kY2E5LTQzY2MtYTMxOC0xZjQ4Yjk3OGJhZTciLCJlbWFpbCI6IiIsImV4cCI6MTc5MTQzODY4NX0.bu83CJdqGvMCUwdEAIW9UdwuSOJUoAOBUaZ7VbjxiOebWfq8Wb3Q2Btz2P1EULF2qyohLHuTprfPbxKg1Zb0_A"
+
+# 纯 LF 写入
+with open(p, "w", newline="\n") as f:
+    f.write('token: "' + token + '"\n')
+
+# 复核：读回 + 解码 Payload
+with open(p, "rb") as f:
+    raw = f.read()
+assert b"\r" not in raw, "仍含 CR"
+txt = raw.decode("utf-8")
+m = re.search(r'token:\s*"([^"]+)"', txt)
+saved = m.group(1)
+assert saved == token, "写入后与原始不一致"
+
+parts = token.split(".")
+payload = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
+print("✅ 写入成功，CRLF 已排除")
+print("   rol :", payload.get("rol"))
+print("   uuid:", payload.get("uuid"))
+print("   exp :", payload.get("exp"), "(约", __import__("datetime").datetime.utcfromtimestamp(payload.get("exp")).strftime("%Y-%m-%d"), ")")
+print("   长度:", len(saved))

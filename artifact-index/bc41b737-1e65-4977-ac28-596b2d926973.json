@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "lastUpdated": 1783648871389,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/2026-07-10-daily-todo.md",
+      "name": "2026-07-10-daily-todo.md",
+      "title": "2026-07-10-daily-todo.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 853,
+      "createdAt": 1783646594684,
+      "updatedAt": 1783646594684,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "590e1b43db104291ae8ef662a9421c86"
+      }
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///bc41b737-1e65-4977-ac28-596b2d926973/tasks/bc41b737-1e65-4977-ac28-596b2d926973",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "实现双数据源（手动 + PM 同步）",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "创建工作日 8:20 自动化并写入推送 prompt",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "校验自动化配置与产物路径",
+          "status": "completed"
+        },
+        {
+          "id": "4",
+          "content": "搭建每日待办工作空间目录与配置",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/task-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/plain",
+      "contentType": "document",
+      "size": 517,
+      "createdAt": 1783648606236,
+      "updatedAt": 1783648606237,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "ad049f8a0e7a4d56898fa99b51bec390"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "created"
+      },
+      "createdAt": 1783648870672,
+      "updatedAt": 1783648870672
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctask-config.json",
+      "name": "task-config.json",
+      "title": "task-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\task-config.json",
+        "changeType": "created"
+      },
+      "createdAt": 1783648870672,
+      "updatedAt": 1783648870672
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Csources%5Csource-config.json",
+      "name": "source-config.json",
+      "title": "source-config.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\sources\\source-config.json",
+        "changeType": "created"
+      },
+      "createdAt": 1783648870672,
+      "updatedAt": 1783648870672
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Csources%5Csync_github.py",
+      "name": "sync_github.py",
+      "title": "sync_github.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\sources\\sync_github.py",
+        "changeType": "created"
+      },
+      "createdAt": 1783648870672,
+      "updatedAt": 1783648870672
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E4%BB%A3%E5%8A%9E%5CREADME.md",
+      "name": "README.md",
+      "title": "README.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日代办\\README.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783648870672,
+      "updatedAt": 1783648870672
+    }
+  ]
+}

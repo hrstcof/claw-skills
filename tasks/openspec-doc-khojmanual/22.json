@@ -1,0 +1,9 @@
+{
+  "subject": "第2轮审核第7章修订版质量",
+  "description": "对 doc-generator-2 回传的第7章「Obsidian 插件集成」修订版做第2轮6维质量审核，重点复核首轮2项必须修改（7.1/7.5索引范围矛盾、beta.25未确证）是否落实，确认无新问题引入，输出 PASS/REVISE 结论与完整报告回传主理人。",
+  "activeForm": "第2轮审核第7章修订版质量",
+  "status": "completed",
+  "id": "22",
+  "createdAt": 1784169385710,
+  "updatedAt": 1784169469961
+}

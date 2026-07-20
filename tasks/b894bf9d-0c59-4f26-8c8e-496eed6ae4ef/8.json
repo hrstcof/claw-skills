@@ -1,0 +1,9 @@
+{
+  "subject": "读取公司介绍 docx 内容",
+  "description": "用 Python 标准库抽取 raw/南京龙电华鑫新能源材料产业技术研究院有限公司介绍2025.11.12.docx 全文，识别其性质、章节结构与关键事实，为摄入做准备。",
+  "activeForm": "读取公司介绍 docx 内容",
+  "status": "completed",
+  "id": "8",
+  "createdAt": 1784528826016,
+  "updatedAt": 1784528886010
+}

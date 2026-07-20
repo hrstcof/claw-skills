@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "lastUpdated": 1783901490347,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%20self-improving/conv_local.py",
+      "name": "conv_local.py",
+      "title": "conv_local.py",
+      "mimeType": "text/x-py",
+      "contentType": "code",
+      "size": 7622,
+      "createdAt": 1783674530275,
+      "updatedAt": 1783674640033,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "89740e2743e2422e88275c07c726d45a"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783901490284,
+      "updatedAt": 1783901490284
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Cconv-search%5CSKILL.md",
+      "name": "SKILL.md",
+      "title": "SKILL.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\conv-search\\SKILL.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783901490284,
+      "updatedAt": 1783901490284
+    }
+  ]
+}

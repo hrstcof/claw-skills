@@ -294,11 +294,56 @@ Call the tool **without** `confirmation_token`. The API returns HTTP 428 with:
 }
 ```
 
-Display the full `operation_summary` to the user and ask for explicit confirmation.
+Display the full `operation_summary` in an `AskUserQuestion` confirmation card and ask for explicit confirmation. Do NOT ask for confirmation in plain chat text.
+
+### Actual MCP error shape in WorkBuddy
+
+In WorkBuddy connector mode, the first call may be returned as a tool error with
+business code `42801` instead of a plain top-level `confirmation_token` response.
+
+Example:
+
+```json
+{
+  "error": {
+    "code": 42801,
+    "message": "confirmation required",
+    "details": {
+      "confirmation_token": "ctk_xxxxxxxx",
+      "expires_at": "2026-07-09T12:00:00Z",
+      "operation_summary": {
+        "from": "user@qq.com",
+        "to": ["recipient@example.com"],
+        "subject": "Email subject",
+        "attachment_count": 1
+      }
+    },
+    "_hints": {
+      "suggested_action": "confirm_with_token"
+    }
+  }
+}
+```
+
+When this happens:
+
+- Your next action MUST be to call `AskUserQuestion`.
+- Do NOT ask for confirmation in plain chat text.
+- Do NOT say the email was sent until the second tool call succeeds.
+- Do NOT retry automatically without explicit user confirmation.
+- If the user selects the confirmation option in the `AskUserQuestion` card, retry the same QQ Mail tool with the same arguments plus:
+
+```json
+{
+  "confirmation_token": "ctk_xxxxxxxx"
+}
+```
+
+If the user cancels or does not confirm, do not retry and tell the user the email operation was not executed.
 
 ### Phase 2 — Execute after confirmation
 
-If the user confirms, **immediately** call the same tool again with the identical arguments, adding `confirmation_token`:
+If the user selects the confirmation option in the `AskUserQuestion` card, **immediately** call the same tool again with the identical arguments, adding `confirmation_token`:
 
 ```
 confirmation_token: "ctk_xxxxxxxx"
@@ -311,6 +356,8 @@ confirmation_token: "ctk_xxxxxxxx"
 - NEVER persist or reuse a token across operations
 - If the token expires before the user responds, restart from Phase 1
 - If the user cancels or switches topics, abort entirely and discard the token
+- Confirmation MUST be collected through an `AskUserQuestion` card; plain chat replies such as "确认" / "yes" are not sufficient unless they are selected in the card.
+- The `AskUserQuestion` card SHOULD provide exactly two options: `确认发送` and `取消`.
 
 ### Example
 
@@ -320,16 +367,22 @@ User: "Send email to alice@example.com"
 Agent: [Calls SendMessage without confirmation_token]
 ← API returns 428 with confirmation_token + operation_summary
 
-Agent: [Displays preview to user]
-"发件人：user@qq.com
+Agent: [Calls AskUserQuestion with one confirmation question]
+Question:
+"是否确认发送这封 QQ 邮箱邮件？
+
+发件人：user@qq.com
 收件人：alice@example.com
 主题：Hello
-是否确认发送？"
+附件数：0"
 
-User: "确认"
+Options:
+- 确认发送
+- 取消
 
-Agent: [Immediately calls SendMessage again with confirmation_token]
-← Returns { "queued": true } — email sent successfully
+User: [selects "确认发送" in the AskUserQuestion card]
+
+Agent: [Immediately calls SendMessage again with the same arguments plus confirmation_token="ctk_xxxxxxxx"]
 ```
 
 ---

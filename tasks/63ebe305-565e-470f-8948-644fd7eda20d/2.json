@@ -1,0 +1,9 @@
+{
+  "subject": "输出安全审计报告",
+  "description": "汇总发现，按风险等级给出结论与后续建议（是否可最小化试装）。",
+  "activeForm": "输出安全审计报告",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783645264061,
+  "updatedAt": 1783645479610
+}

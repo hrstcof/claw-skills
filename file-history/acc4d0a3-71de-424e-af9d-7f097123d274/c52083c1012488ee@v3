@@ -1,0 +1,38 @@
+# 2026-07-13 工作记录
+
+## 部署 paperless-ngx（开源文档管理系统）
+
+- **部署路径**：`C:/Users/hrstc/WorkBuddy/2026-07-13-16-17-11/paperless-ngx/`
+- **架构**：webserver (paperless-ngx) + PostgreSQL 18 + Redis 8 + Gotenberg 8 + Apache Tika（支持 Office 文档转换与全文检索）
+- **访问地址**：`http://localhost:8000`（管理员 `admin`，密码见 `docker-compose.env` 的 `PAPERLESS_ADMIN_PASSWORD`）
+
+### 国内网络适配
+- `ghcr.io` 镜像改用 **南京大学源 `ghcr.nju.edu.cn`**（实测 `https://ghcr.nju.edu.cn/v2/paperless-ngx/paperless-ngx/manifests/latest` 返回 200）；DaoCloud 的 `ghcr.m.daocloud.io` 对 ghcr 大目录返回 403，已弃用。
+- `redis` / `postgres` / `gotenberg` / `tika` 走 Docker Hub，由 daemon.json 的 `registry-mirrors` 覆盖。
+
+### 关键技术故障与解决
+- **故障现象**：webserver 容器反复重启（`RestartCount=9`），Django `SystemCheck` 报错 `The selected ocr language chi_sim is not installed`，`s6-rc` 启动失败。
+- **根因**：paperless-ngx 基础镜像未预装中文 OCR 训练数据；其 entrypoint 自动安装逻辑尝试的 apt 包名为 `tesseract-ocr-chi_sim`（下划线），而 Debian 实际包名为 `tesseract-ocr-chi-sim`（连字符），导致安装失败，进而 SystemCheck 判定中文 OCR 不可用。
+- **解决方案**：创建自定义 `Dockerfile`（基于已拉取的 `ghcr.nju.edu.cn/paperless-ngx/paperless-ngx:latest`），在镜像内预装 `tesseract-ocr-chi-sim` + `tesseract-ocr-chi-tra`（连字符包名，提供 `chi_sim.traineddata` 训练数据文件），使 SystemCheck 通过。compose 中 webserver 改用 `build` + `image: paperless-ngx-zh:latest`（`pull: false` 复用本地基础镜像缓存）。
+- **构建命令**：`docker compose up -d --build`（构建约 23s，apt 从 deb.debian.org 默认源可达，661–1966 kB/s）。
+
+### 验证结果
+- 5 个容器全部 `Up`，webserver 状态 `healthy`，端口 `0.0.0.0:8000→8000` 监听。
+- 登录页 `GET /` 返回 200（Angular SPA，初始 HTML 经 JS 渲染）。
+- `tesseract --list-langs` 确认 `chi_sim / chi_tra / eng` 均可用 → 中文 OCR 能力具备。
+- 超级用户 `admin` 创建成功；4 个命名卷（`paperless_data`/`media`/`pgdata`/`redisdata`）实现数据持久化。
+
+### 备注
+- API 端点 `/api/health/` 与 `/api/auth-token/` 对未认证请求返回 302/403（CSRF 保护），属正常安全行为；实际通过浏览器登录 Web UI 不受影响。
+- paperless-ngx 基础镜像实际为 Debian **trixie**（非 bookworm）；Dockerfile 中的中科大源 sed 未生效（源为 deb822 格式），但默认 deb.debian.org 国内可达，未影响安装。
+
+## 文档消费验证与 Windows inotify 限制（17:00–17:12）
+
+- **现象**：用户将 4 份 docx 放入 `consume/` 后长期未被消费；`Document.objects.count()=0`，`media/documents/originals/` 不存在，容器日志无 `consume_file` 任务。
+- **根因**：Docker Desktop on Windows 将 Windows 宿主目录 bind mount 进 Linux 容器（经 9p/virtio-fs），**inotify 文件事件不会从 Windows 宿主传播到容器**。consumer 虽打印 `Using inotify to watch directory`，但收不到用户经 Windows 侧放入文件的创建事件。
+- **修复（一次性）**：`docker compose restart webserver` 强制 consumer 重新初始化并触发初始全量扫描（trap existing files），4 份文档随即全部入库（New document id 1/2/3/4 created），consume 目录被清空。
+- **验证**：4 份文档 content 含中文（1389–1690 中文字符），全文检索"南京"命中全部 4 份；`tesseract --list-langs` 显示 `chi_sim/chi_tra` 在位，中文 OCR 引擎本身可用。
+- **运维须知（重要）**：因 inotify 在 Windows bind mount 失效，**后续每次往 consume 放新文件可能不会自动消费**。两种应对：
+  1. 放完文件后执行 `docker compose restart webserver` 触发初始扫描（简单，但需手动）；
+  2. 长期方案：将 `paperless-ngx/` 整个项目迁到 WSL2 的 Linux 文件系统（如 `\\wsl$\<distro>\home\hrstc\paperless-ngx`），在 WSL2 终端跑 `docker compose up`。此时 consume 在原生 Linux FS 上，inotify 正常，放文件即自动消费；Windows 侧仍可经 `\\wsl$\...` 路径放入。
+- **次要噪音（无害）**：重启时 entrypoint `init-tesseract-langs` 仍报 `Skipped tesseract-ocr-chi_sim: Package not found` / `Unable to install ... as non-root`。根因同前述——它用下划线包名 `tesseract-ocr-chi_sim` 经 apt 检测，而 Dockerfile 预装的是连字符包 `tesseract-ocr-chi-sim`，traineddata 实际已在 `/usr/share/tesseract-ocr/5/tessdata/`。**功能正常，仅为日志噪音，无需处理**（若需消除可后续 patch entrypoint 检测逻辑，但非必须）。

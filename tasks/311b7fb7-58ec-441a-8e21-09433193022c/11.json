@@ -1,0 +1,9 @@
+{
+  "subject": "精读 LabelLLM 数据集/任务创建 API",
+  "description": "重读 backend 的 operator 数据集与任务创建端点、tool_config 结构、数据上传方式（MinIO/S3），确认问答对如何以数据集+任务形式导入。",
+  "activeForm": "精读 LabelLLM 导入 API",
+  "status": "completed",
+  "id": "11",
+  "createdAt": 1783673751567,
+  "updatedAt": 1783673895864
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "lastUpdated": 1784172794225,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-16-09-51-23%5C.workbuddy%5Cmemory%5C2026-07-16.md",
+      "name": "2026-07-16.md",
+      "title": "2026-07-16.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-16-09-51-23\\.workbuddy\\memory\\2026-07-16.md",
+        "changeType": "modified",
+        "additions": 28,
+        "deletions": 4,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-16-09-51-23\\.workbuddy\\memory\\2026-07-16.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-16-09-51-23\\.workbuddy\\memory\\2026-07-16.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-16-09-51-23\\.workbuddy\\memory\\2026-07-16.md\n@@ -29,14 +29,14 @@\n \n ### 章节进度（截至本日志）\n | 章 | 标题 | 检索 | 生成 | 审核 | 负责人 |\n |---|---|---|---|---|---|\n-| 1 | 产品概述与核心概念 | ✅ | 🔄生成中 | - | 检索 doc-researcher；生成 doc-generator-9 |\n+| 1 | 产品概述与核心概念 | ✅ | ✅ | 🔄 REVISE(第1轮,doc-auditor-9)→doc-generator-9修订中 | 检索 doc-researcher；生成 doc-generator-9 |\n | 2 | 安装与部署 | ✅ | 🔄生成追取中（已发口径修正） | - | 生成 doc-generator-7 |\n | 3 | 初始配置与账户管理 | ✅ | 🔄生成中 | - | 检索 doc-researcher-3；生成 doc-generator-10 |\n | 4 | 搜索功能详解 | ✅ | ✅ | 🔄审核追取中 | 生成 doc-generator-6；审核 doc-auditor-6 |\n | 5 | 聊天与AI助手 | ✅ | 🔄修订中（修 3 处 get-start-ed→get-started） | REVISE→待重审 | 生成 doc-generator-8；审核 doc-auditor-5 |\n-| 6 | 桌面端与Web端使用 | ✅ | ✅ | 🔄审核追取中 | 生成 doc-generator；审核 doc-auditor-2 |\n+| 6 | 桌面端与Web端使用 | ✅ | ✅ | ✅ PASS（doc-auditor-2，含4条非阻断优化建议） | 生成 doc-generator；审核 doc-auditor-2 |\n | 7 | Obsidian插件集成 | ✅ | ✅ | ✅ PASS（第2轮） | 生成 doc-generator-2；审核 doc-auditor |\n | 8 | 数据管理与同步 | ✅ | 🔄生成追取中 | - | 生成 doc-generator-3 |\n | 9 | 高级功能与扩展 | ✅ | ✅ | 🔄审核追取中 | 生成 doc-generator-4；审核 doc-auditor-3 |\n | 10 | 故障排除与FAQ | ✅ | ✅ | ✅ PASS | 生成 doc-generator-5；审核 doc-auditor-4 |\n@@ -44,9 +44,33 @@\n ### 关键修正记录\n - 第3章检索纠正：官方无独立 /config 路由；/server/admin 必须用 localhost 而非 127.0.0.1（CSRF）；已回传第2章生成员修正。\n - 第5章审核 REVISE：3 处官方文档 URL 拼写 `get-start-ed`→`get-started`（5.1.4/5.1.5/5.2.5）；doc-generator-8 修订中。\n \n+### 关键修正记录（追加）\n+- 第2章修订版已回传 doc-generator-7（2项必改：EMAIL口径统一 + 镜像双冒号→`ghcr.io/khoj-ai/khoj:khoj-cloud`单冒号；建议A~G已并入）。已转原审核员 doc-auditor-7 做第2轮重审（核查2必改关闭+回归）。\n+- 第6章审核 PASS（doc-auditor-2，含4条非阻断建议：①6.4用127.0.0.1与基线localhost统一问题——基线口径为客户端用127.0.0.1/管理面板用localhost，故6.4用法合规，Phase 5 可加脚注说明等价；②数据源开关UI缺口6.6未显式[待填写]；③PWA范围澄清；④可补verbaim逐行复核）。进度 3/10 PASS（ch6/ch7/ch10）。\n+- 第1章正文回传（doc-generator-9，1.1~1.7 与基线一致，含自检）。已新派独立审核员 doc-auditor-9 做6维审核。\n+\n+### 在途回收清单（本轮批量追取已发）\n+- ch1：生成✅已回传 → 审核 doc-auditor-9 第1轮 REVISE（1必改：§1.2.2 云端档位价格未用[待填写]包裹，与\"统一标注[待填写]\"声明矛盾）→ doc-generator-9 修订中（已发REVISE指令，采纳建议A）\n+- ch2：生成修订✅已回传 → 审核 doc-auditor-7 第2轮在途\n+- ch3：生成追取中（doc-generator-10）\n+- ch4：审核追取中（doc-auditor-6）\n+- ch5：修订追取中（doc-generator-8，修3处URL拼写）\n+- ch6：审核✅PASS\n+- ch8：生成追取中（doc-generator-3）\n+- ch9：审核追取中（doc-auditor-3）\n+\n+### 参数卡章节摘要（已完成章·供调度传入，≤100字/章）\n+- 第6章 桌面端与Web端：Electron Companion App + Web/PWA；端口42110；桌面端连 127.0.0.1、管理面板 localhost；快捷键 Ctrl+Shift+K；模型5类 vision仅OpenAI；含离线/在线模式。PASS。\n+- 第7章 Obsidian插件集成：插件安装/配置/索引同步/搜索对话/设置；连 127.0.0.1:42110；索引范围与全文一致。PASS（第2轮）。\n+- 第10章 故障排除与FAQ：常见问题（索引/模型/连接/登录）、排障步骤、FAQ。PASS。\n+\n+### Phase 5 待处理（各章审核非阻断建议汇总）\n+- ch1（doc-auditor-9 建议，非必须）：① §1.5.1\"联网检索（经由 SearXNG）\"对\"经由 SearXNG\"补 [待核实]，与其他补充能力 [待核实] 一致；② 两步法配置路径延后至第3章覆盖（合理，无需改动）。\n+- ch6（doc-auditor-2 建议）：① 6.4 用 127.0.0.1、6.6 仅写端口 42110、基线写 localhost:42110 → Phase 5 加脚注说明 127.0.0.1 与 localhost 等价（客户端用前者、管理面板用后者，符合基线）；② 6.6 数据源开关UI缺口未显式[待填写]，建议补；③ 6.1 桌面端主推 Electron Companion App，PWA 适用于 Web/移动端，建议澄清范围；④ 若提供 verbatim 可逐行复核（可选）。\n+\n ### 待办（下一步）\n-1. 回收在途：ch1/ch3 生成稿、ch2/ch8 生成稿、ch4/ch6/ch9 审核报告、ch5 修订稿\n-2. 各章审核 PASS 后更新本表「审核」列\n+1. 回收在途：ch3/ch8 生成稿、ch5 修订稿、ch4/ch9 审核报告、ch1/ch2 审核报告\n+2. 各章审核 PASS 后更新本表「审核」列并写入参数卡章节摘要（如上）\n 3. 全 10 章 PASS → Phase 5 整合汇编（前言/目录/跨章引用/术语表/格式统一/汇总缺口）+ Phase 6 交付完整 Markdown\n 4. 交付物存放：最终手册在 Phase 6 由主理人输出完整 Markdown 文本（暂未落本地文件，视用户要求再写盘）\n"
+      },
+      "createdAt": 1784172794222,
+      "updatedAt": 1784172794222
+    }
+  ]
+}

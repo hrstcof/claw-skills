@@ -3,14 +3,14 @@
     "type": "zip",
     "source": {
       "source": "zip",
-      "url": "https://download.codebuddy.cn/plugin-marketplace/cb_teams_marketplace-465acbc3-a4de-4e37-b928-0658b11e61d2.zip",
-      "path": "https://download.codebuddy.cn/plugin-marketplace/cb_teams_marketplace-465acbc3-a4de-4e37-b928-0658b11e61d2.zip"
+      "url": "https://download.codebuddy.cn/plugin-marketplace/cb_teams_marketplace-68cb7556-f430-47b6-896c-8d618f7eaa23.zip",
+      "path": "https://download.codebuddy.cn/plugin-marketplace/cb_teams_marketplace-68cb7556-f430-47b6-896c-8d618f7eaa23.zip"
     },
     "installLocation": "C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\cb_teams_marketplace",
     "isBuiltIn": true,
     "autoUpdate": true,
     "description": "CodeBuddy Teams Marketplace - 团队协作与文档处理插件集合",
-    "lastUpdated": "2026-07-06T00:07:42.469Z",
+    "lastUpdated": "2026-07-20T00:04:11.763Z",
     "manifest": {
       "name": "cb_teams_marketplace",
       "description": "CodeBuddy Teams Marketplace - 团队协作与文档处理插件集合",
@@ -646,14 +646,14 @@
     "type": "zip",
     "source": {
       "source": "zip",
-      "url": "https://download.codebuddy.cn/plugin-marketplace/codebuddy-plugins-official-f6d6f990-5192-4cad-95c4-d9ea0a2e97e4.zip",
-      "path": "https://download.codebuddy.cn/plugin-marketplace/codebuddy-plugins-official-f6d6f990-5192-4cad-95c4-d9ea0a2e97e4.zip"
+      "url": "https://download.codebuddy.cn/plugin-marketplace/codebuddy-plugins-official-f0557bdc-a6af-40e4-aa47-0e91523f6e68.zip",
+      "path": "https://download.codebuddy.cn/plugin-marketplace/codebuddy-plugins-official-f0557bdc-a6af-40e4-aa47-0e91523f6e68.zip"
     },
     "installLocation": "C:\\Users\\hrstc\\.workbuddy\\plugins\\marketplaces\\codebuddy-plugins-official",
     "isBuiltIn": true,
     "autoUpdate": true,
     "description": "CodeBuddy 官方插件市场",
-    "lastUpdated": "2026-07-06T00:07:42.468Z",
+    "lastUpdated": "2026-07-20T00:04:11.759Z",
     "manifest": {
       "name": "codebuddy-plugins-official",
       "description": "CodeBuddy 官方插件市场",
@@ -2307,9 +2307,21 @@
         },
         {
           "name": "security-scan",
-          "description": "腾讯云鼎实验室出品，基于多位安全专家经验组成 AI 代码安全团队（AI agents team），通过五重验证机制消除误报，帮助业务团队在开发阶段就发现并修复常见安全问题，从源头保障代码安全质量。",
-          "version": "3.5.0",
-          "source": "./plugins/security-scan"
+          "description": "腾讯云鼎实验室出品，专业的代码安全审计插件。支持 Fast（极速扫描）、Light（快速扫描）和 Deep（深度扫描）三种模式。基于 SQLite 语义索引 + 5 Agent 专业化架构，5维深度验证保障结果可信。全链路 --auto 无人值守模式 + POC 多维差异验证 + 安全门禁与 Git Hook 自动化。",
+          "version": "3.5.13",
+          "source": "./plugins/security-scan",
+          "author": {
+            "name": "CSIGCodeSec",
+            "url": "https://git.woa.com/CSIGCodeSec/marketplace-yd-test"
+          },
+          "category": "security",
+          "keywords": [
+            "security",
+            "code-review",
+            "vulnerability",
+            "audit",
+            "deterministic-verification"
+          ]
         },
         {
           "name": "security-rules",

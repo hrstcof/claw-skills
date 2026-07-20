@@ -6,6 +6,12 @@
       "timeout": 30000,
       "disabled": true
     },
+    "connector:westock-mcp": {
+      "type": "streamableHttp",
+      "url": "https://stockbuddy.qq.com/cgi/cgi-bin/openai/mcp/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
     "connector:qq-mail": {
       "timeout": 600000,
       "url": "https://api.mail.qq.com/mcp",
@@ -14,7 +20,8 @@
     "connector:ima-mcp": {
       "type": "streamableHttp",
       "url": "https://ima.qq.com/mcp",
-      "timeout": 20000
+      "timeout": 20000,
+      "disabled": true
     },
     "connector:lexiang": {
       "timeout": 600000,
@@ -82,12 +89,6 @@
       "timeout": 30000,
       "disabled": true
     },
-    "connector:westock-mcp": {
-      "type": "streamableHttp",
-      "url": "https://stockbuddy.qq.com/cgi/cgi-bin/openai/mcp/mcp",
-      "timeout": 30000,
-      "disabled": true
-    },
     "connector:kdocs": {
       "timeout": 600000,
       "url": "https://mcp-center.wps.cn/skill_hub/mcp",
@@ -118,7 +119,7 @@
     },
     "connector:baidu-netdisk": {
       "type": "sse",
-      "url": "https://mcp-pan.baidu.com/sse?access_token=${BAIDU_NETDISK_ACCESS_TOKEN}",
+      "url": "https://mcp-pan.baidu.com/sse",
       "disabled": true
     },
     "connector:github": {
@@ -182,6 +183,12 @@
       "url": "https://mcp.xiaoshouyi.com/mcp",
       "disabled": true
     },
+    "connector:xiaoe-cloud-cli": {
+      "type": "streamableHttp",
+      "url": "https://agent.xiaoe-tech.com/mcp",
+      "timeout": 60000,
+      "disabled": true
+    },
     "connector:yuandian-mcp": {
       "type": "streamableHttp",
       "url": "https://open.chineselaw.com/mcp",
@@ -217,20 +224,6 @@
       "timeout": 120000,
       "disabled": true
     },
-    "connector:qingflow": {
-      "type": "stdio",
-      "command": "python",
-      "runtime": {
-        "type": "python",
-        "version": ">=3.11"
-      },
-      "args": [
-        "-c",
-        "import os,sys,glob,subprocess;h=os.path.expanduser('~');v=sorted(glob.glob(os.path.join(h,'.workbuddy','binaries','python','versions','*')));p=os.path.join(v[-1],'python.exe')if sys.platform=='win32'else os.path.join(v[-1],'bin','python')if v else sys.executable;l=os.path.join(h,'.workbuddy','connectors-marketplace','connectors','qingflow','launcher.py');sys.exit(subprocess.call([p,l]))"
-      ],
-      "timeout": 300000,
-      "disabled": true
-    },
     "connector:gildata": {
       "type": "streamableHttp",
       "url": "https://api.gildata.com/mcp-servers/aidata-assistant-srv-tool?token=${GILDATA_TOKEN}",
@@ -240,6 +233,105 @@
     "connector:tencent-map": {
       "type": "sse",
       "url": "https://mcp.map.qq.com/sse?key=${TENCENT_MAP_KEY}&format=0",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:qixinhuiyan-mcp": {
+      "type": "streamableHttp",
+      "url": "https://mcp.qixin.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${QIXIN_API_KEY}"
+      },
+      "disabled": true
+    },
+    "connector:patsnap-search": {
+      "type": "streamableHttp",
+      "url": "https://connect.zhihuiya.com/2b0355/logic-mcp?apikey=${PATSNAP_API_KEY}",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:mastergo-vibe-mcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@mastergo/vibe-mcp",
+        "--url=http://localhost:50678"
+      ],
+      "env": {
+        "NO_PROXY": "localhost,127.0.0.1,::1"
+      },
+      "runtime": {
+        "type": "node",
+        "version": ">=18"
+      },
+      "npmRegistry": "https://registry.npmmirror.com",
+      "disabled": true
+    },
+    "connector:agentkey": {
+      "type": "streamableHttp",
+      "url": "https://api.agentkey.app/workbuddy/v1/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:tencent-health-nges": {
+      "type": "streamableHttp",
+      "url": "https://test.nges.qq.com/mcp/aggregate",
+      "disabled": true
+    },
+    "connector:canva": {
+      "type": "streamableHttp",
+      "url": "https://mcp.canva.cn/mcp",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:qingflow": {
+      "type": "streamableHttp",
+      "url": "https://mcp.qingflow.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${QINGFLOW_TOKEN}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:region-insight": {
+      "type": "sse",
+      "url": "https://mcp.isjike.com/mcp-servers/region-insight/sse",
+      "headers": {
+        "Authorization": "Bearer ${REGION_INSIGHT_API_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:wk-workbuddy": {
+      "url": "https://mcp.wkinfo.com.cn/mcp-servers/integrated/",
+      "type": "streamableHttp",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:fyopen-lawsearch": {
+      "type": "streamableHttp",
+      "url": "https://api.cjbdi.com:8443/354347/mcp_law_service",
+      "disabled": true
+    },
+    "connector:tongzhou-fin-research": {
+      "type": "streamableHttp",
+      "url": "https://mcp-gateway.textmind-gz.com/mcp/tongzhou-research",
+      "timeout": 180000,
+      "disabled": true
+    },
+    "connector:tec-do": {
+      "type": "streamableHttp",
+      "url": "https://tec-chi-external-skill-mcp.tec-do.cn/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:yingmi-mcp": {
+      "type": "streamableHttp",
+      "url": "https://stargate.yingmi.com/mcp/v2?apiKey=${YINGMI_API_KEY}",
+      "env": {
+        "YINGMI_API_KEY": "${YINGMI_API_KEY}"
+      },
       "timeout": 30000,
       "disabled": true
     }

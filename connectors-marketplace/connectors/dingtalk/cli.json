@@ -14,7 +14,7 @@
             "linux": "dws --version",
             "win32": "dws.cmd --version"
         },
-        "minVersion": "1.0.47"
+        "minVersion": "1.0.52"
     },
     "auth": {
         "darwin": "dws auth login -y",
@@ -37,16 +37,5 @@
     },
     "authUrlDomain": "login.dingtalk.com",
     "authSuppressBrowser": true,
-    "authWaitForExit": true,
-    "_sync": {
-        "version": {
-            "type": "npm",
-            "package": "dingtalk-workspace-cli"
-        },
-        "skills": {
-            "type": "git",
-            "repo": "github:DingTalk-Real-AI/dingtalk-workspace-cli",
-            "path": "skills/mono"
-        }
-    }
+    "authWaitForExit": true
 }

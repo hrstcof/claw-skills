@@ -1,0 +1,9 @@
+{
+  "subject": "创建标注任务",
+  "description": "根据探查结果，通过 API 或前端引导完成一个标注任务的创建（含数据集/任务参数/标注类型配置）。",
+  "activeForm": "创建标注任务",
+  "status": "pending",
+  "id": "7",
+  "createdAt": 1783670913478,
+  "updatedAt": 1783670913478
+}

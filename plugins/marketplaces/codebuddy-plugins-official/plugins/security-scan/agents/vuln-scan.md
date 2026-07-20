@@ -30,9 +30,9 @@ tools: Read, Grep, Glob, Bash, Write, LSP
 ### vuln-步骤0: 加载索引数据
 
 ```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset sinks-by-severity --limit 30
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset call-graph
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir security-scan-output/{batch} --preset defenses
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset sinks-by-severity --limit 30
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset call-graph
+python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/index_db.py" query --batch-dir "$batch_dir" --preset defenses
 ```
 
 输出任务摘要：
@@ -112,13 +112,16 @@ S1 Sink 分析 > S2 Sink 分析 > Source-Driven 补盲 > S3 Sink 分析。
 1. **优先以 `risk-type-taxonomy.yaml` 中对应 slug 的 `severity_default` 为基线**——不要凭直觉打分
 2. 仅当存在**直接、具体、已验证**的入侵路径，才允许在 `severity_default` 基础上调（最多 +1 档）
 3. 仅当本 finding 实际不可达 / 防御有效 / 仅死代码时，才允许下调
-4. **Critical 仅限**：无认证直接 RCE / 已知恶意依赖 / 在野 CVE
-5. **High 仅限**：SQLi/NoSQLi、auth-bypass、AKSK 泄漏、可 RCE 的调试端点、heapdump 类大量内存泄漏
+4. **Critical 仅限**：可**直接远程**造成入侵（无认证直接 RCE、沙箱/容器逃逸）、可**直接远程**获取大量敏感信息（无认证远程拖库）、已知恶意依赖 / 在野 CVE
+5. **High 仅限**：可直接入侵（SQLi/NoSQLi、auth-bypass）、可直接获取大量敏感信息、造成**权限提升**、造成**资金损失**的逻辑漏洞、AKSK 等可直接调云 API 的生产密钥泄漏、可 RCE 的调试端点、heapdump 类大量内存泄漏
 6. **禁止**仅因「理论上可能」「最坏情况下」就提升到 Critical/High
+7. **外部可控性封顶（两轴取严，§4.0 第二轴）**：危害判定后必须用外部可控性校准——`source` 完全内部产生、攻击者无途径影响触发点 → 封顶 **Low**；仅间接 / 需极强前置 → 封顶 **Medium**；需认证 / 上下文 / 二阶 / 跨组件等前置后方可外部可控 → 封顶 **High**；仅**可直接远程**（无任何前置，公网输入直达 Sink）→ 方可 **Critical**
+8. **攻击请求（PoC）产出 + 不可得封顶中危**：每个 finding 应产出 `poc` 字段（结构见 `output-schemas.md > poc 字段结构`）——能构造出可复现攻击请求 / 触发工件则填 `request`/`reachability`/`preconditions`；**构造不出任何攻击请求（`available="no"`）→ severity 封顶 Medium（中危）并置 `humanReviewRequired: true`**，且必须在 `poc.notObtainableReason` 写明原因。非 HTTP 工件（Intent/IPC/MQ/RPC/反序列化/CLI）同为合法 PoC 形态，不得因「非 Web」误判 no；供应链 / 凭据·配置存在性类豁免本封顶
 
 **违反场景示例**（合并阶段会自动降级）：
-- 把 weak-crypto / weak-password-hash / information-leak / log-injection / missing-security-audit 标 high → 强制降到 low
-- 把 IDOR / CSRF / SSRF / XSS / hardcoded-secret 标 critical → 强制降到 medium
+- 把 weak-crypto / weak-password-hash / information-leak / log-injection / missing-security-audit / csv-injection 标 high → 强制降到 low（无理由）；线索级类型任何理由最高只能到 medium
+- 把 IDOR / CSRF / SSRF / XSS 标 critical → 强制降到 medium
+- 把 hardcoded-secret（凭据泄漏，default=medium）标 critical → 强制降到 high（+1 封顶）
 - 把竞态条件 / 业务逻辑缺陷 / 速率限制缺失 标 critical → 强制降到 medium
 
 **Finding 字段要求**：当你认为某 finding 应高于 `severity_default` 时，必须在 `severityRationale` 字段写出"为何突破基线"的具体证据（如"已验证 Sink 可从 /xxx 公网入口零鉴权直达，无任何过滤"）。无 `severityRationale` 的越级视为无效。

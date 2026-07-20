@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "lastUpdated": 1783589522838,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-09-09-49-51/Obsidian-WorkBuddy%E9%9B%86%E6%88%90%E8%B0%83%E7%A0%94%E6%8A%A5%E5%91%8A.md",
+      "name": "Obsidian-WorkBuddy集成调研报告.md",
+      "title": "Obsidian-WorkBuddy集成调研报告.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 14951,
+      "createdAt": 1783562032386,
+      "updatedAt": 1783562032387,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "7cf5fe0b6ef2481f9a088f3025ce8f45"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-09-09-49-51%5CObsidian-WorkBuddy%E9%9B%86%E6%88%90%E8%B0%83%E7%A0%94%E6%8A%A5%E5%91%8A.md",
+      "name": "Obsidian-WorkBuddy集成调研报告.md",
+      "title": "Obsidian-WorkBuddy集成调研报告.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\Obsidian-WorkBuddy集成调研报告.md",
+        "changeType": "created",
+        "additions": 214,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\Obsidian-WorkBuddy集成调研报告.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\Obsidian-WorkBuddy集成调研报告.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\Obsidian-WorkBuddy集成调研报告.md\n@@ -0,0 +1,214 @@\n+# Obsidian 与 WorkBuddy 双向接入调研报告\n+\n+> 调研日期：2026-07-09\n+> 调研范围：集成方式、接入步骤与前置依赖、可落地工作流、兼容性与注意事项\n+> 说明：本报告区分「已验证（官方文档/社区插件仓库）」与「未充分验证（第三方文章提及、需用户自测）」两类结论，凡未验证项均明确标注，避免臆断。\n+\n+---\n+\n+## 一、结论速览（TL;DR）\n+\n+双向接入的核心是一句话：**让 WorkBuddy 作为 MCP Client 连接一个 Obsidian MCP Server（控制侧），并以「WorkBuddy 自动化轮询 + frontmatter 状态机」实现 Obsidian 反向触发（被控侧）。**\n+\n+| 方向 | 机制 | 验证状态 | 是否需要 Obsidian 运行 |\n+|------|------|----------|------------------------|\n+| WorkBuddy → Obsidian（控制） | WorkBuddy 连接 Obsidian MCP Server（插件内置 / 独立代理） | 已验证 | 是（多数方案代理 Local REST API/CLI） |\n+| Obsidian → WorkBuddy（触发） | WorkBuddy 自动化定时读取带标记笔记并执行（拉取模型） | 已验证 | 是（同上游） |\n+| Obsidian → WorkBuddy（触发） | Obsidian 经 Webhook/API 主动推送任务（推送模型） | 未充分验证 | 取决于 WorkBuddy 入站能力是否启用 |\n+\n+---\n+\n+## 二、Obsidian 侧可对外集成的入口\n+\n+### 2.1 社区插件内置 MCP / REST（推荐，能力最全）\n+\n+#### A. Local REST API with MCP（coddingtonbear/obsidian-local-rest-api）\n+- **官方定位**：给 Obsidian 增加 REST API，并内置一个 MCP Server，二者暴露同一套能力；脚本、浏览器扩展、AI Agent 共用同一语言。\n+- **两种接口**：\n+  - REST API：标准 HTTP 端点，读/写/搜索笔记、周期笔记、命令等。\n+  - MCP Server：结构化工具，供 Claude、Cursor 等 MCP 兼容客户端调用，端点 `POST /mcp/`。\n+- **鉴权**：Bearer Token，于 `设置 → Local REST API with MCP` 中查看 API Key。\n+- **证书**：首次运行生成自签名 TLS 证书，客户端可能报证书错误；可在插件设置开启「Non-encrypted (HTTP) Server」改用 HTTP，或关闭 SSL 校验。\n+- **来源**：GitHub 仓库 `coddingtonbear/obsidian-local-rest-api` 及交互式文档 `coddingtonbear.github.io/obsidian-local-rest-api`。\n+\n+#### B. REST and MCP server（community.obsidian.md/plugins/cli-rest-mcp，作者 dsebastien）\n+- **官方定位**：把**全部 Obsidian CLI 命令**暴露为本地 HTTP API 与 MCP Server。\n+- **要求**：Obsidian 桌面端 **≥ v1.4.0**，且开启 **CLI**（`设置 → 通用 → 高级 → 命令行界面`）。\n+- **默认服务地址**：`http://127.0.0.1:27124`，MCP 端点 `/mcp`（StreamableHTTP + Bearer Token）。\n+- **MCP 工具设计（Code Mode，仅 2 个工具）**：`search`（按名称/描述/分类发现命令）、`execute`（按名称执行任意 CLI 命令），工具数恒定。\n+- **能力覆盖**：文件（列/建/读/追加/前插/移动/改名/删除）、搜索、属性(frontmatter)、周期笔记、标签、任务、链接(反向链接/孤儿)、模板、书签、插件、主题、Sync、Publish、工作区等。\n+- **安全**：默认仅 localhost；64 位自动生成 API Key；危险命令（eval/restart/devtools）默认禁用；支持逐命令黑名单；`execFile` 无 shell 注入。\n+- **来源**：Obsidian 社区插件页 `community.obsidian.md/plugins/cli-rest-mcp`。\n+\n+### 2.2 独立（进程外）MCP Server（以 stdio 被 WorkBuddy 拉起）\n+\n+#### C. cyanheads/obsidian-mcp-server（社区，14 个工具，推荐与 WorkBuddy 搭配）\n+- **运行方式**：`npx -y obsidian-mcp-server@latest`（Node.js，无需 Bun）或 `bunx`。\n+- **传输**：默认 **stdio**（最适合 WorkBuddy 的 `command/args/env` 配置），也可 Streamable HTTP（默认 `127.0.0.1:3010/mcp`）。\n+- **本质**：它是 **Local REST API 插件的 MCP 代理**，仍需 Obsidian 运行 + `OBSIDIAN_API_KEY`。\n+- **完整工具（14 个）**：`obsidian_get_note`、`obsidian_list_notes`、`obsidian_list_tags`、`obsidian_list_commands`、`obsidian_search_notes`、`obsidian_write_note`、`obsidian_append_to_note`、`obsidian_patch_note`、`obsidian_replace_in_note`、`obsidian_manage_frontmatter`、`obsidian_manage_tags`、`obsidian_delete_note`、`obsidian_open_in_ui`、`obsidian_execute_command`。\n+- **前置依赖**：Bun v1.3.11+ 或 **Node.js v24+**；Obsidian **Local REST API 插件 ≥ v4.0.0**；`OBSIDIAN_API_KEY` 必填。\n+- **权限作用域（关键）**：通过 `OBSIDIAN_READ_PATHS` / `OBSIDIAN_WRITE_PATHS`（逗号分隔的相对文件夹白名单）与 `OBSIDIAN_READ_ONLY` 做最小权限控制。\n+- **来源**：GitHub 仓库 `cyanheads/obsidian-mcp-server`。\n+\n+#### 其他可选（社区，未逐一验证）\n+- `alexanxin/ObsidianMCP`、`MCPVault`（宣称通用 AI 桥接）、`agentpedia` 上的 `obsidian-markdown-notes` 等。部分为**纯文件系统**实现（直接读 vault 目录、无需 Obsidian 运行），但**不触发插件逻辑、元数据能力有限**，选型时需权衡。\n+\n+### 2.3 原生 URI 协议（无需插件，最轻量）\n+- **格式**：`obsidian://action?param1=value&param2=value`，值需 URI 编码（`/`→`%2F`，空格→`%20`）。\n+- **支持动作**：`open`（打开笔记/标题/块）、`new`（新建并可带 `content`）、`daily`（周期笔记，需 Daily notes 插件）、`unique`（需 Unique note 插件）、`search`。\n+- **关键参数**：`vault`/`file`/`path`（定位）、`content`/`clipboard`、`append`/`prepend`/`overwrite`、`silent`（不打开 UI）、`x-success`（x-callback-url 回跳）。\n+- **用途**：外部程序（含 WorkBuddy 执行 shell）可调用 `start obsidian://new?vault=...&content=...`（Windows）/ `open obsidian://...`（macOS）来创建/打开笔记——是「控制侧」的极简替代。\n+- **来源**：Obsidian 官方帮助 `obsidian.md/help/uri`。\n+\n+---\n+\n+## 三、WorkBuddy 侧接入架构\n+\n+### 3.1 自定义 MCP Server（核心机制，已验证）\n+- **配置文件**：`~/.workbuddy/mcp.json`（Windows：`C:\\Users\\<用户名>\\.workbuddy\\mcp.json`）。\n+- **支持传输类型**：\n+  - `stdio`：`command` + `args` + `env`（适合 cyanheads 这类进程内拉起的服务）。\n+  - `sse` / `url`（Streamable HTTP）：`url` + 可选 `headers`（适合 cli-rest-mcp 的 `/mcp` 端点）。\n+- **激活流程（关键）**：写入 `mcp.json` 后，必须在 **连接器管理页（右上角插件图标 → 自定义连接器）** 点击「信任」，再刷新页面，服务才生效。\n+- **约束**：Windows 路径用双反斜杠 `\\\\` 或 `/`；服务名不可重复；密钥放 `env`/`headers`，勿硬编码进 `args`。\n+- **来源**：腾讯云开发者社区 `cloud.tencent.com/developer/article/2701462`、`2671976`。\n+\n+### 3.2 其他相关机制（已验证）\n+- **连接器（Connector）**：已内置企业微信、腾讯文档、金山文档、乐享、IMA 知识库、GitHub 等；可作为 WorkBuddy 执行结果的「出口」（如把报告推送到企业微信/腾讯文档）。\n+- **Skill（技能）**：用户级 `~/.workbuddy/skills/` 与项目级 `{workspace}/.workbuddy/skills/`，可封装可复用工作流。\n+- **Automation（自动化）**：支持 `recurring`（RRULE）与 `once`（指定时间）两类，按周期运行 prompt——这是实现「Obsidian 反向触发」的承载机制。\n+\n+### 3.3 入站触发能力（未充分验证，需用户自测）\n+- 第三方文章提及 WorkBuddy 具备 REST API（如 `/api/v2/automation/trigger`）、Webhook 事件中心、OA/数据源中心等入站能力，用以让外部系统主动触发 WorkBuddy 任务。\n+- **注意**：上述描述来自社区/SEO 文章，**非本报告可核验的官方文档**。在所用版本中是否可用、端点与鉴权方式均需用户自行在对应管理后台确认。**不建议将其作为方案基石**，推荐以 3.1 的 MCP + 3.2 自动化轮询作为稳靠路径。\n+\n+---\n+\n+## 四、双向接入具体方案\n+\n+### 4.1 方向 A：WorkBuddy 控制 Obsidian（推荐方案）\n+\n+**方案 A1 — 用 cli-rest-mcp 插件（StreamableHTTP）**\n+```json\n+// ~/.workbuddy/mcp.json（追加，勿覆盖已有条目）\n+{\n+  \"mcpServers\": {\n+    \"obsidian-cli-rest\": {\n+      \"type\": \"sse\",\n+      \"url\": \"http://127.0.0.1:27124/mcp\",\n+      \"headers\": { \"Authorization\": \"Bearer 在此填插件设置中的API_KEY\" }\n+    }\n+  }\n+}\n+```\n+前置：Obsidian ≥ 1.4.0 + 开启 CLI + 安装启用 cli-rest-mcp 插件（自动监听 27124）。\n+\n+**方案 A2 — 用 cyanheads/obsidian-mcp-server（stdio，配置更简洁）**\n+```json\n+{\n+  \"mcpServers\": {\n+    \"obsidian-mcp-server\": {\n+      \"type\": \"stdio\",\n+      \"command\": \"npx\",\n+      \"args\": [\"-y\", \"obsidian-mcp-server@latest\"],\n+      \"env\": {\n+        \"OBSIDIAN_API_KEY\": \"在此填Local REST API插件的API_KEY\",\n+        \"OBSIDIAN_BASE_URL\": \"http://127.0.0.1:27123\",\n+        \"OBSIDIAN_READ_PATHS\": \"Inbox,Projects\",\n+        \"OBSIDIAN_WRITE_PATHS\": \"Inbox,Projects\",\n+        \"MCP_TRANSPORT_TYPE\": \"stdio\"\n+      }\n+    }\n+  }\n+}\n+```\n+前置：安装启用 Local REST API 插件（≥ v4.0.0）并开 HTTP Server（27123）；本机 Node.js ≥ 24 或 Bun ≥ 1.3.11。\n+\n+**方案 A3 — 极简（无 MCP）：shell 调 obsidian://**\n+WorkBuddy 执行 `start \"obsidian://new?vault=MyVault&name=WB%20Note&content=hello\"` 即可创建笔记，适合一次性轻量写入。\n+\n+完成后均需在连接器管理页「信任」并刷新。\n+\n+### 4.2 方向 B：Obsidian 触发 WorkBuddy（推荐：轮询模型）\n+\n+采用 **frontmatter 状态机 + WorkBuddy 自动化** 形成闭环：\n+\n+1. 在 Obsidian 中用约定 frontmatter 标记待办，例如：\n+   ```yaml\n+   ---\n+   wb_task: pending\n+   wb_action: \"把本笔记整理成周报初稿\"\n+   wb_result: \"\"\n+   ---\n+   ```\n+2. 在 WorkBuddy 创建一条 `recurring` 自动化（如每小时/每天），prompt 大致为：\n+   > 通过 obsidian-mcp-server 读取 vault 中 `wb_task: pending` 的笔记，执行 `wb_action` 指定的任务，将结果写回该笔记的 `wb_result` 字段并把 `wb_task` 改为 `done`。\n+3. WorkBuddy 经 MCP 读 → 执行 → 写回，Obsidian 侧（可配 Dataview）实时看到状态变化。\n+\n+此模型**完全基于已验证的 MCP + 自动化能力**，无需依赖未确认的入站 API，是稳妥的「双向」实现。\n+\n+### 4.3 进阶（若入站 API 可用）\n+若用户确认 WorkBuddy 提供入站 Webhook/API，可在 Obsidian 侧用 Shell commands / Templater / 自定义插件，于笔记保存时向该端点 POST 任务 JSON，实现真正的「保存即触发」。**前置验证步骤不可省略**。\n+\n+---\n+\n+## 五、可落地工作流\n+\n+1. **笔记 ↔ 任务联动**：WorkBuddy 扫描 `#todo`/带 `wb_task` 的笔记 → 生成任务 → 执行 → 回写结果与状态；或将对话结论自动写入每日笔记（`obsidian://daily` 或 MCP `write`）。\n+2. **知识库 + 项目管理结合**：WorkBuddy 读取 vault 中项目规范/会议纪要，结合已连连接器（企业微信、腾讯文档等）生成报告，落盘到 `Projects/<项目>/` 并用 frontmatter 标记阶段（kickoff/running/done）。\n+3. **研究闭环**：deep-research 结果经 MCP 写入 `Research/` 目录，Obsidian 端用 Dataview 自动聚合、反链串联。\n+4. **周报/日报自动化**：Automation 定时按日期/标签读取本周笔记 → 汇总 → 写入日报笔记或推送企业微信（已连连接器）。\n+5. **请求-执行-回写闭环**：以 frontmatter 状态机（`pending → running → done`）让 Obsidian 当「第二大脑」、WorkBuddy 当「执行引擎」，形成可持续的双向协作。\n+\n+---\n+\n+## 六、兼容性问题、版本限制与注意事项\n+\n+### 6.1 运行时依赖\n+- **多数 MCP 方案要求 Obsidian 保持运行**（代理 Local REST API/CLI）；纯文件系统 MCP 可免运行但能力受限、不触发插件逻辑。\n+- cyanheads 要求 **Node.js ≥ 24** 或 **Bun ≥ 1.3.11** + Local REST API 插件 **≥ v4.0.0**。\n+- cli-rest-mcp 要求 **Obsidian ≥ 1.4.0** 且**开启 CLI 界面**。\n+\n+### 6.2 端口与证书\n+- **端口冲突风险**：Local REST API 默认 HTTP `27123` / HTTPS `27124`；cli-rest-mcp 默认 `27124`。两者同时启用需手动改端口。\n+- **自签名证书**：Local REST API 首次生成自签证书，客户端可能报 TLS 错误；可开 HTTP 非加密模式或设 `OBSIDIAN_VERIFY_SSL=false`。\n+\n+### 6.3 安全\n+- 默认 **localhost-only**；如需网络暴露须设 `0.0.0.0` 且**强制 API Key**。\n+- 密钥放 `env`/`headers`，**勿硬编码进 args**；通过 `READ/WRITE_PATHS`、`READ_ONLY` 做最小权限。\n+- cli-rest-mcp 的 `eval/restart/devtools` 等危险命令默认禁用，可按需逐命令黑名单。\n+- 自定义 MCP 必须在连接器管理页「信任」后才生效。\n+\n+### 6.4 配置与平台\n+- Windows 路径用双反斜杠 `\\\\` 或 `/`；多个 MCP 服务名不可重复，写入同一 `mcp.json` 的 `mcpServers` 对象。\n+- WorkBuddy `sse`/`url` 类型对 StreamableHTTP 端点兼容；cyanheads 的 stdio 方式最省心。\n+\n+### 6.5 能力与边界\n+- MCP 以 **markdown 文本** 为主，canvas/图片/附件等非 md 资源需另行处理。\n+- 经 Local REST API 可调用 Obsidian 命令（如 Templater 渲染、刷新），但复杂插件内部状态未必可经 API 完整触发。\n+- 入站 Webhook/API 触发属**未验证**能力，落地前需自行确认版本支持。\n+\n+---\n+\n+## 七、推荐落地路径（优先级）\n+\n+1. **首选**：Obsidian 装 `Local REST API`（开 HTTP 27123）+ WorkBuddy 用 cyanheads `obsidian-mcp-server`（stdio）接入 → 完成「控制侧」。\n+2. **触发侧**：用 WorkBuddy 自动化 + frontmatter 状态机实现「Obsidian → WorkBuddy」轮询闭环。\n+3. **增强**：接入 cli-rest-mcp 以获得「执行任意 Obsidian 命令」的更强能力（注意端口与 CLI 开关）。\n+4. **备选**：轻量场景用 `obsidian://` shell 调用；若确认入站 API 可用，再升级为「保存即触发」推送模型。\n+\n+---\n+\n+## 八、信息来源索引\n+\n+| 来源 | 类型 | 用途 |\n+|------|------|------|\n+| `obsidian.md/help/uri` | 官方帮助 | URI 协议规范 |\n+| `coddingtonbear/obsidian-local-rest-api`（GitHub + 交互文档） | 官方插件 | 内置 MCP/REST、鉴权、证书 |\n+| `community.obsidian.md/plugins/cli-rest-mcp` | 官方社区插件 | CLI→REST/MCP、要求、安全 |\n+| `cyanheads/obsidian-mcp-server`（GitHub） | 社区 MCP | stdio 配置、14 工具、前置依赖 |\n+| `cloud.tencent.com/developer/article/2701462`、`2671976` | WorkBuddy 官方文档 | mcp.json 配置、连接器信任流程 |\n+| 第三方文章（ufcn.cn / php.cn / csdn 等） | 社区/SEO | 提及入站 API/Webhook，**未验证** |\n+\n+> 数据引用原则：凡涉及版本号、端口、环境变量、端点地址，均取自上表「官方/插件仓库」来源；「入站触发」相关描述为第三方文章提及且未获官方文档核验，已明确标注，不计入已验证结论。\n"
+      },
+      "createdAt": 1783562057978,
+      "updatedAt": 1783562057978
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-09-09-49-51%5Cmcp-obsidian-config-examples.json",
+      "name": "mcp-obsidian-config-examples.json",
+      "title": "mcp-obsidian-config-examples.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\mcp-obsidian-config-examples.json",
+        "changeType": "created",
+        "additions": 23,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\mcp-obsidian-config-examples.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\mcp-obsidian-config-examples.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\mcp-obsidian-config-examples.json\n@@ -0,0 +1,23 @@\n+{\n+  \"mcpServers\": {\n+    \"obsidian-cli-rest\": {\n+      \"type\": \"sse\",\n+      \"url\": \"http://127.0.0.1:27124/mcp\",\n+      \"headers\": {\n+        \"Authorization\": \"Bearer 在此填cli-rest-mcp插件设置中的API_KEY\"\n+      }\n+    },\n+    \"obsidian-mcp-server\": {\n+      \"type\": \"stdio\",\n+      \"command\": \"npx\",\n+      \"args\": [\"-y\", \"obsidian-mcp-server@latest\"],\n+      \"env\": {\n+        \"OBSIDIAN_API_KEY\": \"在此填Local REST API插件的API_KEY\",\n+        \"OBSIDIAN_BASE_URL\": \"http://127.0.0.1:27123\",\n+        \"OBSIDIAN_READ_PATHS\": \"Inbox,Projects\",\n+        \"OBSIDIAN_WRITE_PATHS\": \"Inbox,Projects\",\n+        \"MCP_TRANSPORT_TYPE\": \"stdio\"\n+      }\n+    }\n+  }\n+}\n"
+      },
+      "createdAt": 1783562057978,
+      "updatedAt": 1783562057978
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-09-09-49-51%5C.workbuddy%5Cmemory%5C2026-07-09.md",
+      "name": "2026-07-09.md",
+      "title": "2026-07-09.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\.workbuddy\\memory\\2026-07-09.md",
+        "changeType": "created",
+        "additions": 6,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\.workbuddy\\memory\\2026-07-09.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\.workbuddy\\memory\\2026-07-09.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-09-09-49-51\\.workbuddy\\memory\\2026-07-09.md\n@@ -0,0 +1,6 @@\n+# 2026-07-09 工作日志\n+\n+- 调研 Obsidian ↔ WorkBuddy 双向接入：产出 `Obsidian-WorkBuddy集成调研报告.md` 与 `mcp-obsidian-config-examples.json`。\n+  - 控制侧（WorkBuddy→Obsidian）：WorkBuddy 作 MCP Client 连 Obsidian MCP Server，优选 cyanheads/obsidian-mcp-server（stdio，需 Local REST API 插件≥v4.0.0 + Node24/Bun1.3.11），或 cli-rest-mcp 插件（StreamableHTTP，需 Obsidian≥1.4.0+开启CLI，默认27124）。\n+  - 触发侧（Obsidian→WorkBuddy）：用 WorkBuddy 自动化定时读 frontmatter 标记笔记并执行（轮询闭环，已验证）；入站 Webhook/API 触发为第三方文章提及、未获官方文档核验，标注为未验证。\n+  - 注意：多数方案需 Obsidian 运行；端口冲突(27123/27124)；自签证书；localhost-only+API Key；自定义 MCP 须连接器页\"信任\"。\n"
+      },
+      "createdAt": 1783562057978,
+      "updatedAt": 1783562057978
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-09-09-49-51/mcp-obsidian-config-examples.json",
+      "name": "mcp-obsidian-config-examples.json",
+      "title": "mcp-obsidian-config-examples.json",
+      "mimeType": "text/plain",
+      "contentType": "document",
+      "size": 652,
+      "createdAt": 1783562039910,
+      "updatedAt": 1783562039910,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "7cf5fe0b6ef2481f9a088f3025ce8f45"
+      }
+    }
+  ]
+}

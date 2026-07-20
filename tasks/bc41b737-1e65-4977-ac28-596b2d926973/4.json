@@ -1,0 +1,9 @@
+{
+  "subject": "搭建每日待办工作空间目录与配置",
+  "description": "创建 C:\\Users\\hrstc\\WorkBuddy\\每日待办 工作空间（含 sources/worklog/memory 子目录）与产物目录，写入 task-config.json、README.md。",
+  "activeForm": "搭建每日待办工作空间目录与配置",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1783646304950,
+  "updatedAt": 1783646386665
+}

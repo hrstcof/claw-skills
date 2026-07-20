@@ -1,0 +1,30 @@
+[
+  {
+    "from": "team-lead",
+    "text": "你负责的第8章是「数据管理与同步」。请基于 doc-researcher-9 回传的检索报告，将第8章完整章节正文（Markdown 格式，含信息缺口声明，无法确证值统一标 [待填写]）回传给我。如已写好请直接回传；如未完成请尽快补完。",
+    "summary": "回传第8章正文",
+    "timestamp": "2026-07-16T02:17:55.984Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "请确认第8章「数据管理与同步」的生成状态。若已完成，请将完整章节正文通过 SendMessage 回传给我。若尚未完成，请继续完成并回传。",
+    "summary": "追取第8章生成正文",
+    "timestamp": "2026-07-16T02:30:18.988Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "请回传第8章「数据管理与同步」的完整 Markdown 正文逐字稿（基于前期检索报告）。若已完成撰写，请通过 SendMessage 回传完整正文；若正文已交付但未被正确接收，请重发。正文需涵盖：7 类数据源接入（Word/PDF/Org/Markdown/Plaintext/Notion/GitHub）、索引重建（/api/update?force=true 待核验）、同步机制、数据隐私与存储位置等。",
+    "summary": "追取第8章生成正文",
+    "timestamp": "2026-07-16T02:53:33.685Z",
+    "read": true
+  },
+  {
+    "from": "team-lead",
+    "text": "你受托撰写第8章「数据管理与同步」，检索报告已交付。请回传第8章完整 Markdown 正文逐字稿，以便我转交审核员做6维审核。如已发送过请重发一次完整正文。",
+    "summary": "回传第8章完整正文逐字稿",
+    "timestamp": "2026-07-16T03:17:20.318Z",
+    "read": true
+  }
+]

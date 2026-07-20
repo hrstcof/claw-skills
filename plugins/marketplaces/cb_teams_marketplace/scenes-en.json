@@ -85,37 +85,6 @@
     "target": "all"
   },
   {
-    "id": 51,
-    "name": "Gaokao Helper",
-    "icon": "education",
-    "mode": "working",
-    "plugins": [
-      {
-        "id": 0,
-        "name": "gaokao-advisor",
-        "marketplaceName": "cb_teams_marketplace",
-        "marketplaceUrl": "https://cnb.cool/codebuddy/cbteamsmarketplace"
-      }
-    ],
-    "prompts": [
-      "Help me find the 2026 Gaokao exam papers for [Province]",
-      "Help me organize the timeline of grade lookup and志愿 application for [Province]",
-      "Explain how to balance reach, match, and safety choices in Gaokao志愿 application",
-      "How to use the score-to-rank table to convert ranks to equivalent scores from previous years",
-      "Why is rank considered more reliable than score for college admission evaluation",
-      "Compare the cutoff score trends for [Province] over the past 3 years"
-    ],
-    "promptTitles": [
-      "Find Gaokao Papers",
-      "Volunteer Timeline",
-      "Reach Match Safety",
-      "Score-to-Rank",
-      "Why Rank Matters",
-      "Cutoff Score Trends"
-    ],
-    "target": "all"
-  },
-  {
     "id": 42,
     "name": "Visualization",
     "icon": "data-visualization",
@@ -189,6 +158,12 @@
         "marketplaceName": "cb_teams_marketplace"
       }
     ],
+    "expert": {
+      "id": "ex_HwSX2ZgPg1EG",
+      "name": "Motio",
+      "profession": "Video Generation Expert"
+    },
+    "insertSceneTag": false,
     "prompts": [
       "Create a 20-second vertical video (1080x1920, 30fps) showcasing the Global Top 10 AI Models leaderboard.\rData source: OpenRouter.\rRequirements:\r- Each entry 1.5–2s with a bar chart animating from 0 to its value\r- Rank changes should be smooth (no jumping), numbers should have a counting animation\r- Clean background, consistent fonts, restrained color palette (max 2 primary colors)\r- 2s intro: title + data source in small text\r- 2s outro: one key insight summary",
       "Generate an introduction video for OpenClaw",

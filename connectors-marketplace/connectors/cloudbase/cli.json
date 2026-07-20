@@ -14,7 +14,7 @@
             "linux": "tcb --version",
             "win32": "tcb.cmd --version"
         },
-        "minVersion": "3.5.9"
+        "minVersion": "3.6.3"
     },
     "auth": {
         "darwin": "tcb login --flow web --yes",
@@ -33,16 +33,5 @@
     },
     "authWaitForExit": true,
     "authSuppressBrowser": true,
-    "authUrlDomain": "tcb.cloud.tencent.com",
-    "_sync": {
-        "version": {
-            "type": "npm",
-            "package": "@cloudbase/cli"
-        },
-        "skills": {
-            "type": "git",
-            "repo": "github:TencentCloudBase/cloudbase-skills",
-            "path": "skills/cloudbase"
-        }
-    }
+    "authUrlDomain": "tcb.cloud.tencent.com"
 }

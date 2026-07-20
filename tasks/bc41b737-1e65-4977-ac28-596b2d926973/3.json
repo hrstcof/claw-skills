@@ -1,0 +1,9 @@
+{
+  "subject": "校验自动化配置与产物路径",
+  "description": "从 workbuddy.db 读取新自动化记录，确认 rrule/cwd/status 正确，并校验工作空间文件落地。",
+  "activeForm": "校验自动化配置与产物路径",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1783646304942,
+  "updatedAt": 1783646465839
+}

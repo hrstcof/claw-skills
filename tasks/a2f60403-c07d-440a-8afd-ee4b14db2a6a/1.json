@@ -1,0 +1,9 @@
+{
+  "subject": "抽取用户级 skill 安装与用量数据",
+  "description": "枚举 ~/.workbuddy/skills/ 下所有 skill 目录，提取安装日期（优先 _skillhub_meta.json 的 installedAt，回退目录 ctime）与名称，并匹配 usage-log.json 的 recentDates 作为使用活跃天数代理。",
+  "activeForm": "抽取 skill 安装与用量数据",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783472618938,
+  "updatedAt": 1783472732269
+}

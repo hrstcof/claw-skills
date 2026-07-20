@@ -1,0 +1,9 @@
+{
+  "subject": "读取 docx 提取公司介绍文本",
+  "description": "用 python-docx 读取 C:\\Users\\hrstc\\Desktop\\文件\\南京龙电华鑫新能源材料产业技术研究院有限公司介绍2025.11.12.docx，提取段落与表格文本到工作区 LabelLLM-QA/source_extracted.txt。",
+  "activeForm": "提取 docx 文本",
+  "status": "completed",
+  "id": "8",
+  "createdAt": 1783673751497,
+  "updatedAt": 1783673895843
+}

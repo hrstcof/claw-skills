@@ -13,8 +13,8 @@ project-index SQLite 数据库管理工具
   6. save-preferences — 保存扫描配置到长期记忆库
 
 存储位置：
-  - 本次扫描索引：security-scan-output/{batch}/project-index.db
-  - 长期记忆库：  security-scan-output/.memory/project-memory.db
+  - 本次扫描索引：.codebuddy/security-scan/runs/{batch}/project-index.db
+  - 长期记忆库：  .codebuddy/security-scan/memory/project-memory.db
     含：项目结构缓存、已知 Sink/防御/findings、扫描历史、用户偏好
 
 设计原则：
@@ -32,10 +32,16 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from _common import (
+    get_memory_db_path,
+    get_legacy_memory_db_path,
+    resolve_project_root_from_batch_dir,
+)
+
 
 # ─── Schema 定义 ───────────────────────────────────────────
 
-SCHEMA_VERSION = "3.1"
+SCHEMA_VERSION = "3.2"
 
 # 本次扫描的索引数据库 Schema
 INDEX_SCHEMA = """
@@ -88,9 +94,11 @@ CREATE TABLE IF NOT EXISTS sinks (
     func_range_end  INTEGER,               -- 函数结束行
     call_expression TEXT,                  -- 完整调用表达式
     param_variables TEXT,                  -- 可控参数变量名（CSV）
-    parser_engine   TEXT                   -- tree-sitter / regex-fallback
+    parser_engine   TEXT,                  -- tree-sitter / regex-fallback
+    -- v3.2 脚本预筛 ledger（Fast 模式 prescreen-sinks 子命令回写）
+    disposition     TEXT DEFAULT 'pending', -- pending / escalated / not_applicable
+    disposition_reason TEXT                 -- test_path / literal_arg / inline_parameterized
 );
-
 -- 调用图边（caller → callee）
 CREATE TABLE IF NOT EXISTS call_graph (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -241,6 +249,45 @@ CREATE TABLE IF NOT EXISTS ast_parse_meta (
     file_hash       TEXT
 );
 
+-- 云资源访问流（pattern_grep.py grep-cloud-resource-flow 产出）
+-- 用于检测「用户可控资源描述符 + CAM/COS sink + 分支级 STS 缺失」三元组
+-- 每条记录代表一个 CAM/COS sink callsite + 其 ±15 行窗口的信号汇总
+CREATE TABLE IF NOT EXISTS cloud_resource_flow (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    file_path           TEXT NOT NULL,
+    line                INTEGER NOT NULL,
+    sink_type           TEXT NOT NULL,           -- e.g. "cam_sig_auth" / "cos_object_op" / "ci_internal_forward"
+    sink_snippet        TEXT,                    -- sink 行原文（截断 200）
+    has_controllable    INTEGER NOT NULL DEFAULT 0,  -- 1=窗口内出现 controllable_signals.param_names ∩ source_markers
+    controllable_hits   TEXT,                    -- 命中关键字 JSON 数组
+    has_branch_sts      INTEGER NOT NULL DEFAULT 0,  -- 1=窗口内出现 sts_signals.defense_keywords
+    branch_sts_hits     TEXT,                    -- 命中关键字 JSON 数组
+    has_resource_scope  INTEGER NOT NULL DEFAULT 0,  -- 1=窗口内出现 sts_signals.resource_scope_patterns
+    resource_scope_hits TEXT,                    -- 命中关键字 JSON 数组
+    has_config_family   INTEGER NOT NULL DEFAULT 0,  -- 1=同文件出现 sts_signals.defense_config_families（文件级而非窗口级）
+    config_family_hits  TEXT,                    -- 命中配置族 JSON 数组
+    window_start        INTEGER,                 -- 窗口起始行（max(1, line-15)）
+    window_end          INTEGER,                 -- 窗口结束行（line+15）
+    -- v3.4 分支级判定字段（旧 batch 由 pattern_grep ALTER 兼容）
+    branch_kind         TEXT,
+    branch_anchor_line  INTEGER,
+    branch_anchor_text  TEXT,
+    branch_lower        INTEGER,
+    branch_upper        INTEGER,
+    is_branch_only_auth_no_sts INTEGER NOT NULL DEFAULT 0,
+    -- v3.6 auth-element-incomplete 字段
+    has_signature_func        INTEGER NOT NULL DEFAULT 0,
+    signature_func_hits       TEXT,
+    has_auth_identity_missing INTEGER NOT NULL DEFAULT 0,
+    auth_identity_hits        TEXT,
+    auth_signed_material_hits TEXT,
+    auth_header_source_hits   TEXT,
+    has_auth_defense          INTEGER NOT NULL DEFAULT 0,
+    auth_defense_hits         TEXT,
+    is_auth_element_incomplete INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(file_path, line, sink_type)
+);
+
 -- 创建常用索引
 CREATE INDEX IF NOT EXISTS idx_sinks_type ON sinks(type);
 CREATE INDEX IF NOT EXISTS idx_sinks_severity ON sinks(severity_level);
@@ -256,6 +303,8 @@ CREATE INDEX IF NOT EXISTS idx_ast_functions_file ON ast_functions(file_path);
 CREATE INDEX IF NOT EXISTS idx_ast_calls_file ON ast_calls(file_path);
 CREATE INDEX IF NOT EXISTS idx_ast_calls_callee ON ast_calls(callee);
 CREATE INDEX IF NOT EXISTS idx_ast_refined_sinks_file ON ast_refined_sinks(file_path);
+CREATE INDEX IF NOT EXISTS idx_cloud_flow_file ON cloud_resource_flow(file_path);
+CREATE INDEX IF NOT EXISTS idx_cloud_flow_orphan ON cloud_resource_flow(has_controllable, has_branch_sts, has_resource_scope);
 """
 
 # 长期记忆库 Schema
@@ -571,12 +620,111 @@ def _migrate_memory_schema(conn):
     """)
 
 
+def _migrate_index_schema(conn):
+    """Schema 迁移：为旧版 index DB 补齐 v3.2 新增列/索引。"""
+    _add_column_if_missing(conn, "sinks", "disposition", "TEXT DEFAULT 'pending'")
+    _add_column_if_missing(conn, "sinks", "disposition_reason", "TEXT")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_sinks_disposition ON sinks(disposition)")
+    # v3.3：新增 cloud_resource_flow 表（CAM/COS STS 鉴权缺失三元组）
+    conn.executescript("""
+    CREATE TABLE IF NOT EXISTS cloud_resource_flow (
+        id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+        file_path           TEXT NOT NULL,
+        line                INTEGER NOT NULL,
+        sink_type           TEXT NOT NULL,
+        sink_snippet        TEXT,
+        has_controllable    INTEGER NOT NULL DEFAULT 0,
+        controllable_hits   TEXT,
+        has_branch_sts      INTEGER NOT NULL DEFAULT 0,
+        branch_sts_hits     TEXT,
+        has_resource_scope  INTEGER NOT NULL DEFAULT 0,
+        resource_scope_hits TEXT,
+        has_config_family   INTEGER NOT NULL DEFAULT 0,
+        config_family_hits  TEXT,
+        window_start        INTEGER,
+        window_end          INTEGER,
+        UNIQUE(file_path, line, sink_type)
+    );
+    CREATE INDEX IF NOT EXISTS idx_cloud_flow_file ON cloud_resource_flow(file_path);
+    CREATE INDEX IF NOT EXISTS idx_cloud_flow_orphan ON cloud_resource_flow(has_controllable, has_branch_sts, has_resource_scope);
+    """)
+    # v3.4 / v3.6 列迁移：旧 batch 通过 _add_column_if_missing 兼容
+    for col_name, col_type in (
+        ("branch_kind", "TEXT"),
+        ("branch_anchor_line", "INTEGER"),
+        ("branch_anchor_text", "TEXT"),
+        ("branch_lower", "INTEGER"),
+        ("branch_upper", "INTEGER"),
+        ("is_branch_only_auth_no_sts", "INTEGER NOT NULL DEFAULT 0"),
+        ("has_signature_func", "INTEGER NOT NULL DEFAULT 0"),
+        ("signature_func_hits", "TEXT"),
+        ("has_auth_identity_missing", "INTEGER NOT NULL DEFAULT 0"),
+        ("auth_identity_hits", "TEXT"),
+        ("auth_signed_material_hits", "TEXT"),
+        ("auth_header_source_hits", "TEXT"),
+        ("has_auth_defense", "INTEGER NOT NULL DEFAULT 0"),
+        ("auth_defense_hits", "TEXT"),
+        ("is_auth_element_incomplete", "INTEGER NOT NULL DEFAULT 0"),
+    ):
+        _add_column_if_missing(conn, "cloud_resource_flow", col_name, col_type)
+
+
 def _add_column_if_missing(conn, table, column, col_type):
     """安全地为表添加列（如果列已存在则忽略）"""
     try:
         conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_type}")
     except sqlite3.OperationalError:
         pass  # 列已存在，忽略
+
+
+def _project_root_for_memory(args):
+    project_path = getattr(args, "project_path", None)
+    if project_path:
+        return str(Path(project_path))
+    return str(resolve_project_root_from_batch_dir(Path(args.batch_dir)))
+
+
+def _memory_db_has_project_data(memory_db, project_path):
+    """判断记忆库中是否已有当前项目数据。"""
+    if not memory_db.exists():
+        return False
+    try:
+        conn = _connect(str(memory_db), readonly=True)
+        try:
+            for table in (
+                "scan_history",
+                "known_sinks",
+                "known_findings",
+                "known_defenses",
+                "project_structure",
+                "project_tech_stack",
+                "user_preferences",
+            ):
+                try:
+                    count = conn.execute(
+                        f"SELECT COUNT(*) FROM {table} WHERE project_path=?",
+                        (project_path,),
+                    ).fetchone()[0]
+                    if count:
+                        return True
+                except sqlite3.Error:
+                    continue
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return False
+    return False
+
+
+def _memory_db_path(args, readonly=False):
+    """返回长期记忆库路径；读路径保留旧库 fallback，写路径统一使用 .codebuddy。"""
+    new_path = get_memory_db_path(_project_root_for_memory(args))
+    if readonly:
+        project_path = getattr(args, 'project_path', None) or os.getcwd()
+        legacy_path = get_legacy_memory_db_path(args.batch_dir)
+        if legacy_path.exists() and not _memory_db_has_project_data(new_path, project_path):
+            return legacy_path
+    return new_path
 
 
 # ─── 命令: init ────────────────────────────────────────────
@@ -590,6 +738,7 @@ def cmd_init(args):
     index_db_path = batch_dir / "project-index.db"
     conn = _connect(str(index_db_path))
     conn.executescript(INDEX_SCHEMA)
+    _migrate_index_schema(conn)
     
     # 写入版本信息
     conn.execute(
@@ -615,10 +764,9 @@ def cmd_init(args):
     conn.commit()
     conn.close()
     
-    # 2. 初始化长期记忆库（在 security-scan-output/.memory/ 下）
-    memory_dir = batch_dir.parent / ".memory"
-    memory_dir.mkdir(parents=True, exist_ok=True)
-    memory_db_path = memory_dir / "project-memory.db"
+    # 2. 初始化长期记忆库（在 .codebuddy/security-scan/memory/ 下）
+    memory_db_path = _memory_db_path(args)
+    memory_db_path.parent.mkdir(parents=True, exist_ok=True)
     
     mem_conn = _connect(str(memory_db_path))
     mem_conn.executescript(MEMORY_SCHEMA)
@@ -724,6 +872,7 @@ ALLOWED_TABLES = {
     "attack_surface", "defenses", "framework_bridges", "dependencies",
     "indexer_findings", "framework_behaviors", "phase_status", "write_log",
     "ast_functions", "ast_calls", "ast_refined_sinks", "ast_parse_meta",
+    "cloud_resource_flow",
 }
 
 
@@ -870,6 +1019,8 @@ def _preset_query(conn, preset, args):
         # 默认 k=3；可通过 --limit 覆盖
         # 排序规则：外层按 file_path 聚合（同文件连续），文件内按 severity_level 优先再 line 升序，
         #   便于 LLM "Read 一个文件 → 对该文件所有 Sink 批量 verdict"
+        # v3.2：disposition='not_applicable' 的 Sink（脚本预筛排除）不进 Top-K；
+        #   未跑 prescreen-sinks 时所有 Sink 都是 'pending'，行为与旧版本一致
         k = getattr(args, 'limit', None) or 3
         rows = conn.execute("""
             WITH ranked AS (
@@ -878,18 +1029,21 @@ def _preset_query(conn, preset, args):
                     incoming_callers, defense_status, trace_status,
                     ast_verified, enclosing_func, func_range_start, func_range_end,
                     call_expression, param_variables, parser_engine,
+                    disposition, disposition_reason,
                     ROW_NUMBER() OVER (
                         PARTITION BY file_path
                         ORDER BY severity_level ASC, line ASC, id ASC
                     ) AS rn,
                     MIN(severity_level) OVER (PARTITION BY file_path) AS file_top_severity
                 FROM sinks
+                WHERE disposition IN ('pending', 'escalated')
             )
             SELECT
                 id, file_path, line, type, severity_level, code_snippet,
                 incoming_callers, defense_status, trace_status,
                 ast_verified, enclosing_func, func_range_start, func_range_end,
-                call_expression, param_variables, parser_engine
+                call_expression, param_variables, parser_engine,
+                disposition, disposition_reason
             FROM ranked
             WHERE rn <= ?
             ORDER BY file_top_severity ASC, file_path ASC, severity_level ASC, line ASC
@@ -994,6 +1148,27 @@ def _preset_query(conn, preset, args):
         ).fetchall()
         max_id = max((r["id"] for r in rows), default=last_id)
         return {"sinks": [dict(r) for r in rows], "count": len(rows), "max_id": max_id}
+
+    elif preset == "sinks-prescreened-ledger":
+        # v3.2 脚本预筛 ledger：返回所有被脚本预筛排除的 Sink，供报告附录展示
+        # 仅在执行过 pattern_grep.py prescreen-sinks 之后才会有数据
+        rows = conn.execute("""
+            SELECT file_path, line, type, severity_level, code_snippet,
+                   disposition, disposition_reason
+            FROM sinks
+            WHERE disposition = 'not_applicable'
+            ORDER BY disposition_reason ASC, file_path ASC, line ASC
+        """).fetchall()
+        # 按 reason 分组统计
+        by_reason = {}
+        for r in rows:
+            reason = r["disposition_reason"] or "unknown"
+            by_reason[reason] = by_reason.get(reason, 0) + 1
+        return {
+            "excluded": [dict(r) for r in rows],
+            "count": len(rows),
+            "byReason": by_reason,
+        }
     
     elif preset == "memory-hints":
         return _memory_hints(args)
@@ -1003,15 +1178,98 @@ def _preset_query(conn, preset, args):
     
     elif preset == "tech-stack-summary":
         return _tech_stack_summary(args)
-    
+
+    elif preset == "cloud-resource-orphans":
+        # CAM/COS STS 鉴权缺失检测：返回所有「用户可控 + 分支无 STS + 无资源 scope 收敛」的 sink
+        # 由 pattern_grep.py grep-cloud-resource-flow 预筛产出
+        # 消费方：light-inline / fast 第 4 判 / logic-scan C3.X 章节
+        # 兼容：如果表不存在（旧 batch 未跑新预筛），返回空结果而非报错
+        try:
+            limit = getattr(args, 'limit', None) or 100
+            file_path = getattr(args, 'filter_file', None)
+            sql = """
+                SELECT id, file_path, line, sink_type, sink_snippet,
+                       has_controllable, controllable_hits,
+                       has_branch_sts, branch_sts_hits,
+                       has_resource_scope, resource_scope_hits,
+                       has_config_family, config_family_hits,
+                       window_start, window_end
+                FROM cloud_resource_flow
+                WHERE has_controllable = 1
+                  AND has_branch_sts = 0
+                  AND has_resource_scope = 0
+            """
+            params = []
+            if file_path:
+                sql += " AND file_path = ?"
+                params.append(file_path)
+            sql += " ORDER BY file_path ASC, line ASC LIMIT ?"
+            params.append(limit)
+            rows = conn.execute(sql, params).fetchall()
+            return {
+                "orphans": [dict(r) for r in rows],
+                "count": len(rows),
+                "criteria": "has_controllable=1 AND has_branch_sts=0 AND has_resource_scope=0",
+                "note": "config_family 仅作辅助参考；分支级 STS 缺失即足以触发风险，配置族在文件其他位置出现也不能反驳分支缺失",
+            }
+        except sqlite3.OperationalError as e:
+            if "no such table" in str(e).lower():
+                return {
+                    "orphans": [], "count": 0,
+                    "warning": "cloud_resource_flow table not present — run `pattern_grep.py grep-cloud-resource-flow` first",
+                }
+            raise
+
+    elif preset == "auth-element-incomplete-candidates":
+        # 认证要素缺失检测：返回所有「签名函数命中 + 身份字段事后消费 + 分支无防御」的 sink
+        # 由 pattern_grep.py grep-cloud-resource-flow 预筛产出（is_auth_element_incomplete=1）
+        # 消费方：light-inline 第 5 问 / fast 第 5 判 / logic-scan C3.6
+        # 兼容：旧 batch 没有相应列时返回空结果（向后兼容）
+        try:
+            limit = getattr(args, 'limit', None) or 100
+            file_path = getattr(args, 'filter_file', None)
+            sql = """
+                SELECT id, file_path, line, sink_type, sink_snippet,
+                       has_controllable, controllable_hits,
+                       has_signature_func, signature_func_hits,
+                       has_auth_identity_missing, auth_identity_hits,
+                       auth_signed_material_hits, auth_header_source_hits,
+                       has_auth_defense, auth_defense_hits,
+                       has_branch_sts, branch_sts_hits,
+                       branch_kind, branch_anchor_line, branch_anchor_text,
+                       window_start, window_end
+                FROM cloud_resource_flow
+                WHERE is_auth_element_incomplete = 1
+            """
+            params = []
+            if file_path:
+                sql += " AND file_path = ?"
+                params.append(file_path)
+            sql += " ORDER BY file_path ASC, line ASC LIMIT ?"
+            params.append(limit)
+            rows = conn.execute(sql, params).fetchall()
+            return {
+                "candidates": [dict(r) for r in rows],
+                "count": len(rows),
+                "criteria": "is_auth_element_incomplete = 1 (签名函数命中 + 身份字段事后消费 + 分支无防御)",
+                "note": "verifier 需进一步通过 replay/forge 验证跨租户可达性；确认后允许 severity 升至 critical",
+            }
+        except sqlite3.OperationalError as e:
+            msg = str(e).lower()
+            if "no such column" in msg or "no such table" in msg:
+                return {
+                    "candidates": [], "count": 0,
+                    "warning": "is_auth_element_incomplete column not present — run `pattern_grep.py grep-cloud-resource-flow` (>=v3.6) first",
+                }
+            raise
+
     else:
         return {"error": f"Unknown preset: {preset}"}
 
 
 def _tech_stack_summary(args):
     """从长期记忆库获取项目技术栈摘要"""
-    memory_dir = Path(args.batch_dir).parent / ".memory"
-    memory_db = memory_dir / "project-memory.db"
+    memory_db = _memory_db_path(args, readonly=True)
     
     if not memory_db.exists():
         return {"cached": False, "message": "No memory database found"}
@@ -1060,8 +1318,7 @@ def _tech_stack_summary(args):
 
 def _memory_hints(args):
     """从长期记忆库获取历史提示"""
-    memory_dir = Path(args.batch_dir).parent / ".memory"
-    memory_db = memory_dir / "project-memory.db"
+    memory_db = _memory_db_path(args, readonly=True)
     
     if not memory_db.exists():
         return {"hints": [], "message": "No memory database found"}
@@ -1129,8 +1386,7 @@ def _memory_hints(args):
 
 def _cached_structure(args):
     """从长期记忆库获取项目结构缓存"""
-    memory_dir = Path(args.batch_dir).parent / ".memory"
-    memory_db = memory_dir / "project-memory.db"
+    memory_db = _memory_db_path(args, readonly=True)
     
     if not memory_db.exists():
         return {"cached": False, "message": "No memory database found"}
@@ -1241,12 +1497,11 @@ def _cached_structure(args):
 def cmd_memory_sync(args):
     """将本次扫描结果同步到长期记忆库"""
     db_path = _resolve_db_path(args.batch_dir)
-    memory_dir = Path(args.batch_dir).parent / ".memory"
-    memory_db = memory_dir / "project-memory.db"
+    memory_db = _memory_db_path(args)
     
     # 确保记忆库存在
     if not memory_db.exists():
-        memory_dir.mkdir(parents=True, exist_ok=True)
+        memory_db.parent.mkdir(parents=True, exist_ok=True)
         mem_conn = _connect(str(memory_db))
         mem_conn.executescript(MEMORY_SCHEMA)
         mem_conn.commit()
@@ -1587,8 +1842,7 @@ def cmd_update_findings(args):
     将审计 Agent 的 findings 同步到长期记忆库。
     在审计完成后由编排器调用。
     """
-    memory_dir = Path(args.batch_dir).parent / ".memory"
-    memory_db = memory_dir / "project-memory.db"
+    memory_db = _memory_db_path(args)
     
     if not memory_db.exists():
         print(json.dumps({"error": "Memory database not found"}))
@@ -1612,13 +1866,13 @@ def cmd_update_findings(args):
         synced = 0
         for f in findings:
             severity = f.get("severity", "medium")
-            confidence = f.get("confidence", {}).get("RiskConfidence", 0) if isinstance(f.get("confidence"), dict) else f.get("confidence", 0)
+            confidence = f.get("confidence", 0)
             
-            # 兼容 normalized 和 raw 两种字段命名
-            finding_type = f.get("riskType") or f.get("type") or "unknown"
-            file_path = f.get("filePath") or f.get("file") or ""
-            line_number = f.get("lineNumber") or f.get("line") or 0
-            title = f.get("title") or f.get("description") or ""
+            # 统一 schema：camelCase + 必需字段
+            finding_type = f.get("riskType") or "unknown"
+            file_path = f.get("filePath") or ""
+            line_number = f.get("lineNumber") or 0
+            title = f.get("description") or ""
             
             # 仅同步有意义的 findings（排除 false_positive）
             verification = f.get("verification", {})
@@ -1743,8 +1997,7 @@ def cmd_save_preferences(args):
     将扫描配置保存到长期记忆库的 user_preferences 表。
     支持从 --data JSON 或命令行参数读取配置。
     """
-    memory_dir = Path(args.batch_dir).parent / ".memory"
-    memory_db = memory_dir / "project-memory.db"
+    memory_db = _memory_db_path(args)
     
     if not memory_db.exists():
         print(json.dumps({"error": "Memory database not found. Run init first."}))
@@ -1807,22 +2060,22 @@ def main():
         epilog="""
 示例:
   # 初始化数据库
-  %(prog)s init --batch-dir security-scan-output/project-20260322 --batch-id project-20260322
+  %(prog)s init --batch-dir .codebuddy/security-scan/runs/project-20260322 --batch-id project-20260322
 
   # 写入 Sink 数据
-  echo '{"phase":"phase1","table":"sinks","rows":[{"file_path":"src/Dao.java","line":45,"type":"sql-injection","severity_level":1}]}' | %(prog)s write --batch-dir security-scan-output/project-20260322
+  echo '{"phase":"phase1","table":"sinks","rows":[{"file_path":"src/Dao.java","line":45,"type":"sql-injection","severity_level":1}]}' | %(prog)s write --batch-dir .codebuddy/security-scan/runs/project-20260322
 
   # 查询 Sink 列表（供扫描 Agent）
-  %(prog)s query --batch-dir security-scan-output/project-20260322 --preset sinks-by-severity
+  %(prog)s query --batch-dir .codebuddy/security-scan/runs/project-20260322 --preset sinks-by-severity
 
   # 查询项目概况
-  %(prog)s query --batch-dir security-scan-output/project-20260322 --preset summary
+  %(prog)s query --batch-dir .codebuddy/security-scan/runs/project-20260322 --preset summary
 
   # 同步到长期记忆
-  %(prog)s memory-sync --batch-dir security-scan-output/project-20260322 --project-path /path/to/project
+  %(prog)s memory-sync --batch-dir .codebuddy/security-scan/runs/project-20260322 --project-path /path/to/project
 
   # 查询长期记忆提示
-  %(prog)s query --batch-dir security-scan-output/project-20260322 --preset memory-hints --project-path /path/to/project
+  %(prog)s query --batch-dir .codebuddy/security-scan/runs/project-20260322 --preset memory-hints --project-path /path/to/project
         """
     )
     
@@ -1832,6 +2085,7 @@ def main():
     p_init = subparsers.add_parser("init", help="初始化索引数据库")
     p_init.add_argument("--batch-dir", required=True, help="扫描批次目录")
     p_init.add_argument("--batch-id", help="批次 ID（默认使用目录名）")
+    p_init.add_argument("--project-path", help="项目根目录（自定义输出位置时显式传入；未传则从批次目录反推，用于定位长期记忆库）")
     
     # write
     p_write = subparsers.add_parser("write", help="增量写入索引数据")

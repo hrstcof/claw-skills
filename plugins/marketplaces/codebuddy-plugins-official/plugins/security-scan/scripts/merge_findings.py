@@ -30,6 +30,8 @@ from _common import (
     Colors, make_logger, stdout_json,
     load_json_file, write_json_file,
     SEVERITY_ORDER, normalize_finding, to_report_format,
+    load_scan_session, is_output_fresh, session_started_at,
+    LegacyFieldError,
 )
 
 
@@ -49,6 +51,19 @@ def _lazy_import_fast_plus_verifiers():
         return run_chain_verify, run_challenge
     except Exception:
         return None, None
+
+
+def _lazy_import_severity_compliance():
+    """加载 verifier.apply_severity_compliance（纯函数级别合规校验，不依赖 index.db）。
+
+    用于 Light bypass 路径：Light 不跑完整 challenge，但 §4 级别合规本就只依赖
+    taxonomy 基线 + finding 字段，可零开销强制执行，避免越级噪声进报告。
+    """
+    try:
+        from verifier import apply_severity_compliance  # type: ignore
+        return apply_severity_compliance
+    except Exception:
+        return None
 
 
 def _silenced_call(fn, *args, **kwargs):
@@ -321,6 +336,313 @@ def _extract_scan_mode_from_batch_id(batch_id):
         return parts[0]
     return 'unknown'
 
+
+# 风险编号前缀映射：命令 / 模式 → 单字母缩写
+_RISK_ID_COMMAND_MAP = {'project': 'P', 'diff': 'D'}
+_RISK_ID_MODE_MAP = {'light': 'L', 'deep': 'D', 'fast': 'F'}
+
+
+def compute_risk_id_prefix(batch_name):
+    """从批次目录名推导风险编号前缀（确定性）。
+
+    目录名格式: {command}-{mode}-{timestamp}, 如 "project-light-20260623201219"
+      - command: project→P, diff→D
+      - mode:    light→L, deep→D, fast→F
+      - timestamp: 原样保留（纯数字）
+
+    返回示例: "PL20260623201219"
+    无法解析（缺字段 / 未知命令或模式 / 时间戳非数字）时返回 None，
+    调用方据此回退到旧的 'f-NNN' 编号格式。
+    """
+    if not batch_name:
+        return None
+    parts = batch_name.split('-')
+    if len(parts) < 3:
+        return None
+    command, mode, timestamp = parts[0], parts[1], parts[2]
+    cmd_abbr = _RISK_ID_COMMAND_MAP.get(command)
+    mode_abbr = _RISK_ID_MODE_MAP.get(mode)
+    if not cmd_abbr or not mode_abbr or not timestamp.isdigit():
+        return None
+    return f"{cmd_abbr}{mode_abbr}{timestamp}"
+
+
+# diff-fixes 过滤容差：防御新增场景下 Sink 行号可能因代码增删而漂移
+_DIFF_FIXES_LINE_TOLERANCE = 3
+
+
+def _diff_range_consistent(diff_fixes_data, batch_path):
+    """校验 diff-fixes.json 的 diff 范围与 batch-plan.json 的 diffRange 是否一致。
+
+    避免 diff 范围参数注入不一致（fix_detector 用的范围 ≠ 本次扫描实际范围）
+    导致过滤对错位置。
+
+    Returns:
+        (consistent: bool, reason: str)
+        - batch-plan 无 diffRange（旧批次/向后兼容）→ (True, "")：正常过滤
+        - 两者 base/head/mode/commit 任一实质不同 → (False, 说明)：跳过过滤
+    """
+    plan_path = batch_path / "batch-plan.json"
+    try:
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    except Exception:
+        return True, ""  # 无 batch-plan，向后兼容，不阻塞
+
+    diff_range = plan.get("diffRange")
+    if not diff_range or not isinstance(diff_range, dict):
+        return True, ""  # 旧批次无 diffRange，向后兼容
+
+    # 逐字段比对（空串视为未指定，不参与冲突判定）
+    for key in ("base", "head", "mode", "commit"):
+        plan_v = str(diff_range.get(key, "") or "")
+        fix_v = str(diff_fixes_data.get(key, "") or "")
+        if plan_v and fix_v and plan_v != fix_v:
+            return False, f"{key}: batch-plan={plan_v!r} vs diff-fixes={fix_v!r}"
+    return True, ""
+
+
+def _apply_diff_fixes_filter(findings, diff_fixes_path, batch_path=None):
+    """过滤掉本次 diff 已修复的 finding。
+
+    匹配规则（任一命中即过滤）：
+    1. 精确匹配 + ±3 行容差：finding 的 (filePath, lineNumber) 与 diff-fixes
+       的 (filePath, lineNumber) 同文件且行号差 ≤3。
+    2. 区间兜底匹配：finding 的 lineNumber 落在 diff-fixes 的
+       [newRangeStart, newRangeEnd]（该 hunk 在新文件中的行号区间）内。
+       此区间与 finding 同基准（新行号），消除 sink_removed 旧行号 vs
+       finding 新行号的漂移问题。区间为空（纯删除 hunk）时自动失效。
+
+    一致性校验：若提供 batch_path，先校验 diff-fixes 的 diff 范围与
+    batch-plan.json 的 diffRange 一致；不一致则跳过过滤（安全优先，宁可
+    保留 finding 不误过滤）。
+
+    Args:
+        findings: 已归一化的 finding 列表（filePath/lineNumber 为 camelCase）
+        diff_fixes_path: diff-fixes.json 路径，不存在时原样返回
+        batch_path: 批次目录 Path，用于读 batch-plan.json 做一致性校验（可选）
+
+    Returns:
+        过滤后的 findings 列表
+    """
+    try:
+        data = json.loads(diff_fixes_path.read_text(encoding="utf-8"))
+    except Exception:
+        return findings
+
+    # 一致性校验：diff 范围不一致时跳过过滤，避免过滤对错位置
+    if batch_path is not None:
+        consistent, reason = _diff_range_consistent(data, batch_path)
+        if not consistent:
+            log_info(f"diff 范围不一致，跳过 diff-fixes 过滤（{reason}）")
+            return findings
+
+    # (filePath, lineNumber) 精确/容差匹配集
+    fixed_locations = []
+    # (filePath, newRangeStart, newRangeEnd) 区间兜底匹配集
+    fixed_ranges = []
+    for loc in data.get("fixedSinkLocations", []):
+        fp = loc.get("filePath", "")
+        ln = int(loc.get("lineNumber", 0) or 0)
+        if fp and ln > 0:
+            fixed_locations.append((fp, ln))
+        rs = int(loc.get("newRangeStart", 0) or 0)
+        re_ = int(loc.get("newRangeEnd", 0) or 0)
+        # 有效区间需 rs>0 且 re_>=rs（纯删除 hunk 区间为空，rs>re_，自动跳过）
+        if fp and rs > 0 and re_ >= rs:
+            fixed_ranges.append((fp, rs, re_))
+
+    if not fixed_locations and not fixed_ranges:
+        return findings
+
+    filtered = []
+    for f in findings:
+        fp = f.get("filePath", "")
+        ln = int(f.get("lineNumber", 0) or 0)
+        # 匹配 1：精确 + ±3 行容差
+        matched = any(
+            fp == ffp and abs(ln - fln) <= _DIFF_FIXES_LINE_TOLERANCE
+            for ffp, fln in fixed_locations
+        )
+        # 匹配 2：区间兜底（新行号落在 hunk 修改区间内）
+        if not matched:
+            matched = any(
+                fp == rfp and rs <= ln <= re_
+                for rfp, rs, re_ in fixed_ranges
+            )
+        if not matched:
+            filtered.append(f)
+    return filtered
+
+
+_SELF_DECLARED_FIXED_MARKERS = (
+    "此变更已修复",
+    "本变更已修复",
+    "当前变更已修复",
+    "本 PR 已修复",
+    "当前 PR 已修复",
+    "此 PR 已修复",
+    "已修复该漏洞",
+    "已修复此漏洞",
+    "无需额外处理",
+    "无需处理",
+    "no further action",
+    "already fixed by this change",
+    "fixed by this change",
+    "fixed in this change",
+)
+
+_CURRENT_CHANGE_MARKERS = (
+    "此变更",
+    "本变更",
+    "当前变更",
+    "本次变更",
+    "本次修改",
+    "本次改动",
+    "本次提交",
+    "本次 PR",
+    "本次 pr",
+    "本 PR",
+    "当前 PR",
+    "此 PR",
+    "this change",
+    "current change",
+    "this modification",
+    "this commit",
+    "this pr",
+    "current pr",
+    "pull request",
+)
+
+_FIXED_MARKERS = (
+    "已修复",
+    "已得到修复",
+    "得到修复",
+    "已被修复",
+    "修复该漏洞",
+    "修复此漏洞",
+    "修复该问题",
+    "修复此问题",
+    "消除了此风险",
+    "消除该风险",
+    "消除风险",
+    "不再存在",
+    "已不存在",
+    "fixed",
+    "remediated",
+    "resolved",
+    "no longer",
+)
+
+
+def _load_batch_plan(batch_path):
+    """加载 batch-plan.json，失败返回空 dict。"""
+    plan = load_json_file(Path(batch_path) / "batch-plan.json")
+    return plan if isinstance(plan, dict) else {}
+
+
+def _is_diff_batch(batch_path):
+    """判断当前批次是否为 diff 扫描。
+
+    diff 修复型 finding 过滤只允许在增量扫描中生效。project 扫描没有
+    "本次变更"语义，不能仅凭 recommendation 文案删除风险。
+    """
+    batch_path = Path(batch_path)
+    plan = _load_batch_plan(batch_path)
+    command = str(
+        plan.get("scan_command")
+        or plan.get("scanCommand")
+        or plan.get("command")
+        or ""
+    ).strip().lower()
+    if command == "diff":
+        return True
+    if isinstance(plan.get("diffRange"), dict):
+        return True
+    return batch_path.name.startswith("diff-")
+
+
+def _self_declares_fixed_by_current_diff(finding):
+    """识别 finding 自身已声明"当前变更已修复，无需处理"的自相矛盾结果。
+
+    这类 finding 不应作为待处理风险进入最终报告。规则刻意保守：
+    - 命中明确短语直接成立；
+    - 或同时出现"当前变更/PR"语义和"已修复/消除风险"语义。
+    """
+    fields = (
+        finding.get("recommendation", ""),
+        finding.get("description", ""),
+        finding.get("riskDetail", ""),
+        finding.get("attackScenario", ""),
+    )
+    text = " ".join(str(v or "") for v in fields).strip()
+    if not text:
+        return False
+    folded = " ".join(text.lower().split())
+    if any(marker.lower() in folded for marker in _SELF_DECLARED_FIXED_MARKERS):
+        return True
+    has_current_change = any(marker.lower() in folded for marker in _CURRENT_CHANGE_MARKERS)
+    has_fixed = any(marker.lower() in folded for marker in _FIXED_MARKERS)
+    return has_current_change and has_fixed
+
+
+def _apply_diff_remediation_filter(findings, batch_path):
+    """过滤 diff 批次中自声明已由当前变更修复的 findings。
+
+    Returns:
+        (kept_findings, removed_findings)
+    """
+    if not _is_diff_batch(batch_path):
+        return findings, []
+
+    kept = []
+    removed = []
+    for f in findings:
+        if _self_declares_fixed_by_current_diff(f):
+            removed_item = dict(f)
+            removed_item["_removed_by"] = "diff-remediation:self-declared-fixed"
+            removed_item["_removedReason"] = "finding states current diff already fixed the vulnerability"
+            removed.append(removed_item)
+        else:
+            kept.append(f)
+    return kept, removed
+
+
+def _write_remediated_findings(batch_path, removed_findings, stage):
+    """写入被 diff remediation gate 移除的 finding，保留审计证据。"""
+    if not removed_findings:
+        return
+    batch_path = Path(batch_path)
+    out_path = batch_path / "remediated-findings.json"
+    existing = load_json_file(out_path)
+    existing_items = []
+    if isinstance(existing, dict) and isinstance(existing.get("findings"), list):
+        existing_items = existing.get("findings", [])
+    payload = {
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "stage": stage,
+        "count": len(existing_items) + len(removed_findings),
+        "findings": existing_items + removed_findings,
+    }
+    write_json_file(out_path, payload)
+
+
+def assign_finding_ids(findings, batch_name):
+    """为 findings 统一分配确定性风险编号（findingId）。
+
+    新格式: {prefix}-{NNN}，prefix 由 compute_risk_id_prefix 推导，
+    序号从 000 起按列表顺序递增（3 位补零），如 "PL20260623201219-000"。
+    当目录名无法解析时回退旧格式 "f-NNN"（序号从 001 起）以保证向后兼容。
+    """
+    prefix = compute_risk_id_prefix(batch_name)
+    if prefix:
+        for i, f in enumerate(findings):
+            f['findingId'] = f"{prefix}-{i:03d}"
+    else:
+        log_warn(f"无法从批次目录名 '{batch_name}' 推导风险编号前缀，回退 'f-NNN' 格式")
+        for i, f in enumerate(findings, 1):
+            f['findingId'] = f"f-{i:03d}"
+
+
 def normalize_severity(level):
     """标准化风险等级为 critical/high/medium/low 四级"""
     if not level:
@@ -472,8 +794,8 @@ def extract_findings_from_agent(data, agent_name):
         if isinstance(affected_files, list) and affected_files:
             parent_file = normalized['filePath']
             for af in affected_files:
-                af_path = af if isinstance(af, str) else (af.get('filePath') or af.get('file') or '')
-                af_line = 0 if isinstance(af, str) else (af.get('lineNumber') or af.get('line') or 0)
+                af_path = af if isinstance(af, str) else (af.get('filePath') or '')
+                af_line = 0 if isinstance(af, str) else (af.get('lineNumber') or 0)
                 if not af_path or af_path == parent_file:
                     continue  # 跳过空路径或与父 finding 相同的文件
                 derived = dict(normalized)
@@ -493,7 +815,7 @@ def extract_findings_from_agent(data, agent_name):
 
 
 def extract_findings_from_pattern_scan(data):
-    """从 pattern-scan-results.json 提取 findings"""
+    """从 pattern-scan-results.json 提取 findings（只支持 camelCase）"""
     if data is None:
         return []
 
@@ -501,20 +823,23 @@ def extract_findings_from_pattern_scan(data):
 
     # 提取 cveFindings
     for f in data.get('cveFindings', []):
+        # pattern-matching 内部使用专用字段（dependencyFile / declarationLine /
+        # component / version / cve），这些不在 LegacyFieldError 黑名单里。
+        # 这里直接映射到规范 finding 字段，所有"代码侧"字段一律 camelCase。
         dependency_file = (
             f.get('dependencyFile') or f.get('manifestFile') or
-            f.get('declFile') or f.get('filePath') or f.get('file') or ''
+            f.get('declFile') or f.get('filePath') or ''
         )
         line_number = (
-            f.get('declarationLine') or f.get('lineNumber') or f.get('line') or 1
+            f.get('declarationLine') or f.get('lineNumber') or 1
         )
         component = f.get('component') or f.get('package') or ''
         version = f.get('currentVersion') or f.get('version') or ''
         cve = f.get('cve') or f.get('advisoryId') or ''
-        code_snippet = f.get('code') or f.get('RiskCode') or f.get('codeSnippet') or ''
-        if not code_snippet and component:
-            code_snippet = f"{component}:{version}" if version else component
-        desc = f.get('description') or f.get('RiskDetail') or f.get('riskDetail') or ''
+        risk_code = f.get('riskCode') or ''
+        if not risk_code and component:
+            risk_code = f"{component}:{version}" if version else component
+        desc = f.get('description') or ''
         if not desc and component:
             parts = [component]
             if version:
@@ -524,12 +849,16 @@ def extract_findings_from_pattern_scan(data):
             desc = " / ".join(parts)
 
         raw_finding = dict(f)
+        # 移除 pattern-matching 自有的非规范字段（避免 normalize_finding fail-fast）
+        for legacy_in in ('declFile', 'declarationLine', 'package', 'version',
+                          'advisoryId'):
+            raw_finding.pop(legacy_in, None)
         raw_finding.update({
             'filePath': dependency_file,
             'lineNumber': int(line_number),
-            'riskType': f.get('type') or f.get('riskType') or '高危组件漏洞',
+            'riskType': f.get('riskType') or '高危组件漏洞',
             'severity': f.get('severity') or 'medium',
-            'codeSnippet': code_snippet,
+            'riskCode': risk_code,
             'description': desc,
         })
         findings.append(normalize_finding(raw_finding, source_agent='pattern-matching'))
@@ -537,9 +866,10 @@ def extract_findings_from_pattern_scan(data):
     # 提取 configFindings
     for f in data.get('configFindings', []):
         raw_finding = dict(f)
-        raw_finding.update({
-            'riskType': f.get('type') or f.get('pattern') or f.get('riskType') or '',
-        })
+        # configFindings 常用 'pattern' 表征命中规则，保留为业务字段；
+        # 仅在缺 riskType 时用 pattern 兜底
+        if not raw_finding.get('riskType'):
+            raw_finding['riskType'] = f.get('pattern') or ''
         findings.append(normalize_finding(raw_finding, source_agent='pattern-matching'))
 
     # 提取 findings（通用数组，部分 pattern-matching 直接用这个字段）
@@ -550,7 +880,45 @@ def extract_findings_from_pattern_scan(data):
 
 
 def validate_finding(finding):
-    """校验 finding 必需字段，返回 (valid, reason)"""
+    """[deprecated] v2 已被 validate_finding_schema 取代；保留作为外部脚本回退入口。"""
+    return validate_finding_schema(finding)
+
+
+# --- v2 严格 schema 校验：fail-fast 拒绝任何使用旧字段名的 finding ---
+# 设计原则：
+#   - 不再做任何字段别名翻译（取消 _FIELD_ALIASES / normalize_finding_schema）
+#   - 出现旧字段名（FilePath/RiskCode/...）一律抛 LegacyFieldError
+#   - 由 stage2 主流程捕获并把违规 finding 写入 schema-violations.json，再 fail-fast 终止
+#   - 详细旧字段→规范字段映射见 _common.py:_LEGACY_FIELD_HINTS
+
+def _safe_extract(extractor, data, agent_name, violations):
+    """以 fail-fast 模式调用 extractor。
+
+    - 命中 LegacyFieldError 时把违规信息追加到 violations 列表（不抛出，
+      由主流程在所有 agent 加载完后统一汇总并终止）
+    - extractor 内部其他异常（数据格式异常等）原样抛出
+    """
+    try:
+        if extractor is extract_findings_from_pattern_scan:
+            return extractor(data)
+        return extractor(data, agent_name)
+    except LegacyFieldError as e:
+        violations.append({'agent': agent_name, 'error': str(e)})
+        return []
+
+
+def validate_finding_schema(finding):
+    """对单条 finding 做 v2 严格 schema 校验。
+
+    校验项：
+      1. 顶层 key 不得包含任何旧字段名（PascalCase / snake_case / 已废弃别名）
+      2. 必填核心字段非空：filePath, lineNumber, riskType, severity
+
+    Returns:
+        (ok, reason_or_legacy_field): ok=True 时 reason 为空字符串
+    """
+    if not isinstance(finding, dict):
+        return False, "finding is not a dict"
     if not finding.get('filePath'):
         return False, "missing filePath"
     if not finding.get('lineNumber'):
@@ -562,61 +930,6 @@ def validate_finding(finding):
     return True, ""
 
 
-# --- Agent 字段名漂移兼容映射（覆盖日志观察到的所有漂移场景） ---
-# 背景：不同模型（glm/opus 等）产出 finding 时字段命名风格不一致（snake_case / camelCase / 别名），
-# 导致 validate_finding 丢弃正常 finding 后触发编排器手工修复，平均每次故障省 1-2 分钟。
-# 此处在 validate_finding 之前统一归一化字段名，覆盖 light/fast/未来所有模式。
-#
-# 设计原则：仅保留语义明确、低歧义的别名。刻意不加入 'type' / 'path' / 'level'
-# 这三个在代码中含义泛化的字段名，避免误吃 Deep 模式 Agent 输出中表达其他含义的字段
-# （例如 indexer-findings 的 'type' 可能指 secret/config/cve 的子分类）。
-# 实际丢弃案例如仍发现 `type` 等字段遗漏，通过新增具体别名逐条扩展，不要放开通用名。
-_FIELD_ALIASES = {
-    'riskType': ['riskType', 'finding_type', 'findingType',
-                 'vulnerability_type', 'vulnType', 'vulnerabilityType',
-                 'category', 'issueType'],
-    'filePath': ['filePath', 'file_path', 'FilePath', 'file',
-                 'source_file', 'sourceFile'],
-    'lineNumber': ['lineNumber', 'line', 'line_number', 'LineNumber',
-                   'lineno', 'lineNo', 'startLine', 'start_line'],
-    'severity': ['severity', 'riskLevel', 'severity_level',
-                 'risk_level', 'Severity'],
-    'riskConfidence': ['riskConfidence', 'confidence', 'RiskConfidence',
-                       'score', 'confidenceScore', 'confidence_score'],
-}
-
-
-def normalize_finding_schema(finding):
-    """归一化 finding 字段名，将各类漂移别名映射为规范字段。
-
-    仅在目标字段缺失/为空时才从备选字段取值，避免污染原本正确的字段。
-    就地修改 finding 字典并返回，方便链式调用。
-
-    覆盖场景（日志 8/10 故障）：
-      - finding_type / findingType / vulnerability_type → riskType
-      - file_path / file / FilePath → filePath
-      - line / lineno / line_number → lineNumber
-      - riskLevel / severity_level / risk_level → severity
-      - confidence / score → riskConfidence
-
-    注意：刻意不吃 'type'/'path'/'level' 等通用名，避免与 Deep 模式
-    Agent 的其他含义字段冲突（见上方 _FIELD_ALIASES 设计原则注释）。
-    """
-    if not isinstance(finding, dict):
-        return finding
-    for canonical, aliases in _FIELD_ALIASES.items():
-        if finding.get(canonical) not in (None, '', 0):
-            continue
-        for alias in aliases:
-            if alias == canonical:
-                continue
-            val = finding.get(alias)
-            if val not in (None, '', 0):
-                finding[canonical] = val
-                break
-    return finding
-
-
 def dedup_key(finding):
     """生成去重键（riskType 归一化为 slug 后再去重）"""
     return (
@@ -624,6 +937,38 @@ def dedup_key(finding):
         int(finding.get('lineNumber', 0)),
         risk_type_to_slug(finding.get('riskType', '')),
     )
+
+
+def _load_agent_findings_if_fresh(agent_file, session, agent_name, stale_records):
+    """加载并校验 agent 产物的新鲜度。
+
+    返回 (data, status):
+        data 为 None 表示未加载（不存在 / 损坏 / 陈旧 / 会话缺失）
+        status ∈ {'missing', 'stale', 'ok'}：missing/stale 会写入 stale_records
+    """
+    p = Path(agent_file)
+    if not p.is_file():
+        return None, 'missing'
+    if session is None:
+        # 无会话锁视为兼容模式：保留旧行为，但仍按时间记录方便排查
+        data = load_json_file(p)
+        return data, 'ok' if data is not None else 'missing'
+    if not is_output_fresh(p, session):
+        try:
+            mtime = p.stat().st_mtime
+        except OSError:
+            mtime = None
+        stale_records.append({
+            'agent': agent_name,
+            'path': str(p),
+            'mtime': mtime,
+            'sessionStartedAt': session_started_at(session),
+        })
+        return None, 'stale'
+    data = load_json_file(p)
+    if data is None:
+        return None, 'missing'
+    return data, 'ok'
 
 
 def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
@@ -638,8 +983,22 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
     batch_path = Path(batch_dir)
     agents_dir = batch_path / 'agents'
 
+    # 加载会话锁，用于校验产物新鲜度（防止陈旧 agent 产物污染本次 merge）
+    session = load_scan_session(batch_path)
+    if session is None:
+        log_warn(
+            "未找到 .scan-session.json，无法判定产物新鲜度，按兼容模式加载所有产物。"
+            "建议编排器在扫描启动前调用 orchestration_helper begin-session 写入会话锁。"
+        )
+    else:
+        log_info(
+            f"会话: runId={session.get('runId', '?')} startedAt={session.get('startedAtIso', '?')}"
+        )
+
     all_findings = []
     loaded_agents = []
+    stale_agents = []  # 因 mtime 早于会话开始时间而被拒绝的 agent
+    schema_violations = []  # v2: 命中旧字段名的 agent 产物（fail-fast 触发器）
     current_pipeline_loaded = False
 
     # --- 主要加载路径：--extra-agents 指定的 agent 产物 ---
@@ -650,13 +1009,23 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
                 continue
             # pattern-matching 使用专用加载函数
             if agent_name == 'pattern-matching':
-                ps_data = load_json_file(batch_path / f'{prefix}pattern-scan-results.json')
+                ps_path = batch_path / f'{prefix}pattern-scan-results.json'
+                ps_data, ps_status = _load_agent_findings_if_fresh(
+                    ps_path, session, 'pattern-matching', stale_agents
+                )
                 if ps_data is not None:
-                    findings = extract_findings_from_pattern_scan(ps_data)
+                    findings = _safe_extract(
+                        extract_findings_from_pattern_scan, ps_data,
+                        'pattern-matching', schema_violations
+                    )
                     all_findings.extend(findings)
                     loaded_agents.append('pattern-matching')
                     current_pipeline_loaded = True
                     log_info(f"pattern-matching: {len(findings)} findings")
+                elif ps_status == 'stale':
+                    log_warn(
+                        f"pattern-matching 产物 {ps_path.name} 早于本次会话，已拒绝加载（陈旧数据保护）"
+                    )
                 else:
                     log_warn(f"{prefix}pattern-scan-results.json 不存在或为空，跳过")
                 continue
@@ -669,67 +1038,127 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
                 agent_file = batch_path / f'{prefix}{agent_name}.json'
             else:
                 agent_file = agents_dir / f'{prefix}{agent_name}.json'
-            agent_data = load_json_file(agent_file)
+            agent_data, status = _load_agent_findings_if_fresh(
+                agent_file, session, agent_name, stale_agents
+            )
             # 兼容 fork agent 输出的 {agent}-findings.json 文件名
-            if agent_data is None:
+            if agent_data is None and status != 'stale':
                 alt_file = agents_dir / f'{prefix}{agent_name}-findings.json'
-                agent_data = load_json_file(alt_file)
+                agent_data, alt_status = _load_agent_findings_if_fresh(
+                    alt_file, session, f'{agent_name}-findings', stale_agents
+                )
+                status = alt_status if agent_data is None else 'ok'
             if agent_data is not None:
-                findings = extract_findings_from_agent(agent_data, agent_name)
+                findings = _safe_extract(
+                    extract_findings_from_agent, agent_data, agent_name, schema_violations
+                )
                 all_findings.extend(findings)
                 loaded_agents.append(agent_name)
                 current_pipeline_loaded = True
                 log_info(f"{agent_name}: {len(findings)} findings")
+            elif status == 'stale':
+                log_warn(
+                    f"{agent_name} 产物 {agent_file.name} 早于本次会话，已拒绝加载（陈旧数据保护）"
+                )
             else:
                 log_warn(f"{agent_name}.json 不存在或为空，跳过")
 
     # --- 兼容加载：旧版 pattern-scan-results.json（如果尚未通过 extra-agents 加载）---
     if 'pattern-matching' not in loaded_agents:
-        pattern_data = load_json_file(batch_path / f'{prefix}pattern-scan-results.json')
+        ps_path = batch_path / f'{prefix}pattern-scan-results.json'
+        pattern_data, ps_status = _load_agent_findings_if_fresh(
+            ps_path, session, 'pattern-matching', stale_agents
+        )
         if pattern_data is not None:
-            findings = extract_findings_from_pattern_scan(pattern_data)
+            findings = _safe_extract(
+                extract_findings_from_pattern_scan, pattern_data,
+                'pattern-matching', schema_violations
+            )
             all_findings.extend(findings)
             loaded_agents.append('pattern-matching')
             current_pipeline_loaded = True
             log_info(f"pattern-matching (兼容加载): {len(findings)} findings")
+        elif ps_status == 'stale':
+            log_warn("pattern-matching 兼容加载产物早于本次会话，已拒绝")
 
     # --- 兼容加载：旧版 scanner.json（如果尚未通过 extra-agents 加载）---
     if 'scanner' not in loaded_agents:
-        scanner_data = load_json_file(agents_dir / f'{prefix}scanner.json')
+        sc_path = agents_dir / f'{prefix}scanner.json'
+        scanner_data, sc_status = _load_agent_findings_if_fresh(
+            sc_path, session, 'scanner', stale_agents
+        )
         if scanner_data is not None:
-            findings = extract_findings_from_agent(scanner_data, 'scanner')
+            findings = _safe_extract(
+                extract_findings_from_agent, scanner_data, 'scanner', schema_violations
+            )
             all_findings.extend(findings)
             loaded_agents.append('scanner')
             current_pipeline_loaded = True
             log_info(f"scanner (兼容加载): {len(findings)} findings")
+        elif sc_status == 'stale':
+            log_warn("scanner 兼容加载产物早于本次会话，已拒绝")
 
     # --- 兼容加载：light-scan.json（Light 模式编排器未传 --extra-agents 时的防御性兜底）---
     if 'light-scan' not in loaded_agents:
-        light_data = load_json_file(agents_dir / f'{prefix}light-scan.json')
+        ls_path = agents_dir / f'{prefix}light-scan.json'
+        light_data, ls_status = _load_agent_findings_if_fresh(
+            ls_path, session, 'light-scan', stale_agents
+        )
         # 兼容 fork agent 输出的 light-scan-findings.json 文件名
-        if light_data is None:
-            light_data = load_json_file(agents_dir / f'{prefix}light-scan-findings.json')
+        if light_data is None and ls_status != 'stale':
+            alt_ls = agents_dir / f'{prefix}light-scan-findings.json'
+            light_data, ls_status = _load_agent_findings_if_fresh(
+                alt_ls, session, 'light-scan-findings', stale_agents
+            )
         if light_data is not None:
-            findings = extract_findings_from_agent(light_data, 'light-scan')
+            findings = _safe_extract(
+                extract_findings_from_agent, light_data, 'light-scan', schema_violations
+            )
             all_findings.extend(findings)
             loaded_agents.append('light-scan')
             current_pipeline_loaded = True
             log_info(f"light-scan (兼容加载): {len(findings)} findings")
+        elif ls_status == 'stale':
+            log_warn("light-scan 兼容加载产物早于本次会话，已拒绝")
+
+    if stale_agents:
+        log_warn(
+            f"陈旧数据保护：拒绝了 {len(stale_agents)} 个早于本次会话的 agent 产物 — "
+            f"{[s['agent'] for s in stale_agents]}"
+        )
+
+    # --- v2 fail-fast：任意 agent 产物含旧字段名都立即终止 ---
+    if schema_violations:
+        violations_path = batch_path / f'{prefix}schema-violations.json'
+        write_json_file(violations_path, {
+            'reportedAt': datetime.now(timezone.utc).isoformat(),
+            'count': len(schema_violations),
+            'violations': schema_violations,
+        })
+        for v in schema_violations:
+            log_error(f"[schema-violation] {v['agent']}: {v['error']}")
+        log_error(
+            f"检测到 {len(schema_violations)} 个 agent 产物使用了已废弃字段名。"
+            f"v2 严格 schema 模式禁止任何回退/兼容字段，请修复 agent 输出后重试。"
+            f"详情见 {violations_path}"
+        )
+        stdout_json({
+            "status": "error",
+            "reason": "legacy_field_in_agent_output",
+            "violationCount": len(schema_violations),
+            "violationsFile": str(violations_path.name),
+        })
+        sys.exit(2)
 
     log_info(f"合计加载 {len(all_findings)} 个原始 findings (来自 {len(loaded_agents)} 个 agent)")
 
-    # 格式校验（先统一归一化 agent 字段漂移，再校验）
+    # 格式校验（v2：仅做必填字段校验，不做字段别名归一化——已在 normalize_finding 阶段 fail-fast）
     valid_findings = []
     discarded_count = 0
     discarded_by_agent = {}
     discarded_findings = []
-    normalized_count = 0
     for f in all_findings:
-        before_keys = set(f.keys())
-        normalize_finding_schema(f)
-        if set(f.keys()) != before_keys:
-            normalized_count += 1
-        valid, reason = validate_finding(f)
+        valid, reason = validate_finding_schema(f)
         if valid:
             valid_findings.append(f)
         else:
@@ -748,9 +1177,6 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
                 f"agent={agent} file={f.get('filePath', '?')}:{f.get('lineNumber', '?')} "
                 f"riskType={f.get('riskType', '?')}"
             )
-
-    if normalized_count > 0:
-        log_info(f"normalize_finding_schema 修复 {normalized_count} 个 finding 的字段漂移")
 
     if discarded_count > 0:
         log_warn(f"共丢弃 {discarded_count} 个格式不完整的 finding")
@@ -838,10 +1264,31 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
         merged_findings = [f for f in merged_findings if not f.get('_ghost')]
         log_info(f"文件存在性网关移除 {ghost_count} 个幽灵 finding，剩余 {len(merged_findings)} 个")
 
-    # 分配统一的 findingId 格式: f-{3位序号}
-    # 无论 Light 还是 Deep 模式，都使用相同的序号格式
-    for i, f in enumerate(merged_findings, 1):
-        f['findingId'] = f"f-{i:03d}"
+    # --- diff-fixes 过滤（仅 diff 模式生效）---
+    # 过滤掉"已被本次 diff 修复"的 finding，避免把修复型变更误报为风险。
+    # diff-fixes.json 由 scripts/fix_detector.py 在探索阶段产出，project 模式无此文件。
+    diff_fixes_path = batch_path / "diff-fixes.json"
+    if diff_fixes_path.exists():
+        before_fix_filter = len(merged_findings)
+        merged_findings = _apply_diff_fixes_filter(merged_findings, diff_fixes_path, batch_path)
+        removed_by_fix = before_fix_filter - len(merged_findings)
+        if removed_by_fix > 0:
+            log_info(f"diff-fixes 过滤移除 {removed_by_fix} 个已被本次 diff 修复的 finding，剩余 {len(merged_findings)} 个")
+
+    # --- diff remediation gate（仅 diff 模式生效）---
+    # 兜底处理 agent 自身已经声明"此变更已修复/无需额外处理"却仍作为风险输出的结果。
+    merged_findings, remediated_findings = _apply_diff_remediation_filter(merged_findings, batch_path)
+    if remediated_findings:
+        _write_remediated_findings(batch_path, remediated_findings, "merge-scan")
+        log_info(
+            f"diff remediation gate 移除 {len(remediated_findings)} 个当前变更已修复的 finding，"
+            f"剩余 {len(merged_findings)} 个"
+        )
+
+    # 分配统一的风险编号 findingId（确定性脚本生成）。
+    # 格式: {prefix}-{NNN}，prefix 由批次目录名推导（如 PL20260623201219-000）。
+    # 无论 Light / Deep / Fast 模式，都走同一确定性逻辑。
+    assign_finding_ids(merged_findings, batch_path.name)
 
     # 统计
     by_severity = {"critical": 0, "high": 0, "medium": 0, "low": 0}
@@ -863,6 +1310,12 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
         "deduplicatedCount": deduplicated_count,
         "discardedCount": discarded_count,
         "loadedAgents": loaded_agents,
+        "staleAgents": stale_agents,
+        "session": {
+            "runId": (session or {}).get("runId"),
+            "startedAt": session_started_at(session),
+            "startedAtIso": (session or {}).get("startedAtIso"),
+        } if session else None,
         "findings": merged_findings,
     }
     out_file = output_path or (batch_path / f'{prefix}merged-scan.json')
@@ -887,6 +1340,8 @@ def merge_stage2(batch_dir, prefix='', output_path=None, extra_agents=''):
         "ghostRemovedCount": ghost_count,
         "chainCandidates": len(chain_candidates),
         "outputFile": str(out_file.name),
+        "staleAgentCount": len(stale_agents),
+        "runId": (session or {}).get("runId"),
     })
 
 
@@ -908,8 +1363,11 @@ def build_finding_index(findings):
 
 
 def match_finding(by_id, by_key, ref):
-    """匹配 finding：先按 findingId（带文件一致性校验），再按 filePath+lineNumber+riskType"""
-    ref_file = ref.get('filePath') or ref.get('FilePath') or ref.get('file') or ref.get('file_path') or ''
+    """匹配 finding：先按 findingId（带文件一致性校验），再按 filePath+lineNumber+riskType。
+
+    v2: ref 必须使用规范 camelCase 字段名。
+    """
+    ref_file = ref.get('filePath') or ''
 
     # 尝试 findingId（需校验文件路径一致性，防止重新编号后错配）
     fid = ref.get('findingId')
@@ -921,8 +1379,8 @@ def match_finding(by_id, by_key, ref):
         # findingId 匹配但文件不一致，说明 findingId 已重新编号，回退到 key 匹配
 
     # 尝试 filePath+lineNumber+riskType
-    line_val = ref.get('lineNumber') or ref.get('LineNumber') or ref.get('line') or ref.get('line_number') or 0
-    rt_val = ref.get('riskType') or ref.get('RiskType') or ref.get('type') or ref.get('category') or ''
+    line_val = ref.get('lineNumber') or 0
+    rt_val = ref.get('riskType') or ''
     key = (str(ref_file), int(line_val), risk_type_to_slug(str(rt_val)))
     if key in by_key:
         return by_key[key]
@@ -937,7 +1395,7 @@ def match_finding(by_id, by_key, ref):
 
 
 def _set_confidence_cap(finding, cap):
-    current = finding.get('confidence') or finding.get('riskConfidence') or finding.get('RiskConfidence') or 0
+    current = finding.get('confidence') or 0
     try:
         current = int(current)
     except (TypeError, ValueError):
@@ -946,12 +1404,66 @@ def _set_confidence_cap(finding, cap):
         current = 90
     new_confidence = min(current, cap)
     finding['confidence'] = new_confidence
-    finding['riskConfidence'] = new_confidence
-    finding['RiskConfidence'] = new_confidence
 
 
 def _has_fast_plus_targets(findings):
     return any(normalize_severity(f.get('severity', '')) in ('critical', 'high') for f in findings)
+
+
+def _apply_challenge_severity_corrections(findings, challenge_data):
+    """将 challenge-results.json 中的 severityCorrection 回写到 findings。
+
+    Fast bypass 会在没有 verifier 产出的情况下提前 return，若不在 return 之前
+    显式应用这些修正，Fast+ challenge 产出的严重级别下调会丢失。
+    """
+    if not challenge_data:
+        return 0
+
+    challenge_results = challenge_data.get('results', [])
+    if not challenge_results:
+        return 0
+
+    ch_by_id = {}
+    ch_by_key = {}
+    for cr in challenge_results:
+        fid = cr.get('findingId', '')
+        if fid:
+            ch_by_id[fid] = cr
+        fp = str(cr.get('filePath', ''))
+        ln = int(cr.get('lineNumber', 0))
+        rt = risk_type_to_slug(cr.get('riskType', ''))
+        ch_by_key[(fp, ln, rt)] = cr
+
+    severity_corrected_applied = 0
+    for f in findings:
+        if f.get('_removed'):
+            continue
+        fid = f.get('findingId', '')
+        ch_record = ch_by_id.get(fid)
+        if not ch_record:
+            key = dedup_key(f)
+            ch_record = ch_by_key.get(key)
+        if not ch_record:
+            continue
+
+        sev_correction = ch_record.get('severityCorrection')
+        if sev_correction and sev_correction.get('to'):
+            from_sev = sev_correction.get('from', f.get('severity', ''))
+            to_sev = sev_correction.get('to')
+            # 不要重复降级：仅在 finding 当前 severity 仍高于 to_sev 时下调
+            cur_rank = normalized_severity_rank(f.get('severity', ''))
+            to_rank = normalized_severity_rank(to_sev)
+            if cur_rank > to_rank:
+                f['severity'] = to_sev
+                f['severityCorrection'] = {
+                    'from': from_sev,
+                    'to': to_sev,
+                    'reason': sev_correction.get('reason', 'agent-rules.md §4'),
+                    'correctedBy': sev_correction.get('correctedBy', 'verifier.py:challenge'),
+                }
+                severity_corrected_applied += 1
+
+    return severity_corrected_applied
 
 
 def _apply_fast_plus_results(batch_path, findings, by_id, by_key):
@@ -1002,8 +1514,15 @@ def _apply_fast_plus_results(batch_path, findings, by_id, by_key):
             # 仅对 Critical/High 根据 verdict 调整置信度；其它等级仅回写字段
             if normalize_severity(matched.get('severity', '')) in ('critical', 'high'):
                 if verdict == 'dismissed':
-                    _set_confidence_cap(matched, 59)
+                    # 不直接删除：安全扫描中误删真实高危比多报假阳性代价更大。
+                    # 降置信度到 40 + severity 降级到 low + 标记人工审核。
+                    # severity 降级确保不触发门禁的 high_severity_threshold 规则，
+                    # 同时 originalSeverity 保留原始严重度供人工审查参考。
+                    _set_confidence_cap(matched, 40)
+                    matched['originalSeverity'] = matched.get('severity', 'high')
+                    matched['severity'] = 'low'
                     matched['humanReviewRequired'] = True
+                    matched['challengeDismissed'] = True
                     matched['_fastPlusAction'] = 'downgrade_dismissed_by_challenge'
                 elif verdict == 'downgraded':
                     _set_confidence_cap(matched, 70)
@@ -1018,13 +1537,14 @@ def _apply_fast_plus_results(batch_path, findings, by_id, by_key):
 
 
 def _normalize_vf(vf):
-    """将扁平 verification output 归一化为 output-schemas.md 嵌套格式。
+    """将 verifier 各种产出格式归一化为统一 camelCase 嵌套结构。
 
-    verification agent 可能输出三种格式：
-    1. 嵌套格式：antiHallucination{}, verification{}, confidence{}
-    2. 扁平格式：ahAction, verificationStatus, riskConfidence 等直接挂在 finding 上
-    3. step 格式：step1Existence{}, step2AttackChain{}, step3AdversarialReview{}, step5Confidence{}
-    此函数兼容三种格式，确保下游逻辑统一消费嵌套结构。
+    v2 严格模式下，verifier 应直接输出统一字段；本函数仅做格式适配以兼容现存
+    单实例 / 并行 / step-based 三种历史 schema。最终归一化为：
+      vf['antiHallucination']  = {ahAction, fileExists, lineValid, codeMatches}
+      vf['verification']       = {verificationStatus, challengeVerdict, traceMethod}
+      vf['confidence']         = <int 0-100>          # 扁平整数
+      vf['confidenceBreakdown']= {reachability, defense, dataSource}  # 顶层
     """
     # --- step 格式 → 标准嵌套格式 ---
     step1 = vf.get('step1Existence')
@@ -1063,14 +1583,12 @@ def _normalize_vf(vf):
             'traceMethod': trace_method,
         }
 
-    if step5 and 'confidence' not in vf and 'riskConfidence' not in vf and 'RiskConfidence' not in vf:
-        vf['confidence'] = {
-            'RiskConfidence': step5.get('finalConfidence', step5.get('rawScore', 50)),
-            'confidenceBreakdown': {
-                'reachability': step5.get('reachability', 0),
-                'defense': step5.get('defense', 0),
-                'dataSource': step5.get('dataSource', 0),
-            },
+    if step5 and 'confidence' not in vf:
+        vf['confidence'] = int(step5.get('finalConfidence', step5.get('rawScore', 50)) or 0)
+        vf['confidenceBreakdown'] = {
+            'reachability': step5.get('reachability', 0),
+            'defense': step5.get('defense', 0),
+            'dataSource': step5.get('dataSource', 0),
         }
 
     # --- 扁平格式 → 标准嵌套格式 ---
@@ -1089,12 +1607,13 @@ def _normalize_vf(vf):
             'traceMethod': (vf.get('attackChain') or {}).get('traceMethod',
                            vf.get('traceMethod', 'unknown')),
         }
-    if 'confidence' not in vf and ('riskConfidence' in vf or 'RiskConfidence' in vf):
-        vf['confidence'] = {
-            'RiskConfidence': vf.get('RiskConfidence') or vf.get('riskConfidence'),
-        }
-        if vf.get('confidenceBreakdown'):
-            vf['confidence']['confidenceBreakdown'] = vf['confidenceBreakdown']
+    # confidence 必须是顶层 int（v2 严格 schema）；非 int 视为缺失并丢弃
+    raw_conf = vf.get('confidence')
+    if raw_conf is not None and not isinstance(raw_conf, (int, float)):
+        # 任何非数值的 confidence（含旧 dict 形态）一律丢弃，由下游使用默认值
+        vf.pop('confidence', None)
+    elif isinstance(raw_conf, float):
+        vf['confidence'] = int(raw_conf)
     return vf
 
 
@@ -1167,12 +1686,14 @@ def _apply_finding_validator(fv_data, findings, by_id, by_key, ah_actions):
             escalated_by_rv += 1
 
         # --- 步骤五: 置信度评分 ---
-        conf = vf.get('confidence', {})
-        if 'RiskConfidence' in conf:
-            finding['confidence'] = conf['RiskConfidence']
-            confidence_applied += 1
-        if 'confidenceBreakdown' in conf:
-            finding['confidenceBreakdown'] = conf['confidenceBreakdown']
+        if 'confidence' in vf and not isinstance(vf.get('confidence'), dict):
+            try:
+                finding['confidence'] = int(vf['confidence'])
+                confidence_applied += 1
+            except (TypeError, ValueError):
+                pass
+        if vf.get('confidenceBreakdown'):
+            finding['confidenceBreakdown'] = vf['confidenceBreakdown']
 
     log_info(
         f"finding-validator: AH 移除 {removed_by_ah}, AH 降级 {downgraded_by_ah}, "
@@ -1189,7 +1710,7 @@ def _apply_finding_validator(fv_data, findings, by_id, by_key, ah_actions):
     return removed_by_ah, downgraded_by_ah, removed_by_challenge, downgraded_by_rv, escalated_by_rv
 
 
-def _collect_verifier_files(agents_dir, prefix=''):
+def _collect_verifier_files(agents_dir, prefix='', session=None, stale_records=None):
     """收集所有 verifier 实例产出文件。
 
     查找顺序：
@@ -1197,14 +1718,30 @@ def _collect_verifier_files(agents_dir, prefix=''):
       2. agents/finding-validator.json（单实例模式）
       3. agents/verifier.json（单实例回退）
 
+    若提供 session，则按 mtime 拒绝早于会话起始时间的陈旧文件，避免上次扫描遗留
+    的 verifier 结果被套用到本次 stage2 findings。
+
     Returns:
         list of (path, data) tuples
     """
     collected = []
+    if stale_records is None:
+        stale_records = []
+
+    def _accept(path):
+        if session is None:
+            return True
+        if not is_output_fresh(path, session):
+            stale_records.append(str(path))
+            return False
+        return True
 
     # 1. 并行模式：verifier-{group}.json
     parallel_files = sorted(agents_dir.glob(f'{prefix}verifier-*.json'))
     for vf_path in parallel_files:
+        if not _accept(vf_path):
+            log_warn(f"verifier 产物 {vf_path.name} 早于本次会话，已拒绝加载（陈旧数据保护）")
+            continue
         data = load_json_file(vf_path)
         if data is not None:
             collected.append((vf_path, data))
@@ -1215,17 +1752,23 @@ def _collect_verifier_files(agents_dir, prefix=''):
 
     # 2. 单实例模式：finding-validator.json
     fv_path = agents_dir / f'{prefix}finding-validator.json'
-    data = load_json_file(fv_path)
-    if data is not None:
-        log_info(f"加载单实例 verifier 产出: {fv_path.name}")
-        return [(fv_path, data)]
+    if fv_path.is_file() and _accept(fv_path):
+        data = load_json_file(fv_path)
+        if data is not None:
+            log_info(f"加载单实例 verifier 产出: {fv_path.name}")
+            return [(fv_path, data)]
+    elif fv_path.is_file():
+        log_warn(f"finding-validator.json 早于本次会话，已拒绝加载（陈旧数据保护）")
 
     # 3. 回退：verifier.json
     v_path = agents_dir / f'{prefix}verifier.json'
-    data = load_json_file(v_path)
-    if data is not None:
-        log_info(f"加载单实例 verifier 回退: {v_path.name}")
-        return [(v_path, data)]
+    if v_path.is_file() and _accept(v_path):
+        data = load_json_file(v_path)
+        if data is not None:
+            log_info(f"加载单实例 verifier 回退: {v_path.name}")
+            return [(v_path, data)]
+    elif v_path.is_file():
+        log_warn(f"verifier.json 早于本次会话，已拒绝加载（陈旧数据保护）")
 
     return []
 
@@ -1246,8 +1789,27 @@ def merge_stage3(batch_dir, prefix=''):
     batch_path = Path(batch_dir)
     agents_dir = batch_path / 'agents'
 
+    # 加载会话锁，校验 stage2 / verifier 产物新鲜度
+    session = load_scan_session(batch_path)
+    if session is None:
+        log_warn(
+            "未找到 .scan-session.json，无法判定产物新鲜度，按兼容模式加载所有产物。"
+        )
+
     # 加载 merged-scan.json（必选）
-    stage2_data = load_json_file(batch_path / f'{prefix}merged-scan.json')
+    merged_scan_path = batch_path / f'{prefix}merged-scan.json'
+    if session is not None and merged_scan_path.is_file() and not is_output_fresh(merged_scan_path, session):
+        log_error(
+            f"{merged_scan_path.name} 早于本次会话（陈旧数据），拒绝执行 stage3。"
+            "请先运行 merge-scan 重建合并产物。"
+        )
+        stdout_json({
+            "status": "error",
+            "message": f"{prefix}merged-scan.json is stale (older than current scan session)",
+            "runId": session.get("runId"),
+        })
+        sys.exit(1)
+    stage2_data = load_json_file(merged_scan_path)
     if stage2_data is None:
         log_error(f"{prefix}merged-scan.json 不存在，无法执行阶段 3 合并")
         stdout_json({"status": "error", "message": f"{prefix}merged-scan.json not found"})
@@ -1337,8 +1899,6 @@ def merge_stage3(batch_dir, prefix=''):
                 matched['ahAction'] = 'downgrade'
                 if tf.get('confidence') is not None:
                     matched['confidence'] = tf['confidence']
-                elif tf.get('RiskConfidence') is not None:
-                    matched['confidence'] = tf['RiskConfidence']
                 stage1_downgraded += 1
         # 标记 grade_static 的 verificationStatus
         for tf in pre_check_data.get('grade_static', []):
@@ -1380,8 +1940,13 @@ def merge_stage3(batch_dir, prefix=''):
         else:
             log_info("fast-v2: 无 filtered-findings，跳过 Fast+ 确定性验证")
 
+    challenge_data = load_json_file(batch_path / 'challenge-results.json')
+
     # --- 收集 verifier 产出（支持并行多实例 + 单实例回退）---
-    verifier_files = _collect_verifier_files(agents_dir, prefix)
+    verifier_stale = []
+    verifier_files = _collect_verifier_files(
+        agents_dir, prefix, session=session, stale_records=verifier_stale
+    )
     if not verifier_files:
         # Light/Fast 模式兼容：检查 scan_mode，允许无 verifier 产出时跳过验证合并
         # Fast 模式复用 Light 的 bypass 路径（因为扫描阶段已内联完成校验）
@@ -1389,7 +1954,17 @@ def merge_stage3(batch_dir, prefix=''):
         scan_mode = batch_plan.get('scan_mode', 'deep') if batch_plan else 'deep'
         if scan_mode in ('light', 'fast'):
             log_info(f"{scan_mode} 模式下无 verifier 产出，跳过阶段 3 验证合并，直接使用 stage2 结果")
+            severity_corrected_applied = _apply_challenge_severity_corrections(findings, challenge_data)
+            if severity_corrected_applied > 0:
+                log_info(f"§4 严重级别合规：{severity_corrected_applied} 个 finding 被强制下调")
             final_findings = [f for f in findings if not f.get('_removed')]
+            final_findings, remediated_findings = _apply_diff_remediation_filter(final_findings, batch_path)
+            if remediated_findings:
+                _write_remediated_findings(batch_path, remediated_findings, "merge-verify-bypass")
+                log_info(
+                    f"diff remediation gate 移除 {len(remediated_findings)} 个当前变更已修复的 finding，"
+                    f"剩余 {len(final_findings)} 个"
+                )
             final_count = len(final_findings)
             # Early exit reason 处理：
             # - batch-plan 预置的 early_exit_reason 优先透传（不区分 light/fast）
@@ -1410,6 +1985,9 @@ def merge_stage3(batch_dir, prefix=''):
             if early_exit_reason:
                 output_metadata['early_exit_reason'] = early_exit_reason
                 output_metadata['skip_detail'] = skip_detail
+            if session is not None:
+                output_metadata['runId'] = session.get('runId')
+                output_metadata['sessionStartedAt'] = session_started_at(session)
             output = {
                 'metadata': output_metadata,
                 'findings': final_findings,
@@ -1418,6 +1996,7 @@ def merge_stage3(batch_dir, prefix=''):
                     'output': final_count,
                     'removed_by_ah': stage1_removed,
                     'downgraded_by_ah': stage1_downgraded,
+                    'removed_by_diff_remediation': len(remediated_findings),
                     'fast_plus_applied': fast_plus_applied,
                 }
             }
@@ -1452,6 +2031,9 @@ def merge_stage3(batch_dir, prefix=''):
                 "mediumRisk": by_severity_light.get("medium", 0),
                 "lowRisk": by_severity_light.get("low", 0),
             }
+            if session is not None:
+                light_summary["runId"] = session.get("runId")
+                light_summary["sessionStartedAt"] = session_started_at(session)
             if early_exit_reason:
                 light_summary['early_exit_reason'] = early_exit_reason
                 light_summary['skip_detail'] = skip_detail
@@ -1535,55 +2117,19 @@ def merge_stage3(batch_dir, prefix=''):
     # --- 应用 verifier.py challenge 结果（agent-rules.md §4 严重级别契约）---
     # 来源：scripts/verifier.py challenge 在 challenge-results.json 中产出 severityCorrection
     # 目的：将 §4 + taxonomy.severity_default 的强制下调 propagate 到最终 findings 字段
-    challenge_data = load_json_file(batch_path / 'challenge-results.json')
-    severity_corrected_applied = 0
-    if challenge_data:
-        log_info("检测到 challenge-results.json，应用 §4 严重级别合规校验结果")
-        challenge_results = challenge_data.get('results', [])
-        ch_by_id = {}
-        ch_by_key = {}
-        for cr in challenge_results:
-            fid = cr.get('findingId', '')
-            if fid:
-                ch_by_id[fid] = cr
-            fp = str(cr.get('filePath', ''))
-            ln = int(cr.get('lineNumber', 0))
-            rt = risk_type_to_slug(cr.get('riskType', ''))
-            ch_by_key[(fp, ln, rt)] = cr
-
-        for f in findings:
-            if f.get('_removed'):
-                continue
-            fid = f.get('findingId', '')
-            ch_record = ch_by_id.get(fid)
-            if not ch_record:
-                key = dedup_key(f)
-                ch_record = ch_by_key.get(key)
-            if not ch_record:
-                continue
-
-            # 仅当 challenge 检测到 severity_violation 时才下调
-            sev_correction = ch_record.get('severityCorrection')
-            if sev_correction and sev_correction.get('to'):
-                from_sev = sev_correction.get('from', f.get('severity', ''))
-                to_sev = sev_correction.get('to')
-                # 不要重复降级：仅在 finding 当前 severity 仍高于 to_sev 时下调
-                cur_rank = normalized_severity_rank(f.get('severity', ''))
-                to_rank = normalized_severity_rank(to_sev)
-                if cur_rank > to_rank:
-                    f['severity'] = to_sev
-                    f['severityCorrection'] = {
-                        'from': from_sev,
-                        'to': to_sev,
-                        'reason': sev_correction.get('reason', 'agent-rules.md §4'),
-                        'correctedBy': sev_correction.get('correctedBy', 'verifier.py:challenge'),
-                    }
-                    severity_corrected_applied += 1
-        if severity_corrected_applied > 0:
-            log_info(f"§4 严重级别合规：{severity_corrected_applied} 个 finding 被强制下调")
+    severity_corrected_applied = _apply_challenge_severity_corrections(findings, challenge_data)
+    if severity_corrected_applied > 0:
+        log_info(f"§4 严重级别合规：{severity_corrected_applied} 个 finding 被强制下调")
 
     # 移除标记删除的 findings
     findings = [f for f in findings if not f.get('_removed')]
+    findings, remediated_findings = _apply_diff_remediation_filter(findings, batch_path)
+    if remediated_findings:
+        _write_remediated_findings(batch_path, remediated_findings, "merge-verify")
+        log_info(
+            f"diff remediation gate 移除 {len(remediated_findings)} 个当前变更已修复的 finding，"
+            f"剩余 {len(findings)} 个"
+        )
 
     # 重建索引
     by_id, by_key = build_finding_index(findings)
@@ -1638,8 +2184,8 @@ def merge_stage3(batch_dir, prefix=''):
     by_severity_final = {"critical": 0, "high": 0, "medium": 0, "low": 0}
 
     for slug, group_findings in sorted(groups.items()):
-        # 构建标准输出格式
-        risk_list = []
+        # 构建标准输出格式（v2: 统一 camelCase + findings 数组）
+        findings_out = []
         critical = high = medium = low = 0
         for f in group_findings:
             sev = normalize_severity(f.get('severity', 'medium'))
@@ -1653,40 +2199,42 @@ def merge_stage3(batch_dir, prefix=''):
                 low += 1
             by_severity_final[sev] = by_severity_final.get(sev, 0) + 1
 
-            # 使用集中式转换函数生成报告格式
-            risk_item = to_report_format(f)
-
-            risk_list.append(risk_item)
+            # 直接输出 camelCase finding（to_report_format 已转为恒等透传 + 默认值）
+            findings_out.append(to_report_format(f))
 
         cn_name = SLUG_RISK_TYPE.get(slug, slug)
         file_name = f"finding-{slug}.json"
+        finding_metadata = {
+            "riskTypeSlug": slug,
+            "riskTypeName": cn_name,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "version": "2.0",
+        }
+        if session is not None:
+            finding_metadata["runId"] = session.get("runId")
+            finding_metadata["sessionStartedAt"] = session_started_at(session)
         finding_data = {
-            "metadata": {
-                "riskTypeSlug": slug,
-                "riskTypeName": cn_name,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "version": "1.0",
-            },
+            "metadata": finding_metadata,
             "summary": {
-                "totalIssues": len(risk_list),
+                "totalIssues": len(findings_out),
                 "criticalRisk": critical,
                 "highRisk": high,
                 "mediumRisk": medium,
                 "lowRisk": low,
             },
-            "StatInfo": {"RiskNum": len(risk_list)},
-            "RiskList": risk_list,
+            "findings": findings_out,
         }
         write_json_file(batch_path / file_name, finding_data)
         finding_files.append(file_name)
-        log_info(f"  {file_name} — {cn_name}（{len(risk_list)} 个风险）")
+        log_info(f"  {file_name} — {cn_name}（{len(findings_out)} 个风险）")
 
     # --- 步骤 6: 写 summary.json ---
     # 从 batch-plan.json 读取扫描文件总数（由编排器生成）
     total_files = 0
+    batch_plan = {}
     batch_plan_path = batch_path / 'batch-plan.json'
     if batch_plan_path.exists():
-        batch_plan = load_json_file(batch_plan_path)
+        batch_plan = load_json_file(batch_plan_path) or {}
         if batch_plan:
             total_files = batch_plan.get('total_files', 0)
     # 收集涉及风险的文件数
@@ -1726,6 +2274,18 @@ def merge_stage3(batch_dir, prefix=''):
         },
     }
 
+    for key in (
+        "project_type",
+        "project_type_code",
+        "product_category",
+        "product_subtype",
+        "product_shape",
+        "product_shape_decision",
+        "product_shape_evidence_chain",
+    ):
+        if batch_plan.get(key) not in (None, "", {}):
+            summary[key] = batch_plan[key]
+
     # 集成 quality-assessment.json（如果存在）
     quality_data = load_json_file(batch_path / 'quality-assessment.json')
     if quality_data:
@@ -1739,6 +2299,11 @@ def merge_stage3(batch_dir, prefix=''):
         }
         log_info(f"质量评估集成: 覆盖率 {quality_data.get('coveragePercent', 0)}%, "
                  f"判定 {quality_data.get('qualityVerdict', 'unknown')}")
+
+    # 注入会话标识，供 gate / upload 校验本会话产物
+    if session is not None:
+        summary["runId"] = session.get("runId")
+        summary["sessionStartedAt"] = session_started_at(session)
 
     write_json_file(batch_path / 'summary.json', summary)
     log_ok(f"已写入 summary.json ({final_count} findings)")
@@ -1762,6 +2327,285 @@ def merge_stage3(batch_dir, prefix=''):
 
 
 # ---------------------------------------------------------------------------
+# merge-shards: 大仓分片结果合并
+# ---------------------------------------------------------------------------
+
+def _safe_shard_id(shard_id):
+    text = str(shard_id or '')
+    if not text.startswith('shard-'):
+        raise ValueError(f'invalid shard id: {text}')
+    suffix = text.removeprefix('shard-')
+    if not suffix.isdigit() or not (1 <= len(suffix) <= 5):
+        raise ValueError(f'invalid shard id: {text}')
+    return text
+
+
+def _load_findings_from_result_file(result_file):
+    data = load_json_file(result_file)
+    if not data:
+        return []
+    if isinstance(data, list):
+        return data
+    findings = data.get('findings')
+    if isinstance(findings, list):
+        return findings
+    return []
+
+
+def _load_shard_findings(shard_dir):
+    """优先读取 shard 的验证终态，其次读取扫描合并态，最后回退 finding-*.json。"""
+    for name in ('merged-verified.json', 'merged-scan.json'):
+        path = shard_dir / name
+        if path.exists():
+            findings = _load_findings_from_result_file(path)
+            if findings:
+                return findings, name
+    findings = []
+    for fp in sorted(shard_dir.glob('finding-*.json')):
+        findings.extend(_load_findings_from_result_file(fp))
+    return findings, 'finding-*.json' if findings else ''
+
+
+def _prefer_finding(existing, candidate):
+    old_rank = normalized_severity_rank(existing.get('severity', 'low'))
+    new_rank = normalized_severity_rank(candidate.get('severity', 'low'))
+    if new_rank != old_rank:
+        return candidate if new_rank > old_rank else existing
+    old_conf = int(existing.get('confidence') or 0)
+    new_conf = int(candidate.get('confidence') or 0)
+    return candidate if new_conf > old_conf else existing
+
+
+def _write_final_finding_files(batch_path, findings, session, metadata_extra=None):
+    groups = {}
+    for f in findings:
+        slug = risk_type_to_slug(f.get('riskType', ''))
+        groups.setdefault(slug, []).append(f)
+
+    finding_files = []
+    by_severity = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    for old in batch_path.glob('finding-*.json'):
+        try:
+            old.unlink()
+        except OSError:
+            pass
+
+    for slug, group in sorted(groups.items()):
+        findings_out = []
+        counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+        for f in group:
+            sev = normalize_severity(f.get('severity', 'medium')) or 'low'
+            if sev not in counts:
+                sev = 'low'
+            counts[sev] += 1
+            by_severity[sev] += 1
+            findings_out.append(to_report_format(f))
+        metadata = {
+            "riskTypeSlug": slug,
+            "riskTypeName": SLUG_RISK_TYPE.get(slug, slug),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "version": "2.0",
+            "source": "merge-shards",
+        }
+        if metadata_extra:
+            metadata.update(metadata_extra)
+        if session is not None:
+            metadata["runId"] = session.get("runId")
+            metadata["sessionStartedAt"] = session_started_at(session)
+        file_name = f"finding-{slug}.json"
+        write_json_file(batch_path / file_name, {
+            "metadata": metadata,
+            "summary": {
+                "totalIssues": len(findings_out),
+                "criticalRisk": counts["critical"],
+                "highRisk": counts["high"],
+                "mediumRisk": counts["medium"],
+                "lowRisk": counts["low"],
+            },
+            "findings": findings_out,
+        })
+        finding_files.append(file_name)
+    return finding_files, by_severity
+
+
+def merge_shards(batch_dir, shard_plan_path=None, include_failed=False):
+    """合并大仓 shards/* 的最终 findings，并写父级 merged/summary/report 输入产物。"""
+    batch_path = Path(batch_dir)
+    plan_path = Path(shard_plan_path) if shard_plan_path else batch_path / 'shard-plan.json'
+    plan = load_json_file(plan_path)
+    if not plan:
+        log_error(f"shard-plan.json 不存在或不可读: {plan_path}")
+        stdout_json({"status": "error", "message": "shard-plan.json not found"})
+        sys.exit(1)
+
+    session = load_scan_session(batch_path)
+    all_findings = []
+    shard_stats = []
+    skipped_shards = []
+    failed_shards = []
+
+    for shard in plan.get('shards', []):
+        try:
+            shard_id = _safe_shard_id(shard.get('id'))
+        except ValueError as exc:
+            log_warn(f"跳过非法 shard id: {exc}")
+            continue
+        shard_dir = batch_path / 'shards' / shard_id
+        status_data = load_json_file(shard_dir / 'shard-status.json') or {}
+        shard_status = status_data.get('status') or shard.get('status') or 'pending'
+        if shard_status == 'failed' and not include_failed:
+            failed_shards.append(shard_id)
+            continue
+        findings, source_file = _load_shard_findings(shard_dir)
+        if not findings:
+            skipped_shards.append(shard_id)
+            continue
+        normalized_findings = []
+        for raw in findings:
+            if not isinstance(raw, dict):
+                continue
+            item = dict(raw)
+            item['shardId'] = shard_id
+            item['shardName'] = shard.get('name') or shard_id
+            item.setdefault('sourceShard', shard_id)
+            item.setdefault('sourceAgent', item.get('sourceAgent') or f"{shard_id}:{source_file}")
+            try:
+                normalized_findings.append(normalize_finding(item, source_agent=item.get('sourceAgent', 'merge-shards')))
+            except LegacyFieldError as exc:
+                log_warn(f"跳过 shard legacy finding: {shard_id} {exc}")
+        all_findings.extend(normalized_findings)
+        shard_stats.append({
+            "id": shard_id,
+            "status": shard_status,
+            "sourceFile": source_file,
+            "findingCount": len(normalized_findings),
+        })
+
+    cross_agent = batch_path / 'agents' / 'cross-shard-scan.json'
+    cross_findings_count = 0
+    if cross_agent.exists():
+        cross_data = load_json_file(cross_agent)
+        for raw in extract_findings_from_agent(cross_data, 'cross-shard-scan'):
+            raw['shardId'] = 'cross-shard'
+            raw['sourceShard'] = 'cross-shard'
+            all_findings.append(raw)
+            cross_findings_count += 1
+
+    dedup = {}
+    for f in all_findings:
+        key = dedup_key(f)
+        if key in dedup:
+            existing = dedup[key]
+            merged_from = set(existing.get('mergedFromShards') or [existing.get('shardId', '')])
+            merged_from.add(f.get('shardId', ''))
+            chosen = _prefer_finding(existing, f)
+            chosen['mergedFromShards'] = sorted(s for s in merged_from if s)
+            dedup[key] = chosen
+        else:
+            dedup[key] = f
+
+    findings = list(dedup.values())
+    findings.sort(key=lambda f: (
+        -normalized_severity_rank(f.get('severity', 'low')),
+        f.get('filePath', ''),
+        int(f.get('lineNumber') or 0),
+        risk_type_to_slug(f.get('riskType', '')),
+    ))
+    assign_finding_ids(findings, batch_path.name)
+
+    by_risk_type = {}
+    for f in findings:
+        f['riskType'] = normalize_risk_type(f.get('riskType', ''))
+        slug = risk_type_to_slug(f.get('riskType', ''))
+        by_risk_type[slug] = by_risk_type.get(slug, 0) + 1
+
+    finding_files, by_severity = _write_final_finding_files(
+        batch_path, findings, session,
+        metadata_extra={"largeRepo": True, "shardPlan": plan_path.name}
+    )
+    risk_files = len({f.get('filePath', '') for f in findings if f.get('filePath')})
+    total_files = (load_json_file(batch_path / 'batch-plan.json') or {}).get('total_files') \
+        or (plan.get('summary') or {}).get('fileCount', 0)
+
+    merged_payload = {
+        "mergedAt": datetime.now(timezone.utc).isoformat(),
+        "totalFindings": len(findings),
+        "byRiskType": by_risk_type,
+        "bySeverity": by_severity,
+        "deduplicatedCount": len(all_findings) - len(findings),
+        "loadedAgents": ["merge-shards"],
+        "largeRepo": True,
+        "shardStats": shard_stats,
+        "failedShards": failed_shards,
+        "skippedShards": skipped_shards,
+        "crossShardFindings": cross_findings_count,
+        "findings": findings,
+    }
+    write_json_file(batch_path / 'merged-scan.json', merged_payload)
+    write_json_file(batch_path / 'merged-verified.json', {
+        "metadata": {
+            "source": "merge-shards",
+            "largeRepo": True,
+            "shardPlan": plan_path.name,
+            "runId": (session or {}).get("runId"),
+            "sessionStartedAt": session_started_at(session) if session else None,
+        },
+        "findings": findings,
+        "stats": {
+            "input": len(all_findings),
+            "output": len(findings),
+            "deduplicated": len(all_findings) - len(findings),
+        },
+    })
+
+    batch_name = batch_path.name
+    scan_mode = _extract_scan_mode_from_batch_id(batch_name)
+    summary = {
+        "batchId": batch_name,
+        "scanMode": scan_mode,
+        "command": "project" if "project" in batch_name else "diff",
+        "totalFiles": total_files,
+        "riskFiles": risk_files,
+        "totalFindings": len(findings),
+        "criticalRisk": by_severity.get("critical", 0),
+        "highRisk": by_severity.get("high", 0),
+        "mediumRisk": by_severity.get("medium", 0),
+        "lowRisk": by_severity.get("low", 0),
+        "largeRepo": True,
+        "shardCount": len(plan.get('shards', [])),
+        "completedShards": len(shard_stats),
+        "failedShards": len(failed_shards),
+        "skippedShards": len(skipped_shards),
+        "crossShardFindings": cross_findings_count,
+        "mergeMetrics": {
+            "inputFindings": len(all_findings),
+            "deduplicatedCount": len(all_findings) - len(findings),
+            "finalFindings": len(findings),
+        },
+    }
+    if session is not None:
+        summary["runId"] = session.get("runId")
+        summary["sessionStartedAt"] = session_started_at(session)
+    write_json_file(batch_path / 'summary.json', summary)
+
+    log_ok(f"已合并 {len(shard_stats)} 个 shard，输出 {len(findings)} 个最终 findings")
+    stdout_json({
+        "status": "ok",
+        "totalFindings": len(findings),
+        "inputFindings": len(all_findings),
+        "deduplicatedCount": len(all_findings) - len(findings),
+        "bySeverity": by_severity,
+        "findingFiles": finding_files,
+        "summaryFile": "summary.json",
+        "mergedScanFile": "merged-scan.json",
+        "mergedVerifiedFile": "merged-verified.json",
+        "completedShards": len(shard_stats),
+        "failedShards": failed_shards,
+        "skippedShards": skipped_shards,
+    })
+
+
+# ---------------------------------------------------------------------------
 # audit-stats: 产物质量统计
 # ---------------------------------------------------------------------------
 
@@ -1778,12 +2622,11 @@ def audit_stats(batch_path, source='merged'):
             return
         findings = data.get('findings', []) if isinstance(data, dict) else data
     else:
-        import glob as _glob
         for fp in sorted(batch_path.glob('finding-*.json')):
             data = load_json_file(fp)
             if data is None:
                 continue
-            issues = data.get('RiskList', data.get('issues', []))
+            issues = data.get('findings', [])
             findings.extend(issues)
 
     if not findings:
@@ -1801,12 +2644,12 @@ def audit_stats(batch_path, source='merged'):
     by_risk_type = {}
 
     for f in findings:
-        sev = normalize_severity(f.get('severity', f.get('RiskLevel', 'low')))
-        rtype = f.get('riskType', f.get('RiskType', '未知'))
+        sev = normalize_severity(f.get('severity', 'low'))
+        rtype = f.get('riskType', '未知')
 
         chain = f.get('attackChain')
-        rec = f.get('recommendation', f.get('Suggestions', ''))
-        fixed = f.get('fixedCode', f.get('FixedCode', ''))
+        rec = f.get('recommendation', '')
+        fixed = f.get('fixedCode', '')
 
         has_chain_flag = bool(chain)
         has_rec_flag = bool(rec and len(str(rec)) > 5)
@@ -1880,14 +2723,15 @@ def main():
 子命令说明：
   merge-scan     合并扫描阶段所有 agent 输出（格式校验 + 去重 + findingId 分配 + 漏洞链检测）
   merge-verify   合并验证阶段结果，生成最终 finding-*.json 和 summary.json
+  merge-shards   合并大仓分片 shards/* 的最终结果，生成父级统一报告输入
   audit-stats    统计产物质量（attackChain/recommendation/fixedCode 覆盖率）
 
   别名：merge-stage2 = merge-scan, merge-stage3 = merge-verify
 
 示例：
-  %(prog)s merge-scan --batch-dir security-scan-output/project-audit-20250302120000
-  %(prog)s merge-verify --batch-dir security-scan-output/project-audit-20250302120000
-  %(prog)s audit-stats --batch-dir security-scan-output/project-audit-20250302120000
+  %(prog)s merge-scan --batch-dir .codebuddy/security-scan/runs/project-audit-20250302120000
+  %(prog)s merge-verify --batch-dir .codebuddy/security-scan/runs/project-audit-20250302120000
+  %(prog)s audit-stats --batch-dir .codebuddy/security-scan/runs/project-audit-20250302120000
         """
     )
 
@@ -1898,7 +2742,7 @@ def main():
     for cmd_name in ('merge-scan', 'merge-stage2'):
         sp = subparsers.add_parser(cmd_name, help=scan_help)
         sp.add_argument('--batch-dir', required=True,
-                        help='审计批次目录路径（如 security-scan-output/project-audit-xxx）')
+                        help='审计批次目录路径（如 .codebuddy/security-scan/runs/project-audit-xxx）')
         sp.add_argument('--prefix', default='',
                         help='agent 输出文件名前缀（分批模式用，如 batch-1-）')
         sp.add_argument('--extra-agents', default='',
@@ -1912,11 +2756,20 @@ def main():
     for cmd_name in ('merge-verify', 'merge-stage3'):
         sp = subparsers.add_parser(cmd_name, help=verify_help)
         sp.add_argument('--batch-dir', required=True,
-                        help='审计批次目录路径（如 security-scan-output/project-audit-xxx）')
+                        help='审计批次目录路径（如 .codebuddy/security-scan/runs/project-audit-xxx）')
         sp.add_argument('--prefix', default='',
                         help='agent 输出文件名前缀（分批模式用，如 batch-1-）')
         sp.add_argument('--output', '-o',
                         help='输出文件路径（默认按风险类型分文件）')
+
+    # merge-shards
+    sp = subparsers.add_parser('merge-shards', help='合并大仓分片 shards/* 的最终结果')
+    sp.add_argument('--batch-dir', required=True,
+                    help='父级审计批次目录路径')
+    sp.add_argument('--shard-plan', default='',
+                    help='shard-plan.json 路径（默认 batch-dir/shard-plan.json）')
+    sp.add_argument('--include-failed', action='store_true',
+                    help='即使 shard-status=failed 也尝试加载其已落盘结果')
 
     # audit-stats
     sp = subparsers.add_parser('audit-stats', help='统计产物质量（attackChain/recommendation/fixedCode 覆盖率）')
@@ -1947,6 +2800,12 @@ def main():
                      extra_agents=extra_agents)
     elif args.command in ('merge-verify', 'merge-stage3'):
         merge_stage3(batch_dir, prefix=prefix)
+    elif args.command == 'merge-shards':
+        merge_shards(
+            batch_dir,
+            shard_plan_path=getattr(args, 'shard_plan', '') or None,
+            include_failed=getattr(args, 'include_failed', False),
+        )
     elif args.command == 'audit-stats':
         audit_stats(batch_dir, source=args.source)
 

@@ -1,0 +1,69 @@
+# Paperless-ngx —— PostgreSQL 完整方案（含 Gotenberg + Tika，支持 Office 文档）
+# 已针对中国大陆网络适配：
+#   - ghcr.io 镜像改用南京大学加速前缀 ghcr.nju.edu.cn
+#   - redis/postgres/gotenberg/tika 走 Docker Hub（daemon.json registry-mirrors 已覆盖）
+# 启动： docker compose up -d
+# 端口： http://localhost:8000
+
+services:
+  broker:
+    image: redis:8
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    volumes:
+      - pgdata:/var/lib/postgresql
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: paperless
+
+  webserver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      pull: false
+    image: paperless-ngx-zh:latest
+    restart: unless-stopped
+    depends_on:
+      - db
+      - broker
+      - gotenberg
+      - tika
+    ports:
+      - "8000:8000"
+    volumes:
+      - data:/usr/src/paperless/data
+      - media:/usr/src/paperless/media
+      - ./export:/usr/src/paperless/export
+      - ./consume:/usr/src/paperless/consume
+    env_file: docker-compose.env
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_TIKA_ENABLED: 1
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
+      PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    # gotenberg 8.7+ 默认启用了会干扰 paperless 的路由，需关闭
+    command:
+      - "gotenberg"
+      - "--chromium-disable-javascript=true"
+      - "--chromium-allow-list=file:///tmp/.*"
+
+  tika:
+    image: apache/tika:latest
+    restart: unless-stopped
+
+volumes:
+  data:
+  media:
+  pgdata:
+  redisdata:

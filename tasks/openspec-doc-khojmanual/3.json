@@ -1,0 +1,9 @@
+{
+  "subject": "检索《Khoj 服务使用手册》第2章「安装与部署」资料",
+  "description": "为第2章安装与部署执行知识检索：桌面端安装（Win/Mac/Linux）、自托管部署（Docker/docker-compose、端口、环境变量、配置文件）、云端SaaS使用、系统要求、升级与卸载、部署模式对比。来源：docs.khoj.dev + github.com/khoj-ai/khoj README。最多3轮渐进检索，中文结构化报告，每条标注来源URL+相关度。",
+  "activeForm": "检索第2章「安装与部署」资料",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1784166944157,
+  "updatedAt": 1784168496532
+}

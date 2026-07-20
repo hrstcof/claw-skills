@@ -1,0 +1,9 @@
+{
+  "subject": "生成 HTML 报告并验证可运行",
+  "description": "运行脚本生成 report.html，验证分类卡片、统计小结、原始数据表正确呈现，确认可直接运行。",
+  "activeForm": "运行脚本并生成 report.html",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1783480626442,
+  "updatedAt": 1783482878397
+}

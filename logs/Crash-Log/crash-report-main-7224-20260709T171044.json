@@ -1,0 +1,30 @@
+{
+  "launchedAt": "2026-07-09T17:10:44.304+08:00",
+  "pid": 7224,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "5.2.5",
+  "entries": [
+    {
+      "timestamp": "2026-07-09T17:32:42.870+08:00",
+      "type": "renderer_crash",
+      "errorName": "RendererCrash",
+      "errorMessage": "Renderer process gone: reason=killed, exitCode=1073807364",
+      "stack": null,
+      "renderer": {
+        "reason": "killed",
+        "exitCode": 1073807364,
+        "url": "file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/index.html",
+        "webContentsId": 1
+      }
+    }
+  ],
+  "droppedCount": 0
+}

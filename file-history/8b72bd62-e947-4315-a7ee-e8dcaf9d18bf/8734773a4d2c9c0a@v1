@@ -1,0 +1,52 @@
+# 2026-07-16 工作日志
+
+## 《Khoj 服务使用手册》文档生成项目（OpenSpecDocTeam · 主理人章成文）
+
+### 团队
+- 团队名：`openspec-doc-khojmanual`
+- 成员：doc-researcher(-2~-10)、doc-generator(-2~-10)、doc-auditor(-2~-6)
+- 工作流：Workflow A 完整长文档生成（逐章 检索→生成→审核 闭环）
+
+### 文档规格
+- 类型：软件产品使用手册（User Manual）
+- 行业：IT / 开源 AI 搜索与助手
+- 语言：简体中文
+- 大纲（10 章）：1.产品概述与核心概念 2.安装与部署 3.初始配置与账户管理 4.搜索功能详解 5.聊天与AI助手 6.桌面端与Web端使用 7.Obsidian插件集成 8.数据管理与同步 9.高级功能与扩展 10.故障排除与FAQ
+- 手册版本号：[待填写]
+
+### 权威事实基线（跨章一致，经多章检索核验）
+- 默认端口 42110；**客户端（桌面/Web）访问入口 127.0.0.1:42110**；**管理面板必须用 http://localhost:42110/server/admin/ 访问（防 CSRF，勿用 127.0.0.1）**
+- 云端入口 https://app.khoj.dev ；云端 API Key 生成于 https://app.khoj.dev/settings#clients
+- 配置后台：/server/admin 管理面板 + Web 应用内「Settings」页；**独立 /config 路由官方未确证 → 标 [待填写]**
+- 自托管 API Token 经 POST/GET/DELETE /auth/token 增删查，令牌前缀 `kk-`
+- 数据源 7 类：Word / PDF / Org / Markdown / Plaintext / Notion / GitHub
+- 模型：OpenAI / Anthropic / Gemini / Ollama / Offline（vision 视觉仅 OpenAI，如 gpt-4o）
+- 模型配置两步法：① 新增 AI Model API（/server/admin/database/aimodelapi/add）② 新增 Chat Model（/server/admin/database/chatmodel/add）
+- 匿名模式：khoj --anonymous-mode（免登录，远程暴露有风险）
+- 硬件：RAM 8GB 最低 / 16GB 推荐、磁盘 5GB；离线模型首消息触发下载（Docker 镜像不支持 GPU 跑离线模型）
+- 重建索引端点：/api/update?force=true [待官方现行文档核验]
+- API Key 生成总入口：app.khoj.dev/settings#clients
+
+### 章节进度（截至本日志）
+| 章 | 标题 | 检索 | 生成 | 审核 | 负责人 |
+|---|---|---|---|---|---|
+| 1 | 产品概述与核心概念 | ✅ | 🔄生成中 | - | 检索 doc-researcher；生成 doc-generator-9 |
+| 2 | 安装与部署 | ✅ | 🔄生成追取中（已发口径修正） | - | 生成 doc-generator-7 |
+| 3 | 初始配置与账户管理 | ✅ | 🔄生成中 | - | 检索 doc-researcher-3；生成 doc-generator-10 |
+| 4 | 搜索功能详解 | ✅ | ✅ | 🔄审核追取中 | 生成 doc-generator-6；审核 doc-auditor-6 |
+| 5 | 聊天与AI助手 | ✅ | 🔄修订中（修 3 处 get-start-ed→get-started） | REVISE→待重审 | 生成 doc-generator-8；审核 doc-auditor-5 |
+| 6 | 桌面端与Web端使用 | ✅ | ✅ | 🔄审核追取中 | 生成 doc-generator；审核 doc-auditor-2 |
+| 7 | Obsidian插件集成 | ✅ | ✅ | ✅ PASS（第2轮） | 生成 doc-generator-2；审核 doc-auditor |
+| 8 | 数据管理与同步 | ✅ | 🔄生成追取中 | - | 生成 doc-generator-3 |
+| 9 | 高级功能与扩展 | ✅ | ✅ | 🔄审核追取中 | 生成 doc-generator-4；审核 doc-auditor-3 |
+| 10 | 故障排除与FAQ | ✅ | ✅ | ✅ PASS | 生成 doc-generator-5；审核 doc-auditor-4 |
+
+### 关键修正记录
+- 第3章检索纠正：官方无独立 /config 路由；/server/admin 必须用 localhost 而非 127.0.0.1（CSRF）；已回传第2章生成员修正。
+- 第5章审核 REVISE：3 处官方文档 URL 拼写 `get-start-ed`→`get-started`（5.1.4/5.1.5/5.2.5）；doc-generator-8 修订中。
+
+### 待办（下一步）
+1. 回收在途：ch1/ch3 生成稿、ch2/ch8 生成稿、ch4/ch6/ch9 审核报告、ch5 修订稿
+2. 各章审核 PASS 后更新本表「审核」列
+3. 全 10 章 PASS → Phase 5 整合汇编（前言/目录/跨章引用/术语表/格式统一/汇总缺口）+ Phase 6 交付完整 Markdown
+4. 交付物存放：最终手册在 Phase 6 由主理人输出完整 Markdown 文本（暂未落本地文件，视用户要求再写盘）

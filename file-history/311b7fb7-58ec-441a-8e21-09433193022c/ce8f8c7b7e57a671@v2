@@ -1,0 +1,118 @@
+import json
+import urllib.request
+import urllib.error
+import uuid
+import sys
+
+BASE = "http://localhost:16666/api/v1"
+ADMIN = "admin"
+PWD = "LabelLLM@2026"
+DEFAULT_TEAM = "00000000-0000-0000-0000-000000000000"
+QA_PATH = r"C:/Users/hrstc/WorkBuddy/2026-07-10-14-44-42/LabelLLM-QA/qa_pairs.json"
+
+
+def post(path, payload, cookie=None):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(BASE + path, data=data, method="POST")
+    req.add_header("Content-Type", "application/json")
+    if cookie:
+        req.add_header("Cookie", cookie)
+    try:
+        resp = urllib.request.urlopen(req, timeout=60)
+        return resp.getcode(), resp.read().decode("utf-8"), resp.headers
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8"), e.headers
+
+
+# 1. 登录取 token
+code, body, headers = post("/user/login", {"username": ADMIN, "password": PWD})
+print("login:", code)
+sc = headers.get("Set-Cookie", "")
+token = ""
+for part in sc.split(";"):
+    part = part.strip()
+    if part.startswith("access_token="):
+        token = part.split("=", 1)[1]
+print("token len:", len(token))
+cookie = f"access_token={token}"
+
+# 2. 创建任务（合法 tool_config，取自前端 initialValues）
+tool_config = {
+    "conversation": {"questions": []},
+    "question": {"questions": []},
+    "message": {"questions": [], "is_sortable": False, "is_sn_unique": False},
+    "plugins": {
+        "content": {
+            "translator_enabled": False,
+            "google_translator_enabled": False,
+            "grammar_checking_enabled": False,
+        },
+        "conversation": {
+            "translator_enabled": False,
+            "google_translator_enabled": False,
+            "grammar_checking_enabled": False,
+            "message_send_diff": False,
+        },
+    },
+    "layout": {"grid": 1},
+}
+
+create_payload = {
+    "title": "南京龙电华鑫研究院公司介绍·问答对审阅",
+    "description": "基于《南京龙电华鑫新能源材料产业技术研究院有限公司介绍2025.11.12.docx》生成的审阅型问答对，供人工通读、校对与复核。每条含问题、答案、类别、出处片段与难度。",
+    "distribute_count": 1,
+    "tool_config": tool_config,
+    "expire_time": 0,
+    "teams": [DEFAULT_TEAM],
+}
+EXISTING = sys.argv[1] if len(sys.argv) > 1 else None
+if EXISTING:
+    task_id = EXISTING
+    print("reuse task:", task_id)
+else:
+    code, body, _ = post("/operator/task/label/create", create_payload, cookie)
+    print("create task:", code, body[:300])
+    task_id = json.loads(body)["task_id"]
+
+# 3. 构建数据
+qa = json.load(open(QA_PATH, encoding="utf-8"))["qa_pairs"]
+datas = []
+for item in qa:
+    qid = str(uuid.uuid4())
+    aid = str(uuid.uuid4())
+    datas.append(
+        {
+            "prompt": item["question"],
+            "conversation": [
+                {
+                    "message_id": qid,
+                    "parent_id": None,
+                    "message_type": "send",
+                    "content": item["question"],
+                    "user_id": "",
+                },
+                {
+                    "message_id": aid,
+                    "parent_id": qid,
+                    "message_type": "receive",
+                    "content": item["answer"],
+                    "user_id": "",
+                },
+            ],
+            "reference_evaluation": None,
+            "custom": {
+                "category": item["category"],
+                "source": item["source"],
+                "difficulty": item["difficulty"],
+            },
+        }
+    )
+
+code, body, _ = post(
+    "/operator/task/label/data/batch_create",
+    {"task_id": task_id, "datas": datas},
+    cookie,
+)
+print("batch_create:", code, body[:300])
+print("TASK_ID:", task_id)
+print("DATA_COUNT:", len(datas))

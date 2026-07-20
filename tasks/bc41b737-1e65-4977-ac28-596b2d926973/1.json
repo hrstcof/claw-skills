@@ -1,0 +1,9 @@
+{
+  "subject": "实现双数据源（手动 + PM 同步）",
+  "description": "编写 todo-list.json（带 priority 字段的手动数据源）、sources/source-config.json（数据源开关）、sources/sync_github.py（GitHub issues 同步脚本，失败回退）。",
+  "activeForm": "实现双数据源（手动 + PM 同步）",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783646304912,
+  "updatedAt": 1783646386637
+}

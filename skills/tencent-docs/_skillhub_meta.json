@@ -17,5 +17,7 @@
     "Search for documents about project roadmap",
     "Create a presentation about our product launch"
   ],
-  "skillName": "tencent-docs"
+  "skillName": "tencent-docs",
+  "description_zh": "腾讯文档在线云文档平台，创建、编辑、管理多种类型文档",
+  "description_en": "Tencent Docs cloud platform for creating, editing & managing online documents"
 }

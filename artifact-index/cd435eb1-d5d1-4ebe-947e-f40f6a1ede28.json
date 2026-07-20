@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "lastUpdated": 1784277389919,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-17-16-18-41/%E4%BC%81%E4%B8%9A%E8%8D%A3%E8%AA%89%E7%A7%B0%E5%8F%B7%E6%B1%87%E6%80%BB.md",
+      "name": "企业荣誉称号汇总.md",
+      "title": "企业荣誉称号汇总.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 2762,
+      "createdAt": 1784276612751,
+      "updatedAt": 1784276612753,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "427ab49ea5bc4740bacb053a657501e3"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-17-16-18-41%5Cextract_pdf.py",
+      "name": "extract_pdf.py",
+      "title": "extract_pdf.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\extract_pdf.py",
+        "changeType": "modified",
+        "additions": 10,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\extract_pdf.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\extract_pdf.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\extract_pdf.py\n@@ -0,0 +1,10 @@\n+import pdfplumber, sys\n+\n+path = r\"C:\\Users\\hrstc\\Desktop\\文件\\企业资料\\企业荣誉.pdf\"\n+out = []\n+with pdfplumber.open(path) as pdf:\n+    out.append(f\"页码数: {len(pdf.pages)}\")\n+    for i, page in enumerate(pdf.pages):\n+        txt = page.extract_text() or \"\"\n+        out.append(f\"\\n===== 第 {i+1} 页 =====\\n{txt}\")\n+print(\"\\n\".join(out))\n"
+      },
+      "createdAt": 1784277389885,
+      "updatedAt": 1784277389885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-17-16-18-41%5Crender_pages.py",
+      "name": "render_pages.py",
+      "title": "render_pages.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\render_pages.py",
+        "changeType": "modified",
+        "additions": 19,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\render_pages.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\render_pages.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\render_pages.py\n@@ -0,0 +1,19 @@\n+import fitz  # PyMuPDF\n+\n+path = r\"C:\\Users\\hrstc\\Desktop\\文件\\企业资料\\企业荣誉.pdf\"\n+doc = fitz.open(path)\n+print(\"总页数:\", doc.page_count)\n+out_dir = r\"C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\pdf_pages\"\n+import os\n+os.makedirs(out_dir, exist_ok=True)\n+for i in range(doc.page_count):\n+    page = doc[i]\n+    # 检查图片数量\n+    imgs = page.get_images(full=True)\n+    txt = page.get_text().strip()\n+    print(f\"第{i+1}页: 文字长度={len(txt)}, 图片数={len(imgs)}, 尺寸={page.rect}\")\n+    # 渲染为图片，放大以增强可读性\n+    pix = page.get_pixmap(matrix=fitz.Matrix(2.5, 2.5))\n+    p = os.path.join(out_dir, f\"page_{i+1}.png\")\n+    pix.save(p)\n+    print(\"  保存:\", p)\n"
+      },
+      "createdAt": 1784277389885,
+      "updatedAt": 1784277389885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-17-16-18-41%5Ccrop_page1.py",
+      "name": "crop_page1.py",
+      "title": "crop_page1.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\crop_page1.py",
+        "changeType": "modified",
+        "additions": 21,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\crop_page1.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\crop_page1.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\crop_page1.py\n@@ -0,0 +1,21 @@\n+from PIL import Image\n+import os\n+\n+img = Image.open(r\"C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\pdf_pages\\page_1.png\")\n+out_dir = r\"C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\pdf_pages\\crops\"\n+os.makedirs(out_dir, exist_ok=True)\n+\n+w, h = img.size\n+# crop regions: top-left, top-right, mid-left, mid-center, bot-left, bot-center, bot-right\n+regions = {\n+    \"top_left\": (0, 0, w//2, int(h*0.45)),\n+    \"top_right\": (w//2, 0, w, int(h*0.45)),\n+    \"mid_left\": (0, int(h*0.45), w//3, int(h*0.7)),\n+    \"mid_center\": (w//3, int(h*0.45), 2*w//3, int(h*0.7)),\n+    \"bot_left\": (0, int(h*0.7), w//3, h),\n+    \"bot_center\": (w//3, int(h*0.7), 2*w//3, h),\n+    \"bot_right\": (2*w//3, int(h*0.7), w, h),\n+}\n+for name, box in regions.items():\n+    img.crop(box).save(os.path.join(out_dir, f\"{name}.png\"))\n+    print(name, box)\n"
+      },
+      "createdAt": 1784277389885,
+      "updatedAt": 1784277389885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-17-16-18-41%5Crender_botright.py",
+      "name": "render_botright.py",
+      "title": "render_botright.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\render_botright.py",
+        "changeType": "modified",
+        "additions": 19,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\render_botright.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\render_botright.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\render_botright.py\n@@ -0,0 +1,19 @@\n+import fitz\n+from PIL import Image\n+import os\n+\n+path = r\"C:\\Users\\hrstc\\Desktop\\文件\\企业资料\\企业荣誉.pdf\"\n+doc = fitz.open(path)\n+page = doc[0]\n+pix = page.get_pixmap(matrix=fitz.Matrix(4, 4))\n+out_path = r\"C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\pdf_pages\\page1_4x.png\"\n+pix.save(out_path)\n+img = Image.open(out_path)\n+w, h = img.size\n+print(w, h)\n+# bottom right plaque region (adjust based on full page)\n+box = (int(w*0.65), int(h*0.68), w, h)\n+crop = img.crop(box)\n+crop_path = r\"C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\pdf_pages\\crops\\bot_right_4x.png\"\n+crop.save(crop_path)\n+print(\"saved\", crop_path, crop.size)\n"
+      },
+      "createdAt": 1784277389885,
+      "updatedAt": 1784277389885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-17-16-18-41%5C%E4%BC%81%E4%B8%9A%E8%8D%A3%E8%AA%89%E7%A7%B0%E5%8F%B7%E6%B1%87%E6%80%BB.md",
+      "name": "企业荣誉称号汇总.md",
+      "title": "企业荣誉称号汇总.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\企业荣誉称号汇总.md",
+        "changeType": "modified",
+        "additions": 44,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\企业荣誉称号汇总.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\企业荣誉称号汇总.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\企业荣誉称号汇总.md\n@@ -0,0 +1,44 @@\n+# 企业荣誉称号汇总\n+\n+依据文件：`C:\\Users\\hrstc\\Desktop\\文件\\企业资料\\企业荣誉.pdf`\n+\n+## 一、实验室 / 联合创新平台\n+\n+| 序号 | 荣誉/平台名称 | 联合单位 / 授予单位 | 备注 |\n+|------|--------------|---------------------|------|\n+| 1 | 先进铜箔材料联合实验室 | 广东省腐蚀科学与技术创新研究院、龙电华鑫 | 联合共建 |\n+| 2 | JITRI—龙电华鑫联合创新中心 | 长三角国家技术创新中心、江苏省产业技术研究院 | 联合共建 |\n+| 3 | 科技创新—产业创新服务工作站 | 江苏省材料学会 | 授予南京龙电华鑫新能源材料产业技术研究院有限公司 |\n+| 4 | 企业专家工作室 | 南京市人力资源和社会保障局 | 2024 年 12 月授予 |\n+\n+## 二、标准制定类荣誉\n+\n+| 序号 | 标准编号 / 名称 | 角色 | 授予单位 | 时间 |\n+|------|----------------|------|----------|------|\n+| 1 | T/CIET 1510-2025《锂离子电池负极集流体用多孔铜箔》 | 团体标准主要起草单位 | 中国国际经济技术合作促进会标准化工作委员会 | 2025 年 8 月 |\n+| 2 | T/UNP 303-2024《HLP 电解铜箔技术规范》 | 参与单位（南京铜箔研究院） | 中国联合国采购促进会标准化工作委员会（落款文字含“中国联合国采购促进会标准化工作委员会”） | 2024 年 11 月 21 日 |\n+| 3 | T/UNP 303-2024《HVLP 电解铜箔技术规范》 | 团体标准主编单位（南京铜箔研究院） | 中国联合国采购促进会标准化工作委员会 | 2024 年 11 月 21 日 |\n+\n+## 三、企业 / 集团奖项\n+\n+| 序号 | 荣誉名称 | 授予对象 | 授予单位 | 时间 |\n+|------|----------|----------|----------|------|\n+| 1 | 2021 年度技术创新奖 | 研发技术中心 | 深圳龙电华鑫控股集团股份有限公司 | 2021 年度 |\n+\n+## 四、入库登记类\n+\n+| 序号 | 项目 | 企业名称 | 入库登记编号 | 地区 |\n+|------|------|----------|--------------|------|\n+| 1 | 科技型中小企业入库登记（江苏省） | 南京龙电华鑫新能源材料产业技术研究院有限公司 | 2025320117A0062943 | 南京市 |\n+\n+## 五、行业协会任职\n+\n+| 序号 | 荣誉/职务名称 | 授予/认定单位 | 时间 |\n+|------|--------------|---------------|------|\n+| 1 | 委员单位（复合集流体工作部） | 中国合成树脂协会高功能薄膜分会 | 2024 年（具体月份依证书落款） |\n+\n+---\n+\n+**梳理说明**：\n+- 文件第 1–3 页为荣誉牌匾/证书扫描图片；第 4–5 页为“入库登记”名单（第 133 页），其中第 6870 号为本公司。\n+- 部分牌匾授奖主体为“南京铜箔研究院”或“深圳龙电华鑫控股集团股份有限公司”，与公司为同一集团体系，已在备注中说明。\n"
+      },
+      "createdAt": 1784277389885,
+      "updatedAt": 1784277389885
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-17-16-18-41%5C.workbuddy%5Cmemory%5C2026-07-17.md",
+      "name": "2026-07-17.md",
+      "title": "2026-07-17.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\.workbuddy\\memory\\2026-07-17.md",
+        "changeType": "modified",
+        "additions": 1,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\.workbuddy\\memory\\2026-07-17.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\.workbuddy\\memory\\2026-07-17.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-17-16-18-41\\.workbuddy\\memory\\2026-07-17.md\n@@ -0,0 +1,1 @@\n+- 读取用户桌面 PDF《企业荣誉.pdf》（5 页），渲染图片并提取文字；整理出南京龙电华鑫新能源材料产业技术研究院有限公司的荣誉/平台/标准/入库清单，输出至 `企业荣誉称号汇总.md`。\n"
+      },
+      "createdAt": 1784277389885,
+      "updatedAt": 1784277389885
+    }
+  ]
+}

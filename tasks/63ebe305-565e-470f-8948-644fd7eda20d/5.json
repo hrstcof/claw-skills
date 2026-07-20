@@ -1,0 +1,9 @@
+{
+  "subject": "审查网络出口与数据流",
+  "description": "用 Grep 检索源码中所有外部 URL / fetch / 环境变量读取，确认数据发往何处（ZeroEntropy/OpenAI/Anthropic/其他自有域名），是否存在可疑回传或 exfil 路径。",
+  "activeForm": "审查网络出口与数据流",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1783645264089,
+  "updatedAt": 1783645436391
+}

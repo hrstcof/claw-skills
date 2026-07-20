@@ -1,0 +1,9 @@
+{
+  "subject": "检索《Khoj 服务使用手册》第 9 章「高级功能与扩展」资料",
+  "description": "为第 9 章执行联网检索，覆盖：1) 语音对话 TTS/STT 配置与使用；2) 开发者 REST API；3) Emacs 插件安装与用法；4) 自托管进阶（Nginx/Caddy 反向代理、认证、多用户）；5) 自动化与第三方集成（n8n/Zapier）。来源：docs.khoj.dev 与 github.com/khoj-ai/khoj。最多 3 轮渐进检索，每条标注来源 URL + 相关度，查不到写「资料收集完毕但无命中」，禁止编造。回传结构化中文检索报告给 team-lead。",
+  "activeForm": "检索第 9 章「高级功能与扩展」资料",
+  "status": "completed",
+  "id": "7",
+  "createdAt": 1784167000099,
+  "updatedAt": 1784167599169
+}

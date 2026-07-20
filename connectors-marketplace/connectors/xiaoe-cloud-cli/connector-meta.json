@@ -1,20 +1,25 @@
 {
   "name": "小鹅通",
-  "description": "Manage Xiaoe Cloud course workflows with natural language.",
-  "description_zh": "通过自然语言连接小鹅通，完成已支持的课程业务管理和素材上传，如课程查询、课程创建、课程结构查看、资源类型处理、学员列表查询，以及本地图片/音视频/文档上传注册。",
-  "description_en": "Connect to Xiaoe Cloud with natural language to manage supported course workflows and material uploads, such as course queries, course creation, course structure lookup, resource type handling, student list queries, and local file upload registration.",
+  "name_en": "Xiaoe Cloud",
+  "description": "Manage your Xiaoe shop with natural language: query courses and students, create or update courses, review orders, and find or upload images, audio, e-books, and documents.",
+  "description_zh": "用自然语言管理小鹅通店铺：查询课程与学员，创建和编辑课程，查看订单，并查找或上传图片、音频、电子书和文档素材。",
+  "description_en": "Manage your Xiaoe shop with natural language: query courses and students, create or update courses, review orders, and find or upload images, audio, e-books, and documents.",
   "source": "xiaoe-cloud-cli",
-  "type": "cli",
+  "type": "mcp",
+  "minWorkbuddyVersion": "5.1.0",
+  "version": "0.1.2",
   "examples_zh": [
-    "帮我创建一个新课程，并补齐基础信息",
-    "查询已上架课程列表",
-    "查看某门课程的学员列表",
-    "用这张本地图片作为课程封面"
+    "列出最近更新的课程，帮我看看它们的上下架状态",
+    "先列出我的课程，我选一门后再查看课程详情和学员列表",
+    "查询最近 7 天的订单，并打开其中一笔查看详情",
+    "帮我创建一门课程，先询问课程名称和必要信息，提交前让我确认",
+    "把这份文档上传到当前店铺的素材中心"
   ],
   "examples_en": [
-    "Create a new course and fill in its basic information",
-    "List published courses",
-    "Show the student list for a course",
-    "Use this local image as the course cover"
+    "List recently updated courses and show their publication status",
+    "List my courses first, then let me choose one to view its details and student list",
+    "Query orders from the past 7 days and open one to show its details",
+    "Help me create a course. Ask for its name and required details, then get my confirmation before submitting",
+    "Upload this document to the current shop's material library"
   ]
 }

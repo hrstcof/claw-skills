@@ -316,6 +316,10 @@ def init_agent_output(path, agent_name):
     如果文件已存在且 status != 'completed'，返回现有数据供续扫。
     如果不存在，创建初始文件。
 
+    陈旧保护：如果文件 mtime 早于当前扫描会话起始时间（.scan-session.json 中
+    的 startedAt），视为上一次扫描遗留的产物，按"新扫描"处理而不是续扫，
+    避免本次 agent 在陈旧 partial 数据基础上追加。
+
     Args:
         path: 输出文件路径
         agent_name: Agent 名称
@@ -327,8 +331,23 @@ def init_agent_output(path, agent_name):
     """
     existing = load_json_file(path)
     if existing and existing.get('status') not in ('completed', None):
-        # 续扫：返回现有数据
-        return existing, existing.get('lastCheckpoint', '')
+        # 续扫前先校验产物是否属于本次会话
+        # path 可能在 batch_dir/agents/ 下；向上找两层定位会话锁
+        try:
+            session_dir = Path(path).resolve().parent
+            # 寻找 .scan-session.json：先看 path 同级，再看 path 父级
+            session = load_scan_session(session_dir)
+            if session is None:
+                session = load_scan_session(session_dir.parent)
+        except Exception:
+            session = None
+
+        if session is not None and not is_output_fresh(path, session):
+            # 陈旧：按"新扫描"处理，覆写文件
+            pass  # 继续走下面的初始化分支
+        else:
+            # 续扫：返回现有数据
+            return existing, existing.get('lastCheckpoint', '')
 
     # 新扫描：写入初始文件
     data = {
@@ -346,6 +365,174 @@ def init_agent_output(path, agent_name):
     }
     write_json_file(path, data)
     return None, ''
+
+
+# ---------------------------------------------------------------------------
+# 扫描会话（防陈旧数据复用）
+# ---------------------------------------------------------------------------
+#
+# 问题背景：
+#   security-scan 的批次目录（batch-dir）下会写入大量产物，多数为固定文件名：
+#     agents/*.json / merged-scan.json / merged-verified.json /
+#     finding-*.json / summary.json / gate-result.json
+#
+#   在以下场景中，固定文件名极易被"上一次扫描的残留"污染：
+#     1. 同一 batch-id 内 agent 失败 / 被 killed / 超时未产出新文件
+#     2. 同一 batch-id 内重跑，部分 agent 未重新写
+#     3. should-launch-agent 仅检查 agent_output.exists() 就跳过执行
+#   下游 merge / gate / upload 直接读取这些固定路径，无任何新鲜度校验，
+#   会把上一次的旧 finding 当成本次扫描结果，造成误判。
+#
+# 修复策略 — 扫描会话锁：
+#   1. 编排器在每次扫描启动时调用 begin_scan_session() 记录会话开始时间
+#   2. begin_scan_session 主动清理 batch-dir 中早于本次会话的旧产物
+#   3. 下游消费者通过 is_output_fresh() 校验文件 mtime ≥ 会话开始时间
+#   4. 校验失败 → 视为缺失 / 陈旧，不进入合并 / 评估 / 上报
+
+SESSION_LOCK_FILENAME = ".scan-session.json"
+
+# 文件系统 mtime 与会话起始时间之间的容差（秒），
+# 用于吸收 NTP 时钟微小漂移和部分文件系统 mtime 1s 精度截断
+SESSION_MTIME_GRACE_SECONDS = 2.0
+
+# 会话开启时主动清理的产物 glob（相对 batch-dir）
+# 不动 project-index.db / batch-plan.json / 配置文件 / Hook 状态文件等
+# 编排器主导的元数据文件（这些在 begin-session 之后由本次会话重新生成或保留）
+SESSION_PURGE_GLOBS = (
+    # 各 agent 直写产物
+    "agents/*.json",
+    # stage2 / stage3 合并产物
+    "merged-scan.json",
+    "merged-verified.json",
+    "finding-*.json",
+    "summary.json",
+    # verifier 中间产物（chain-verify / challenge / score / quality / pre-check）
+    "pre-check-results.json",
+    "pre-check-results-*.json",
+    "score-results.json",
+    "quality-assessment.json",
+    "chain-verify-results.json",
+    "challenge-results.json",
+    # 报告与上报
+    "result-*.json",
+    "security-scan-report.html",
+    "security-scan-report.md",
+    "gate-result.json",
+    "report-sent.json",
+    "fix-report-sent.json",
+    "discarded-findings.json",
+    "upload-payload.json",
+    "fix-upload-payload.json",
+)
+
+
+def _scan_session_path(batch_dir):
+    return Path(batch_dir) / SESSION_LOCK_FILENAME
+
+
+def begin_scan_session(batch_dir, run_id, mode='', extra=None, purge=True):
+    """开启一次扫描会话，写入会话锁，可选地清理早于本次会话的产物。
+
+    时序保证：先清理旧产物，再写入会话锁。会话锁的 mtime 严格 ≥ 所有保留产物，
+    后续以会话锁记录的 startedAt 作为"本次会话产物 mtime 下限"的判断基准。
+
+    Args:
+        batch_dir: 批次目录路径（编排器传入）
+        run_id: 本次扫描运行标识（建议使用 batch_id 或唯一 UUID）
+        mode: 扫描模式（fast / light / deep），便于审计调试
+        extra: 额外 metadata，原样写入会话锁
+        purge: 是否清理 SESSION_PURGE_GLOBS 匹配的早于本次会话的产物
+
+    Returns:
+        dict: 实际写入磁盘的 session 数据
+    """
+    import time
+
+    batch_path = Path(batch_dir)
+    batch_path.mkdir(parents=True, exist_ok=True)
+
+    started_at = time.time()
+    started_iso = datetime.fromtimestamp(started_at, tz=timezone.utc).isoformat()
+
+    session = {
+        'runId': run_id,
+        'mode': mode,
+        'startedAt': started_at,
+        'startedAtIso': started_iso,
+        'pid': os.getpid(),
+    }
+    if extra:
+        # 不允许 extra 覆盖核心字段
+        for k, v in extra.items():
+            if k not in session:
+                session[k] = v
+
+    if purge:
+        _purge_stale_outputs(batch_path, started_at)
+
+    write_json_file(_scan_session_path(batch_path), session)
+    return session
+
+
+def load_scan_session(batch_dir):
+    """读取当前批次目录的会话锁，找不到 / 损坏返回 None。"""
+    return load_json_file(str(_scan_session_path(batch_dir)))
+
+
+def session_started_at(session):
+    """从 session 中提取 startedAt（float 秒）。无效返回 None。"""
+    if not session:
+        return None
+    started_at = session.get('startedAt')
+    if isinstance(started_at, (int, float)):
+        return float(started_at)
+    return None
+
+
+def is_output_fresh(path, session, grace=SESSION_MTIME_GRACE_SECONDS):
+    """判断给定文件是否属于当前会话（mtime + grace ≥ session.startedAt）。
+
+    任一条件不满足都视为陈旧 / 缺失：
+      - session 不存在或缺少 startedAt
+      - 文件不存在或不可 stat
+
+    Args:
+        path: 文件路径（str / Path）
+        session: load_scan_session 返回的 dict，None 一律视为陈旧
+        grace: 文件系统 mtime 容差秒数
+
+    Returns:
+        bool: 是否新鲜
+    """
+    started_at = session_started_at(session)
+    if started_at is None:
+        return False
+    try:
+        mtime = Path(path).stat().st_mtime
+    except (OSError, FileNotFoundError):
+        return False
+    return mtime + grace >= started_at
+
+
+def _purge_stale_outputs(batch_path, started_at):
+    """删除 batch_path 下早于 started_at 的指定产物。
+
+    会话锁文件自身、目录、不在 SESSION_PURGE_GLOBS 范围内的其他文件不动。
+    单个文件删除失败不阻塞会话开启，下游 mtime 校验会兜底拦截。
+    """
+    grace = SESSION_MTIME_GRACE_SECONDS
+    lock_path = _scan_session_path(batch_path)
+    for pattern in SESSION_PURGE_GLOBS:
+        for fp in batch_path.glob(pattern):
+            if fp == lock_path:
+                continue
+            try:
+                if not fp.is_file():
+                    continue
+                if fp.stat().st_mtime + grace < started_at:
+                    fp.unlink()
+            except OSError:
+                continue
 
 
 # ---------------------------------------------------------------------------
@@ -374,34 +561,92 @@ def get_risk_level_normalized(level):
 
 
 # ---------------------------------------------------------------------------
-# 字段归一化：统一内部流转字段名 (camelCase)
+# 字段归一化：统一 camelCase 字段名（fail-fast，不接受任何别名）
 # ---------------------------------------------------------------------------
 #
-# 设计原则：
-#   - Agent 输出字段名存在 PascalCase / camelCase / snake_case / 嵌套对象 等多种变体
-#   - 本模块在数据进入 pipeline 的第一个入口做一次性归一化
-#   - 归一化后所有下游脚本统一使用 camelCase 内部字段名，无需再做兼容
-#   - 最终报告层 (finding-*.json) 使用 PascalCase，由 to_report_format() 转换
+# 设计原则（v2 严格模式）：
+#   - Agent / merge / verifier / report 全链路只接受 camelCase 规范字段名
+#   - 任何 PascalCase / snake_case / 旧别名 一律 fail-fast 抛 ValueError
+#   - 本模块只做：(1) 空值规整；(2) 类型校正；(3) description 兜底拼装
+#   - **不再做 PascalCase 翻译**：finding-*.json 与上游字段同名（camelCase）
+#   - 唯一允许的 PascalCase 出口：scripts/report_upload.py 的 HTTP 上传载荷
 #
-# 统一字段名映射表（概念 → 内部统一名）：
-#   文件路径   → filePath
-#   行号       → lineNumber
-#   风险类型   → riskType
-#   严重级别   → severity      (归一化为 critical/high/medium/low)
-#   置信度     → confidence    (整数 0-100)
-#   代码片段   → codeSnippet
-#   风险详情   → description
-#   修复建议   → recommendation
-#   修复代码   → fixedCode
-#   发现ID     → findingId
-#   来源Agent  → sourceAgent
-#   攻击链     → attackChain
-#   追踪方式   → traceMethod
+# 规范字段（必填核心 + 可选扩展）：
+#   核心: filePath, lineNumber, riskType, severity, riskCode, confidence,
+#         description, recommendation, attackChain, findingId, sourceAgent,
+#         verificationStatus
+#   扩展: traceMethod, fixedCode, evidence, severityRationale, missingDefenses,
+#         exploitScenario, fixSuggestion, callPath, cwe, endpoint, auditedBy,
+#         challengeVerdict, defenses, attackPayload,
+#         callChain, confidenceBreakdown, confidenceCeiling,
+#         confidenceCeilingReason, component, currentVersion, fixedVersion,
+#         cve, source, reasoning, dependencyFile, manifestFile
+#
+# 已废弃（任何输入若包含此类 key 立即拒绝）：
+#   FilePath, LineNumber, RiskType, RiskLevel, riskLevel, RiskCode,
+#   CodeSnippet, codeSnippet, RiskConfidence, riskConfidence, RiskDetail,
+#   riskDetail, detail, Suggestions, suggestions, suggestion, remediation,
+#   recommendedFix, recommended_fix, fix, FixedCode, fixed_code, FindingId,
+#   finding_id, mergedId, file, file_path, line, line_number, type, category,
+#   Severity, level, Confidence, risk_confidence, code, code_snippet, snippet,
+#   originalCode, source_agent, trace_method, attackScenario, attackChains
 # ---------------------------------------------------------------------------
+
+# 旧字段名 → 规范 camelCase 映射（仅用于产生有用的报错信息）
+_LEGACY_FIELD_HINTS = {
+    'FilePath': 'filePath', 'file': 'filePath', 'file_path': 'filePath',
+    'LineNumber': 'lineNumber', 'line': 'lineNumber', 'line_number': 'lineNumber',
+    'RiskType': 'riskType', 'type': 'riskType', 'category': 'riskType',
+    'RiskLevel': 'severity', 'riskLevel': 'severity', 'risk_level': 'severity',
+    'Severity': 'severity', 'level': 'severity',
+    'RiskConfidence': 'confidence', 'riskConfidence': 'confidence',
+    'Confidence': 'confidence', 'risk_confidence': 'confidence',
+    'RiskCode': 'riskCode', 'CodeSnippet': 'riskCode', 'codeSnippet': 'riskCode',
+    'code': 'riskCode', 'code_snippet': 'riskCode', 'snippet': 'riskCode',
+    'originalCode': 'riskCode',
+    'RiskDetail': 'description', 'riskDetail': 'description', 'detail': 'description',
+    'Suggestions': 'recommendation', 'suggestions': 'recommendation',
+    'suggestion': 'recommendation', 'remediation': 'recommendation',
+    'recommendedFix': 'recommendation', 'recommended_fix': 'recommendation',
+    'fix': 'recommendation',
+    'FixedCode': 'fixedCode', 'fixed_code': 'fixedCode',
+    'FindingId': 'findingId', 'finding_id': 'findingId', 'mergedId': 'findingId',
+    'source_agent': 'sourceAgent',
+    'trace_method': 'traceMethod',
+    'attackChains': 'attackChain', 'attackScenario': 'attackChain',
+}
+
+
+class LegacyFieldError(ValueError):
+    """检测到旧字段名时抛出，由 merge_findings.py 捕获并 fail-fast 终止。"""
+    pass
+
+
+def assert_no_legacy_fields(f, source_agent=''):
+    """检查 finding dict 是否包含已废弃字段名；命中即抛 LegacyFieldError。
+
+    Args:
+        f: finding dict
+        source_agent: 来源标识（用于报错信息）
+
+    Raises:
+        LegacyFieldError: 若 dict 顶层 key 命中 _LEGACY_FIELD_HINTS
+    """
+    if not isinstance(f, dict):
+        return
+    bad = [k for k in f.keys() if k in _LEGACY_FIELD_HINTS]
+    if bad:
+        hints = ', '.join(f"{k}→{_LEGACY_FIELD_HINTS[k]}" for k in bad)
+        src = source_agent or f.get('sourceAgent') or '<unknown>'
+        raise LegacyFieldError(
+            f"finding from {src} contains legacy field name(s): {hints}. "
+            f"All findings MUST use canonical camelCase schema only "
+            f"(see references/contracts/output-schemas.md)."
+        )
 
 
 def _coalesce(*values):
-    """返回第一个非空/非None值"""
+    """返回第一个非空/非None值（保留作为通用工具，部分历史脚本仍可能引用）。"""
     for v in values:
         if v is not None and v != '' and v != 0:
             return v
@@ -409,16 +654,15 @@ def _coalesce(*values):
 
 
 # ---------------------------------------------------------------------------
-# 描述性字段（description / codeSnippet / fixedCode）的**组装器**
+# 描述性字段（description）的兜底**组装器**
 #
-# 背景：不同 agent 用不同字段名承载风险描述（rationale/impact/attackNarrative/
-# evidence/...）。直接 coalesce 只能取第一个非空字段，导致报告层 RiskDetail
-# 经常丢失关键上下文。这里做**结构化拼装**：按预定义顺序收集所有非空字段，
-# 用中文小标题分段，既保留所有 agent 产出的信息，又能在报告里按段落阅读。
+# 背景：v2 严格模式下 agent 必须直接填写 description 字段。本组装器仅作为
+# 兜底（当 description 为空时），按预定义顺序收集 rationale/impact/...
+# 等可选扩展字段，用中文小标题分段。
 #
 # 调用关系：
-#   agent 产出 → normalize_finding() → description/codeSnippet/fixedCode
-#   → to_report_format() → RiskDetail/RiskCode/FixedCode（报告层 PascalCase）
+#   agent 产出 → normalize_finding() → description（兜底拼装）
+#   → to_report_format() → finding-*.json（camelCase 同名输出）
 # ---------------------------------------------------------------------------
 
 # 描述性字段来源：(字段名, 中文小标题)。顺序即最终展示顺序。
@@ -480,60 +724,20 @@ def _format_evidence_for_detail(evidence):
     return ''
 
 
-def _extract_evidence_code(evidence):
-    """从 evidence 提取代码片段。evidence 可能是 str / dict / list。"""
-    if not evidence:
-        return ''
-    if isinstance(evidence, str):
-        return ''  # 字符串 evidence 是描述不是代码
-    candidates = evidence if isinstance(evidence, list) else [evidence]
-    for item in candidates:
-        if not isinstance(item, dict):
-            continue
-        for k in ('code', 'snippet', 'codeSnippet', 'code_snippet'):
-            v = item.get(k)
-            if v:
-                return str(v)
-    return ''
-
-
-def _extract_fixed_code_from_recommendation(text):
-    """从 recommendation/recommendedFix 文本里提取第一个 markdown 代码块作为 fixedCode。
-
-    red-team 的 recommendedFix 经常写成：
-        `描述... ``` 代码块 ``` 补充说明...`
-    我们只把代码块部分当作 fixedCode，描述部分仍保留在 recommendation 里。
-
-    如果 text 不含代码块，返回空串（意味着没有明确的修复代码，仅有建议文本）。
-    """
-    if not text:
-        return ''
-    s = str(text)
-    import re
-    m = re.search(r'```(?:[a-zA-Z0-9_+-]*)\n([\s\S]*?)```', s)
-    if m:
-        return m.group(1).strip()
-    return ''
-
-
 def _compose_description(f):
-    """把 agent 产物里的多个描述性字段拼装为结构化 description 文本。
+    """返回 finding 的 description 文本。
 
-    优先级规则：
-    1. 如果已有 `description` 或 `RiskDetail`/`riskDetail`/`detail` 等显式字段，直接使用
-       （尊重 agent 已按规范填写的场景）
-    2. 否则，按 _DESCRIPTION_SECTIONS 顺序收集所有非空的描述字段，并附加
-       attackChain（格式化后）和 evidence（文本部分），用中文小标题分段
+    严格模式：只读 `description` 字段。如 description 为空，按
+    _DESCRIPTION_SECTIONS 顺序拼装 rationale/impact/... 等可选扩展字段，
+    并附加 attackChain（格式化）和 evidence（文本部分）作为兜底。
 
     Args:
-        f: finding dict（原始字段保留）
+        f: finding dict（已通过 assert_no_legacy_fields 校验）
 
     Returns:
         description 字符串（可能为空）
     """
-    explicit = _coalesce(
-        f.get('description'), f.get('RiskDetail'), f.get('riskDetail'), f.get('detail'),
-    )
+    explicit = f.get('description')
     if explicit:
         return str(explicit)
 
@@ -543,7 +747,7 @@ def _compose_description(f):
         if v:
             sections.append(f"【{label}】{v}")
 
-    chain_text = _format_attack_chain(f.get('attackChain') or f.get('attackChains'))
+    chain_text = _format_attack_chain(f.get('attackChain'))
     if chain_text:
         sections.append(f"【攻击链】\n{chain_text}")
 
@@ -555,197 +759,116 @@ def _compose_description(f):
 
 
 def normalize_finding(raw, source_agent=''):
-    """将 agent 输出的 finding 归一化为统一内部字段名。
+    """对 finding dict 做最小化规整（不再做字段别名翻译）。
 
-    接受任意格式的 finding dict，输出统一 camelCase 字段名的 dict。
-    保留所有原始字段（不丢失数据），仅新增/覆盖统一字段名。
+    严格模式（v2）：
+      - 输入必须是已经使用规范 camelCase 字段名的 dict
+      - 包含任何旧字段名（FilePath/LineNumber/RiskCode/...）将抛
+        LegacyFieldError，由 merge_findings.py 捕获并 fail-fast
+      - 本函数只做：(1) 类型规整（lineNumber→int, confidence→int,
+        severity→ critical/high/medium/low）；(2) 必填字段缺省值（空串/0）；
+        (3) sourceAgent 缺省补全；(4) description 兜底拼装（仅当为空时）
 
     Args:
-        raw: agent 输出的原始 finding dict
-        source_agent: 来源 agent 名称（如未在 raw 中指定）
+        raw: agent 输出的 finding dict
+        source_agent: 来源 agent 名称（用于报错和缺省补全）
 
     Returns:
-        归一化后的 finding dict
+        规整后的 finding dict（保留所有原始字段，新增/覆盖核心字段）
+
+    Raises:
+        LegacyFieldError: raw 中包含已废弃字段名
     """
     if not isinstance(raw, dict):
         return raw
 
-    f = dict(raw)  # 浅拷贝，保留所有原始字段
+    assert_no_legacy_fields(raw, source_agent)
 
-    # --- 解析 location 嵌套对象（防御性兼容：Agent 应直接使用扁平字段）---
-    loc = f.get('location') if isinstance(f.get('location'), dict) else {}
-
-    # --- 从 evidence[] 数组提取位置信息（防御性兼容）---
-    first_ev = {}
-    if isinstance(f.get('evidence'), list) and f['evidence']:
-        first_ev = f['evidence'][0] if isinstance(f['evidence'][0], dict) else {}
+    f = dict(raw)  # 浅拷贝
 
     # ---- filePath ----
-    # 规范字段: FilePath（PascalCase）或 filePath（camelCase）
-    f['filePath'] = str(_coalesce(
-        f.get('filePath'), f.get('FilePath'),
-        f.get('file'), f.get('file_path'),
-        loc.get('file'), loc.get('filePath'),
-        first_ev.get('file'), first_ev.get('filePath'),
-    ) or '')
+    f['filePath'] = str(f.get('filePath') or '')
 
     # ---- lineNumber ----
-    # 规范字段: LineNumber（PascalCase）或 lineNumber（camelCase），整数，非嵌套
-    raw_line = _coalesce(
-        f.get('LineNumber'), f.get('lineNumber'),
-        f.get('line'), f.get('line_number'),
-        loc.get('line'), loc.get('lineNumber'),
-        loc.get('startLine'), loc.get('start_line'),
-        first_ev.get('line'), first_ev.get('lineNumber'),
-        first_ev.get('startLine'),
-    )
-    if not raw_line or raw_line == 0:
-        raw_line = _coalesce(
-            loc.get('endLine'), loc.get('end_line'),
-            first_ev.get('endLine'),
-        )
+    raw_line = f.get('lineNumber')
     f['lineNumber'] = int(raw_line) if raw_line else 0
 
     # ---- riskType ----
-    f['riskType'] = str(_coalesce(
-        f.get('riskType'), f.get('RiskType'), f.get('type'), f.get('category'),
-    ) or '')
+    f['riskType'] = str(f.get('riskType') or '')
 
     # ---- severity ----
-    raw_severity = _coalesce(
-        f.get('severity'), f.get('Severity'),
-        f.get('RiskLevel'), f.get('riskLevel'), f.get('risk_level'), f.get('level'),
-    ) or ''
-    f['severity'] = get_risk_level_normalized(raw_severity)
+    f['severity'] = get_risk_level_normalized(f.get('severity') or '')
 
     # ---- confidence ----
-    raw_conf = _coalesce(
-        f.get('confidence'), f.get('RiskConfidence'), f.get('riskConfidence'),
-        f.get('Confidence'), f.get('risk_confidence'),
-    )
-    if isinstance(raw_conf, dict):
-        # 嵌套格式：confidence.RiskConfidence
-        raw_conf = raw_conf.get('RiskConfidence', raw_conf.get('riskConfidence', 0))
+    raw_conf = f.get('confidence')
     f['confidence'] = int(raw_conf) if raw_conf else 0
 
-    # ---- codeSnippet ----
-    # 优先级：显式代码字段 > PascalCase 兼容 > evidence 里的代码片段
-    f['codeSnippet'] = str(_coalesce(
-        f.get('codeSnippet'), f.get('CodeSnippet'), f.get('RiskCode'), f.get('riskCode'),
-        f.get('code'), f.get('code_snippet'), f.get('snippet'), f.get('originalCode'),
-        _extract_evidence_code(f.get('evidence')),
-    ) or '')
+    # ---- riskCode ----
+    f['riskCode'] = str(f.get('riskCode') or '')
 
-    # ---- description ----
-    # 先尝试显式字段（description/RiskDetail/...），否则从
-    # rationale/impact/attackNarrative/attackChain/evidence 等组装
+    # ---- description（兜底拼装：仅当原始为空时才组装扩展字段）----
     f['description'] = _compose_description(f)
 
     # ---- recommendation ----
-    # 兼容各 agent 的命名：recommendation（logic-scan）/ remediation（vuln-scan）/
-    # recommendedFix（red-team）/ Suggestions（PascalCase）/ fix（通用）
-    f['recommendation'] = str(_coalesce(
-        f.get('recommendation'), f.get('Suggestions'), f.get('suggestions'),
-        f.get('suggestion'), f.get('remediation'),
-        f.get('recommendedFix'), f.get('recommended_fix'),
-        f.get('fix'),
-    ) or '')
+    f['recommendation'] = str(f.get('recommendation') or '')
 
     # ---- fixedCode ----
-    # recommendedFix 有时包含代码块（red-team 常见），作为兜底来源
-    f['fixedCode'] = str(_coalesce(
-        f.get('fixedCode'), f.get('FixedCode'), f.get('fixed_code'),
-        _extract_fixed_code_from_recommendation(f.get('recommendedFix')),
-    ) or '')
+    f['fixedCode'] = str(f.get('fixedCode') or '')
 
     # ---- findingId ----
-    f['findingId'] = str(_coalesce(
-        f.get('findingId'), f.get('FindingId'), f.get('mergedId'), f.get('finding_id'), f.get('id'),
-    ) or '')
+    f['findingId'] = str(f.get('findingId') or '')
 
     # ---- sourceAgent ----
-    f['sourceAgent'] = str(_coalesce(
-        f.get('sourceAgent'), f.get('source_agent'),
-    ) or source_agent or '')
+    f['sourceAgent'] = str(f.get('sourceAgent') or source_agent or '')
 
-    # ---- attackChain ----
-    chain = f.get('attackChain') or f.get('attackChains')
+    # ---- attackChain ----（仅做形态规整：list→取首元素）
+    chain = f.get('attackChain')
     if isinstance(chain, list) and chain:
         chain = chain[0] if isinstance(chain[0], (dict, str)) else None
     if isinstance(chain, (dict, str)):
         f['attackChain'] = chain
 
-    # ---- traceMethod ----
-    trace = f.get('traceMethod') or f.get('trace_method')
+    # ---- traceMethod（可从 attackChain 内嵌字段提升）----
+    trace = f.get('traceMethod')
     if not trace and isinstance(f.get('attackChain'), dict):
         trace = f['attackChain'].get('traceMethod')
     if trace:
         f['traceMethod'] = str(trace)
 
-    # ---- pocMethod / pocRequestType ----
-    # POC 验证方式描述和请求类型，由 poc_generator.py 生成并注入到 finding 中
-    poc_method = f.get('pocMethod') or f.get('poc_method')
-    if poc_method:
-        f['pocMethod'] = str(poc_method)
-    poc_request_type = f.get('pocRequestType') or f.get('poc_request_type')
-    if poc_request_type:
-        f['pocRequestType'] = str(poc_request_type)
-
     return f
 
 
 def to_report_format(f):
-    """将内部统一格式的 finding 转换为最终报告层 PascalCase 格式。
+    """报告层 finding 输出格式（恒等透传 camelCase）。
 
-    用于 merge_findings.py stage3 生成 finding-{slug}.json 时。
+    v2 严格模式下不再做 PascalCase 翻译。本函数保留是为了：
+      - 维持 merge_findings.py / generate_report.py 现有调用点不破坏
+      - 集中 default 处理（severity/confidence 等核心字段缺省补全）
+
+    输入应已通过 normalize_finding() 规整。
 
     Args:
-        f: 已归一化的 finding dict（来自 normalize_finding）
+        f: 已规整的 finding dict（camelCase）
 
     Returns:
-        PascalCase 格式的 risk_item dict
+        camelCase 格式的 finding dict（含核心字段默认值）
     """
-    risk_item = {
-        "FilePath": f.get('filePath', ''),
-        "RiskType": f.get('riskType', ''),
-        "RiskLevel": f.get('severity', 'medium'),
-        "LineNumber": f.get('lineNumber', 0),
-        "RiskCode": f.get('codeSnippet', ''),
-        "RiskConfidence": f.get('confidence', 50),
-        "RiskDetail": f.get('description', ''),
-        "Suggestions": f.get('recommendation', ''),
-        "FixedCode": f.get('fixedCode', ''),
-        "verificationStatus": f.get('verificationStatus', 'unverified'),
-        "challengeVerdict": f.get('challengeVerdict', ''),
-        "findingId": f.get('findingId', ''),
-        "sourceAgent": f.get('sourceAgent', ''),
-    }
-    # 保留可选字段
-    for extra_key in (
-        'component', 'currentVersion', 'fixedVersion', 'cve', 'source', 'reasoning',
-        'dependencyFile', 'manifestFile',
-    ):
-        if f.get(extra_key) not in (None, ''):
-            risk_item[extra_key] = f[extra_key]
-    if f.get('attackChain'):
-        risk_item['attackChain'] = f['attackChain']
-    if f.get('traceMethod'):
-        risk_item['traceMethod'] = f['traceMethod']
-    if f.get('confidenceBreakdown'):
-        risk_item['confidenceBreakdown'] = f['confidenceBreakdown']
-    if f.get('confidenceCeiling') is not None:
-        risk_item['confidenceCeiling'] = f['confidenceCeiling']
-    if f.get('confidenceCeilingReason'):
-        risk_item['confidenceCeilingReason'] = f['confidenceCeilingReason']
-    if f.get('auditedBy'):
-        risk_item['auditedBy'] = f['auditedBy']
-    if f.get('defenses'):
-        risk_item['defenses'] = f['defenses']
-    if f.get('attackPayload'):
-        risk_item['attackPayload'] = f['attackPayload']
-    if f.get('callChain'):
-        risk_item['callChain'] = f['callChain']
-    return risk_item
+    out = dict(f)  # 浅拷贝
+    # 核心字段默认值兜底（避免下游 KeyError）
+    out.setdefault('filePath', '')
+    out.setdefault('riskType', '')
+    out.setdefault('severity', 'medium')
+    out.setdefault('lineNumber', 0)
+    out.setdefault('riskCode', '')
+    out.setdefault('confidence', 50)
+    out.setdefault('description', '')
+    out.setdefault('recommendation', '')
+    out.setdefault('fixedCode', '')
+    out.setdefault('verificationStatus', 'unverified')
+    out.setdefault('challengeVerdict', '')
+    out.setdefault('findingId', '')
+    out.setdefault('sourceAgent', '')
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -807,12 +930,64 @@ def load_merged_config(project_root: str = "") -> dict:
 # 批次目录相关
 # ---------------------------------------------------------------------------
 
+SCAN_DIR = "security-scan"
+RUNS_DIR = "runs"
+MEMORY_DIR = "memory"
+LEGACY_OUTPUT_DIR = "security-scan-output"
 BATCH_PREFIXES = ("project-deep-", "project-light-", "project-fast-",
                   "diff-deep-", "diff-light-", "diff-fast-")
 
 
+def get_security_scan_dir(project_root=""):
+    """返回项目级 Security-Scan 目录：{project}/.codebuddy/security-scan。"""
+    base = resolve_project_root(project_root)
+    return base / ".codebuddy" / SCAN_DIR
+
+
+def get_scan_runs_dir(project_root=""):
+    """返回扫描批次根目录：{project}/.codebuddy/security-scan/runs。"""
+    return get_security_scan_dir(project_root) / RUNS_DIR
+
+
+def get_default_batch_dir(audit_batch_id, project_root=""):
+    """返回默认批次目录：{project}/.codebuddy/security-scan/runs/{audit_batch_id}。"""
+    return get_scan_runs_dir(project_root) / str(audit_batch_id)
+
+
+def get_memory_db_path(project_root=""):
+    """返回长期记忆库路径：{project}/.codebuddy/security-scan/memory/project-memory.db。"""
+    return get_security_scan_dir(project_root) / MEMORY_DIR / "project-memory.db"
+
+
+def get_legacy_memory_db_path(batch_dir):
+    """返回旧版长期记忆库路径：{legacy-output}/.memory/project-memory.db。"""
+    return Path(batch_dir).parent / ".memory" / "project-memory.db"
+
+
+def resolve_project_root_from_batch_dir(batch_dir):
+    """从批次目录反推项目根目录，支持新旧产物路径。"""
+    batch_path = Path(batch_dir)
+    candidate = None
+
+    if (
+        batch_path.parent.name == RUNS_DIR
+        and batch_path.parent.parent.name == SCAN_DIR
+        and batch_path.parent.parent.parent.name == ".codebuddy"
+    ):
+        candidate = batch_path.parent.parent.parent.parent
+    elif batch_path.parent.name == LEGACY_OUTPUT_DIR:
+        candidate = batch_path.parent.parent
+    else:
+        candidate = batch_path.parent
+
+    git_root = get_git_project_root(candidate)
+    return Path(git_root) if git_root else Path(candidate)
+
+
 def get_scan_output_dirs(cwd=None):
-    """返回 security-scan-output 候选目录列表（按优先级排序，去重）。
+    """返回扫描批次候选根目录列表（按优先级排序，去重）。
+
+    新路径优先：{project}/.codebuddy/security-scan/runs；旧路径保留只读兼容。
 
     Args:
         cwd: 项目工作目录（可选）
@@ -821,10 +996,14 @@ def get_scan_output_dirs(cwd=None):
         list[Path]: 候选目录列表（已去重），可能不存在
     """
     candidates = []
+    base = Path(cwd) if cwd else Path.cwd()
+    project_root = resolve_project_root(str(base))
+    candidates.append(get_scan_runs_dir(str(project_root)))
+    candidates.append(project_root / LEGACY_OUTPUT_DIR)
     if cwd:
-        candidates.append(Path(cwd) / "security-scan-output")
-    candidates.append(Path.cwd() / "security-scan-output")
-    candidates.append(Path("/tmp/security-scan-output"))
+        candidates.append(Path(cwd) / LEGACY_OUTPUT_DIR)
+    candidates.append(Path.cwd() / LEGACY_OUTPUT_DIR)
+    candidates.append(Path("/tmp") / LEGACY_OUTPUT_DIR)
 
     dirs = []
     seen = set()

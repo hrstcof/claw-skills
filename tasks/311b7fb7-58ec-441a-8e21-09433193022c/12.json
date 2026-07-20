@@ -1,0 +1,9 @@
+{
+  "subject": "验证任务可在 UI 审阅",
+  "description": "确认 LabelLLM 任务创建成功、数据集可见，输出 operator/supplier 访问地址与审阅说明。",
+  "activeForm": "验证 UI 审阅",
+  "status": "completed",
+  "id": "12",
+  "createdAt": 1783673751576,
+  "updatedAt": 1783674097763
+}

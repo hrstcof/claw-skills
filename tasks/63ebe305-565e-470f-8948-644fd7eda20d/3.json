@@ -1,0 +1,9 @@
+{
+  "subject": "审查 skills 行为接管逻辑",
+  "description": "重点读 signal-detector、brain-ops、conventions、soul-audit、RESOLVER.md，确认\"每条消息触发\"\"改身份文件\"\"永久记忆\"等指令注入特征的实际代码与文件写入目标。",
+  "activeForm": "审查 skills 行为接管逻辑",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1783645264073,
+  "updatedAt": 1783645436409
+}

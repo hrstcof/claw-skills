@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1782098385667,
+  "lastUpdated": 1783664824175,
   "artifacts": [
     {
       "type": "file-changes",
@@ -13,8 +13,22 @@
         "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\md-to-pdf\\SKILL.md",
         "changeType": "modified"
       },
-      "createdAt": 1782098385611,
-      "updatedAt": 1782098385611
+      "createdAt": 1783664823996,
+      "updatedAt": 1783664823996
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CAppData%5CLocal%5CTemp%5Cpreview_fragment.html",
+      "name": "preview_fragment.html",
+      "title": "preview_fragment.html",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\AppData\\Local\\Temp\\preview_fragment.html",
+        "changeType": "modified"
+      },
+      "createdAt": 1783664823996,
+      "updatedAt": 1783664823996
     }
   ]
 }

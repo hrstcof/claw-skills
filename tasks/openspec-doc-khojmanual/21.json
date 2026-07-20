@@ -1,0 +1,9 @@
+{
+  "subject": "修订第 7 章（并入审核 2 项必改 + 格式优化）",
+  "description": "根据 doc-auditor 的 REVISE 意见修订第 7 章：必改1 统一 7.1 与 7.5 默认索引范围表述（默认 Markdown，PDF 索引 [待核实]）；必改2 为 7.5 的 beta.25 版本号加 [待核实] 标记（禁止编造未确证版本号）；并优化 7.2 强制/推荐说明为正式 Markdown 表格。回传更新后完整章节给 team-lead。",
+  "activeForm": "修订第 7 章（并入审核意见）",
+  "status": "completed",
+  "id": "21",
+  "createdAt": 1784169199319,
+  "updatedAt": 1784169241572
+}

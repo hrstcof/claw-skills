@@ -5,7 +5,7 @@ Checkpoint 采样校验脚本：自动化验证 agent 输出的真实性，替�
 子命令：
   verify-explore          校验探索阶段输出（文件列表、入口点、依赖）
   verify-semantic-index   校验语义索引数据库完整性（project-index.db SQLite 表）
-  verify-scan             校验扫描阶段合并结果（finding 文件路径、RiskCode 真实性 + 严重性统计）
+  verify-scan             校验扫描阶段合并结果（finding 文件路径、riskCode 真实性 + 严重性统计）
 
   别名：verify-stage1 = verify-explore, verify-stage2 = verify-scan
 
@@ -427,7 +427,7 @@ def verify_scan(batch_dir, sample_size=None, prefix=""):
         nf = normalize_finding(finding)
         fp = nf.get('filePath', '')
         line_num = nf.get('lineNumber', 0)
-        risk_code = nf.get('codeSnippet', '')
+        risk_code = nf.get('riskCode', '')
         finding_id = nf.get('findingId', 'unknown')
 
         # 检查 1：文件存在性
@@ -482,7 +482,7 @@ def verify_scan(batch_dir, sample_size=None, prefix=""):
             "hallucinations": results["hallucinations"],
         })
 
-    # 严重性分布统计（字段名以 output-schemas.md 定义的 RiskLevel 为准）
+    # 严重性分布统计（字段名以 output-schemas.md 定义的 severity 为准）
     severity_dist = {"critical": 0, "high": 0, "medium": 0, "low": 0}
     for f in findings:
         nf = normalize_finding(f)
@@ -877,16 +877,16 @@ def main():
   verify-artifacts       校验关键 agent 产物是否完整落盘（推荐在 merge 前执行）
   verify-explore         校验探索阶段输出（文件列表、入口点、依赖）
   verify-semantic-index  校验语义索引数据库完整性（project-index.db SQLite 表）
-  verify-scan            校验扫描阶段合并结果（finding 路径 + RiskCode 真实性 + 严重性统计）
+  verify-scan            校验扫描阶段合并结果（finding 路径 + riskCode 真实性 + 严重性统计）
 
   别名：verify-stage1 = verify-explore, verify-stage2 = verify-scan
 
 示例：
-  %(prog)s verify-artifacts --batch-dir security-scan-output/project-audit-xxx --agents indexer,vuln-scan
-  %(prog)s verify-explore --batch-dir security-scan-output/project-audit-xxx
-  %(prog)s verify-semantic-index --batch-dir security-scan-output/project-audit-xxx
-  %(prog)s verify-scan --batch-dir security-scan-output/project-audit-xxx
-  %(prog)s verify-scan --batch-dir security-scan-output/project-audit-xxx --prefix batch-1-
+  %(prog)s verify-artifacts --batch-dir .codebuddy/security-scan/runs/project-audit-xxx --agents indexer,vuln-scan
+  %(prog)s verify-explore --batch-dir .codebuddy/security-scan/runs/project-audit-xxx
+  %(prog)s verify-semantic-index --batch-dir .codebuddy/security-scan/runs/project-audit-xxx
+  %(prog)s verify-scan --batch-dir .codebuddy/security-scan/runs/project-audit-xxx
+  %(prog)s verify-scan --batch-dir .codebuddy/security-scan/runs/project-audit-xxx --prefix batch-1-
         """
     )
 

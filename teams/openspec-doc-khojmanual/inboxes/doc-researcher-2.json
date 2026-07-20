@@ -1,0 +1,9 @@
+[
+  {
+    "from": "team-lead",
+    "text": "你负责的第2章是「安装与部署」（Docker/Pip 自托管、docker-compose、默认端口 42110、环境变量 KHOJ_ADMIN_PASSWORD/OPENAI_API_KEY 等）。请立即将你为第2章编制的完整结构化检索报告（含来源+相关度）回传给我。如已完成直接回传；如未完成请尽快补完。",
+    "summary": "回传第2章检索报告",
+    "timestamp": "2026-07-16T02:17:55.983Z",
+    "read": true
+  }
+]

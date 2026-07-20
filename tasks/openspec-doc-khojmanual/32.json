@@ -1,0 +1,9 @@
+{
+  "subject": "审核第 1 章「产品概述与核心概念」质量（6 维）",
+  "description": "作为质量审核员严审之（doc-auditor-10），对 doc-generator-9 回传的第 1 章逐字稿做 6 维质量审核（逻辑一致性、规范符合性、参数合理性、内容完整性、格式规范性、跨章一致性），严格比对项目参数卡基线，输出 PASS/REVISE 结论与必改项列表，通过 SendMessage 回传 team-lead。",
+  "activeForm": "审核第 1 章质量中",
+  "status": "completed",
+  "id": "32",
+  "createdAt": 1784172404838,
+  "updatedAt": 1784172485454
+}

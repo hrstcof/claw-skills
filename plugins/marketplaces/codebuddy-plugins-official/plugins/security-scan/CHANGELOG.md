@@ -4,6 +4,85 @@
 
 ---
 
+## v3.5.13（2026-07-03）
+
+- 修复型 diff 误报治理：diff/增量扫描时，若本次提交本身修复了漏洞（如字符串拼接 SQL 改参数化、新增防御），不再将其误报为风险 finding
+  - 新增 `scripts/fix_detector.py`：检测 diff 中 `-` 行移除的 Sink（`sink_removed`）与 `+` 行新增的防御覆盖（`defense_added`），产出 `diff-fixes.json`
+  - `merge_findings.py` 在 ghost 过滤后、`assign_finding_ids` 前插入 `_apply_diff_fixes_filter`，按 `(filePath, lineNumber)` ±3 行容差剔除已修复 finding；无 `diff-fixes.json` 时跳过，不影响 project 全量扫描
+  - `commands/diff.md` / `agents/bg-scan.md` 探索阶段接入 `fix_detector.py` 调用
+- 防御匹配硬化：防御名含正则特殊字符（截断语句、`escape` 等）时改用子串包含匹配，避免 `re.PatternError` 导致 `fix_detector` 检测失败、过滤被整体跳过
+- 三处过滤边界增强（均遵循"宁可保留 finding 也不误过滤"）：
+  - 行号漂移：从 git diff hunk header 提取函数上下文与新文件行号区间写入 `sink_removed`，merge 端新增区间兜底匹配，消除旧行号 vs 新行号漂移导致的漏过滤
+  - 全局防御：新增 `GLOBAL_DEFENSE_PATTERNS`，Filter/Interceptor/AOP/中间件等全局防御过滤同文件所有 Sink（不受 ±5 行局部限制），局部防御仍严格 ±5
+  - 范围一致性：`batch-plan.json` 持久化 `diffRange`，过滤前校验其与 `diff-fixes.json` 范围一致，不一致则跳过过滤
+- diff 范围推导收敛为单一真相源 `fix_detector.derive_diff_range`，`build_git_diff_cmd` / `cmd_detect` 及 diff.md / bg-scan.md 内联脚本统一复用并对齐 strip 归一化
+- remediation gate 补齐：扩充 `_CURRENT_CHANGE_MARKERS`（本次变更/修改/改动/提交/PR、this modification/this commit）与 `_FIXED_MARKERS`（得到修复/已被修复/不再存在/resolved/no longer），堵住 LLM 自述"本次修改已修复"却漏过滤的情况；保守双条件不变，历史修复与纯修复建议正确保留
+
+---
+
+## v3.5.12（2026-06-26）
+
+- 新增 `--focus high` 高危聚焦模式：`project` 命令支持只聚焦高危漏洞，配套 `resource/high-focus-sinks.yaml` 高信号 Sink 规则、`scripts/verifier.py` 与 `agents/verifier.md` 验证增强，新增 `references/workflows/focus-mode.md` 流程文档
+
+---
+
+## v3.5.11（2026-06-24）
+
+- 移除报告漏洞验证 POC 功能：删除 `poc_generator.py`，`generate_report.py` 不再生成/渲染 POC 验证脚本与脚本卡片（POC 类型漏洞改走动态手工验证指引）
+- 移除 `project` / `diff` 命令的 `--with-poc` 参数及 `batch-plan.json` 的 `options.withPoc` 字段；`_common.py` 不再处理 `pocMethod` / `pocRequestType` 字段
+- 清理 `verifier` Agent 的 PoC 概念构建步骤、权限白名单中的 `poc_generator` 条目，以及各 workflow / command / 文档中的 POC 流程描述
+
+---
+
+## v3.5.10（2026-06-16）
+
+- 支持自定义扫描产物输出位置：`project` / `diff` 命令新增 `--output-root <dir>` 参数，未指定时默认仍写 `.codebuddy/security-scan/runs/{batch}`（零行为变更）。编排器在该根目录下自动拼 `/{audit_batch_id}` 保留批次隔离
+- `gate_evaluator.py` / `gate_reminder.py` 新增 `--project-root`，编排层显式传 `$(pwd)`，避免自定义输出落在项目外时项目根反推 + git 兜底失败（未传仍按原反推逻辑）
+- `index_db.py init` 新增 `--project-path`，编排层显式传 `$(pwd)`，确保自定义输出位置下长期记忆库与 `memory-sync` / `query` 落点一致（不再在自定义目录生成永不使用的空记忆库）
+- 已知限制：自定义位置下，Hook 独立触发的自动上报（`report_upload.py` 走 `get_scan_output_dirs()` 自动查找）不会扫描自定义目录，需手动指定 `--batch-dir`
+
+---
+
+## v3.5.9（2026-06-16）
+
+- 产品形态证据链卡片精简：HTML 报告只展示「结论 + 一条关键证据 + 判断依据」，移除判定标准、判定说明、依据列表、权重列与候选得分表等评分细节，去掉低信息密度内容
+
+---
+
+## v3.5.8（2026-06-05）
+
+- 云产品风险优先级提升：新增 `COS/万象 STS 鉴权缺失` 风险类型与高信号 Sink 规则；Light 流程内按代码语义触发高信号确认 + 四问判定，覆盖 coscgi→万象仅内部签名 + 账号鉴权的转发场景；低信号词仅作上下文证据，避免污染 Fast/Deep S1 候选
+- Fast 模式支持后台化（`--background` / `--bg`）：新增 `agents/bg-scan.md`，由主对话经 `Task(run_in_background=true)` 调度 Fast 全流程并通过 `SendMessage` 回流摘要；同步澄清 `scan-mode-fast.md` Fast 约束 B（内部不 fork 子 Agent）、将 Fast 目标耗时文案统一修正为 5 分钟（7→5）
+
+---
+
+## v3.5.7（2026-06-03）
+
+- 扫描产物存储位置从 `security-scan-output/` 迁移到 `.codebuddy/security-scan/runs/`：收敛到 `.codebuddy` 目录避免污染项目根，旧路径作 fallback 兼容（`get_scan_output_dirs` 新路径优先 + `LEGACY_OUTPUT_DIR` 回退），下游脚本零迁移
+- 同步更新 18 个脚本、`permissions-allowlist.yaml` 与 workflows 文档的路径引用，`pattern_grep` 跳过目录新增 `/.codebuddy/security-scan/runs/`
+
+---
+
+## v3.5.6（2026-06-03）
+
+- 修复 `generate_report.py` 早退 banner 重复渲染：合并 master 时两侧各自实现的 early_exit banner 均被保留，早退场景下会显示两个雷同提示框。删除分支侧 `early_exit_banner_html`（含 emoji、硬编码"Fast 模式"文案），统一用 master 侧 `_EARLY_EXIT_REASON_LABELS` + 动态 scanMode 文案
+
+---
+
+## v3.5.5（2026-05-13）
+
+- Fast 模式脚本预筛 Ledger 化：`pattern_grep.py prescreen-sinks` 子命令 + sinks 表 `disposition` / `disposition_reason` 列（schema 3.1 → 3.2），5 条保守白名单规则（test_path / literal_arg / inline_parameterized / regex_literal / keyword_list）。实测 LLM 处理 Sink 量降低 42%，精度无损
+- Fast 模式 Rubric Checklist Prompt 切换：阶段 2 文件级批量三判从"yes/maybe/no"切换为 5 条 rubric（R1-R5），R4/R5 为全局防御覆盖 + 测试路径的硬过滤。决策表对齐 v3.5.4 召回（含 [?] 一律 downgrade 不 dismiss）
+- Rubric prompt 极致精简：估算 token 从 827 降至 413（**-50%**），同时比 cosmovli 旧三判 prompt 的 554 token 还少 25%，决策逻辑 8 个场景机械验证完全等价
+- Fast 模式阶段门控早退：空仓 / 无 Sink / 无 findings 场景自动标注 `early_exit_reason` 跳过 LLM 推理与 Fast+ 校验，merge / 报告 / 门禁 / 上报仍完整执行。HTML 报告顶部展示早退 banner
+- 修复 `generate_report.py` 空 batch 报"未找到审计结果"，新增早退兜底注入最小占位 result
+- HTML 报告新增"已预筛排除 Sink"附录（默认折叠）+ 早退 banner（带中文原因标签）
+- 回滚开关：`SECURITY_SCAN_PRESCREEN=0` 关闭预筛、`SECURITY_SCAN_EARLY_EXIT=0` 关闭早退、`git revert` 恢复 Rubric prompt
+- 下游零迁移：旧三字段（isReachableFromSource / isUndefended / isAttackerReachable）在所有脚本中零引用（单元测试自动验证），Rubric 切换 100% 前向兼容
+- 30 个新单元测试覆盖三套方案 + 防误杀 + 老版本 DB 兼容
+
+---
+
 ## v3.5.4（2026-05-13）
 
 - 风险类型归一化（统一 `riskType` slug 与中文表述）
@@ -192,6 +271,16 @@ python3 security-scan-output/{batch}/poc-scripts.py --base-url http://target:808
 
 ---
 
+## v3.2.1（2026-04-08）
+
+### 上报流程简化 + 稳定性修复
+
+**核心改动**：
+
+#### 1. 上报流程简化
+
+---
+
 ## v3.2.0（2026-03-25）
 
 ### 5 Agent 专业化架构 + 混合验证
@@ -232,7 +321,6 @@ python3 security-scan-output/{batch}/poc-scripts.py --base-url http://target:808
 - **`scripts/index_db.py`**：`known_defenses` 表新增 `last_confirmed`/`stale` 字段，`memory-sync` 增加过期清理
 
 ---
-
 ## 早期版本摘要
 
 | 版本 | 日期 | 要点 |

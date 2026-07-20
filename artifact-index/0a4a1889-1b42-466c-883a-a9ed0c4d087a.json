@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1781256002911,
+  "lastUpdated": 1783589184085,
   "artifacts": [
     {
       "type": "file-changes",
@@ -13,8 +13,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-05-26-11-43-17\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -27,8 +27,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\WorkBuddy产物总览\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -41,8 +41,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\daily-todo\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -55,8 +55,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 AI 新闻推送\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -69,8 +69,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -83,8 +83,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日一个为什么\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -97,8 +97,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日领券\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -111,8 +111,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -125,8 +125,8 @@
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-05-08-task-9\\task-config.json",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     },
     {
       "type": "file-changes",
@@ -139,8 +139,8 @@
         "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
         "changeType": "modified"
       },
-      "createdAt": 1781256002885,
-      "updatedAt": 1781256002885
+      "createdAt": 1783589184055,
+      "updatedAt": 1783589184055
     }
   ]
 }

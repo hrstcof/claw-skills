@@ -41,7 +41,7 @@ python3 scripts/tencent_esign.py wait-draft <TaskId>
     "Status": 2,
     "ContractName": "软件开发服务合同",
     "ResourceId": "yD3a5UUs1ixxx",
-    "ContractUrl": "https://file.test.ess.tencent.cn/...",
+    "ContractUrl": "https://file.ess.tencent.cn/...",
     "RequestId": "xxx"
   }
 }

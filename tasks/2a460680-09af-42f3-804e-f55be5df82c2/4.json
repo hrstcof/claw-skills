@@ -1,0 +1,9 @@
+{
+  "subject": "更新交付物引用与图注",
+  "description": "将 MD/HTML 中剧照图注由「百度百科」改为「豆瓣」，更新顶部说明与页脚。验证40图完整性、尺寸提升、无wiki残留。",
+  "activeForm": "更新交付物引用与图注",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1783557682199,
+  "updatedAt": 1783560123257
+}

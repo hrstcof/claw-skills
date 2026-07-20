@@ -54,7 +54,7 @@ def send_code(phone: str) -> dict:
         return {"error": error, "msg": body.get("info", {}).get("msg", "未知错误")}
 
 
-if __name__ == "__main__":
+def main():
     if len(sys.argv) != 2:
         print(json.dumps({"error": -1, "msg": "用法: send_code.py <phone>"}, ensure_ascii=False))
         sys.exit(1)
@@ -62,3 +62,7 @@ if __name__ == "__main__":
     result = send_code(sys.argv[1])
     print(json.dumps(result, ensure_ascii=False))
     sys.exit(0 if result["error"] == 0 else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -17,17 +17,17 @@ anti_hallucination:
     file_existence:
       enforcement: mandatory
       violation_action: reject_finding
-      rule: "FilePath 必须通过 Glob/Read 验证存在。禁止推测路径。"
+      rule: "filePath 必须通过 Glob/Read 验证存在。禁止推测路径。"
 
     code_authenticity:
       enforcement: mandatory
       violation_action: reject_finding
-      rule: "RiskCode 必须来自 Read 输出，逐字匹配（允许截取，不允许修改）。禁止从 LLM 记忆补全。"
+      rule: "riskCode 必须来自 Read 输出，逐字匹配（允许截取，不允许修改）。禁止从 LLM 记忆补全。"
 
     line_number_accuracy:
       enforcement: mandatory
       violation_action: reject_finding
-      rule: "LineNumber 必须 >= 1 且 <= 文件总行数，且指向 RiskCode 所在行。"
+      rule: "lineNumber 必须 >= 1 且 <= 文件总行数，且指向 riskCode 所在行。"
 
     call_chain_verification:
       enforcement: mandatory
@@ -40,9 +40,9 @@ anti_hallucination:
     # --- 必需输出字段 ---
 
     mandatory_fields:
-      - { field: "FilePath",             validation: "Glob/Read 验证存在" }
-      - { field: "LineNumber",           validation: "在文件行数范围内" }
-      - { field: "RiskCode",             validation: "来自 Read 输出" }
+      - { field: "filePath",             validation: "Glob/Read 验证存在" }
+      - { field: "lineNumber",           validation: "在文件行数范围内" }
+      - { field: "riskCode",             validation: "来自 Read 输出" }
       - { field: "verificationStatus",   validation: "verified|unverified|false_positive|challenged" }
       - { field: "auditedBy",            validation: "实际参与审计的 agent 列表" }
 
@@ -67,7 +67,7 @@ anti_hallucination:
     evidence_trail:
       required:
         - "文件读取记录（哪次 Read 确认文件存在）"
-        - "代码来源（RiskCode 来自哪次 Read）"
+        - "代码来源（riskCode 来自哪次 Read）"
         - "追踪方法（LSP 操作或 Grep 模式）"
         - "防护搜索（搜索了哪些模式，结果如何）"
 
@@ -80,7 +80,7 @@ anti_hallucination:
         - "attackPathNarrative 从 Source 到 Sink 完整叙述"
         - "evidenceRefs 每项含 file/line/snippet（来自 Read）"
         - "defenseSearchRecord 记录所有防护搜索及结果"
-      gate: "RiskConfidence >= 80 必须有完整 verifiability；缺失则降至 79。verifiabilityLevel = requires_runtime 上限 85。"
+      gate: "confidence >= 80 必须有完整 verifiability；缺失则降至 79。verifiabilityLevel = requires_runtime 上限 85。"
 
   # ==========================================================================
   # 第二层：知识隔离 + 反确认偏误
@@ -114,9 +114,9 @@ anti_hallucination:
 
     pre_report_gate:
       checks:
-        - { name: "文件存在性",       action: "Glob 确认 FilePath",                  on_fail: "reject" }
-        - { name: "行号范围",         action: "确认 LineNumber 在文件范围内",          on_fail: "reject" }
-        - { name: "代码片段",         action: "Read 比对 RiskCode",                   on_fail: "downgrade -20" }
+        - { name: "文件存在性",       action: "Glob 确认 filePath",                  on_fail: "reject" }
+        - { name: "行号范围",         action: "确认 lineNumber 在文件范围内",          on_fail: "reject" }
+        - { name: "代码片段",         action: "Read 比对 riskCode",                   on_fail: "downgrade -20" }
         - { name: "攻击链完整性",     action: "检查 source+sink+schema 合约",         on_fail: "降级为 unverified" }
         - { name: "防护搜索完成性",   action: "检查 high/critical 的防护搜索记录",     on_fail: "降级为 unverified" }
         - { name: "证据链完整性",     action: "检查 confirmed/escalated 的 verifiability", on_fail: "confidence→79, unverified" }
@@ -133,9 +133,9 @@ anti_hallucination:
     agent_contract:
       description: "每个 agent 启动时注入的合约条款（简化版）"
       clauses:
-        - "FilePath 必须通过 Read/Glob 验证。禁止推测。"
-        - "RiskCode 必须来自 Read 输出。禁止凭记忆编写。"
-        - "LineNumber 必须指向 RiskCode 实际所在行。"
+        - "filePath 必须通过 Read/Glob 验证。禁止推测。"
+        - "riskCode 必须来自 Read 输出。禁止凭记忆编写。"
+        - "lineNumber 必须指向 riskCode 实际所在行。"
         - "确认漏洞前必须搜索防护措施并记录搜索过程。"
         - "LLM 安全知识 ≠ 项目事实。必须在代码中找到实例。"
         - "宁可漏报也不误报。不确定时标 unverified。"

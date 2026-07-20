@@ -1,8 +1,11 @@
 ---
 name: relational-database-web-cloudbase
-description: Use when building frontend Web apps that talk to CloudBase Relational Database via @cloudbase/js-sdk – provides the canonical init pattern so you can then use Supabase-style queries from the browser.
-version: 2.23.6
+description: "[Deprecated] Use when building frontend Web apps that talk to CloudBase Relational Database via @cloudbase/js-sdk – provides the canonical init pattern so you can then use Supabase-style queries from the browser. New environments should use PostgreSQL with app.rdb() — see postgresql-development skill instead."
+version: 2.23.11
 alwaysApply: false
+metadata:
+  priority: 5
+  deprecated: true
 ---
 
 ## Standalone Install Note
@@ -75,7 +78,7 @@ const app = cloudbase.init({
   env: "your-env-id"
 });
 
-const auth = app.auth();
+const auth = app.auth;
 // Handle login separately
 
 const db = app.rdb();

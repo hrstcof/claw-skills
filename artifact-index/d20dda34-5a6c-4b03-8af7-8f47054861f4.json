@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1783645918892,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5Cdaily-todo%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\daily-todo\\todo-list.json",
+        "changeType": "modified"
+      },
+      "createdAt": 1783645918869,
+      "updatedAt": 1783645918869
+    }
+  ]
+}

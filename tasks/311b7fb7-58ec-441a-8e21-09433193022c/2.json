@@ -1,0 +1,9 @@
+{
+  "subject": "修正 backend/.env 凭据",
+  "description": "用之前对齐过 docker-compose 服务凭据的模板覆盖 backend/.env（minio=user/password、mongo=root/mypassword 等），并随机化 SECRET_KEY，解决 main 分支 .env 被打码导致启动失败的问题。",
+  "activeForm": "修正 backend/.env 凭据",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783668653667,
+  "updatedAt": 1783668787803
+}

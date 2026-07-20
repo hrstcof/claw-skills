@@ -1,0 +1,9 @@
+{
+  "subject": "读取龙电高企.docx 内容",
+  "description": "用 docx 能力提取 raw/龙电高企.docx 全文，识别其性质（高企认定申报/认定材料）、章节结构与关键事实，为摄入做准备。",
+  "activeForm": "读取龙电高企.docx 内容",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1784276130037,
+  "updatedAt": 1784276502323
+}

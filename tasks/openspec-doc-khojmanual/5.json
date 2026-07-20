@@ -1,0 +1,10 @@
+{
+  "subject": "检索《Khoj 服务使用手册》第 7 章「Obsidian 插件集成」资料",
+  "description": "为第 7 章「Obsidian 插件集成」执行联网检索：覆盖官方文档(docs.khoj.dev)、GitHub(khoj-ai/khoj)的 obsidian 插件相关内容。检索维度：安装方法、插件配置（服务端地址/API Key/Token）、插件功能（侧边栏搜索/聊天/笔记双向联动）、同步机制（vault 与索引同步）、常见问题与故障排查。每条标注来源 URL + 相关度（高/中/低）。最多 3 轮渐进检索。回传结构化检索报告给 team-lead。",
+  "activeForm": "检索第 7 章「Obsidian 插件集成」资料",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1784166987501,
+  "updatedAt": 1784167178700,
+  "owner": "doc-researcher-7"
+}

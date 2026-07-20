@@ -1,0 +1,13 @@
+{
+  "task_name": "每日待办",
+  "output_dir": "C:/Users/hrstc/Desktop/WorkBuddy产物/每日待办",
+  "output_file": "YYYY-MM-DD-daily-todo.md",
+  "notify": true,
+  "notify_title": "每日待办",
+  "sendkey": "SCT349624TbwTf3UoTrfvedAirsA2SFBJX",
+  "sync": {
+    "enabled": false,
+    "source": "github"
+  },
+  "notes": "读取 todo-list.json（手动数据源）+ 可选 GitHub 同步（由 sources/source-config.json 控制），生成晨报并微信推送。YYYY-MM-DD 在运行时替换为当天日期。"
+}

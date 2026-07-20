@@ -1,0 +1,9 @@
+{
+  "subject": "docker compose 构建并启动 LabelLLM",
+  "description": "在工作区执行 docker compose up -d，等待 backend/frontend/redis/mongo/minio 全部启动，首次需拉取基础镜像并本地构建 backend+frontend。",
+  "activeForm": "docker compose 构建并启动 LabelLLM",
+  "status": "in_progress",
+  "id": "3",
+  "createdAt": 1783668653675,
+  "updatedAt": 1783668787794
+}

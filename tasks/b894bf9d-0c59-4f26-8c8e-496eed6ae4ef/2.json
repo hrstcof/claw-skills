@@ -1,0 +1,9 @@
+{
+  "subject": "撰写 source-summary 页面",
+  "description": "在 wiki/ 下生成 source-summary 页面，摘录该 docx 的核心要点，附可核查来源，不写无来源推断。",
+  "activeForm": "撰写 source-summary 页面",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1784276138285,
+  "updatedAt": 1784276633212
+}

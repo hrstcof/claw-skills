@@ -1,0 +1,27 @@
+# 2026-07-09 工作日志
+
+## 剧照图源替换：百度百科 → 豆瓣（2026-07-09）
+
+### 背景
+用户反馈百度百科剧照质量差：部分非实际剧照、部分与海报相同、分辨率低（封顶 640px、含 2.14:1 信箱裁切）。
+
+### 评估结论
+- 客观校验原 20 张百度剧照：分辨率封顶 640px（多为 640×239/298 宽幅裁切），1 张（侠女）为纵向海报状，与海报无字节级重复但存在回退为海报的逻辑风险。
+- **百度百科不适合做剧照图源**，判定弃用。
+
+### 替代图源选型（实测）
+- 豆瓣桌面 photos 页：需反爬安全挑战，不可抓。
+- TMDB：API 被 GFW 阻断、`www.themoviedb.org` JS 渲染，不可抓。
+- ⭐ **豆瓣 Rexxar 移动端 API**：`m.douban.com/rexxar/api/v2/movie/<sid>/photos?type=S` 返回数百张真实剧照（侠女 2808 张）。下载用 `qnmob3.doubanio.com/view/photo/large/public/pXXXX.jpg?imageView2/2/q/85/w/1280/format/jpg`（1280px 宽，大陆可达）。
+- 关键坑：`image` 为嵌套 dict，顶层无 width/height（恒 0）→ 必须用 JSON 全文正则取 pid，并对下载后 JPEG 解码真实宽高判断横纵比。首次实现因此误判 4 部影片无横向剧照而保留兜底图。
+- subject id 经 `movie.douban.com/j/subject_suggest?q=<片名>` 获取。
+
+### 执行结果
+- 全量重抓 20 部影片剧照为豆瓣真实横向剧照（1000–1280px 宽，较原 640px 显著提升）。
+- 修正 4 部问题影片（侠女 1240×836 由纵向改横向、小姐 1280×853、攻壳 1280×733、摔跤吧 592×430），最终 20/20 全部横向、0 与海报重复、0 纵横比异常。
+- MD/HTML 图注「百度百科」→「豆瓣」全量替换（42 处，0 残留），顶部说明同步更新。
+- 最终校验：MD/HTML 各 40 `<img>`、0 缺失、0 `upload.wikimedia.org` 残留、Mermaid 用 `fastly.jsdelivr.net` 中国镜像。
+
+### 产物
+- `images/` 40 张本地图（20 海报 + 20 剧照，均豆瓣）。
+- 保留脚本：`fetch_posters.py`、`fetch_stills_douban.py`（全量）、`retry_stills2.py`（4 部针对性重抓）、`validate_stills.py`、`swap_source.py`。

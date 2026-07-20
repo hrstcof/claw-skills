@@ -1,0 +1,6 @@
+{
+  "name": "mineru-setup",
+  "version": "1.0.0",
+  "description": "安装并配置 MinerU Document Extractor（ClawHub zip 技能 + mineru-open-api CLI + Token 鉴权），重点解决 JWT Token 转录误差导致的 401 及 Windows 路径陷阱。",
+  "agent_created": true
+}

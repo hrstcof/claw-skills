@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1779774522554,
+  "lastUpdated": 1783589301652,
   "artifacts": [
     {
       "type": "media",
@@ -12,6 +12,20 @@
       "size": 3905,
       "createdAt": 1779774522461,
       "updatedAt": 1779774522467
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5Cskills%5Ccdp-browser-extract%5CSKILL.md",
+      "name": "SKILL.md",
+      "title": "SKILL.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\cdp-browser-extract\\SKILL.md",
+        "changeType": "modified"
+      },
+      "createdAt": 1783589301594,
+      "updatedAt": 1783589301594
     }
   ]
 }

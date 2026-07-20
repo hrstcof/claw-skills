@@ -1,0 +1,9 @@
+{
+  "subject": "生成知识图谱可视化 HTML",
+  "description": "用 Python 计算聚类布局，生成自包含 SVG 知识图谱 HTML（无 CDN 依赖，保证预览可用），并导出 kg_data.json。",
+  "activeForm": "生成知识图谱可视化",
+  "status": "completed",
+  "id": "16",
+  "createdAt": 1783675294350,
+  "updatedAt": 1783675952554
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "第2章 REVISE 修订（doc-auditor-7 第1轮）",
+  "description": "依据 doc-auditor-7 第1轮 REVISE 审核修订第2章「安装与部署」。必改项1：统一 KHOJ_ADMIN_EMAIL 口径（2.3.3 改\"建议设置\"，2.5.1 补 Pip/Docker 脚注）。必改项2：修正 Docker 生产镜像双冒号错误（改为 ghcr.io/khoj-ai/khoj:khoj-cloud 并标 [待核实]）。建议项 A~G 一并处理（认证变量、管理面板路径、localhost/127.0.0.1 关系、完整URL、anonymous-mode 说明、删重复 cd、master [待核实]）。基线维持。修订后回传 team-lead。",
+  "activeForm": "第2章 REVISE 修订（doc-auditor-7 第1轮）",
+  "status": "completed",
+  "id": "29",
+  "createdAt": 1784171690758,
+  "updatedAt": 1784171786527
+}

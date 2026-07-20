@@ -1,0 +1,12 @@
+# 操作日志 (Log)
+
+> 仅追加。格式：`## [YYYY-MM-DD] 操作类型 | 标题`，可用 `grep "^## \[" log.md` 检索。
+
+## [2026-07-17] init | 初始化 LLM Wiki 知识库
+
+- 创建目录结构：`raw/`（含 `assets/`）、`wiki/`
+- 生成 `WIKI-SCHEMA.md`（领域定制：新能源材料研究院 / 电解铜箔 / 高企认定 / JITRI 基金申报）
+- 生成 `wiki/index.md`（空目录，六大分类占位）
+- 生成本日志文件
+- 位置：`~/.workbuddy/wiki-knowledge/`（用户级，跨工作区可用）
+- 下一步：将首个原始素材放入 `raw/` 并触发 ingest

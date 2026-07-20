@@ -1,0 +1,9 @@
+{
+  "subject": "调研 WorkBuddy 集成架构（MCP/连接器/Skill）",
+  "description": "梳理 WorkBuddy 的接入机制：~/.workbuddy/mcp.json 自定义 MCP Server 配置、连接器（connector）体系、Skill 体系、自动化（automation）触发能力。确认 WorkBuddy 能否作为 MCP client 接入外部 MCP Server，以及能否对外暴露能力。",
+  "activeForm": "调研 WorkBuddy 集成架构",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1783561825765,
+  "updatedAt": 1783561984854
+}

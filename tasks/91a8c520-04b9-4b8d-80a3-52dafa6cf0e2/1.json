@@ -1,0 +1,9 @@
+{
+  "subject": "探查 GitHub Trending 页面结构",
+  "description": "用 Python 抓取 github.com/trending?since=weekly 的 HTML，确认仓库名、Star、语言、简介、本周 Star 等字段的实际 DOM 结构，为解析正则提供依据。",
+  "activeForm": "探查 GitHub Trending 页面结构",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783480613618,
+  "updatedAt": 1783480826858
+}

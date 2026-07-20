@@ -1,0 +1,9 @@
+{
+  "subject": "撰写第 7 章「Obsidian 插件集成」正文",
+  "description": "基于 doc-researcher-7 提供的第 7 章检索报告，撰写《Khoj 服务使用手册》第 7 章「Obsidian 插件集成」完整正文。结构：7.1 安装插件、7.2 配置（云端/自托管）、7.3 核心功能、7.4 双向联动、7.5 同步机制、7.6 常见问题与故障排查；章末列信息缺口声明。禁止编造，4 项缺口按规范标注 [待填写]/[经验值]/[待核实]。回传完整 Markdown 给 team-lead。",
+  "activeForm": "撰写第 7 章「Obsidian 插件集成」正文",
+  "status": "completed",
+  "id": "9",
+  "createdAt": 1784167338617,
+  "updatedAt": 1784167393810
+}

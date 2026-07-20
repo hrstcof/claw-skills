@@ -1,0 +1,1600 @@
+   1→import random
+   2→import tempfile
+   3→import zipfile
+   4→import io
+   5→import urllib.parse
+   6→from operator import itemgetter
+   7→from collections import defaultdict
+   8→from datetime import datetime, timedelta, timezone
+   9→from typing import AsyncGenerator
+  10→from uuid import UUID
+  11→
+  12→import orjson
+  13→from beanie.operators import PullAll
+  14→from fastapi import APIRouter, Body, Depends, Query
+  15→from fastapi.responses import Response, StreamingResponse
+  16→from loguru._logger import Logger
+  17→from openpyxl import Workbook
+  18→from pydantic import BaseModel, Field
+  19→from redis.exceptions import LockError
+  20→
+  21→from app import crud, models, schemas
+  22→from app.api import deps
+  23→from app.client import minio
+  24→from app.core import exceptions
+  25→from app.core.config import settings
+  26→from app.db.session import redis_session
+  27→from app.scheduler import scheduler
+  28→from app.scheduler.task import label_task_scheduler_job, task_scheduler_job_name
+  29→
+  30→router = APIRouter(prefix="/task/label")
+  31→
+  32→
+  33→@router.post(
+  34→    "/create",
+  35→    summary="创建标注任务",
+  36→    description="创建标注任务",
+  37→    response_model=schemas.task.DoTaskBase,
+  38→)
+  39→async def create_label_task(
+  40→    req: schemas.operator.task.ReqLabelTaskCreate = Body(...),
+  41→    user: schemas.user.DoUser = Depends(deps.get_current_user),
+  42→) -> schemas.task.DoTaskBase:
+  43→    task = await crud.label_task.create(
+  44→        obj_in=models.label_task.LabelTaskCreate(
+  45→            title=req.title,
+  46→            description=req.description,
+  47→            creator_id=user.user_id,
+  48→            tool_config=req.tool_config,
+  49→            distribute_count=req.distribute_count,
+  50→            teams=req.teams,
+  51→            expire_time=req.expire_time,
+  52→        )
+  53→    )
+  54→
+  55→    resp = schemas.task.DoTaskBase(task_id=task.task_id)
+  56→
+  57→    return resp
+  58→
+  59→
+  60→@router.post(
+  61→    "/derive",
+  62→    summary="派生标注任务",
+  63→    description="派生标注任务",
+  64→    response_model=schemas.operator.task.RespLabelTaskCreateWithData,
+  65→)
+  66→async def derive_label_task(
+  67→    req: schemas.operator.task.ReqLabelTaskCreateWithData = Body(...),
+  68→    user: schemas.user.DoUser = Depends(deps.get_current_user),
+  69→):
+  70→    def remove_duplicates(dict_list, key):
+  71→        seen = set()
+  72→        new_list = []
+  73→        for d in dict_list:
+  74→            k = getattr(d, key)
+  75→            if k not in seen:
+  76→                seen.add(k)
+  77→                new_list.append(d)
+  78→        return new_list
+  79→
+  80→    def filter_data_by_status(data_list, status: list[schemas.data.DataStatus]):
+  81→        return [data for data in data_list if data.status in status]
+  82→
+  83→    res = []
+  84→    tasks: list[list[models.data.Data]] = []
+  85→
+  86→    for data in req.data:
+  87→        if data.data_ids:
+  88→            datas = await crud.data.query(data_id=data.data_ids).to_list()
+  89→        else:
+  90→            if data.user_id:
+  91→                records = await crud.record.query(
+  92→                    task_id=data.task_id, user_id=data.user_id
+  93→                ).to_list()
+  94→                datas = await crud.data.query(
+  95→                    task_id=data.task_id, data_id=[record.data_id for record in records]
+  96→                ).to_list()
+  97→            else:
+  98→                datas = await crud.data.query(task_id=data.task_id).to_list()
+  99→        if data.data_duplicated:
+ 100→            datas = remove_duplicates(datas, "questionnaire_id")
+ 101→        if data.data_status == schemas.data.DataRange.DISCARDED:
+ 102→            datas = filter_data_by_status(datas, [schemas.data.DataStatus.DISCARDED])
+ 103→        elif data.data_status == schemas.data.DataRange.COMPLETED:
+ 104→            datas = filter_data_by_status(datas, [schemas.data.DataStatus.COMPLETED])
+ 105→        else:
+ 106→            datas = filter_data_by_status(
+ 107→                datas,
+ 108→                [
+ 109→                    # schemas.data.DataStatus.PENDING,
+ 110→                    # schemas.data.DataStatus.PROCESSING,
+ 111→                    schemas.data.DataStatus.COMPLETED,
+ 112→                    schemas.data.DataStatus.DISCARDED,
+ 113→                ],
+ 114→            )
+ 115→        if len(datas) == 0:
+ 116→            res.append(
+ 117→                schemas.operator.task.RespLabelTaskCreateWithDataBase(
+ 118→                    is_ok=False, msg="前筛选结果对应题数为0, 无法创建任务! 请修改"
+ 119→                )
+ 120→            )
+ 121→        else:
+ 122→            res.append(
+ 123→                schemas.operator.task.RespLabelTaskCreateWithDataBase(is_ok=True)
+ 124→            )
+ 125→        tasks.append(datas)
+ 126→
+ 127→    if not all([r.is_ok for r in res]):
+ 128→        return schemas.operator.task.RespLabelTaskCreateWithData(
+ 129→            data=res,
+ 130→        )
+ 131→
+ 132→    for item, datas in zip(req.data, tasks):
+ 133→        task = await crud.label_task.query(task_id=item.task_id).first_or_none()
+ 134→        if not task:
+ 135→            raise exceptions.TASK_NOT_EXIST
+ 136→
+ 137→        new_task = await crud.label_task.create(
+ 138→            obj_in=models.label_task.LabelTaskCreate(
+ 139→                title=item.title,
+ 140→                description=task.description,
+ 141→                creator_id=user.user_id,
+ 142→                tool_config=task.tool_config,
+ 143→                distribute_count=item.distribute_count,
+ 144→                teams=task.teams,
+ 145→                expire_time=item.expire_time,
+ 146→            )
+ 147→        )
+ 148→        new_datas = [
+ 149→            models.data.DataCreate(
+ 150→                task_id=new_task.task_id,
+ 151→                questionnaire_id=data.questionnaire_id,
+ 152→                prompt=data.prompt
+ 153→                if item.data_format == schemas.data.DataFormat.RAW_LABEL_AUDIT
+ 154→                else data.prompt,
+ 155→                conversation_id=data.conversation_id,
+ 156→                conversation=data.conversation,
+ 157→                reference_evaluation=data.reference_evaluation
+ 158→                if item.data_format == schemas.data.DataFormat.RAW
+ 159→                else data.evaluation.to_label_evaluation(),
+ 160→                custom=data.custom,
+ 161→            )
+ 162→            for data in datas
+ 163→        ]
+ 164→
+ 165→        await crud.data.create_many(obj_in=new_datas)
+ 166→        await update_label_task(
+ 167→            req=schemas.operator.task.ReqLabelTaskUpdate(
+ 168→                task_id=new_task.task_id,
+ 169→                status=schemas.task.TaskStatus.OPEN,
+ 170→            )
+ 171→        )
+ 172→    return schemas.operator.task.RespLabelTaskCreateWithData(
+ 173→        data=res,
+ 174→    )
+ 175→
+ 176→
+ 177→@router.post(
+ 178→    "/copy",
+ 179→    summary="复制标注任务",
+ 180→    description="复制标注任务",
+ 181→    response_model=schemas.task.RespCopyTask,
+ 182→)
+ 183→async def copy_label_task(
+ 184→    req: schemas.task.DoTaskBase = Body(...),
+ 185→    user: schemas.user.DoUser = Depends(deps.get_current_user),
+ 186→) -> schemas.task.RespCopyTask:
+ 187→    copy_task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+ 188→    if not copy_task:
+ 189→        return schemas.task.RespCopyTask(is_ok=False, msg="任务不存在")
+ 190→    # 创建任务
+ 191→    try:
+ 192→        task_resp = await create_label_task(
+ 193→            req=schemas.operator.task.ReqLabelTaskCreate(
+ 194→                title=f"{copy_task.title}(副本)",
+ 195→                description=copy_task.description,
+ 196→                tool_config=copy_task.tool_config,
+ 197→                distribute_count=copy_task.distribute_count,
+ 198→                teams=copy_task.teams,
+ 199→                expire_time=copy_task.expire_time,
+ 200→            ),
+ 201→            user=user,
+ 202→        )
+ 203→    except Exception as e:
+ 204→        print(e)
+ 205→        return schemas.task.RespCopyTask(is_ok=False, msg="创建任务失败")
+ 206→
+ 207→    # 创建数据
+ 208→    try:
+ 209→        copy_task_data = await crud.data.query(task_id=copy_task.task_id).to_list()
+ 210→        if copy_task_data:
+ 211→            datas = [
+ 212→                models.data.DataCreate(
+ 213→                    task_id=task_resp.task_id,
+ 214→                    questionnaire_id=data.questionnaire_id,
+ 215→                    prompt=data.prompt,
+ 216→                    conversation_id=data.conversation_id,
+ 217→                    conversation=data.conversation,
+ 218→                    reference_evaluation=data.reference_evaluation,
+ 219→                    custom=data.custom,
+ 220→                )
+ 221→                for data in copy_task_data
+ 222→            ]
+ 223→
+ 224→            await crud.data.create_many(obj_in=datas)
+ 225→    except Exception as e:
+ 226→        print(e)
+ 227→        return schemas.task.RespCopyTask(is_ok=False, msg="创建数据失败")
+ 228→
+ 229→    return schemas.task.RespCopyTask(is_ok=True, task_id=task_resp.task_id)
+ 230→
+ 231→
+ 232→@router.patch(
+ 233→    "/update",
+ 234→    summary="更新标注任务",
+ 235→    description="更新标注任务",
+ 236→    response_model=schemas.task.DoTaskBase,
+ 237→)
+ 238→async def update_label_task(
+ 239→    req: schemas.operator.task.ReqLabelTaskUpdate = Body(...),
+ 240→) -> schemas.task.DoTaskBase:
+ 241→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+ 242→    if not task:
+ 243→        raise exceptions.TASK_NOT_EXIST
+ 244→
+ 245→    # 已完成的任务不允许修改
+ 246→    if task.status == schemas.task.TaskStatus.DONE:
+ 247→        raise exceptions.TASK_STATUS_NOT_ALLOW
+ 248→
+ 249→    # 进行中的任务不允许修改任务配置
+ 250→    if task.status == schemas.task.TaskStatus.OPEN and (
+ 251→        req.tool_config or req.expire_time
+ 252→    ):
+ 253→        raise exceptions.TASK_STATUS_NOT_ALLOW
+ 254→
+ 255→    # 任务状态不允许越级修改
+ 256→    if (
+ 257→        req.status == schemas.task.TaskStatus.DONE
+ 258→        and task.status != schemas.task.TaskStatus.OPEN
+ 259→    ) or (
+ 260→        req.status == schemas.task.TaskStatus.OPEN
+ 261→        and task.status != schemas.task.TaskStatus.CREATED
+ 262→    ):
+ 263→        raise exceptions.PARAMS_ERROR
+ 264→
+ 265→    task = await crud.label_task.update(
+ 266→        db_obj=task,
+ 267→        obj_in=models.label_task.LabelTaskUpdate(
+ 268→            title=req.title,
+ 269→            description=req.description,
+ 270→            status=req.status,
+ 271→            tool_config=req.tool_config,
+ 272→            expire_time=req.expire_time,
+ 273→            teams=req.teams,
+ 274→        ),
+ 275→    )
+ 276→
+ 277→    # 定时任务处理
+ 278→    if req.status == schemas.task.TaskStatus.OPEN:
+ 279→        scheduler.add_job(
+ 280→            label_task_scheduler_job,
+ 281→            "interval",
+ 282→            args=[task.task_id],
+ 283→            seconds=30,
+ 284→            id=task_scheduler_job_name(task_id=task.task_id),
+ 285→        )
+ 286→    elif req.status == schemas.task.TaskStatus.DONE:
+ 287→        if scheduler.get_job(task_scheduler_job_name(task_id=task.task_id)):
+ 288→            scheduler.remove_job(task_scheduler_job_name(task_id=task.task_id))
+ 289→
+ 290→    resp = schemas.task.DoTaskBase(task_id=task.task_id)
+ 291→
+ 292→    return resp
+ 293→
+ 294→
+ 295→@router.patch(
+ 296→    "/batch",
+ 297→    summary="批量更新标注任务",
+ 298→    description="批量更新标注任务",
+ 299→    response_model=schemas.operator.task.RespLabelTaskCreateWithData,
+ 300→)
+ 301→async def batch_label_task(
+ 302→    req: schemas.operator.task.ReqBatchLabelTaskUpdate = Body(...),
+ 303→) -> schemas.operator.task.RespLabelTaskCreateWithData:
+ 304→    data = []
+ 305→    for task_id in req.task_id:
+ 306→        is_ok = True
+ 307→        msg = None
+ 308→        try:
+ 309→            await update_label_task(
+ 310→                req=schemas.operator.task.ReqLabelTaskUpdate(
+ 311→                    task_id=task_id,
+ 312→                    status=req.status,
+ 313→                )
+ 314→            )
+ 315→        except Exception:
+ 316→            is_ok = False
+ 317→            msg = "无法更新任务"
+ 318→        data.append(
+ 319→            schemas.operator.task.RespLabelTaskCreateWithDataBase(
+ 320→                is_ok=is_ok,
+ 321→                msg=msg,
+ 322→            )
+ 323→        )
+ 324→
+ 325→    return schemas.operator.task.RespLabelTaskCreateWithData(data=data)
+ 326→
+ 327→
+ 328→@router.post(
+ 329→    "/list",
+ 330→    summary="获取标注任务列表",
+ 331→    description="获取标注任务列表",
+ 332→    response_model=schemas.operator.task.RespListLabelTask,
+ 333→)
+ 334→async def list_label_task(
+ 335→    req: schemas.operator.task.ReqListTask = Body(...),
+ 336→    user: schemas.user.DoUser = Depends(deps.get_current_user),
+ 337→) -> schemas.operator.task.RespListLabelTask:
+ 338→    db_user = await crud.user.query(user_id=user.user_id).first_or_none()
+ 339→    if not db_user:
+ 340→        raise exceptions.USER_NOT_EXIST
+ 341→
+ 342→    total_q_d = {"title": req.title, "status": req.status, "creator_id": req.creator_id}
+ 343→
+ 344→    total = await crud.label_task.query(**total_q_d).count()
+ 345→
+ 346→    if total == 0:
+ 347→        resp = schemas.operator.task.RespListLabelTask(
+ 348→            total=0,
+ 349→            list=[],
+ 350→        )
+ 351→
+ 352→        return resp
+ 353→
+ 354→    if req.page_size == 0:
+ 355→        resp = schemas.operator.task.RespListLabelTask(
+ 356→            total=total,
+ 357→            list=[],
+ 358→        )
+ 359→
+ 360→        return resp
+ 361→
+ 362→    list_task_q = {
+ 363→        "skip": (req.page - 1) * req.page_size,
+ 364→        "limit": req.page_size,
+ 365→        "title": req.title,
+ 366→        "status": req.status,
+ 367→        "sort": ["-create_time"],
+ 368→        "creator_id": req.creator_id,
+ 369→    }
+ 370→
+ 371→    tasks = await crud.label_task.query(**list_task_q).to_list()
+ 372→    if not tasks:
+ 373→        return schemas.operator.task.RespListLabelTask(
+ 374→            total=total,
+ 375→            list=[],
+ 376→        )
+ 377→
+ 378→    # 获取用户信息
+ 379→    user_ids = [task.creator_id for task in tasks]
+ 380→    users = await crud.user.query(user_id=user_ids).to_list()
+ 381→    user_name_map = {user.user_id: user.name for user in users or []}
+ 382→
+ 383→    # 获取任务完成情况
+ 384→    task_ids = [task.task_id for task in tasks]
+ 385→    data_count = (
+ 386→        await crud.data.query(task_id=task_ids)
+ 387→        .aggregate(
+ 388→            [
+ 389→                {
+ 390→                    "$group": {
+ 391→                        "_id": "$task_id",
+ 392→                        "completed": {
+ 393→                            "$sum": {
+ 394→                                "$cond": [
+ 395→                                    {
+ 396→                                        "$eq": [
+ 397→                                            "$status",
+ 398→                                            schemas.data.DataStatus.COMPLETED,
+ 399→                                        ]
+ 400→                                    },
+ 401→                                    1,
+ 402→                                    0,
+ 403→                                ]
+ 404→                            }
+ 405→                        },
+ 406→                        "total": {
+ 407→                            "$sum": {
+ 408→                                "$cond": [
+ 409→                                    {
+ 410→                                        "$in": [
+ 411→                                            "$source_data_id",
+ 412→                                            [
+ 413→                                                None,
+ 414→                                            ],
+ 415→                                        ]
+ 416→                                    },
+ 417→                                    1,
+ 418→                                    0,
+ 419→                                ]
+ 420→                            }
+ 421→                        },
+ 422→                        "pending": {
+ 423→                            "$sum": {
+ 424→                                "$cond": [
+ 425→                                    {
+ 426→                                        "$eq": [
+ 427→                                            "$status",
+ 428→                                            schemas.data.DataStatus.PENDING,
+ 429→                                        ]
+ 430→                                    },
+ 431→                                    1,
+ 432→                                    0,
+ 433→                                ]
+ 434→                            }
+ 435→                        },
+ 436→                        "labeling": {
+ 437→                            "$sum": {
+ 438→                                "$cond": [
+ 439→                                    {
+ 440→                                        "$eq": [
+ 441→                                            "$status",
+ 442→                                            schemas.data.DataStatus.PROCESSING,
+ 443→                                        ]
+ 444→                                    },
+ 445→                                    1,
+ 446→                                    0,
+ 447→                                ]
+ 448→                            }
+ 449→                        },
+ 450→                        "labeled": {
+ 451→                            "$sum": {
+ 452→                                "$cond": [
+ 453→                                    {
+ 454→                                        "$in": [
+ 455→                                            "$status",
+ 456→                                            [
+ 457→                                                schemas.data.DataStatus.COMPLETED,
+ 458→                                                schemas.data.DataStatus.DISCARDED,
+ 459→                                            ],
+ 460→                                        ]
+ 461→                                    },
+ 462→                                    1,
+ 463→                                    0,
+ 464→                                ]
+ 465→                            }
+ 466→                        },
+ 467→                        "discarded": {
+ 468→                            "$sum": {
+ 469→                                "$cond": [
+ 470→                                    {
+ 471→                                        "$eq": [
+ 472→                                            "$status",
+ 473→                                            schemas.data.DataStatus.DISCARDED,
+ 474→                                        ]
+ 475→                                    },
+ 476→                                    1,
+ 477→                                    0,
+ 478→                                ]
+ 479→                            }
+ 480→                        },
+ 481→                    }
+ 482→                }
+ 483→            ],
+ 484→            projection_model=schemas.operator.task.ViewTaskProgressCount,
+ 485→        )
+ 486→        .to_list()
+ 487→    )
+ 488→    pending_map = {item.task_id: item.pending for item in data_count or []}
+ 489→    labeling_map = {item.task_id: item.labeling for item in data_count or []}
+ 490→    total_map = {item.task_id: item.total for item in data_count or []}
+ 491→
+ 492→    resp = schemas.operator.task.RespListLabelTask(
+ 493→        total=total,
+ 494→        list=[
+ 495→            schemas.operator.task.ListLabelTaskBase(
+ 496→                task_id=task.task_id,
+ 497→                title=task.title,
+ 498→                status=task.status,
+ 499→                creator=user_name_map.get(task.creator_id, ""),
+ 500→                created_time=task.create_time,
+ 501→                completed_count=total_map.get(task.task_id, 0)
+ 502→                - pending_map.get(task.task_id, 0)
+ 503→                - labeling_map.get(task.task_id, 0),
+ 504→                total_count=total_map.get(task.task_id, 0),
+ 505→            )
+ 506→            for task in tasks
+ 507→        ],
+ 508→    )
+ 509→
+ 510→    return resp
+ 511→
+ 512→
+ 513→@router.post(
+ 514→    "/detail",
+ 515→    summary="获取标注任务详情",
+ 516→    description="获取标注任务详情",
+ 517→    response_model=schemas.operator.task.RespGetLabelTask,
+ 518→)
+ 519→async def get_label_task(
+ 520→    req: schemas.task.DoTaskBase = Body(...),
+ 521→) -> schemas.operator.task.RespGetLabelTask:
+ 522→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+ 523→    if not task:
+ 524→        raise exceptions.TASK_NOT_EXIST
+ 525→
+ 526→    user = await crud.user.query(user_id=task.creator_id).first_or_none()
+ 527→    if not user:
+ 528→        raise exceptions.SERVER_ERROR
+ 529→
+ 530→    teams = await crud.team.query(team_id=task.teams).to_list()
+ 531→    teams_map = {team.team_id: team for team in teams or []}
+ 532→
+ 533→    data_count = (
+ 534→        await crud.data.query(task_id=task.task_id)
+ 535→        .aggregate(
+ 536→            [
+ 537→                {
+ 538→                    "$group": {
+ 539→                        "_id": "$task_id",
+ 540→                        "completed": {
+ 541→                            "$sum": {
+ 542→                                "$cond": [
+ 543→                                    {
+ 544→                                        "$eq": [
+ 545→                                            "$status",
+ 546→                                            schemas.data.DataStatus.COMPLETED,
+ 547→                                        ]
+ 548→                                    },
+ 549→                                    1,
+ 550→                                    0,
+ 551→                                ]
+ 552→                            }
+ 553→                        },
+ 554→                        "total": {
+ 555→                            "$sum": {
+ 556→                                "$cond": [
+ 557→                                    {
+ 558→                                        "$in": [
+ 559→                                            "$source_data_id",
+ 560→                                            [
+ 561→                                                None,
+ 562→                                            ],
+ 563→                                        ]
+ 564→                                    },
+ 565→                                    1,
+ 566→                                    0,
+ 567→                                ]
+ 568→                            }
+ 569→                        },
+ 570→                        "pending": {
+ 571→                            "$sum": {
+ 572→                                "$cond": [
+ 573→                                    {
+ 574→                                        "$eq": [
+ 575→                                            "$status",
+ 576→                                            schemas.data.DataStatus.PENDING,
+ 577→                                        ]
+ 578→                                    },
+ 579→                                    1,
+ 580→                                    0,
+ 581→                                ]
+ 582→                            }
+ 583→                        },
+ 584→                        "labeling": {
+ 585→                            "$sum": {
+ 586→                                "$cond": [
+ 587→                                    {
+ 588→                                        "$eq": [
+ 589→                                            "$status",
+ 590→                                            schemas.data.DataStatus.PROCESSING,
+ 591→                                        ]
+ 592→                                    },
+ 593→                                    1,
+ 594→                                    0,
+ 595→                                ]
+ 596→                            }
+ 597→                        },
+ 598→                        "labeled": {
+ 599→                            "$sum": {
+ 600→                                "$cond": [
+ 601→                                    {
+ 602→                                        "$in": [
+ 603→                                            "$status",
+ 604→                                            [
+ 605→                                                schemas.data.DataStatus.COMPLETED,
+ 606→                                                schemas.data.DataStatus.DISCARDED,
+ 607→                                            ],
+ 608→                                        ]
+ 609→                                    },
+ 610→                                    1,
+ 611→                                    0,
+ 612→                                ]
+ 613→                            }
+ 614→                        },
+ 615→                        "discarded": {
+ 616→                            "$sum": {
+ 617→                                "$cond": [
+ 618→                                    {
+ 619→                                        "$eq": [
+ 620→                                            "$status",
+ 621→                                            schemas.data.DataStatus.DISCARDED,
+ 622→                                        ]
+ 623→                                    },
+ 624→                                    1,
+ 625→                                    0,
+ 626→                                ]
+ 627→                            }
+ 628→                        },
+ 629→                    }
+ 630→                }
+ 631→            ],
+ 632→            projection_model=schemas.operator.task.ViewTaskProgressCount,
+ 633→        )
+ 634→        .to_list()
+ 635→    )
+ 636→    if not data_count:
+ 637→        task_progress = schemas.operator.task.LabelTaskProgress(
+ 638→            completed=0,
+ 639→            total=0,
+ 640→            pending=0,
+ 641→            labeling=0,
+ 642→            labeled=0,
+ 643→            discarded=0,
+ 644→            label_time=0,
+ 645→        )
+ 646→    else:
+ 647→        task_progress = data_count[0]
+ 648→
+ 649→    # 获取用户分布
+ 650→    labeling_users_set = set()
+ 651→    async for record in crud.record.query(
+ 652→        task_id=task.task_id, status=schemas.record.RecordStatus.PROCESSING
+ 653→    ):
+ 654→        labeling_users_set.add(record.creator_id)
+ 655→
+ 656→    users = await crud.user.query(user_id=list(labeling_users_set)).to_list()
+ 657→
+ 658→    # 获取任务的标注时间
+ 659→    task_time_view = (
+ 660→        await crud.record.query(task_id=task.task_id, is_submit=True)
+ 661→        .aggregate(
+ 662→            [
+ 663→                {
+ 664→                    "$group": {
+ 665→                        "_id": "$task_id",
+ 666→                        "time": {
+ 667→                            "$sum": {"$subtract": ["$submit_time", "$create_time"]}
+ 668→                        },
+ 669→                    }
+ 670→                }
+ 671→            ],
+ 672→            projection_model=schemas.operator.task.ViewTaskTimeCount,
+ 673→        )
+ 674→        .to_list()
+ 675→    )
+ 676→    label_time = task_time_view[0].time if task_time_view else 0
+ 677→
+ 678→    resp = schemas.operator.task.RespGetLabelTask(
+ 679→        task_id=task.task_id,
+ 680→        title=task.title,
+ 681→        description=task.description,
+ 682→        status=task.status,
+ 683→        created_time=task.create_time,
+ 684→        creator=user.name,
+ 685→        distribute_count=task.distribute_count,
+ 686→        tool_config=task.tool_config,
+ 687→        expire_time=task.expire_time,
+ 688→        teams=[
+ 689→            schemas.team.TeamWithName(
+ 690→                team_id=team_id,
+ 691→                name=teams_map[team_id].name if team_id in teams_map else "",
+ 692→            )
+ 693→            for team_id in task.teams or []
+ 694→        ],
+ 695→        progress=schemas.operator.task.LabelTaskProgress(
+ 696→            completed=task_progress.total
+ 697→            - task_progress.pending
+ 698→            - task_progress.labeling,
+ 699→            total=task_progress.total,
+ 700→            pending=task_progress.pending,
+ 701→            labeling=task_progress.labeling,
+ 702→            labeled=task_progress.labeled,
+ 703→            discarded=task_progress.discarded,
+ 704→            label_time=label_time,
+ 705→        ),
+ 706→        users=schemas.operator.task.LabelTaskUsers(
+ 707→            labeling=[
+ 708→                schemas.user.DoUserWithUsername(
+ 709→                    user_id=user.user_id, username=user.name
+ 710→                )
+ 711→                for user in users or []
+ 712→            ]
+ 713→        ),
+ 714→    )
+ 715→
+ 716→    return resp
+ 717→
+ 718→
+ 719→# 删除任务
+ 720→@router.post(
+ 721→    "/delete",
+ 722→    summary="删除标注任务",
+ 723→    description="删除标注任务",
+ 724→)
+ 725→async def delete_label_task(
+ 726→    req: schemas.task.DoTaskBase = Body(...),
+ 727→    user: schemas.user.DoUser = Depends(deps.get_current_user),
+ 728→):
+ 729→    print(f"delete task {req.task_id} by {user.user_id}")
+ 730→
+ 731→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+ 732→    if not task:
+ 733→        raise exceptions.TASK_NOT_EXIST
+ 734→
+ 735→    if task.status in [schemas.task.TaskStatus.OPEN, schemas.task.TaskStatus.DONE]:
+ 736→        with tempfile.TemporaryFile() as fp:
+ 737→            with zipfile.ZipFile(fp, "w") as zf:
+ 738→                with zf.open("task.json", "w") as f:
+ 739→                    f.write(task.model_dump_json().encode("utf-8"))
+ 740→
+ 741→                with zf.open("data.jsonl", "w", force_zip64=True) as f:
+ 742→                    async for data in crud.data.query(task_id=req.task_id):
+ 743→                        f.write((data.model_dump_json() + "\n").encode("utf-8"))
+ 744→
+ 745→                with zf.open("record.jsonl", "w", force_zip64=True) as f:
+ 746→                    async for record in crud.record.query(task_id=req.task_id):
+ 747→                        f.write((record.model_dump_json() + "\n").encode("utf-8"))
+ 748→
+ 749→            fp.seek(0)
+ 750→            minio.minio.client.put_object(
+ 751→                settings.MINIO_BUCKET,
+ 752→                f"{settings.ENVIRONMENT}task_backup/{req.task_id}.zip",
+ 753→                fp,
+ 754→                length=fp.tell(),
+ 755→            )
+ 756→
+ 757→    await crud.label_task.remove(task.id)
+ 758→    await crud.data.query(task_id=req.task_id).delete()
+ 759→    await crud.record.query(task_id=req.task_id).delete()
+ 760→
+ 761→    return {}
+ 762→
+ 763→
+ 764→@router.post(
+ 765→    "/data/batch_create",
+ 766→    summary="批量创建数据",
+ 767→    description="批量创建数据",
+ 768→)
+ 769→async def batch_create_data(
+ 770→    req: schemas.task.ReqBatchCreateData = Body(...),
+ 771→):
+ 772→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+ 773→    if not task:
+ 774→        raise exceptions.TASK_NOT_EXIST
+ 775→
+ 776→    if task.status == schemas.task.TaskStatus.DONE:
+ 777→        raise exceptions.TASK_STATUS_NOT_ALLOW
+ 778→
+ 779→    tasks = [
+ 780→        models.data.DataCreate(
+ 781→            task_id=req.task_id,
+ 782→            questionnaire_id=data.questionnaire_id,
+ 783→            prompt=data.prompt,
+ 784→            conversation_id=data.conversation_id,
+ 785→            conversation=data.conversation,
+ 786→            reference_evaluation=data.reference_evaluation,
+ 787→            custom=data.custom,
+ 788→        )
+ 789→        for data in req.datas
+ 790→        for _ in range(task.distribute_count)
+ 791→    ]
+ 792→
+ 793→    await crud.data.create_many(obj_in=tasks)
+ 794→
+ 795→    return
+ 796→
+ 797→
+ 798→@router.post(
+ 799→    "/data/clear",
+ 800→    summary="清空数据",
+ 801→    description="清空数据",
+ 802→)
+ 803→async def clear_data(
+ 804→    req: schemas.task.DoTaskBase = Body(...),
+ 805→    user: schemas.user.DoUser = Depends(deps.get_current_user),
+ 806→):
+ 807→    print(f"clear data, task_id: {req.task_id}, user_id: {user.user_id}")
+ 808→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+ 809→    if not task:
+ 810→        raise exceptions.TASK_NOT_EXIST
+ 811→
+ 812→    if task.status != schemas.task.TaskStatus.CREATED:
+ 813→        raise exceptions.TASK_STATUS_NOT_ALLOW
+ 814→
+ 815→    await crud.data.query(task_id=req.task_id).delete()
+ 816→
+ 817→
+ 818→@router.post(
+ 819→    "/data/reject",
+ 820→    summary="打回数据",
+ 821→    description="打回数据",
+ 822→)
+ 823→async def reject_data(
+ 824→    req: schemas.operator.task.ReqRejectData = Body(...),
+ 825→    user: schemas.user.DoUser = Depends(deps.get_current_user),
+ 826→):
+ 827→    try:
+ 828→        async with redis_session.lock(
+ 829→            f"audit_task_scheduler_job_{req.task_id}", blocking=False
+ 830→        ):
+ 831→            # 获取任务
+ 832→            task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+ 833→            if not task:
+ 834→                raise exceptions.TASK_NOT_EXIST
+ 835→
+ 836→            # 获取已完成的标注记录（排除已经被打回的）
+ 837→            records = await crud.record.query(
+ 838→                task_id=req.task_id,
+ 839→                user_id=req.user_id,
+ 840→                data_id=req.data_id,
+ 841→                is_submit=True,
+ 842→                status=schemas.record.RecordStatus.COMPLETED,
+ 843→            ).to_list()
+ 844→            if not records:
+ 845→                return
+ 846→
+ 847→            data_ids = [record.data_id for record in records]
+ 848→
+ 849→            # 要新建的数据
+ 850→            new_datas = []
+ 851→            # 被新建的数据id
+ 852→            new_data_ids = []
+ 853→
+ 854→            # 获取数据
+ 855→            datas = await crud.data.query(
+ 856→                task_id=req.task_id, data_id=data_ids
+ 857→            ).to_list()
+ 858→
+ 859→            # 如果没有审核任务，直接创建新的数据
+ 860→            for data in datas:
+ 861→                new_datas.append(
+ 862→                    models.data.DataCreate(
+ 863→                        task_id=task.task_id,
+ 864→                        source_data_id=data.data_id,
+ 865→                        result_id=data.result_id,
+ 866→                        questionnaire_id=data.questionnaire_id,
+ 867→                        prompt=data.prompt,
+ 868→                        conversation=data.conversation,
+ 869→                        conversation_id=data.conversation_id,
+ 870→                        reference_evaluation=data.reference_evaluation,
+ 871→                        custom=data.custom,
+ 872→                    )
+ 873→                )
+ 874→                new_data_ids.append(data.data_id)
+ 875→
+ 876→            if len(new_datas) > 0:
+ 877→                await crud.data.query(task_id=req.task_id, data_id=new_data_ids).set(
+ 878→                    {
+ 879→                        models.data.Data.status: schemas.data.DataStatus.DISCARDED,
+ 880→                    }
+ 881→                )  # type: ignore
+ 882→                await crud.record.query(
+ 883→                    task_id=req.task_id, data_id=new_data_ids, user_id=req.user_id
+ 884→                ).set(
+ 885→                    {models.record.Record.status: schemas.record.RecordStatus.DISCARDED}
+ 886→                )  # type: ignore
+ 887→                if req.is_data_recreate:
+ 888→                    await crud.data.create_many(obj_in=new_datas)
+ 889→
+ 890→            return
+ 891→    except LockError:
+ 892→        raise exceptions.SERVER_ERROR
+ 893→
+ 894→
+ 895→@router.get(
+ 896→    "/data/export",
+ 897→    summary="导出数据",
+ 898→    description="导出数据",
+ 899→    response_class=StreamingResponse,
+ 900→)
+ 901→async def export_data(
+ 902→    task_id: UUID | list[UUID] = Query(...),
+ 903→    submit: schemas.operator.task.SubmitStatus | None = Query(None),
+ 904→    qualified: schemas.operator.task.QualifiedStatus | None = Query(None),
+ 905→    invalid: bool | None = Query(None),
+ 906→):
+ 907→    task_count = await crud.label_task.query(task_id=task_id).count()
+ 908→    if task_count == 0:
+ 909→        raise exceptions.TASK_NOT_EXIST
+ 910→
+ 911→    status = None
+ 912→    if submit is not None:
+ 913→        if submit == schemas.operator.task.SubmitStatus.SUBMITTED:
+ 914→            status = [
+ 915→                schemas.data.DataStatus.COMPLETED,
+ 916→                schemas.data.DataStatus.DISCARDED,
+ 917→            ]
+ 918→        elif submit == schemas.operator.task.SubmitStatus.UN_SUBMITTED:
+ 919→            status = [
+ 920→                schemas.data.DataStatus.PENDING,
+ 921→                schemas.data.DataStatus.PROCESSING,
+ 922→            ]
+ 923→
+ 924→    if qualified is not None:
+ 925→        if qualified == schemas.operator.task.QualifiedStatus.COMPLETED:
+ 926→            if status is None:
+ 927→                status = [schemas.data.DataStatus.COMPLETED]
+ 928→            else:
+ 929→                status = list(set(status) & {schemas.data.DataStatus.COMPLETED})
+ 930→        elif qualified == schemas.operator.task.QualifiedStatus.DISCARDED:
+ 931→            if status is None:
+ 932→                status = [schemas.data.DataStatus.DISCARDED]
+ 933→            else:
+ 934→                status = list(set(status) & {schemas.data.DataStatus.DISCARDED})
+ 935→
+ 936→    async def export_stream_data(task_id) -> AsyncGenerator:
+ 937→        datas = ""
+ 938→        index = 0
+ 939→        async for data in crud.data.query(
+ 940→            task_id=task_id, status=status, invalid=invalid
+ 941→        ):
+ 942→            index += 1
+ 943→            datas += (
+ 944→                schemas.data.DoData.model_validate(
+ 945→                    data, from_attributes=True
+ 946→                ).model_dump_json()
+ 947→                + "\n"
+ 948→            )
+ 949→
+ 950→            if index % 100 == 0:
+ 951→                yield datas
+ 952→                datas = ""
+ 953→
+ 954→        if datas:
+ 955→            yield datas
+ 956→
+ 957→    async def zip_generator(task_id: list[UUID]) -> AsyncGenerator[bytes, None]:
+ 958→        tasks = await crud.label_task.query(task_id=task_id).to_list()
+ 959→        task_h = {task.task_id: task for task in tasks}
+ 960→        title_set = set()
+ 961→        title_map = {}
+ 962→        with io.BytesIO() as zip_buffer:
+ 963→            with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+ 964→                for tid in task_id:
+ 965→                    data_buffer = io.StringIO()
+ 966→                    async for chunk in export_stream_data(tid):
+ 967→                        data_buffer.write(chunk)
+ 968→                    data_buffer.seek(0)
+ 969→                    if task_h[tid].title not in title_set:
+ 970→                        title_set.add(task_h[tid].title)
+ 971→                        title = task_h[tid].title
+ 972→                        title_map[title] = 1
+ 973→                    else:
+ 974→                        title = f"{task_h[tid].title}({title_map[task_h[tid].title]})"
+ 975→                        title_map[task_h[tid].title] += 1
+ 976→                    zip_file.writestr(f"{title}.jsonl", data_buffer.read())
+ 977→
+ 978→            zip_buffer.seek(0)
+ 979→            yield zip_buffer.read()
+ 980→
+ 981→    if task_count == 1:
+ 982→        task = await crud.label_task.query(task_id=task_id).first_or_none()
+ 983→        if not task:
+ 984→            raise exceptions.TASK_NOT_EXIST
+ 985→        filename = urllib.parse.quote(task.title)
+ 986→        resp = StreamingResponse(
+ 987→            content=export_stream_data(task_id),
+ 988→            media_type="application/octet-stream",
+ 989→            headers={"Content-Disposition": f"attachment; filename={filename}.jsonl"},
+ 990→        )
+ 991→    else:
+ 992→        resp = StreamingResponse(
+ 993→            content=zip_generator(task_id),  # type: ignore
+ 994→            media_type="application/zip",
+ 995→            headers={
+ 996→                "Content-Disposition": f"attachment; filename={datetime.now(tz=timezone(timedelta(hours=8))).strftime('%Y%m%d%H%M%S')}.zip"
+ 997→            },
+ 998→        )
+ 999→    return resp
+1000→
+1001→
+1002→@router.post(
+1003→    "/data/list_by_questionnaire_id",
+1004→    summary="记录列表",
+1005→    description="记录列表",
+1006→    response_model=schemas.operator.task.RespQuestionnaireDataIDs,
+1007→)
+1008→async def list_by_questionnaire_id(
+1009→    req: schemas.operator.task.ReqQuestionnaireDataIDs = Body(...),
+1010→) -> schemas.operator.task.RespQuestionnaireDataIDs:
+1011→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+1012→    if not task:
+1013→        raise exceptions.TASK_NOT_EXIST
+1014→
+1015→    datas: list[models.data.Data] = await crud.data.query(
+1016→        task_id=task.task_id,
+1017→        questionnaire_id=req.questionnaire_id,
+1018→        invalid=True
+1019→        if req.record_status == schemas.operator.task.RecordFullStatus.INVALID
+1020→        else None,
+1021→    ).to_list()
+1022→
+1023→    return schemas.operator.task.RespQuestionnaireDataIDs(
+1024→        data=[v.data_id for v in datas]
+1025→    )
+1026→
+1027→
+1028→@router.get(
+1029→    "/record/export",
+1030→    summary="导出标注记录",
+1031→    description="导出标注记录",
+1032→    response_class=StreamingResponse,
+1033→)
+1034→async def export_record(
+1035→    task_id: UUID | list[UUID] = Query(...),
+1036→):
+1037→    task_count = await crud.label_task.query(task_id=task_id).count()
+1038→    if task_count == 0:
+1039→        raise exceptions.TASK_NOT_EXIST
+1040→
+1041→    user_name_map = defaultdict(str)
+1042→    async for user in crud.user.query():
+1043→        user_name_map[user.user_id] = user.name
+1044→
+1045→    async def export_stream_data(task_id) -> AsyncGenerator:
+1046→        records = ""
+1047→        index = 0
+1048→        async for record in crud.record.query(task_id=task_id, is_submit=True):
+1049→            index += 1
+1050→            do_record = schemas.record.DoRecord.model_validate(
+1051→                record, from_attributes=True
+1052→            )
+1053→            record_dict = do_record.model_dump()
+1054→            record_dict["creator"] = user_name_map[do_record.creator_id]
+1055→            records += orjson.dumps(record_dict).decode("utf-8") + "\n"
+1056→
+1057→            if index % 100 == 0:
+1058→                yield records
+1059→                records = ""
+1060→
+1061→        if records:
+1062→            yield records
+1063→
+1064→    async def zip_generator(task_id: list[UUID]) -> AsyncGenerator[bytes, None]:
+1065→        tasks = await crud.label_task.query(task_id=task_id).to_list()
+1066→        task_h = {task.task_id: task for task in tasks}
+1067→        title_set = set()
+1068→        title_map = {}
+1069→        with io.BytesIO() as zip_buffer:
+1070→            with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+1071→                for tid in task_id:
+1072→                    data_buffer = io.StringIO()
+1073→                    async for chunk in export_stream_data(tid):
+1074→                        data_buffer.write(chunk)
+1075→                    data_buffer.seek(0)
+1076→                    if task_h[tid].title not in title_set:
+1077→                        title_set.add(task_h[tid].title)
+1078→                        title = task_h[tid].title
+1079→                        title_map[title] = 1
+1080→                    else:
+1081→                        title = f"{task_h[tid].title}({title_map[task_h[tid].title]})"
+1082→                        title_map[task_h[tid].title] += 1
+1083→                    zip_file.writestr(f"{title}.jsonl", data_buffer.read())
+1084→            zip_buffer.seek(0)
+1085→            yield zip_buffer.read()
+1086→
+1087→    if task_count == 1:
+1088→        task = await crud.label_task.query(task_id=task_id).first_or_none()
+1089→        if not task:
+1090→            raise exceptions.TASK_NOT_EXIST
+1091→        filename = urllib.parse.quote(task.title)
+1092→        resp = StreamingResponse(
+1093→            content=export_stream_data(task_id),
+1094→            media_type="application/octet-stream",
+1095→            headers={"Content-Disposition": f"attachment; filename={filename}.jsonl"},
+1096→        )
+1097→    else:
+1098→        resp = StreamingResponse(
+1099→            content=zip_generator(task_id),  # type: ignore
+1100→            media_type="application/zip",
+1101→            headers={
+1102→                "Content-Disposition": f"attachment; filename={datetime.now(tz=timezone(timedelta(hours=8))).strftime('%Y%m%d%H%M%S')}.zip"
+1103→            },
+1104→        )
+1105→
+1106→    return resp
+1107→
+1108→
+1109→# 导出工作量
+1110→@router.get(
+1111→    "/data/export_workload",
+1112→    summary="导出工作量",
+1113→    description="导出工作量",
+1114→    response_class=Response,
+1115→)
+1116→async def export_workload(
+1117→    task_id: UUID | list[UUID] = Query(...),
+1118→):
+1119→    task_count = await crud.label_task.query(task_id=task_id).count()
+1120→    if task_count == 0:
+1121→        raise exceptions.TASK_NOT_EXIST
+1122→
+1123→    # 用户答题总数
+1124→    task_user_data_count: defaultdict = defaultdict(int)
+1125→    # 用户未达标题数
+1126→    task_user_data_discarded_count: defaultdict = defaultdict(int)
+1127→    # 用户答题总时长（秒）
+1128→    task_user_data_duration: defaultdict = defaultdict(int)
+1129→    # 用户id set
+1130→    task_user_ids_set: set[tuple[UUID, str]] = set()
+1131→
+1132→    async for record in crud.record.query(task_id=task_id, is_submit=True):
+1133→        key = (record.task_id, record.creator_id)
+1134→        task_user_ids_set.add(key)
+1135→        task_user_data_count[key] += 1
+1136→        task_user_data_duration[key] += (
+1137→            (record.submit_time - record.create_time) if record.submit_time else 0
+1138→        )
+1139→        if record.status == schemas.data.DataStatus.DISCARDED:
+1140→            task_user_data_discarded_count[key] += 1
+1141→
+1142→    user_ids = list(set([user_id for _, user_id in task_user_ids_set]))
+1143→    users = await crud.user.query(user_id=user_ids).to_list()
+1144→    user_name_map = {user.user_id: user.name for user in users}
+1145→
+1146→    teams = await crud.team.query(user_id=user_ids).to_list()
+1147→    user_teams: defaultdict = defaultdict(list)
+1148→    for team in teams:
+1149→        for t_user in team.users:
+1150→            user_teams[t_user.user_id].append(team.name)
+1151→
+1152→    tasks = await crud.label_task.query(task_id=task_id).to_list()
+1153→    task_h = {task.task_id: task for task in tasks}
+1154→
+1155→    headers = [
+1156→        "任务ID",
+1157→        "任务名称",
+1158→        "用户ID",
+1159→        "用户名",
+1160→        "所属团队",
+1161→        "答题效率（题/小时）",
+1162→        "答题时长（小时）",
+1163→        "答题数",
+1164→        "未达标题数",
+1165→        "未达标率",
+1166→    ]
+1167→    colummns: list[list[str]] = []
+1168→    for task_id, user_id in task_user_ids_set:
+1169→        key = (task_id, user_id)
+1170→        colummns.append(
+1171→            [
+1172→                str(task_id),
+1173→                task_h[task_id].title,
+1174→                user_id,
+1175→                user_name_map[user_id] if user_id in user_name_map else "",
+1176→                ",".join(user_teams[user_id]) if user_id in user_teams else "",
+1177→                f"{(task_user_data_count[key] / task_user_data_duration[key] * 60 * 60):.2f}",
+1178→                f"{(task_user_data_duration[key]/60/60):.4f}",
+1179→                task_user_data_count[key],
+1180→                task_user_data_discarded_count[key],
+1181→                f"{(task_user_data_discarded_count[key]/task_user_data_count[key]*100):.2f}%",
+1182→            ]
+1183→        )
+1184→
+1185→    colummns = sorted(colummns, key=itemgetter(0, 2))
+1186→
+1187→    # 生成excel
+1188→    wb = Workbook()
+1189→    ws = wb.active
+1190→    ws.append(headers)  # type: ignore
+1191→    for row in colummns:
+1192→        ws.append(row)  # type: ignore
+1193→
+1194→    # 保存到临时文件
+1195→    with tempfile.TemporaryFile() as fp:
+1196→        wb.save(fp)
+1197→        fp.seek(0)
+1198→        data = fp.read()
+1199→
+1200→    resp = Response(
+1201→        content=data,
+1202→        media_type="application/octet-stream",
+1203→        headers={
+1204→            "Content-Disposition": f"attachment; filename={datetime.now(tz=timezone(timedelta(hours=8))).strftime('%Y%m%d%H%M')}.xlsx"
+1205→        },
+1206→    )
+1207→
+1208→    return resp
+1209→
+1210→
+1211→@router.post(
+1212→    "/data/preview/ids",
+1213→    summary="获取预览数据 id",
+1214→    description="预览数据 id",
+1215→    response_model=schemas.operator.task.RespPreviewDataID,
+1216→)
+1217→async def preview_data_ids(
+1218→    req: schemas.operator.task.ReqPreviewDataID = Body(...),
+1219→) -> schemas.operator.task.RespPreviewDataID:
+1220→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+1221→    if not task:
+1222→        raise exceptions.TASK_NOT_EXIST
+1223→
+1224→    if req.user_id is not None:
+1225→        data_ids = [
+1226→            i.data_id
+1227→            for i in await crud.record.query(
+1228→                task_id=task.task_id,
+1229→                user_id=req.user_id,
+1230→            ).to_list()
+1231→        ]
+1232→    else:
+1233→        data_ids = None
+1234→
+1235→    if req.kind == schemas.operator.stats.ANSWER_FLITER_KIND.WITHOUT_DUPLICATE:
+1236→
+1237→        records = await crud.data.query(
+1238→            task_id=task.task_id,
+1239→            data_id=data_ids,
+1240→            sort="data_id",
+1241→            status=req.record_status
+1242→            if req.record_status
+1243→            in (
+1244→                schemas.data.DataStatus.COMPLETED,
+1245→                schemas.data.DataStatus.DISCARDED,
+1246→            )
+1247→            else None,
+1248→            invalid=True
+1249→            if req.record_status == schemas.record.RecordFullStatus.INVALID
+1250→            else None,
+1251→        ).to_list()
+1252→    else:
+1253→
+1254→        class AggProjectModel(BaseModel):
+1255→            questionnaire_id: UUID = Field(description="问卷 ID")
+1256→            data_id: UUID = Field(description="问卷下某个 data_id")
+1257→
+1258→        records = (
+1259→            await crud.data.query(
+1260→                task_id=task.task_id,
+1261→                data_id=data_ids,
+1262→                sort="data_id",
+1263→                invalid=True
+1264→                if req.record_status == schemas.record.RecordFullStatus.INVALID
+1265→                else None,
+1266→            )
+1267→            .aggregate(
+1268→                [
+1269→                    {"$project": {"questionnaire_id": 1, "data_id": 1}},
+1270→                ],
+1271→                projection_model=AggProjectModel,
+1272→            )
+1273→            .to_list()
+1274→        )
+1275→
+1276→    record = None
+1277→    if req.pos_locate == schemas.task.RecordPosLocateKind.CURRENT:
+1278→        if records:
+1279→            record = records[0]
+1280→    elif req.pos_locate == schemas.task.RecordPosLocateKind.NEXT:
+1281→        stop = False
+1282→        for r in records:
+1283→            if stop:
+1284→                record = r
+1285→                break
+1286→            if r.data_id == req.data_id:
+1287→                stop = True
+1288→    elif req.pos_locate == schemas.task.RecordPosLocateKind.PRE:
+1289→        for r in records:
+1290→            if r.data_id == req.data_id:
+1291→                break
+1292→            record = r
+1293→    return schemas.operator.task.RespPreviewDataID(
+1294→        task_id=req.task_id,
+1295→        data_id=record.data_id if record else None,
+1296→        questionnaire_id=record.questionnaire_id if record else None,
+1297→    )
+1298→
+1299→
+1300→# 预览配置
+1301→@router.post(
+1302→    "/data/preview",
+1303→    summary="预览数据",
+1304→    description="预览数据",
+1305→    response_model=schemas.operator.task.RespPreviewData,
+1306→)
+1307→async def preview_data(
+1308→    req: schemas.operator.task.ReqPreviewData = Body(...),
+1309→) -> schemas.operator.task.RespPreviewData:
+1310→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+1311→    if not task:
+1312→        raise exceptions.TASK_NOT_EXIST
+1313→
+1314→    if req.user_id is not None:
+1315→        data_ids = [
+1316→            i.data_id
+1317→            for i in await crud.record.query(
+1318→                task_id=task.task_id,
+1319→                user_id=req.user_id,
+1320→            ).to_list()
+1321→        ]
+1322→    else:
+1323→        data_ids = None
+1324→
+1325→    datas = (
+1326→        await crud.data.query(
+1327→            task_id=task.task_id,
+1328→            data_id=req.data_id if req.data_id else data_ids,
+1329→            sort="data_id",
+1330→            status=req.record_status
+1331→            if req.record_status
+1332→            in (
+1333→                schemas.data.DataStatus.COMPLETED,
+1334→                schemas.data.DataStatus.DISCARDED,
+1335→            )
+1336→            else None,
+1337→            questionnaire_id=req.questionnaire_id,
+1338→            invalid=True
+1339→            if req.record_status == schemas.record.RecordFullStatus.INVALID
+1340→            else None,
+1341→        )
+1342→        .aggregate(
+1343→            [
+1344→                {"$limit": 1} if req.record_status else {"$sample": {"size": 1}},
+1345→            ],
+1346→            projection_model=models.data.Data,
+1347→        )
+1348→        .to_list()
+1349→    )
+1350→
+1351→    if not datas:
+1352→        raise exceptions.DATA_NOT_EXIST
+1353→
+1354→    data = datas[0]
+1355→
+1356→    record = await crud.record.query(
+1357→        task_id=task.task_id,
+1358→        data_id=data.data_id,
+1359→        user_id=req.user_id,
+1360→    ).first_or_none()
+1361→
+1362→    label_user = (
+1363→        await crud.user.query(user_id=record.creator_id).first_or_none()
+1364→        if record
+1365→        else None
+1366→    )
+1367→
+1368→    resp = schemas.operator.task.RespPreviewData(
+1369→        questionnaire_id=data.questionnaire_id,
+1370→        data_id=data.data_id,
+1371→        prompt=data.prompt,
+1372→        conversation=[
+1373→            schemas.message.MessageBase.model_validate(message, from_attributes=True)
+1374→            for message in data.conversation
+1375→        ],
+1376→        evaluation=schemas.evaluation.SingleEvaluation.model_validate(
+1377→            data.evaluation, from_attributes=True
+1378→        ),
+1379→        reference_evaluation=data.reference_evaluation,
+1380→        label_user=(
+1381→            schemas.user.DoUserWithUsername(
+1382→                user_id=label_user.user_id,
+1383→                username=label_user.name,
+1384→            )
+1385→            if label_user
+1386→            else None
+1387→        ),
+1388→        status=data.status,
+1389→    )
+1390→
+1391→    return resp
+1392→
+1393→
+1394→@router.post(
+1395→    "/record/group/user",
+1396→    summary="数据统计-用户维度",
+1397→    description="数据统计-用户维度",
+1398→    response_model=schemas.operator.task.RespGroupRecordByUser,
+1399→)
+1400→async def group_record_by_user(
+1401→    req: schemas.operator.task.ReqGroupRecordByUser = Body(...),
+1402→):
+1403→    if req.username is not None:
+1404→        users = await crud.user.query(name=req.username).to_list()
+1405→        user_ids = [user.user_id for user in users]
+1406→    else:
+1407→        user_ids = None
+1408→
+1409→    aggregate_res = (
+1410→        await crud.record.query(user_id=user_ids, task_id=req.task_id, is_submit=True)
+1411→        .aggregate(
+1412→            [{"$group": {"_id": "$creator_id"}}, {"$count": "total"}],
+1413→        )
+1414→        .to_list()
+1415→    )
+1416→
+1417→    total = aggregate_res[0]["total"] if aggregate_res else 0
+1418→
+1419→    if total == 0:
+1420→        return schemas.operator.task.RespGroupRecordByUser(
+1421→            total=0,
+1422→            list=[],
+1423→        )
+1424→
+1425→    if req.page_size == 0:
+1426→        return schemas.operator.task.RespGroupRecordByUser(
+1427→            total=total,
+1428→            list=[],
+1429→        )
+1430→
+1431→    record_count = (
+1432→        await crud.record.query(user_id=user_ids, task_id=req.task_id, is_submit=True)
+1433→        .aggregate(
+1434→            [
+1435→                {
+1436→                    "$group": {
+1437→                        "_id": "$creator_id",
+1438→                        "completed_data_count": {"$sum": 1},
+1439→                        "discarded_data_count": {
+1440→                            "$sum": {
+1441→                                "$cond": [
+1442→                                    {
+1443→                                        "$eq": [
+1444→                                            "$status",
+1445→                                            schemas.record.RecordStatus.DISCARDED,
+1446→                                        ]
+1447→                                    },
+1448→                                    1,
+1449→                                    0,
+1450→                                ]
+1451→                            }
+1452→                        },
+1453→                    }
+1454→                },
+1455→                (
+1456→                    {
+1457→                        "$sort": {
+1458→                            "discarded_data_count": (
+1459→                                1 if req.sort == "discarded_asc" else -1
+1460→                            ),
+1461→                        }
+1462→                    }
+1463→                    if req.sort
+1464→                    else {"$sort": {"_id": 1}}
+1465→                ),
+1466→                {
+1467→                    "$skip": (req.page - 1) * req.page_size,
+1468→                },
+1469→                {
+1470→                    "$limit": req.page_size,
+1471→                },
+1472→            ],
+1473→            projection_model=schemas.record.ViewGroupUser,
+1474→        )
+1475→        .to_list()
+1476→    )
+1477→
+1478→    user_ids = [record.user_id for record in record_count]
+1479→    users = await crud.user.query(user_id=user_ids).to_list()
+1480→    user_name_map = {user.user_id: user.name for user in users}
+1481→
+1482→    resp = schemas.operator.task.RespGroupRecordByUser(
+1483→        total=total,
+1484→        list=[
+1485→            schemas.operator.task.GroupDataByUser(
+1486→                label_user=schemas.user.DoUserWithUsername(
+1487→                    user_id=item.user_id,
+1488→                    username=(
+1489→                        user_name_map[item.user_id]
+1490→                        if item.user_id in user_name_map
+1491→                        else ""
+1492→                    ),
+1493→                ),
+1494→                completed=item.completed_data_count,
+1495→                discarded=item.discarded_data_count,
+1496→            )
+1497→            for item in record_count
+1498→        ],
+1499→    )
+1500→
+1501→    return resp
+1502→
+1503→
+1504→@router.post(
+1505→    "/record/preview",
+1506→    summary="预览记录",
+1507→    description="预览记录",
+1508→    response_model=schemas.operator.task.RespPreviewRecord,
+1509→)
+1510→async def preview_record(
+1511→    req: schemas.operator.task.ReqPreviewRecord = Body(...),
+1512→):
+1513→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+1514→    if not task:
+1515→        raise exceptions.TASK_NOT_EXIST
+1516→
+1517→    records = (
+1518→        await crud.record.query(
+1519→            task_id=task.task_id,
+1520→            user_id=req.user_id,
+1521→            status=req.record_status,
+1522→            is_submit=True,
+1523→        )
+1524→        .aggregate(
+1525→            [
+1526→                {"$sample": {"size": 1}},
+1527→            ],
+1528→            projection_model=models.record.Record,
+1529→        )
+1530→        .to_list()
+1531→    )
+1532→
+1533→    if not records:
+1534→        raise exceptions.RECORD_NOT_EXIST
+1535→
+1536→    record = records[0]
+1537→
+1538→    data = await crud.data.query(
+1539→        task_id=task.task_id,
+1540→        data_id=record.data_id,
+1541→    ).first_or_none()
+1542→    if not data:
+1543→        raise exceptions.SERVER_ERROR
+1544→
+1545→    user = await crud.user.query(user_id=record.creator_id).first_or_none()
+1546→
+1547→    resp = schemas.operator.task.RespPreviewRecord(
+1548→        questionnaire_id=data.questionnaire_id,
+1549→        data_id=data.data_id,
+1550→        prompt=data.prompt,
+1551→        conversation=[
+1552→            schemas.message.MessageBase.model_validate(message, from_attributes=True)
+1553→            for message in data.conversation
+1554→        ],
+1555→        evaluation=schemas.evaluation.SingleEvaluation.model_validate(
+1556→            record.evaluation, from_attributes=True
+1557→        ),
+1558→        reference_evaluation=data.reference_evaluation,
+1559→        label_user=schemas.user.DoUserWithUsername(
+1560→            user_id=record.creator_id,
+1561→            username=user.name if user else "",
+1562→        ),
+1563→    )
+1564→
+1565→    return resp
+1566→
+1567→
+1568→@router.post(
+1569→    "/record/list",
+1570→    summary="记录列表",
+1571→    description="记录列表",
+1572→    response_model=schemas.operator.task.RespRecordList,
+1573→)
+1574→async def record_list(
+1575→    req: schemas.operator.task.ReqRecordList = Body(...),
+1576→):
+1577→    task = await crud.label_task.query(task_id=req.task_id).first_or_none()
+1578→    if not task:
+1579→        raise exceptions.TASK_NOT_EXIST
+1580→
+1581→    total = await crud.record.query(
+1582→        task_id=task.task_id,
+1583→        user_id=req.user_id,
+1584→        status=req.status,
+1585→        is_submit=True,
+1586→    ).count()
+1587→    if total == 0:
+1588→        return schemas.operator.task.RespRecordList(
+1589→            total=0,
+1590→            list=[],
+1591→        )
+1592→
+1593→    if req.page_size == 0:
+1594→        return schemas.operator.task.RespRecordList(
+1595→            total=total,
+1596→            list=[],
+1597→        )
+1598→
+1599→    return schemas.operator.task.RespRecordList(total=total, list=[])
+1600→

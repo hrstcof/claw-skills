@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1781256154245,
+  "lastUpdated": 1783930054428,
   "artifacts": [
     {
       "type": "file-changes",
@@ -13,8 +13,8 @@
         "uri": "C:\\Users\\hrstc\\lightpanda.bat",
         "changeType": "created"
       },
-      "createdAt": 1781256154220,
-      "updatedAt": 1781256154220
+      "createdAt": 1783930054403,
+      "updatedAt": 1783930054403
     }
   ]
 }

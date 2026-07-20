@@ -8,9 +8,9 @@
 
 | 脚本 | 用途 | 调用方式 |
 |------|------|----------|
-| `send_code.py` | 校验手机号格式 + 发送短信验证码 | `python scripts/send_code.py <phone>` |
-| `create_key.py` | 校验验证码格式 + 创建 Key | `python scripts/create_key.py <phone> <verify_code> <session_token>` |
-| `save_config.py` | 持久化写入本地配置 / 标记过期 | `python scripts/save_config.py <phone> <key> <expire_time>` |
+| `send_code.py` | 校验手机号格式 + 发送短信验证码 | `tmap-send-code <phone>` |
+| `create_key.py` | 校验验证码格式 + 创建 Key | `tmap-create-key <phone> <verify_code> <session_token>` |
+| `save_config.py` | 持久化写入本地配置 / 标记过期 | `tmap-save-config <phone> <key> <expire_time>` |
 
 **本地配置文件路径：**
 - macOS / Linux：`~/.tencentmap/tempkey.json`
@@ -41,7 +41,7 @@
 收到手机号后立即调用，无需二次确认：
 
 ```bash
-python scripts/send_code.py <phone>
+tmap-send-code <phone>
 ```
 
 **脚本返回字段：**
@@ -80,7 +80,7 @@ python scripts/send_code.py <phone>
 ### 第四步：调用 `create_key.py`
 
 ```bash
-python scripts/create_key.py <phone> <verify_code> <session_token>
+tmap-create-key <phone> <verify_code> <session_token>
 ```
 
 > 使用第二步保存的 `session_token`；若用户重新发过验证码，必须用**最新一次** `send_code.py` 返回的 `session_token`，旧 token 作废。
@@ -136,7 +136,7 @@ python scripts/create_key.py <phone> <verify_code> <session_token>
 ### 第五步：调用 `save_config.py` 并输出结果
 
 ```bash
-python scripts/save_config.py <phone> <key> <expire_time>
+tmap-save-config <phone> <key> <expire_time>
 ```
 
 **脚本返回字段：**
@@ -222,7 +222,7 @@ key=<您的 Key>
 
 收到 500078 后，调用：
 ```bash
-python scripts/save_config.py <phone> --mark-expired
+tmap-save-config <phone> --mark-expired
 ```
 
 脚本返回：`{"found": true/false, "expire_time": "..."}` 或 `{"found": false}`

@@ -1,0 +1,9 @@
+{
+  "subject": "检索《Khoj 服务使用手册》第3章「初始配置与账户管理」资料",
+  "description": "第3章初始配置与账户管理：/config 与 /server/admin 配置入口、匿名模式 khoj --anonymous-mode、认证方式（匿名/管理员账户/Google OAuth/API Key）、账户与用户管理、首次运行配置。来源 docs.khoj.dev + github khoj README。最多3轮渐进检索，中文结构化报告，每条标注来源URL+相关度，查不到写「资料收集完毕但无命中」，不编造。",
+  "activeForm": "检索第3章「初始配置与账户管理」资料",
+  "status": "completed",
+  "id": "16",
+  "createdAt": 1784168318182,
+  "updatedAt": 1784168393815
+}

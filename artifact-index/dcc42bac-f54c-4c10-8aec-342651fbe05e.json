@@ -1,28 +1,21 @@
 {
   "version": 1,
-  "lastUpdated": 1778738129043,
+  "lastUpdated": 1783650290459,
   "artifacts": [
     {
-      "type": "media",
-      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E4%B8%93%E9%A1%B9%E4%B8%9A%E5%8A%A1%E7%BA%A6%E5%AE%9A%E4%B9%A6_%E6%B3%95%E5%BE%8B%E5%AE%A1%E6%9F%A5%E6%8A%A5%E5%91%8A.md",
-      "name": "专项业务约定书_法律审查报告.md",
-      "title": "专项业务约定书_法律审查报告.md",
-      "mimeType": "text/markdown",
-      "contentType": "document",
-      "size": 9871,
-      "createdAt": 1778738014155,
-      "updatedAt": 1778738014155
-    },
-    {
-      "type": "media",
-      "uri": "file:///C:/Users/hrstc/Desktop/%E6%96%87%E4%BB%B6/%E4%B8%93%E9%A1%B9%E4%B8%9A%E5%8A%A1%E7%BA%A6%E5%AE%9A%E4%B9%A6_%E6%B3%95%E5%BE%8B%E5%AE%A1%E6%9F%A5%E6%8A%A5%E5%91%8A.docx",
-      "name": "专项业务约定书_法律审查报告.docx",
-      "title": "专项业务约定书_法律审查报告.docx",
-      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "contentType": "document",
-      "size": 41245,
-      "createdAt": 1778738098021,
-      "updatedAt": 1778738098038
+      "type": "tasks",
+      "uri": "agent:///dcc42bac-f54c-4c10-8aec-342651fbe05e/tasks/dcc42bac-f54c-4c10-8aec-342651fbe05e",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "对《专项业务约定书》进行法律审查并输出报告",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
     }
   ]
 }

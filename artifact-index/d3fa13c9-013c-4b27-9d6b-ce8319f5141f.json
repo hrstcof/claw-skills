@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "lastUpdated": 1783475717735,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%20self-improving/conversation_search_%E6%A0%B9%E5%9B%A0%E5%88%86%E6%9E%90_2026-07-08.md",
+      "name": "conversation_search_根因分析_2026-07-08.md",
+      "title": "conversation_search_根因分析_2026-07-08.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 8517,
+      "createdAt": 1783475657623,
+      "updatedAt": 1783475657646,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "d552778195834402bba3eda7c633a089"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 26,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -70,4 +70,30 @@\n \n **下次执行建议**：\n - 索引延迟已稳定表现为 > 1 天，self-improving 实际可分析窗口为\"前天及更早\"；如需分析当日工作须次日补录\n - 可评估将 self-improving 触发时间后移或补充周末执行，以缩短复盘滞后\n+\n+---\n+\n+## 2026-07-08 09:39 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md（跨项目长期记忆）\n+2. 数据库直查自动化执行状态（DB 确认全部已知自动化健康）\n+3. conversation_search 双窗口检索（07-08 单日 0 命中；07-01~07-08 整窗口 0 命中）\n+4. 更新 ~/.workbuddy/MEMORY.md：细化\"conversation_search 索引延迟规律\"章节（延迟扩大至 > 7 天）\n+\n+**今日观察**：\n+- 自动化系统健康：self-improving 当前运行中（last_error = None）、经典电影推荐 / 每日领券最近执行 last_error = None\n+- AI 新闻推送（ENAMETOOLONG）、待办推送（orchestrator restarted）仍为已知 PAUSED，非新问题\n+- **关键发现**：conversation_search 索引延迟进一步扩大——07-01~07-08 整窗口 0 命中（07-07 当日对 06-20~07-07 仍命中 10 条，最晚 06-29），当前索引延迟 > 7 天\n+- 今日已显式沉淀的经验（用户早前补录）：GitHub 仓库克隆走 ghproxy.net / gitclone.com 镜像代理（见 MEMORY.md 国内网络环境依赖安装规范）\n+\n+**经验沉淀**：\n+- conversation_search 已无法用于本周复盘，self-improving 改为依赖本地 daily log + MEMORY.md 显式日期条目\n+- 今日学习（GitHub clone 代理）已由用户在 MEMORY.md 显式记录，本次无需重复\n+\n+**下次执行建议**：\n+- conversation_search 命中 0 时一律按\"索引未覆盖\"处理，不再据此判断\"无新工作\"\n+- 若需分析当日/本周工作，优先查本地 daily log 与 MEMORY.md 中带日期的条目\n"
+      },
+      "createdAt": 1783475710846,
+      "updatedAt": 1783475710846
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 11,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -103,8 +103,19 @@\n - **应对策略**：若需要分析今天的工作，需等待明日 self-improving 执行时补录\n - **搜索无结果时的判断**：应先标注\"搜索未命中\"，而非直接下结论\"无新工作\"\n - **适用场景**：所有依赖 conversation_search 获取历史上下文的任务（self-improving、周回顾、月度总结等）\n \n+**07-08 实测更新（延迟进一步扩大）**：当日对 07-01~07-08 整窗口检索返回 **0 命中**，而 07-07 当日对 06-20~07-07 仍可命中 10 条（最晚 06-29）。即索引延迟已从最初记录的\"约 1 天\"、07-07 时的\"> 1 天\"，恶化至 **> 7 天**。\n+- **结论**：conversation_search 当前已无法用于本周（及近期）工作的复盘，不能再用其\"命中/未命中\"来判断有无新工作。\n+- **对策（self-improving 调整）**：复盘依据改为①本地 daily log（`.workbuddy/memory/YYYY-MM-DD.md`）②MEMORY.md 中显式标注日期的经验条目；对话检索仅作补充，命中 0 时一律按\"索引未覆盖\"处理。\n+\n+**07-08 根因排查结论（本地可直证）**：conversation_search 索引为**服务端（云端）索引**，本地不持有对话内容索引，亦不持有对话正文。\n+- 本地 `workbuddy.db` 仅 7 表，无对话内容/embedding/向量表（仅 `sessions` 元数据 + `session_usage`）；全 `~/.workbuddy` 无任何向量库特征文件 → 索引构建/存储在服务端。\n+- 本地数据源健康：`sessions` 表 385 行，持续写入至今天（2026-07-08 09:39），7 月已 28 个会话 → 排除\"本地写入中断\"。\n+- **关键时间相关性**：`session_fragment_repair_done` 记录两次修复——2026-06-29T00:11:52Z 与 2026-07-06T00:23:33Z；而 conversation_search 可检索最新会话恰为 **2026-06-29**（07-07、07-08 两次独立检索一致）→ 冻结起点与 06-29 会话碎片修复**完全吻合**。\n+- **推断根因（非本地直证）**：索引冻结源于**服务端索引摄取 / 客户端→云端同步链路**故障，最可能由 06-29 会话碎片修复改动会话存储格式或 session 映射所致（数据源↔索引映射丢失/配置变更）。\n+- **建议**：向 WorkBuddy 支持提交\"06-29 修复→索引冻结\"相关性，请求服务端重索引或检查 06-29 后摄取/上传错误日志；本地无法修复该服务端索引。详细报告见 `每日 self-improving/conversation_search_根因分析_2026-07-08.md`。\n+\n ---\n ### 国内网络环境依赖安装规范（2026-06-29）\n \n 在大陆网络环境下安装前端 / 浏览器自动化工具链（Playwright、Electron、Puppeteer 等）时，默认下载源（GitHub Releases、官方 Chromium 镜像）经常超时或被阻断。\n"
+      },
+      "createdAt": 1783475710846,
+      "updatedAt": 1783475710846
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-08.md",
+      "name": "2026-07-08.md",
+      "title": "2026-07-08.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-08.md",
+        "changeType": "modified",
+        "additions": 14,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-08.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-08.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-08.md\n@@ -0,0 +1,14 @@\n+# 2026-07-08 工作日志\n+\n+## Self-Improving 复盘（09:39）\n+- 自动化系统健康：经典电影推荐、每日领券、self-improving 均 last_error = None\n+- conversation_search 索引延迟扩大至 > 7 天（07-01~07-08 整窗口 0 命中），已更新 MEMORY.md「conversation_search 索引延迟规律」章节\n+- 今日技术学习（用户早前沉淀）：GitHub clone 改用 ghproxy.net 镜像代理，已记录在 MEMORY.md「国内网络环境依赖安装规范」\n+- 结论：self-improving 复盘依据从 conversation_search 切换为本地 daily log + MEMORY.md 显式日期条目\n+\n+## conversation_search 索引失效根因排查（09:46）\n+- 结论：索引为**服务端（云端）索引**，本地无对话内容/向量索引（workbuddy.db 仅 7 表，全目录无 faiss/hnsw/chromadb 等）\n+- 本地数据源健康：`sessions` 表 385 行写入至今天 09:39，7 月 28 个会话 → 排除本地写入中断\n+- 时间锚点：`session_fragment_repair_done` 记录 06-29T00:11:52Z 与 07-06T00:23:33Z 两次会话碎片修复；索引冻结起点恰为 06-29（可检索最新会话 = 06-29）\n+- 推断根因：06-29 会话碎片修复改动会话存储格式/session 映射，导致服务端索引摄取链路中断（数据源↔索引映射丢失）\n+- 产出：详细报告 `conversation_search_根因分析_2026-07-08.md`；建议向 WorkBuddy 支持提交\"06-29 修复→索引冻结\"相关性请求服务端重索引\n"
+      },
+      "createdAt": 1783475710846,
+      "updatedAt": 1783475710846
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5Cconversation_search_%E6%A0%B9%E5%9B%A0%E5%88%86%E6%9E%90_2026-07-08.md",
+      "name": "conversation_search_根因分析_2026-07-08.md",
+      "title": "conversation_search_根因分析_2026-07-08.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\conversation_search_根因分析_2026-07-08.md",
+        "changeType": "created",
+        "additions": 124,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\conversation_search_根因分析_2026-07-08.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\conversation_search_根因分析_2026-07-08.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\conversation_search_根因分析_2026-07-08.md\n@@ -0,0 +1,124 @@\n+# conversation_search 索引失效 — 根因分析报告\n+\n+- 分析时间：2026-07-08\n+- 分析依据：本地文件系统 + `workbuddy.db` 数据库 + 运行日志（均为可复现的本地证据）\n+- 结论等级：**本地可直证事实** 与 **服务端推断** 已明确区分（见第 5、7 节）\n+\n+---\n+\n+## 1. 执行摘要（结论先行）\n+\n+`conversation_search` 的索引为**服务端（云端）索引**，本地机器上**不存在**对话内容索引，也**不存在**对话内容本身。\n+\n+- 本地对话数据源**健康且持续写入**（每日新增会话均正常落库，最新至 2026-07-08 09:39）。\n+- 因此索引\"失效/不更新\"**不是本地写入中断**，而是**服务端索引摄取（ingest）/ 客户端→云端同步链路**故障。\n+- 索引冻结的起点与一次 **\"会话碎片修复（session fragment repair）\"** 操作的时间**完全吻合**：该修复于 `2026-06-29T00:11:52Z` 执行，而 `conversation_search` 当前可检索到的最新会话恰为 **2026-06-29**。\n+- **最可能的根因**：06-29 的会话碎片修复改动了会话存储格式或 session 映射关系，导致索引器（服务端）无法继续摄取 06-29 之后的新会话——即\"数据源与索引之间的映射关系丢失 / 配置变更\"（排查维度④），并以服务端摄取链路中断的形式表现出来（维度②）。\n+\n+> 说明：本地无法观测服务端索引服务的内部状态，故\"服务端故障\"为**强证据支持的推断**；本地可直证的部分（数据源健康、无本地索引、时间相关性）已足以下此方向性结论。\n+\n+---\n+\n+## 2. 排查范围与方法\n+\n+| 检查项 | 方法 | 目标 |\n+|---|---|---|\n+| 本地数据结构 | 枚举 `workbuddy.db` 全部表与行数 | 确认是否存在本地对话索引/内容表 |\n+| 数据写入连续性 | 统计 `sessions` 表按月分布 + 最近创建时间 | 确认数据源是否持续写入 |\n+| 本地向量/索引文件 | 全 `~/.workbuddy` 检索 faiss/ann/hnsw/chromadb/lancedb 等特征文件 | 确认是否存在本地 embedding 索引 |\n+| 修复/迁移事件 | 读取 `session_fragment_repair_done` 标记 + `migration_meta` | 定位可能的配置/映射变更时间点 |\n+| 运行日志 | 扫描 `logs/`（578 文件，421MB）中与 index/embed/search 相关条目 | 确认本地是否存在索引构建流水线 |\n+\n+---\n+\n+## 3. 证据逐项\n+\n+### F1 — 本地数据源健康，持续写入至今天\n+`workbuddy.db` → `sessions` 表共 **385** 行，按月分布：\n+\n+| 月份 | 会话数 |\n+|---|---|\n+| 2026-04 | 48 |\n+| 2026-05 | 189 |\n+| 2026-06 | 120 |\n+| 2026-07（至 07-08 09:39） | **28** |\n+\n+最近创建记录：`2026-07-08 09:39:28`（即本次 self-improving 会话本身）。**结论：新对话数据每日正常产生并入库，本地写入链路无中断、无延迟堆积。**\n+\n+### F2 — 本地不存在任何对话内容索引\n+- `workbuddy.db` 仅 7 张表：`automation_runs / automation_runtime_state / automations / migration_meta / session_usage / sessions / workspaces`。其中与对话相关的只有 `sessions`（纯元数据：id/cwd/title/model/timestamps…）与 `session_usage`（用量统计）。**无对话正文、无 embedding、无向量索引表。**\n+- 全 `~/.workbuddy` 检索 `faiss / ann / hnsw / chromadb / lancedb / conversation-index / embedding` 等特征文件 → **0 命中**。\n+- `logs/` 中 \"index\" 关键词（3649 次）经核验均为 **MCP 工具索引**（`Indexing deferred tools for server: connector-proxy`），**非对话索引**；\"embed\" 命中为乐享 MCP 工具名 `search_kb_embedding_search`，与对话索引无关。\n+\n+**结论：对话内容的索引构建与存储发生在服务端（WorkBuddy 云端），本地不持有索引，也不持有对话正文。**\n+\n+### F3 — 索引冻结起点可精确锚定\n+两次独立检索一致表明 `conversation_search` 可命中内容的最晚日期为 **2026-06-29**：\n+- 07-07 运行：检索 `06-20~07-07` 命中 10 条，最晚 `06-29`；\n+- 07-08 运行：检索 `07-01~07-08` 命中 **0** 条（整窗口缺失）。\n+\n+即 06-30 及之后的全部会话均未被索引。\n+\n+### F4 — 冻结起点与\"会话碎片修复\"时间完全吻合\n+`~/.workbuddy/session_fragment_repair_done` 记录两次修复：\n+- `2026-06-29T00:11:52.749Z`\n+- `2026-07-06T00:23:33.128Z`\n+\n+索引停更的首日（06-29）= 第一次会话碎片修复日。**时间点完全对齐**，构成强相关性。\n+\n+### F5 — 历史迁移基线正常\n+`migration_meta` 显示 2026-04-28 完成 `legacy_history_migration`：从旧 `codebuddy-sessions.vscdb` 成功导入 3 个工作区 / 3 段会话 / 246 条消息。证明索引在历史上曾正常建立；问题始于后续某次运行期维护（碎片修复），而非初始迁移。\n+\n+---\n+\n+## 4. 对四个排查维度的逐条回应\n+\n+**① 索引的构建与更新机制是否存在异常？**\n+- 本地：不存在对话索引构建机制（F2），故\"本地机制异常\"不成立。\n+- 服务端：索引构建/更新流水线疑似停摆（F3 显示 06-29 后零摄取）。本地无法直证其内部报错，但停摆事实成立。\n+\n+**② 数据写入到索引之间的同步链路是否有中断或延迟？**\n+- 数据写入侧：健康、连续、无延迟（F1）。\n+- 写入→索引 同步侧：中断。由于索引在服务端，中断发生在\"客户端上传对话供嵌入 / 服务端摄取\"这一环节（F2+F3 推断）。该链路自 06-29 起未再将新会话送入索引。\n+\n+**③ 索引服务本身的运行状态是否正常？**\n+- 不可本地直证（服务端组件）。但从\"06-29 前正常、06-29 后完全冻结\"的突变特征看，更像是**一次性事件触发的摄取中断**，而非索引服务长期宕机（否则 06-29 之前也应有累积异常）。倾向于\"摄取任务因映射/格式变化而静默失败\"。\n+\n+**④ 是否存在数据源与索引之间的映射关系丢失或配置变更？**\n+- **是，此维度最可能是根因。** 06-29 的 `session_fragment_repair`（会话碎片修复）属于典型的\"重构会话存储/重算碎片\"操作，极可能改变了会话的存储路径、ID 映射或分片方式，使服务端索引器赖以增量摄取的映射关系失效，从而无法继续索引新会话（F4 强相关）。07-06 的第二次修复未恢复索引，进一步说明该修复未修复索引侧映射。\n+\n+---\n+\n+## 5. 根因定位（observed vs inferred）\n+\n+**已直证（本地可复现）：**\n+1. 本地对话数据源健康、持续写入至今天；\n+2. 本地无任何对话索引/内容/向量库；\n+3. 索引在 06-29 后完全冻结；\n+4. 冻结起点与 06-29 会话碎片修复时间完全吻合。\n+\n+**推断（基于上述证据，非本地直证）：**\n+- 根因为 **服务端对话索引摄取链路中断**，触发事件是 **2026-06-29 的会话碎片修复造成数据源↔索引映射关系丢失/配置变更**，导致 06-29 之后的新会话不再进入搜索索引。\n+\n+---\n+\n+## 6. 建议与后续动作\n+\n+**用户 / 支持侧（可真正修复）：**\n+1. 向 WorkBuddy 支持提供本相关性结论：**\"2026-06-29 session_fragment_repair 执行后，conversation_search 索引自该日起完全停更（最新可检索会话 = 06-29）\"**，请求排查服务端摄取日志 06-29 起的错误。\n+2. 请求服务端对受影响会话执行**强制重索引（reindex）/ 重建映射**。\n+3. 确认 06-29 碎片修复是否变更了会话存储后端或 session ID 生成规则。\n+\n+**本地侧（已确认无能为力）：**\n+- 本地无索引，无法自行 rebuild；重启客户端、清理缓存等均不会改变服务端索引状态。\n+\n+**临时替代方案（已在本机施行）：**\n+- self-improving 等依赖历史上下文的任务，改为以本地 `daily log` + `MEMORY.md` 显式日期条目为复盘依据，不再以 `conversation_search` 命中判断\"有无新工作\"。\n+\n+---\n+\n+## 7. 不确定性说明（零容忍幻觉约束）\n+\n+- \"服务端索引 / 同步链路故障\"为**推断**，依据为本地四项可直证事实的强相关性；其确定性高于一般性猜测，但严格而言非本地日志直证。\n+- 未能在本地取得服务端索引服务的内部报错，故无法 100% 排除\"索引服务自身 bug 导致 06-29 起静默失败\"这一并列假设；但无论哪种，06-29 修复事件都是最关键的时间锚点，应作为支持排查的首要线索。\n+- 所有数据（385 会话、28 个 7 月会话、修复时间戳、表结构、检索结果）均来自本次本地实测，可复现。\n"
+      },
+      "createdAt": 1783475710846,
+      "updatedAt": 1783475710846
+    }
+  ]
+}

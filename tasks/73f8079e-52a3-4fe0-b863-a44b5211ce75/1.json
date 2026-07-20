@@ -1,0 +1,9 @@
+{
+  "subject": "抓取小黑盒更新页面内容",
+  "description": "用 Playwright + Edge 打开 xiaoheihe.cn/app/bbs/link/552971f171b5，提取页面全部 link ID 与对应标题文本。",
+  "activeForm": "抓取小黑盒更新页面内容",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783568043989,
+  "updatedAt": 1783568890122
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "调研 Obsidian 集成能力（API/插件/MCP/URI）",
+  "description": "梳理 Obsidian 对外集成的所有入口：Local REST API 社区插件、obsidian:// URI 命令协议、可用的社区 MCP Server、以及插件开发 API。重点确认每个入口的能力边界、鉴权方式、版本要求。",
+  "activeForm": "调研 Obsidian 集成能力",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1783561825732,
+  "updatedAt": 1783561844033
+}

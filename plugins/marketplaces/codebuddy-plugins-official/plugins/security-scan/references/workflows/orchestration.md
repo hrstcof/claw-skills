@@ -6,23 +6,23 @@
 
 ## 1. 条件规则加载
 
-### 1.1 项目类型检测（探索阶段 1.2 完成后执行）
+### 1.1 产品形态分析（探索阶段 1.2 完成后执行）
 
-在技术栈识别完成后，立即检测项目类型：
+在技术栈识别完成后，由当前 Agent 直接分析产品形态，**禁止**调用 `scripts/agent_classifier.py detect` 或 `orchestration_helper.py detect-project-type` 做判定。分析必须基于真实文件证据，而不是脚本评分、依赖名猜测或历史缓存。
 
-```bash
-python3 "${CODEBUDDY_PLUGIN_ROOT}/scripts/orchestration_helper.py" detect-project-type --project-path .
-```
+返回并记录 `project_type` / `product_shape` 与 `project_type_code`：
 
-返回 `projectType`（`web`）和 `auditStrategy`。记录到编排器变量 `projectType` 和 `auditStrategy`。
+| product_shape | project_type_code | 判定条件 | 审计策略 |
+|-------------|---------|---------|---------|
+| `客户端` | `client` | 有终端客户端入口或 Manifest，并能指向端侧启动/运行代码 | 客户端配置、WebView/IPC/导出组件、证书校验、接口鉴权链路审计 |
+| `AI agent` | `ai_agent` | 同时有 LLM/模型调用能力与工具执行/注册/任务编排/记忆/RAG/MCP 等 Agent 行为证据 | 追加 AI Agent 安全问答集 |
+| `web` | `web` | 有 HTTP/Web 入口、路由、Controller、前端页面或全栈框架入口 | 标准 Web / 接口 / 业务逻辑审计 |
+| `数据库` | `database` | 仓库本身实现数据库/存储引擎/查询执行/SQL 解析/数据库代理/迁移管控等数据库产品能力 | 聚焦查询解析、权限边界、存储访问、管理接口与注入链路 |
+| `未知` | `unknown` | 证据不足、证据冲突或无法判断主形态 | 走通用安全审计，不因形态加载专属问答集 |
 
-**项目类型判定规则**：
+`product_shape_evidence_chain.evidence[]` 必须包含真实 `path`、`line` 或 `lines`、`snippet`、`reason`。证据不足时不要强行归类，输出 `未知` 并说明缺失证据。
 
-| projectType | 判定条件 | 审计策略 |
-|-------------|---------|---------|
-| `web` | 检测到 Web 框架 | 标准 Web 审计（C1/C3/C7/Q1-Q3） |
-
-**Agent 维度条件触发传递**：编排器在启动 Deep 模式 Agent 时，将 `projectType` 和 `auditStrategy` 传入 Agent prompt，Agent 按策略决定执行的维度。
+**Agent 维度条件触发传递**：编排器在启动 Deep 模式 Agent 时，将 `project_type_code`、`product_shape` 和 `product_shape_evidence_chain` 传入 Agent prompt，Agent 按策略决定执行的维度。
 
 ### 1.2 框架知识加载
 

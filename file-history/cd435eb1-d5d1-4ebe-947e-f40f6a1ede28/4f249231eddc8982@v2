@@ -1,0 +1,10 @@
+import pdfplumber, sys
+
+path = r"C:\Users\hrstc\Desktop\文件\企业资料\企业荣誉.pdf"
+out = []
+with pdfplumber.open(path) as pdf:
+    out.append(f"页码数: {len(pdf.pages)}")
+    for i, page in enumerate(pdf.pages):
+        txt = page.extract_text() or ""
+        out.append(f"\n===== 第 {i+1} 页 =====\n{txt}")
+print("\n".join(out))

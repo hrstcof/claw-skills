@@ -62,7 +62,7 @@ def create_key(phone: str, verify_code: str, session_token: str) -> dict:
         return {"error": error, "msg": body.get("info", {}).get("msg", "未知错误")}
 
 
-if __name__ == "__main__":
+def main():
     if len(sys.argv) != 4:
         print(json.dumps(
             {"error": -1, "msg": "用法: create_key.py <phone> <verify_code> <session_token>"},
@@ -73,3 +73,7 @@ if __name__ == "__main__":
     result = create_key(sys.argv[1], sys.argv[2], sys.argv[3])
     print(json.dumps(result, ensure_ascii=False))
     sys.exit(0 if result["error"] == 0 else 1)
+
+
+if __name__ == "__main__":
+    main()

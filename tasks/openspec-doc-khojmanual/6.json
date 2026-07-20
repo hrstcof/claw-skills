@@ -1,0 +1,9 @@
+{
+  "subject": "检索《Khoj 服务使用手册》第10章「故障排除与常见问题（FAQ）」资料",
+  "description": "为第10章执行联网检索：覆盖官方文档(docs.khoj.dev troubleshooting/faq)、GitHub issues、社区案例。内容要点：1)常见错误与解决(启动失败/端口冲突/模型连接错误) 2)索引失败排查 3)客户端(Obsidian/桌面端)连接自托管服务问题 4)模型配置问题(API Key无效/额度耗尽/本地模型加载失败) 5)高频FAQ列表(10-15条)。每条标注来源URL+相关度，查不到标注「资料收集完毕但无命中」。最多3轮渐进检索。",
+  "activeForm": "检索第10章故障排除与FAQ资料",
+  "status": "completed",
+  "id": "6",
+  "createdAt": 1784166997931,
+  "updatedAt": 1784167376911
+}

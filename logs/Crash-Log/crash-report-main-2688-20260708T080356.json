@@ -1,0 +1,73 @@
+{
+  "launchedAt": "2026-07-08T08:03:56.898+08:00",
+  "pid": 2688,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "5.2.3",
+  "entries": [
+    {
+      "timestamp": "2026-07-08T08:55:54.657+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-08T08:55:54.658+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-08T08:59:01.292+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "Failed to fetch",
+      "stack": "TypeError: Failed to fetch\n    at w.fetch (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/http-logger-BGePzGbo.js:437:27)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3189:279\n    at Object.next (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:187:13)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:135:33\n    at new Promise (<anonymous>)\n    at Y (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:114:11)\n    at wr.find.window.fetch.window.fetch (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3141:12)\n    at a (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3624:68)\n    at l (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3630:42)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/MediaPreviewContext-_UBLL7ko.js:660:24"
+    },
+    {
+      "timestamp": "2026-07-08T09:01:18.337+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "Failed to fetch",
+      "stack": "TypeError: Failed to fetch\n    at w.fetch (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/http-logger-BGePzGbo.js:437:27)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3189:279\n    at Object.next (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:187:13)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:135:33\n    at new Promise (<anonymous>)\n    at Y (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:114:11)\n    at wr.find.window.fetch.window.fetch (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3141:12)\n    at a (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3624:68)\n    at l (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3630:42)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/MediaPreviewContext-_UBLL7ko.js:660:24"
+    },
+    {
+      "timestamp": "2026-07-08T09:37:25.676+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "Failed to fetch",
+      "stack": "TypeError: Failed to fetch\n    at w.fetch (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/http-logger-BGePzGbo.js:437:27)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3189:279\n    at Object.next (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:187:13)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:135:33\n    at new Promise (<anonymous>)\n    at Y (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:114:11)\n    at wr.find.window.fetch.window.fetch (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3141:12)\n    at a (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3624:68)\n    at l (file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/aegis.min-DmrTybwr.js:3630:42)\n    at file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/assets/MediaPreviewContext-_UBLL7ko.js:660:24"
+    },
+    {
+      "timestamp": "2026-07-08T17:28:53.774+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "Error invoking remote method 'GUEST_VIEW_MANAGER_CALL': reply was never sent",
+      "stack": "Error: Error invoking remote method 'GUEST_VIEW_MANAGER_CALL': reply was never sent"
+    },
+    {
+      "timestamp": "2026-07-08T17:38:30.702+08:00",
+      "type": "child_process_crash",
+      "errorName": "ChildProcessCrash",
+      "errorMessage": "Child process gone (node.mojom.NodeService): reason=killed, exitCode=1073807364",
+      "stack": null,
+      "childProcess": {
+        "processType": "Utility",
+        "reason": "killed",
+        "exitCode": 1073807364,
+        "serviceName": "node.mojom.NodeService",
+        "name": "Node Utility Process"
+      }
+    }
+  ],
+  "droppedCount": 0
+}

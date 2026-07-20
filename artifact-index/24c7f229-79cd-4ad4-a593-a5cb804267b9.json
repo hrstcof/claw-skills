@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "lastUpdated": 1783927132212,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-13-14-29-52/2026%E5%B9%B4%E5%8D%97%E4%BA%AC%E5%B8%82%E5%88%9B%E6%96%B0%E8%81%94%E5%90%88%E4%BD%93%E5%A4%87%E6%A1%88%E7%94%B3%E6%8A%A5%E8%A6%81%E7%82%B9%E6%B1%87%E6%8A%A5.docx",
+      "name": "2026年南京市创新联合体备案申报要点汇报.docx",
+      "title": "2026年南京市创新联合体备案申报要点汇报.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 41029,
+      "createdAt": 1783925163624,
+      "updatedAt": 1783925163636,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "f496d023cfab45c6b39db244a37d1e80"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-13-14-29-52/2026%E5%B9%B4%E5%8D%97%E4%BA%AC%E5%B8%82%E9%87%8D%E5%A4%A7%E7%A7%91%E6%8A%80%E4%B8%93%E9%A1%B9%EF%BC%88%E5%89%8D%E6%B2%BF%E6%8A%80%E6%9C%AF%EF%BC%89%E9%A1%B9%E7%9B%AE%E7%94%B3%E6%8A%A5%E8%A6%81%E7%82%B9%E6%B1%87%E6%8A%A5.docx",
+      "name": "2026年南京市重大科技专项（前沿技术）项目申报要点汇报.docx",
+      "title": "2026年南京市重大科技专项（前沿技术）项目申报要点汇报.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 41453,
+      "createdAt": 1783925861047,
+      "updatedAt": 1783925861059,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "1415d1cef1854c88b67afc2dcf728148"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-13-14-29-52/2026%E5%B9%B4%E5%8D%97%E4%BA%AC%E5%B8%82%E9%87%8D%E5%A4%A7%E7%A7%91%E6%8A%80%E4%B8%93%E9%A1%B9%EF%BC%88%E9%87%8D%E5%A4%A7%E7%A7%91%E6%8A%80%EF%BC%89%E9%A1%B9%E7%9B%AE%E7%94%B3%E6%8A%A5%E8%A6%81%E7%82%B9%E6%B1%87%E6%8A%A5.docx",
+      "name": "2026年南京市重大科技专项（重大科技）项目申报要点汇报.docx",
+      "title": "2026年南京市重大科技专项（重大科技）项目申报要点汇报.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 41504,
+      "createdAt": 1783926328334,
+      "updatedAt": 1783926328347,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "0a20616cfc4e41709f9e0853af4c0844"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-13-14-29-52/%E9%95%BF%E4%B8%89%E8%A7%92%E5%88%9B%E6%96%B0%E8%81%94%E7%9B%9F%E7%AC%AC%E5%9B%9B%E6%89%B9%E6%A6%82%E5%BF%B5%E9%AA%8C%E8%AF%81%E9%A1%B9%E7%9B%AE%E5%BE%81%E9%9B%86%E8%A6%81%E7%82%B9%E6%B1%87%E6%8A%A5.docx",
+      "name": "长三角创新联盟第四批概念验证项目征集要点汇报.docx",
+      "title": "长三角创新联盟第四批概念验证项目征集要点汇报.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "contentType": "document",
+      "size": 40534,
+      "createdAt": 1783927072476,
+      "updatedAt": 1783927072488,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "da5a699bdc864cd5b417fb49a532c35c"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-13-14-29-52%5C.workbuddy%5Cmemory%5C2026-07-13.md",
+      "name": "2026-07-13.md",
+      "title": "2026-07-13.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-13-14-29-52\\.workbuddy\\memory\\2026-07-13.md",
+        "changeType": "modified",
+        "additions": 28,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-13-14-29-52\\.workbuddy\\memory\\2026-07-13.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-13-14-29-52\\.workbuddy\\memory\\2026-07-13.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-13-14-29-52\\.workbuddy\\memory\\2026-07-13.md\n@@ -0,0 +1,28 @@\n+# 2026-07-13 工作日志\n+\n+## 南京市创新联合体备案申报要点整理\n+- 任务：根据用户提供的南京科技局通知网页 + 3 个附件（2个docx：备案申请书、备案建设工作指引；1个xlsx：基本情况表），总结 2026 年市创新联合体申报条件/流程/支持政策，供向上级汇报。\n+- 解析方式：docx/xlsx 为二进制，`Read` 工具无法读取；改用 Python 标准库 zipfile + xml.etree 解包提取文本（无需第三方库）。\n+- 产出 1（对话内）：结构化汇报摘要（资格要求、材料、时间节点、评审流程、支持政策六部分）。\n+- 产出 2（正式文件）：`2026年南京市创新联合体备案申报要点汇报.docx`（仿公文格式：宋体正文/黑体标题/小标宋标题、含表格与页脚页码），用 python-docx（venv: `C:\\Users\\hrstc\\.workbuddy\\binaries\\python\\envs\\default`，已装 python-docx 1.2.0）生成。\n+- 关键数据：龙头企业 2025 营收≥2亿、研发强度≥3%；截止 2026-07-31 17:00；机制\"区级核实把关、市级备案确认\"；建设周期 3 年；依据宁科规〔2025〕2号。\n+- 注意：Git Bash 下调用 Windows python 需用 `/c/Users/...` 形式路径；ASCII 双引号不能嵌套在双引号字符串内，内部引号改用中文“”。\n+\n+## 南京市重大科技专项（前沿技术）项目申报要点整理\n+- 新增任务：依同样框架总结 2026 年南京市重大科技专项（前沿技术）项目。来源：网页通知（2026-07-03）+ 用户 docx（附件1-3：指南/绩效表/汇总表）。\n+- 产出：`2026年南京市重大科技专项（前沿技术）项目申报要点汇报.docx`（同款仿公文格式）。\n+- 关键差异（与市创新联合体备案对比）：本专项为竞争性项目带财政资助——市拨≤总预算30%、单项目≤50万元、一次性拨款；企业须在研不得申报、同年度限1项；网上截止 2026-08-06 17:30、纸质 08-11 17:30；指南代码 2001-2010 十大领域。\n+- 流程：推荐→形式审查→专家评审→视情现场考察→择优立项→一次性拨款；依据宁科规〔2025〕1号。\n+\n+## 南京市重大科技专项（重大科技）项目申报要点整理\n+- 新增任务：依同样框架总结 2026 年南京市重大科技专项（重大科技）专题。来源：网页通知（2026-07-03）+ 用户 docx（附件1-3：指南/绩效表/汇总表）。\n+- 产出：`2026年南京市重大科技专项（重大科技）项目申报要点汇报.docx`（同款仿公文格式）。\n+- 关键要点：申报单位为\"企业、新型研发机构\"（与前沿技术的\"高校院所企业等\"略有差异，但均鼓励联合高校院所）；指南代码 3001-3005；市拨≤总预算50%、综合类≤500万元（约为前沿技术10倍）；实施周期 3-5 年；网上截止 2026-08-21 17:30、纸质 08-28 17:00。\n+- 三份市科技局专项/备案汇报稿已齐备：①市创新联合体备案 ②重大科技专项（前沿技术） ③重大科技专项（重大科技）。用户或为南京龙电华鑫（新能源材料）做申报摸底，可后续做匹配度分析。\n+\n+## 长三角创新联盟第四批概念验证项目征集要点整理\n+- 新增任务：依同样框架总结微信文章《关于征集长三角创新联盟第四批概念验证项目的通知》。来源：用户微信链接（mp.weixin.qq.com，2026-07-10，长三角先进材料研究院/联盟秘书处办公室发布）。无本地附件，仅网页内容。\n+- 重要定位差异：本计划非南京市科技局市级计划，而是长三角区域联盟（长三角先进材料研究院）层面的概念验证项目征集；秘书处单位 2024-09 承建全国首家\"全国高校先进材料区域技术转移转化中心\"，前三批累计支持35项。\n+- 产出：`长三角创新联盟第四批概念验证项目征集要点汇报.docx`（同款仿公文格式）。\n+- 关键要点：申报人=联盟成员单位或相关高校正式教师/博士后；领域含金属材料/半导体与光电材料/科学仪器等、鼓励AI赋能新材料；经费一般≤50万、重点≤200万；截止 2026-08-31；验证周期12-18个月、季度进度报告+里程碑验收；流程\"填报→初步遴选→评估筛选(行业尽调/专家评审/路演)→审议立项报理事长审批\"。\n+- 提示用户本计划与市科技局三类计划分属不同体系，可作市级计划补充路径（与长三角高校/院所合作渠道）。\n"
+      },
+      "createdAt": 1783927124737,
+      "updatedAt": 1783927124737
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "lastUpdated": 1784247733644,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/2026-07-17-daily-todo.md",
+      "name": "2026-07-17-daily-todo.md",
+      "title": "2026-07-17-daily-todo.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 3683,
+      "createdAt": 1784247210502,
+      "updatedAt": 1784247210502,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "3ac1839fac8049a490f011cbd363d9b9"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/memory/2026-07-17.md",
+      "name": "2026-07-17.md",
+      "title": "2026-07-17.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 890,
+      "createdAt": 1784247226234,
+      "updatedAt": 1784247226234,
+      "_meta": {
+        "sourceTool": "Checkpoint"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C2026-07-17-daily-todo.md",
+      "name": "2026-07-17-daily-todo.md",
+      "title": "2026-07-17-daily-todo.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-17-daily-todo.md",
+        "changeType": "modified",
+        "additions": 47,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-17-daily-todo.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-17-daily-todo.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-17-daily-todo.md\n@@ -0,0 +1,47 @@\n+# 每日待办 · 晨报（2026-07-17 周五）\n+\n+今日待办共 4 项，其中 P0 0 项、P1 1 项、P2 3 项，无最高优先级压顶事项。\n+\n+---\n+\n+## 第一部分 · 前一日工作摘要（2026-07-16）\n+\n+### 已完成事项（来自 todo-list 记录）\n+\n+2026-07-16 的 `completedHistory` 中无该日完成条目，故无可从手动清单提炼的已完成事项。\n+\n+### 自动提取摘要（待确认）\n+\n+以下由系统自动提取，待您确认。如需更正或补充，可在 `worklog/2026-07-16.md` 手写覆盖，系统将以手写记录为准。\n+\n+2026-07-16 的本地会话语料显示，您当日开展了以下可溯源的工作（仅摘录已发生的动作，未作推断或编造）：\n+\n+一、明末天启朝东林党与阉党政治纷争研究（深度研究，已交付）。您于当日 11:48 发起这项完整模式的专题历史研究。研究团队按 5 阶段工作流推进：Phase 1 初始调研（谭溯源交付研究摘要 + 18 条来源池）、Phase 2 大纲规划（季要纲交付 5 章递进大纲）均已完成；Phase 3 逐章深度研究中，第 1 章（东林书院源流与\"众正盈朝\"）与第 2 章（内阁票拟/司礼监批红的制度性党争成因）经独立审稿人明鉴秋审核 PASS，第 2 章经修订后第 2 轮复审 PASS；第 3、4、5 章（天启党争进程、党人榜单与言路信息控制、历史评价与明亡论辩）在子代理调度接口中途报错后，由主理人切换\"直撰直审\"降级模式自行完成并自审 PASS。最终完整研究报告已落盘，文件路径为 `C:\\Users\\hrstc\\WorkBuddy\\2026-07-16-11-48-35\\明末天启朝东林党与阉党政治纷争研究.md`。\n+\n+二、《Khoj 服务使用手册》生成（文档生成团队，进行中、当日未落盘）。您于当日 09:51 发起这项 10 章软件使用手册生成任务，主理人建立协作团队、并行调度检索员覆盖全部 10 章，并逐章推进\"生成→审核\"闭环。根据当日会话末端状态，手册推进至第 6、7、10 三章审核 PASS，其余章节仍在生成或审核途中；据同日的自我改进会话记录，该文档团队任务在 3/10 章 PASS 时中断，当日无手册产物落盘。\n+\n+三、社群助手互动（轻量）。您于 11:45 在刺桐说社群管理场景发起了\"分析目前热门的股票\"的探讨，助手就短线情绪与行业主线两种分析角度向您确认切入方向，该互动属澄清性质，未见实质产出。\n+\n+四、自我改进与故障诊断（计划任务，一句带过）。当日 self-improving 自动化会话对《Khoj 服务使用手册》生成中断的根因（doc-team-lead 技能强制复用固定子代理名导致平台碰撞重命名）做了定位与本地补丁修复，并就子代理调度接口崩溃整理了一份标准 Bug 报告草稿。\n+\n+另：当日每日领券、经典电影推荐两项自动化例行运行（电影推荐就去重逻辑做了\"最近 10 部 → 全历史去重 + 耗尽兜底\"的改造），均属计划任务，未作为工作事项计入。\n+\n+---\n+\n+## 第二部分 · 今日待办清单（按优先级）\n+\n+### 项目申报\n+\n+1. [P1] 重大科技专项申报\n+\n+### 个人发展\n+\n+2. [P2] MBA 毕业论文\n+\n+### 技术基建\n+\n+3. [P2] 配置 Khoj 嵌入模型以启用 RAG（当前 huggingface.co 拉取 gte-small 失败、文档语义检索不可用）：本地 Ollama nomic-embed-text 或国内嵌入 API 二选一\n+\n+### 技术文档\n+\n+4. [P2] 续跑《Khoj 服务使用手册》生成：文档生成团队 07-16 仅完成 3/10 章 PASS 后中断、无手册落盘；建议改用显式唯一命名子代理 + 分批（每批 3 章）重跑，或降级由主理人直撰补齐剩余章节\n"
+      },
+      "createdAt": 1784247733643,
+      "updatedAt": 1784247733643
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Cmemory%5C2026-07-17.md",
+      "name": "2026-07-17.md",
+      "title": "2026-07-17.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-17.md",
+        "changeType": "modified",
+        "additions": 9,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-17.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-17.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-17.md\n@@ -0,0 +1,9 @@\n+# 2026-07-17 工作日志\n+\n+- 08:10 每日待办晨报生成（自动化）。前一日 2026-07-16（周四，非周一，无需回退周五）。\n+  - 前日摘要：completedHistory 无 07-16 条目；worklog/2026-07-16.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-16.auto.json（7 会话，1 个实质用户会话 Khoj 手册生成进行中 + 1 个实质用户会话 明末东林党/阉党深度研究已交付 + 1 个轻量社群澄清；其余为自动化例行）。摘要已标注\"待确认\"。\n+  - 今日待办：4 项（P1×1：重大科技专项申报；P2×3：MBA 毕业论文、配置 Khoj 嵌入模型、续跑 Khoj 手册）。同步开关关闭，未运行 sync_github.py。\n+  - 产物：C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-17-daily-todo.md（新建）。\n+  - 微信推送：成功（Server酱 pushid 46075475，code 0）。\n+\n+- 08:20 用户反馈：item 11（配置 Khoj 嵌入模型以启用 RAG）与 item 12（续跑《Khoj 服务使用手册》生成）均已另行完成，不再提示。已将两项的 completed 置 true、completedDate 记 2026-07-17，并在 completedHistory 追加 {2026-07-17: [11,12]}；lastUpdated 更新为 2026-07-17。当前未完成项仅剩 item 8（P1 重大科技专项申报）、item 9（P2 MBA 毕业论文）。\n"
+      },
+      "createdAt": 1784247733643,
+      "updatedAt": 1784247733643
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C.workbuddy%5Cautomations%5Cautomation-1783646386673%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md",
+        "changeType": "modified",
+        "additions": 8,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n@@ -39,8 +39,16 @@\n - 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-16-daily-todo.md`（新建）。\n - 运行记录已写入 `每日待办/memory/2026-07-16.md`（新建）。\n - 微信推送：成功（Server酱 pushid 45910148，code 0，Python urllib UTF-8）。\n \n+## 2026-07-17 08:10 执行\n+- 周五触发，前一日取 2026-07-16（周四，非周一，无需回退周五）。\n+- 前日摘要（2026-07-16）：completedHistory 无该日条目，worklog/2026-07-16.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-16.auto.json（7 会话：1 个实质用户会话 Khoj 手册生成进行中 3/10 中断未落盘 + 1 个实质用户会话 明末东林党/阉党深度研究已交付 26KB + 1 个轻量社群澄清；其余为自动化例行）。摘要已标注\"待确认\"，未编造事项。\n+- 今日待办：4 项（P1×1：重大科技专项申报；P2×3：MBA 毕业论文、配置 Khoj 嵌入模型、续跑 Khoj 手册）。同步开关关闭，未运行 sync_github.py。\n+- 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-17-daily-todo.md`（新建）。\n+- 运行记录已写入 `每日待办/memory/2026-07-17.md`（新建）。\n+- 微信推送：成功（Server酱 pushid 46075475，code 0，Python urllib UTF-8）。\n+\n ## 2026-07-14 10:20 方案C（混合模式）试行改造\n - 用户反馈：前一日 07-13 有真实会话工作但晨报 Part 1 显示\"无记录\"，质疑 Part 1 是否有意义。诊断为数据源错配（仅读手动 worklog+completedHistory，看不到会话语料）。\n - 新增 `sources/extract_worklog.py`：解析 `~/.workbuddy/projects/**/*.jsonl`，剥离 XML 包装还原用户提问，抽取用户意图+助手完成动作，按 session 分组并标记 is_automation。对 2026-07-13 实跑成功。\n - Part 1 逻辑改为优先级：人工 worklog.md > 自动提取 .auto.json > completedHistory > 占位。自动提取摘要必须标注\"待确认\"。\n"
+      },
+      "createdAt": 1784247733643,
+      "updatedAt": 1784247733643
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "modified",
+        "additions": 7,
+        "deletions": 6,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n@@ -1,6 +1,6 @@\n {\n-  \"lastUpdated\": \"2026-07-16\",\n+  \"lastUpdated\": \"2026-07-17\",\n   \"schema\": \"priority 取值 P0(最高)/P1/P2/P3(最低)；completed=true 时填 completedDate\",\n   \"items\": [\n     {\n       \"id\": 1,\n@@ -86,22 +86,23 @@\n       \"id\": 11,\n       \"content\": \"配置 Khoj 嵌入模型以启用 RAG（当前 huggingface.co 拉取 gte-small 失败、文档语义检索不可用）：本地 Ollama nomic-embed-text 或国内嵌入 API 二选一\",\n       \"category\": \"技术基建\",\n       \"priority\": \"P2\",\n-      \"completed\": false,\n-      \"completedDate\": null\n+      \"completed\": true,\n+      \"completedDate\": \"2026-07-17\"\n     },\n     {\n       \"id\": 12,\n       \"content\": \"续跑《Khoj 服务使用手册》生成：文档生成团队 07-16 仅完成 3/10 章 PASS 后中断、无手册落盘；建议改用显式唯一命名子代理+分批(每批3章)重跑，或降级由主理人直撰补齐剩余章节\",\n       \"category\": \"技术文档\",\n       \"priority\": \"P2\",\n-      \"completed\": false,\n-      \"completedDate\": null\n+      \"completed\": true,\n+      \"completedDate\": \"2026-07-17\"\n     }\n   ],\n   \"completedHistory\": [\n     { \"completedDate\": \"2026-05-14\", \"items\": [6, 7] },\n     { \"completedDate\": \"2026-07-10\", \"items\": [1, 2, 3, 4, 5] },\n-    { \"completedDate\": \"2026-07-14\", \"items\": [10] }\n+    { \"completedDate\": \"2026-07-14\", \"items\": [10] },\n+    { \"completedDate\": \"2026-07-17\", \"items\": [11, 12] }\n   ]\n }\n"
+      },
+      "createdAt": 1784247733643,
+      "updatedAt": 1784247733643
+    }
+  ]
+}

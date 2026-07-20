@@ -2,7 +2,7 @@
   "name": "腾讯电子签",
   "installedAt": 1780565389565,
   "source": "marketplace",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "skillId": "skill_2053122558994026496",
   "examples_zh": [
     "帮我看看这份租房合同有没有对我不利的条款，我最担心押金和提前退租",
@@ -15,7 +15,7 @@
     "What's the maximum probation period for a 1-year labor contract? Show me the legal text"
   ],
   "iconSource": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/tencent-esign-contract.svg",
+  "skillName": "tencent-esign-contract",
   "iconLocalPath": "C:\\Users\\hrstc\\.workbuddy\\skills\\tencent-esign-contract\\_icon.svg",
-  "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/tencent-esign-contract.svg",
-  "skillName": "tencent-esign-contract"
+  "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/tencent-esign-contract.svg"
 }

@@ -1,0 +1,9 @@
+{
+  "subject": "回传第2章修订版 2.1~2.6（第2轮审核）",
+  "description": "依据 team-lead 双审核员 REVISE 结论回传第2章修订版 2.1~2.6 逐字稿。必改项1：EMAIL 口径统一（2.3.3 建议设置 + 2.5.1 脚注）；必改项2：生产镜像双冒号改为合法单标签 `ghcr.io/khoj-ai/khoj:khoj-cloud`（[待核实]，并提示 auditor 另列 `khoj/khoj:latest`）。建议项 A~G 一并保留。回传 team-lead 供第2轮审核。",
+  "activeForm": "回传第2章修订版 2.1~2.6（第2轮审核）",
+  "status": "completed",
+  "id": "30",
+  "createdAt": 1784171925383,
+  "updatedAt": 1784172042757
+}

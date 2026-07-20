@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "lastUpdated": 1783481668344,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-08-10-53-42/ai-tools-navigator.html",
+      "name": "ai-tools-navigator.html",
+      "title": "ai-tools-navigator.html",
+      "mimeType": "text/html",
+      "contentType": "code",
+      "size": 27240,
+      "createdAt": 1783479995764,
+      "updatedAt": 1783479995765,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "5015faab5aa447d6a176d0a14ed3f7dc"
+      }
+    },
+    {
+      "type": "tasks",
+      "uri": "agent:///3654d382-8dac-404a-87b0-d6624568f275/tasks/3654d382-8dac-404a-87b0-d6624568f275",
+      "name": "Tasks",
+      "title": "Tasks",
+      "mimeType": "application/json",
+      "tasks": [
+        {
+          "id": "1",
+          "content": "联网检索 20 个主流 AI 工具信息并溯源",
+          "status": "completed"
+        },
+        {
+          "id": "2",
+          "content": "设计并实现单文件 HTML 导航站",
+          "status": "completed"
+        },
+        {
+          "id": "3",
+          "content": "运行检查并修复问题",
+          "status": "completed"
+        },
+        {
+          "id": "4",
+          "content": "整理结构化工具数据（按类分组）",
+          "status": "completed"
+        },
+        {
+          "id": "5",
+          "content": "输出最终 HTML 文件与说明",
+          "status": "completed"
+        }
+      ],
+      "enableEdit": false
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CAppData%5CLocal%5CTemp%5Caitools_check.py",
+      "name": "aitools_check.py",
+      "title": "aitools_check.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\AppData\\Local\\Temp\\aitools_check.py",
+        "changeType": "modified"
+      },
+      "createdAt": 1783481667829,
+      "updatedAt": 1783481667829
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CAppData%5CLocal%5CTemp%5Caitools_runtime_test.js",
+      "name": "aitools_runtime_test.js",
+      "title": "aitools_runtime_test.js",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\AppData\\Local\\Temp\\aitools_runtime_test.js",
+        "changeType": "created"
+      },
+      "createdAt": 1783481667829,
+      "updatedAt": 1783481667829
+    }
+  ]
+}

@@ -95,7 +95,7 @@ python3 scripts/tencent_esign.py call ExportContractReviewResult '{"TaskId":"<ta
 
 风险表格之后紧跟链接：
 
-> 📊 [在线查看审查结果]({WebUrl})（20 分钟内有效）
+> 📊 [在线查看审查结果]({WebUrl})（3 小时内有效）
 > · 📝 [下载带风险批注的文件]({ExportUrl})（20 分钟内有效）
 > · 📋 [下载审查结果摘要（Excel）]({ExportUrl})（20 分钟内有效）
 

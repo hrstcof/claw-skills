@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "lastUpdated": 1783498948642,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-08-16-18-51%5C.workbuddy%5Cmemory%5C2026-07-08.md",
+      "name": "2026-07-08.md",
+      "title": "2026-07-08.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-16-18-51\\.workbuddy\\memory\\2026-07-08.md",
+        "changeType": "created",
+        "additions": 13,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-16-18-51\\.workbuddy\\memory\\2026-07-08.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-16-18-51\\.workbuddy\\memory\\2026-07-08.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-08-16-18-51\\.workbuddy\\memory\\2026-07-08.md\n@@ -0,0 +1,13 @@\n+# 2026-07-08 工作日志\n+\n+## 安装 Python PDF 处理库（托管 venv）\n+- 在托管 venv 安装/确认 PDF 工具集，覆盖读取/提取、生成/创建、编辑/合并三类用途：\n+  - `pypdf` 6.14.2（读/合并/拆分/加密）\n+  - `pdfplumber` 0.11.9（文本/表格提取）\n+  - `PyMuPDF` (fitz) 1.28.0（高级读取/编辑/图片提取，依赖 pdfminer.six、Pillow、pypdfium2）\n+  - `reportlab` 4.5.1（纯 Python 生成 PDF，xhtml2pdf 约束到此版本）\n+  - `xhtml2pdf` 0.2.17（HTML→PDF，纯 Python 实现，无系统 Cairo/Pango 依赖）\n+- venv 路径：`C:/Users/hrstc/.workbuddy/binaries/python/envs/default`\n+- 运行方式：`C:/Users/hrstc/.workbuddy/binaries/python/envs/default/Scripts/python.exe script.py`\n+- 全部 5 个库导入验证通过。\n+- 说明：reportlab 因 xhtml2pdf 依赖约束被解析为 4.5.1 而非 5.0.0；如需最新版需单独隔离环境。\n"
+      },
+      "createdAt": 1783498948637,
+      "updatedAt": 1783498948637
+    }
+  ]
+}

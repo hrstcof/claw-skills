@@ -1,0 +1,9 @@
+{
+  "subject": "审查依赖与安装钩子",
+  "description": "检查 package.json / bunfig / install 脚本 / postinstall 钩子，确认是否有隐蔽执行、提权或回传行为。",
+  "activeForm": "审查依赖与安装钩子",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1783645264080,
+  "updatedAt": 1783645436401
+}

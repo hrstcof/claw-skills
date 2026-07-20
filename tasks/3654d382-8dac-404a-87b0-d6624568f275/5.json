@@ -1,0 +1,9 @@
+{
+  "subject": "输出最终 HTML 文件与说明",
+  "description": "将完整可运行 HTML 写入工作区文件，附数据来源、模块清单、交互功能简短说明，并通过 present_files 交付。",
+  "activeForm": "输出最终 HTML 文件与说明",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1783479325695,
+  "updatedAt": 1783480396719
+}

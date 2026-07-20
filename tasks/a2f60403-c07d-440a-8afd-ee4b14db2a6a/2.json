@@ -1,0 +1,9 @@
+{
+  "subject": "生成按使用频率排序的清理报告",
+  "description": "将结果按使用活跃天数从低到高排序，标注从未使用（活跃天数=0）的 skill，统计总数与安装时间范围，输出 Markdown 报告至工作区。",
+  "activeForm": "生成清理报告",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1783472618952,
+  "updatedAt": 1783472847304
+}
