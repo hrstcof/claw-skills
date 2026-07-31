@@ -4,21 +4,22 @@
   "prompt": "【自动化任务启动协议】\n执行任务前，先读取当前工作目录（cwd）下的 task-config.json，获取输出路径（output_dir / output_file）、通知配置（notify / notify_title / sendkey）与同步开关（sync）。\n\n【任务目标】\n生成「每日待办」晨报，必须包含两部分：(1) 前一日工作摘要；(2) 今日待办清单（按优先级排列）。最后写入产物文件并按需微信推送。\n\n【执行步骤】\n1. 计算日期：today = 运行当天（UTC+8）日期；yesterday = today 的前一个自然日。若 today 为周一，yesterday 取上周五。\n2. 前日工作摘要（Part 1，方案C 混合模式）：\n   a. 读取 ./todo-list.json，从 completedHistory 中筛选 completedDate == yesterday 的条目，得到昨日已完成事项（content）。\n   b. 人工记录优先：读取 ./worklog/{yesterday}.md（若存在），提取自由文本进展。人工记录优先级最高，存在时以其为准。\n   c. 自动提取（若 b 不存在）：运行命令 `python ./sources/extract_worklog.py {yesterday}`（cwd 为当前目录），它会解析前一日本地会话语料并生成 ./worklog/{yesterday}.auto.json。读取该 JSON，基于 sessions 中的 user_messages 与 assistant_replies，组织成一段【仅摘录已发生动作、绝不推断或编造】的段落摘要；开头必须标注\"以下由系统自动提取，待您确认\"，并提示可在 worklog 手写覆盖。优先呈现 is_automation=false 的用户真实会话；is_automation=true 的计划任务（领券/电影推荐/self-improving/每日待办自身）可略过或一句带过。若脚本运行失败，在该段注明\"语料自动提取失败\"并继续。\n   d. 若 a、b、c 均无任何内容，输出：『昨日暂无可追溯的系统记录，可在此补充。』禁止编造任何事项。\n3. 今日待办（Part 2）：\n   a. 数据源同步：若 task-config.json 中 sync.enabled == true，先运行命令 `python ./sources/sync_github.py`（cwd 为当前目录）生成 ./synced-todos.json；若运行失败或脚本报错，在晨报末尾注明『PM 同步失败，已回退至手动清单』并继续。\n   b. 收集待办：./todo-list.json 中 completed == false 的全部条目，加上（若启用同步）./synced-todos.json 中未完成条目。\n   c. 排序：按 priority 升序（P0 > P1 > P2 > P3）；同优先级按 category 分组。\n   d. 输出格式：每组以类别为小标题，条目为 `N. [优先级] 内容`，例如 `1. [P0] 高企申报材料准备`。\n4. 组装 Markdown 晨报，写入 task-config.json 指定的 output_dir/output_file（将文件名中的 YYYY-MM-DD 替换为 today 实际日期）。同时向 ./memory/{today}.md 追加一行运行记录（时间 + 待办条数）。\n5. 微信推送：若 task-config.json 中 notify == true，调用 Server酱：POST https://sctapi.ftqq.com/{sendkey}.send ，表单参数 title = notify_title，desp = 晨报 Markdown 正文（sendkey 取配置值）。注意中文正文须用 Python urllib 以 UTF-8 提交，勿用 curl（GBK 编码会报 30001）。\n\n【输出要求】\n- 中文，段落式，禁用表格。\n- 结论先行：开头先给概览，如『今日待办共 N 项，其中 P0 M 项。』再展开两部分。\n- 文件名与正文中的 YYYY-MM-DD 一律替换为运行当天实际日期。\n- Part 1 若来自自动提取，须显式标注\"待确认\"，严禁将推测写成既定事实。",
   "status": "ACTIVE",
   "scheduleType": "recurring",
-  "nextRunAt": 1784592600000.0027,
-  "lastRunAt": 1784506409972,
+  "nextRunAt": 1785716400000.0027,
+  "lastRunAt": 1785457329283,
   "cwds": [
     "C:\\Users\\hrstc\\WorkBuddy\\每日待办"
   ],
-  "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=20",
+  "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=30",
   "modelId": "hy3",
   "modelIsThinking": false,
   "skills": [],
   "pushToWeChat": false,
+  "pushToWecomBot": false,
   "ownerUserId": "b802db34-2963-4954-b721-f65b1b85f62b",
   "ownerStatus": "confirmed",
   "ownerSource": "created",
   "connectorIds": [],
   "permissionMode": "fullAccess",
   "createdAt": 1783646386673,
-  "updatedAt": 1784506409977
+  "updatedAt": 1785457329291
 }

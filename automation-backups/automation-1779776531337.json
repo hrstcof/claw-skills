@@ -1,13 +1,13 @@
 {
   "id": "automation-1779776531337",
   "name": "小黑盒收藏整理（每月）",
-  "prompt": "【自动化任务启动协议】\n执行任务前，先读取当前目录下的 task-config.json 获取输出路径。\n\n【任务内容】\n每月小黑盒收藏列表自动整理：\n\n1. 连接浏览器：通过 CDP 连接 Edge 浏览器（端口 9222），检查是否有已登录小黑盒的标签页。如果未开启调试端口或未登录，说明情况并跳过。\n2. 导航到 https://xiaoheihe.cn/community/user/favorite_list，提取所有收藏内容（标题、链接、分类、时间）。\n3. 处理分页，获取全部数据。\n4. 提取链接：对每条收藏点击标题获取实际 URL。\n5. 分类整理：按主题分类。\n6. 将结果写入 task-config.json 中指定的 output_dir/output_file，保持 Markdown 表格格式。\n7. 输出分类统计和新增/变更条目摘要。",
+  "prompt": "【自动化任务启动协议】\n执行任务前，先读取当前目录下的 task-config.json 获取输出路径（output_dir / output_file）。\n\n【任务内容】\n每月小黑盒收藏列表自动整理。采用 browser-skill（bsk）方案：复用用户真实 Edge 浏览器中**已登录的小黑盒会话**完成抓取，无需重新登录。\n\n0. 前置检查：确认 `bsk` 在 PATH（通常 C:\\Users\\hrstc\\.local\\bin\\bsk.exe）。运行 `bsk doctor` 确认显示 `extension connected` + `daemon running`。若 `bsk status` 卡住无输出，属 daemon 握手瞬态，直接跑 `bsk doctor` 确认即可。若 browser-skill 扩展未连接或无可用浏览器，说明情况并在末次尝试后跳过，不写产物。\n\n1. 建会话并导航：\n   - `bsk session start` 捕获 4 字母 session id（如 nayt）\n   - `bsk navigate \"https://xiaoheihe.cn/community/user/favorite_list\" --session <id> --wait-until domcontentloaded`\n   - 该 URL 会重定向到 SPA `https://www.xiaoheihe.cn/app/user/favour/content`；用 `bsk snapshot` 确认已进入\"XX的收藏\"且顶部有头像（已登录态）。\n\n2. 处理无限滚动（关键）：收藏列表是无限滚动，初次仅加载约 29 条。循环执行 `bsk evaluate \"window.scrollTo(0, document.body.scrollHeight)\"` 到底部 4 次、每次 `bsk wait-ms 2000` 触发懒加载，直到 `a.user-favour__item` 数量稳定，即为真实总数。\n\n3. DOM 抽取：用 `bsk evaluate` 一次性返回 JSON 数组，每条含：\n   - id：从 href `…/link/(\\d+)` 提取（跨版本稳定，是增量 diff 主键）\n   - href、title（`.bbs-content__title`）、author（`.bbs-list-content__header`）、excerpt（`.bbs-content__content`，可空）\n   - category + date + likes + comments：解析 `.bbs-new-style-bottom`，文本形如 `刀塔207-21 33 5`（分类与日期粘连无空格）。解析规则——先定位日期 `((?:\\d{4}-)?\\d{2}-\\d{2})` 再切分，不能要求分类后有空格：\n     ```\n     const m = bt.match(/((?:\\d{4}-)?\\d{2}-\\d{2})/);\n     if (m) { category = bt.slice(0, m.index).trim(); date = m[0]; const rest = bt.slice(m.index+m[0].length).trim().split(/\\s+/); likes = rest[0]||''; comments = rest[1]||''; }\n     ```\n   将结果写入工作区临时 JSON（如 `_bsk_extract/favorites.json`）。\n\n4. 分类整理：用 Node 脚本按标题/原生分类关键词归类（明末、暗黑、杀戮尖塔、刀塔2、守望、GPT提示词、效率工具、影音、HDR图形、模拟恐怖、其他），输出含「分类目录 + 分类详情表（一句话总结=excerpt 截断 60 字）+ 数据概览」的 Markdown。\n\n5. 增量 diff（以 id 为基准）：\n   - 新增：当前 id 不在旧版 id 集合 → 可靠。\n   - 移除：仅对旧版**无链接 id** 的条目（如旧版\"待补充链接\"）做标题比对；id 级条目**不要**做标题比对（旧标题转义 `\\|` 与当前 `|` 及标点差异会误报移除）。\n   - 写文件前必须将旧版另存为 `old_YYYY-MM-DD.md` 作为基准，切勿先覆盖旧文件再 diff。\n   - 净变化 = 新总数 − 旧总数（旧版表头 `共 N 条收藏`）。\n\n6. 将结果写入 task-config 指定的 output_dir/output_file（Markdown 表格），并保持工作区 `xiaoheihe-favorites.md` 副本同步。\n\n7. 输出分类统计与本期新增/移除摘要。\n\n8. 收尾：务必执行 `bsk session stop <id>` 关闭 Agent Window，避免遗留会话。",
   "status": "ACTIVE",
   "scheduleType": "recurring",
-  "nextRunAt": 1785045300000.0015,
-  "lastRunAt": 1782453482151,
+  "nextRunAt": 1787723700000.0015,
+  "lastRunAt": 1785110832521,
   "cwds": [
-    "C:/Users/hrstc/WorkBuddy/2026-05-26-11-43-17"
+    "C:/Users/hrstc/WorkBuddy/automation-2026-07-27-16-04-16"
   ],
   "rrule": "FREQ=MONTHLY;BYMONTHDAY=26;BYHOUR=14;BYMINUTE=0",
   "validFrom": "",
@@ -16,11 +16,12 @@
   "modelIsThinking": true,
   "skills": [],
   "pushToWeChat": false,
+  "pushToWecomBot": false,
   "ownerUserId": "b802db34-2963-4954-b721-f65b1b85f62b",
   "ownerStatus": "confirmed",
   "ownerSource": "runtime_claim",
   "connectorIds": [],
   "permissionMode": "fullAccess",
   "createdAt": 1779776531337,
-  "updatedAt": 1783326735440
+  "updatedAt": 1785139481811
 }

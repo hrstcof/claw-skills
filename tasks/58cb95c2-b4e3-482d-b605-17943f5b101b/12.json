@@ -1,0 +1,9 @@
+{
+  "subject": "Decode and analyze Razor performance",
+  "description": "Parse JSON: rosters, duration, KDA, GPM/XPM, LH/DN, participation, hero damage/taken/healing, item timeline, ability build, ability usage counts, teamfights, wards. Print actual 10-player roster first to verify hero names.",
+  "activeForm": "Decoding and analyzing Razor data",
+  "status": "completed",
+  "id": "12",
+  "createdAt": 1784708503368,
+  "updatedAt": 1784709049477
+}

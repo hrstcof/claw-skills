@@ -1,0 +1,46 @@
+# 2026-07-14 工作日志
+
+## 任务：下载 GitHub 上 khoj 的 docker-compose.yml（网络无法直连 GitHub）
+
+- 用户网络无法直连 github.com，需找可联通镜像源。
+- 实测镜像可达性：
+  - ✅ `ghproxy.net`：成功拉取单文件 raw（khoj docker-compose.yml，6260 字节完整）。
+  - ✅ `ghfast.top`：ghproxy.com 当前主域名（其首页公告），可用备用前缀。
+  - ❌ `mirror.ghproxy.com` / `github.moeyy.xyz` / `raw.kgithub.com`：当日均不可达（fetch failed）。
+- 已通过 Python urllib 经 ghproxy.net 将文件保存到工作区 `docker-compose.yml`。
+- 提醒用户：该 compose 引用的镜像在 `ghcr.io`，若其网络也不可达需改用 `ghcr.nju.edu.cn`（南京大学镜像）。
+- 已将此镜像可用性结论补录至 `~/.workbuddy/MEMORY.md`「GitHub 仓库克隆代理」章节。
+
+## 任务：将 compose 镜像改为南京镜像源（2026-07-14 续）
+- 将 `docker-compose.yml` 中所有 `ghcr.io/khoj-ai/...` 改写为 `ghcr.nju.edu.cn/khoj-ai/...`（共 5 处，含 2 处注释），已 grep 校验生效。
+- 未改动 `docker.io/pgvector` 与 `docker.io/searxng`：南京镜像 `ghcr.nju.edu.cn` 仅覆盖 ghcr.io，docker.io 需另配 Docker Hub 镜像；已提醒用户。
+
+## 任务：在 Docker 中安装 Khoj（Windows / WSL2 后端，2026-07-14）
+- 读取官方文档 https://docs.khoj.dev/get-started/setup?os=windows：前置 WSL2 + Docker Desktop(WSL2 后端)；`mkdir ~/.khoj` → 下载 compose → 配环境变量 → `docker compose up`。
+- 环境核验：Docker 29.6.1 / compose v5.2.0 在线；daemon 已配 Docker Hub 国内镜像（daocloud/163/baidu）；机器已有运行容器(paperless)，链路通畅。
+- 落地：将改好南京镜像源的 compose 拷贝至 `~/.khoj/docker-compose.yml`，并注入随机 `KHOJ_DJANGO_SECRET_KEY` 与 `KHOJ_ADMIN_PASSWORD`（Windows 风格路径注意：原生 python 不认 `/c/...`）。
+- 镜像拉取：全部 5 个镜像成功（khoj/khoj-computer/terrarium 来自 ghcr.nju.edu.cn；pgvector/searxng 来自 docker.io 国内镜像），日志因 tee 缓冲未刷新，以 `docker images` 核验为准。
+- 启动：`docker compose up -d` 成功，5 容器均 Up（database/sandbox healthy）；日志出现 `🌖 Khoj is ready to engage`，`curl localhost:42110` 返回 HTTP 200。
+- ⚠️ 非致命告警：启动期从 `huggingface.co` 拉取默认嵌入模型 gte-small 配置失败（SSLEOFError，网络不可达）。不影响服务启动，但语义检索/索引需嵌入模型——后续需配置 Ollama 本地嵌入模型或镜像源。
+- 访问地址：http://localhost:42110 ；管理后台 http://localhost:42110/server/admin （用注入的 ADMIN_PASSWORD）。
+
+## 任务：为 Khoj 配置在线模型 API（DeepSeek，2026-07-14 续）
+- 方案：DeepSeek（OpenAI 兼容）+ compose 环境变量。在 `server.environment` 注入 `OPENAI_API_KEY` / `OPENAI_BASE_URL=https://api.deepseek.com` / `KHOJ_DEFAULT_CHAT_MODEL=deepseek-chat`。
+- **坑1：env 自动建模不生效**。Khoj 的 env→ChatModel 自动创建（`_create_chat_configuration`）**仅在"无 admin 且无 chat model"的全新首装**才触发；本例首装已建 admin，故走 `else` 分支 `_update_chat_model_options()`，该分支硬编码 `filter(name__in=["Ollama"])` 只处理 Ollama → DeepSeek 未建。
+  - 解法：进容器用 Django shell 手建记录：`AiModelApi(name=DeepSeek, api_base_url=https://api.deepseek.com, api_key=...)` + `ChatModel(name=deepseek-chat, model_type=OPENAI, max_prompt_size=60000)`，并设 `ServerChatSettings.chat_default/chat_advanced`。
+  - 容器内 python 命令名为 `python3`（非 `python`）；manage.py 在 `/app/src/khoj/manage.py`。
+- **坑2：DeepSeek 400 `This response_format type is unavailable now`**。`get_openai_api_json_support()`（openai/utils.py:330）对 `api.deepseek.com` 落默认返回 `JsonSupport.SCHEMA`，Khoj 遂发 `json_schema` 结构化输出——DeepSeek 只支持 `json_object` 不支持 `json_schema`。
+  - 解法（持久化）：导出 utils.py 到 `~/.khoj/patches/openai_utils.py`，在该函数加 `if host=="api.deepseek.com": return JsonSupport.OBJECT`，并在 compose `server.volumes` 以只读绑定挂载覆盖 `/app/src/khoj/processor/conversation/openai/utils.py:ro`。重建后生效。
+- 验证：`POST /api/chat {"q":...,"stream":false}` 返回 HTTP 200，日志确认 `deepseek-chat: input_tokens=383`，无 400。注意首次/每轮响应较慢（~74s），因 Khoj 多步 agentic 管线每步一次 LLM 调用 + DeepSeek 延迟。
+- 提示：聊天 API 为 POST（GET 返回 405）；带中文 query 直接拼 URL 会 "Invalid HTTP request"，需 urlencode 或走 POST JSON body。
+
+- 管理员账号邮箱/用户名由默认 `username@example.com` 改为 `hrstcof@hotmail.com`（Django shell 更新 KhojUser + 同步 compose 第75行 KHOJ_ADMIN_EMAIL；DB 交叉核验通过）。密码不变 Jc8pvaNL4zL2YTY59DL9zQ。
+
+- 配置嵌入模型（恢复语义检索/RAG）：根因是 huggingface.co 不可达。解决方案——在 compose 的 server.environment 注入 `HF_ENDPOINT=https://hf-mirror.com`（HF 国内镜像），重建容器后 sentence-transformers 经镜像自动下载。
+  - 验证：bi-encoder `thenlper/gte-small`(66.7MB, 384维) 加载成功（62.5s）；cross-encoder 重排 `mixedbread-ai/mxbai-rerank-xsmall-v1` 也一并下载成功；语义相似度测试"降低成本"vs"节约开支"=0.8663；`🌖 ready to engage`；Web HTTP 200。
+  - 关键点：HF_ENDPOINT 同时修复嵌入+重排两个模型的下载，无需另接嵌入 API（DeepSeek 无嵌入接口），保持完全本地化/离线/免费。
+
+- 端到端验证 RAG（龙电高企.pdf）：
+  - 核心结论：语义检索**数据层完全正常且精准**。以全新自然语言查询经 gte-small 现场向量化 + pgvector 最近邻，命中真实财务文本块 cos=0.88+（会计政策/会计期间/租赁/股份支付等相关内容）；自相似度测试 1.0→0.94 递减合理。
+  - 文档性质：龙电高企.pdf 为**混合型 PDF**——620 chunk 中仅 101 个含真实文本（专利证书+审计财务报表），481 个为空/页码占位（图片型/扫描页无文本层，需 OCR 才能检索）。全部 620 条均有 embedding。
+  - 两个匿名 REST 端点 BUG（非核心 RAG 问题）：`POST /api/chat` 触发文档检索时抛 `SynchronousOnlyOperation`（async 上下文调同步 DB 查询）→ HTTP 500；`GET /api/search` 匿名调用返回**与查询无关的固定结果**（不同查询同分数，只回占位块）。Web UI 走带会话的正常路径不受影响，实际问答请用 http://localhost:42110 网页端。

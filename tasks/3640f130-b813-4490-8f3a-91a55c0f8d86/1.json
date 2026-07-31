@@ -1,0 +1,9 @@
+{
+  "subject": "下载 kwiki-cli zip 包",
+  "description": "从 https://personal.wpscdn.cn/app/kwiki-cli/pro/v2.0.1/kwiki-cli-2.0.1.zip 下载到工作区临时目录。",
+  "activeForm": "下载 kwiki-cli zip 包",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1785115090625,
+  "updatedAt": 1785115100019
+}

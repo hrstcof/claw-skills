@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "lastUpdated": 1785400175568,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 17,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -380,8 +380,18 @@\n - **矢量绘制型表格/甘特图 PDF（2026-07-29 实测，补充诊断）**：由设计工具导出的时间表/甘特图类 PDF，文字以**矢量路径/图形渲染**而非嵌入文字层——PyMuPDF 文本抽取**不会返回空白，而是乱码噪声**（如混入「郝然2026-07-2911:40:10」、连续「0」、少量正常字符），极易误判为「提取成功但内容怪」。诊断要点：若抽取文本跨多页雷同、几乎全为符号/数字噪声，即判定**无真实文字层**，直接转「渲染 PNG + 多模态 Read 读图」。该法已在 `Desktop/项目申报/科技项目申报统计时间表.pdf`（13页：第1页40条项目甘特总览 + 2–13页1–12月逐项详述）验证，最终用视觉读图整理成按月分类表（42条目）。与「扫描型 PDF」并列为「PyMuPDF 抽不到真文字 → 渲染读图」的两类典型情形。\n \n ---\n \n+### 老格式 `.doc`（Word 97-2003）文本提取（antiword，2026-07-30）\n+\n+- 环境已装 **`antiword`** CLI，可抽取老版 `.doc`（OLE2 / Word 97-2003）正文——这是 `python-docx`（仅支持 `.docx`）之外的必要补充手段。2026-07-30 实测用于「南京市概念验证中心申报书.doc」。\n+- **关键坑**：\n+  1. `antiword -m 936.txt`（指定 GBK 映射）会报 `Can't open mapping file 936.txt`（该映射文件在本机缺失）→ **直接去掉 `-m` 参数**，`antiword <file>` 默认即能抽中文。\n+  2. **中文文件名在 Git Bash / MSYS 下被转码**（UTF-8 字节被二次编码成乱码路径，工具打不开）→ 须先 `cp` 到 ASCII 名再处理（如 `cp \"关于…通知.pdf\" notice.pdf`）。此坑同样适用于 `pdftotext` 等任何 CLI 工具处理中文路径。\n+- 适用：收到 `.doc`（非 `.docx`）类申报模板/旧文档时，优先 `antiword` 抽文本；`.docx` 仍走 `python-docx` 或 zipfile+xml 标准库。\n+\n+---\n+\n ### OpenDota 比赛数据分析局限（2026-07-17）\n \n - 用 OpenDota API 拉单场比赛（`/matches/{id}`）做英雄复盘时，**紧凑响应缺 `purchase_log`（逐件出装时间戳）与承伤明细**，无法给\"核心装备成型时间点\"精确值——只能据最终装备+净资产重构出装顺序并如实标注该限制。\n - item/ability 数字 ID **必须对照 constants 核验**再命名（凭记忆易错，如 travel_boots=48、ultimate_scepter=108、consecrated_wraps=1854 等非直觉映射）。\n@@ -418,8 +428,15 @@\n   5. **硬门槛风险主动预警**：如该申报要求\"常设展厅≥200㎡ + 常态化对外开放\"，而申报单位若为研发机构（无独立科普展厅/开放记录），须第一时间点明此为达标风险，促用户决策。\n - **适用扩展**：凡\"通知+介绍+申报表\"类任务，默认套用此纪律；截止日期紧迫者（如本次 07-30 截止、距发起仅约 7 天）须显式提示时间风险并转入每日待办跟进。\n - **科技项目申报年度日历（2026-07-29 整理）**：用户桌面存有 `Desktop/项目申报/科技项目申报统计时间表.pdf`（矢量绘制、需渲染读图，PDF 诊断见上节），含南京市溧水区科技局口径下 **40+ 科技项目申报事项、覆盖 1–12 月**的全年度时间表（含国家级/省级/市级/区级及责任科室电话）。已整理为按月分类表（42条目）。后续做任何月度/季度申报规划时，可优先参考该日历定位「本月有哪些申报窗口」，再套用上方三件套工作纪律。\n \n+- **数值须与 llm-wiki 第三方鉴证口径交叉核对（2026-07-30 新增，高价值审计纪律）**：生成/复用任何申报书时，**凡涉及收入、研发费用、人员、资产等数值，先查 `llm-wiki` 知识库中对应的「第三方鉴证/原始数据基准」页再填**，不可直接采信旧申报书或网络估算值。\n+  - 实例（2026-07-30 南京市概念验证中心申报）：省概念验证中心申报书 `SBM20261100055` 的\"承担单位基本情况\"写「2025 研发费用约 455 万 / 三年累计超 1600 万」，而 `llm-wiki` 的 `财务与人员原始数据基准（龙电华鑫）.md`（第三方专项鉴证口径）为 **2025=367.87 万（占销售收入 35.89%）、三年合计 1321.37 万**——两者存在**实质性冲突**，须采用鉴证值；近三年主营收入亦以基准核准值（716.45 / 864.86 / 1025.13 万）为准，旧申报书的「约 708/850/1010 万」仅为取整。\n+  - 应用方式：将 wiki 基准页视为「权威数据源」，申报书内所有数值字段溯源到基准；发现与既有申报书/SBM 不一致时，**标注冲突并采用鉴证口径**，不得静默沿用旧值。这与「数据引用红线」一致（数值须可追溯权威源）。\n+  - 触发：凡做企业申报（高企/专项/中心申报等）且 `llm-wiki` 已摄入该单位财务/人员基准时，默认走此交叉核对。\n+\n+- **申报模板提问「四步回复规约」（2026-07-30 用户设定）**：用户针对申报书模板提问并要求按固定格式作答——**① 直接回答**（结论先行，给可填入正文）；**② 复用标注**（说明是否复用某份源申报书如 `SBM20261100055`，有则标具体章节/段落）；**③ 差异说明**（与原文不同则逐项列差异点+理由）；**④ 无涉声明**（原文档未涉及该内容时明示「原文档未涉及此内容」）。新增\"参考 llm-wiki 已摄入资料、若与源申报书冲突须标注\"的要求，与上述四步并用。\n+\n ### Bash 沙箱网络限制与 PowerShell 网络可用性（2026-07-20）\n \n - **关键环境差异（当日安装 BrowserSkill 时实测）**：\n   - **Bash 工具**：沙箱内**出站网络被禁**——`curl`/`wget` 等命令看似正常退出（exit 0），但**不下载任何数据、不写文件**（静默空操作）。此前易误判为\"github 慢/被重置\"，实为沙箱网络层直接阻断。\n"
+      },
+      "createdAt": 1785400175333,
+      "updatedAt": 1785400175333
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "modified",
+        "additions": 8,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n@@ -144,8 +144,16 @@\n       \"category\": \"科研行政\",\n       \"priority\": \"P3\",\n       \"completed\": true,\n       \"completedDate\": \"2026-07-30\"\n+    },\n+    {\n+      \"id\": 19,\n+      \"content\": \"南京市概念验证中心申报书定稿前待办（宁科通〔2026〕40号；网上申报 8/17 17:00 宁企通锁定、各区审核推荐 8/18 17:00、纸质受理 8/21 17:00 江东中路265号A233/A234）：① 确定共建高校全称并签共建协议、填三.2 共建方案量化指标；② 确定项目负责人（候选王丽娜博士）填对应【】占位；③ 电话咨询受理窗口确认两份官方文件口径冲突——份数（通知『一式四份』vs 模板『一式五份』）、受理机构（通知『市政务服务中心市科技局窗口』vs 模板『市科技计划项目受理服务中心』，刘叶霏 68505761 / 郁勇 68505234）；④ 核对模板原件章节是否确缺『二』章；⑤ 数值须用 llm-wiki 第三方鉴证口径（收入 716.45/864.86/1025.13 万、研发费用 367.87 万/三年 1321.37 万），勿沿用省版 SBM20261100055 旧值。初稿 docx 在 2026-07-30-10-18-33/南京市概念验证中心申报书（初稿）.docx。\",\n+      \"category\": \"科研行政\",\n+      \"priority\": \"P1\",\n+      \"completed\": false,\n+      \"completedDate\": null\n     }\n   ],\n   \"completedHistory\": [\n     { \"completedDate\": \"2026-05-14\", \"items\": [6, 7] },\n"
+      },
+      "createdAt": 1785400175333,
+      "updatedAt": 1785400175333
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 27,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -589,4 +589,31 @@\n \n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结\n - 跟进核对项：item 15（科技馆 07-30 截止，明日紧迫）、item 8（重大科技专项）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）、item 18（Ardot 续建，可选）\n+\n+---\n+\n+## 2026-07-30 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md（跨项目长期记忆）+ 本自动化历史 + task-config.json\n+2. 本地 `conv_local.py --mode sessions --date 2026-07-30` 列出 6 会话（禁用 conversation_search），读取 2 个实质会话正文（0464823d 南京市概念验证中心申报 / b894bf9d LLM Wiki 对比回顾）\n+3. MEMORY.md 新增/扩展 3 处（申报数值 wiki 鉴证交叉核对纪律 + 四步回复规约 / antiword .doc 提取 / 申报材料分析工作流扩展）\n+4. 追加每日待办 item 19（南京市概念验证中心申报定稿前待办，科研行政/P1，8/17 截止）\n+\n+**今日观察（基于 jsonl 正文）**：\n+- **0464823d（82 msgs，cwd 2026-07-30-10-18-33）**：南京市概念验证中心申报全流程——① 解读宁科通〔2026〕40号通知 + 申报书模板（发现份数4vs5、受理机构两处官方文件冲突、模板章节缺「二」）；② 用 python-docx 复用省概念验证中心材料（SBM20261100055）生成南京市初稿 docx（154段落/4表，共建高校/负责人/周期/市拨用【】占位）；③ 按用户设定的「四步回复规约」答模板提问；④ **关键审计发现**：交叉核对 llm-wiki 财务与人员原始数据基准，发现省申报书「研发费用约455万/三年超1600万」与第三方鉴证口径「367.87万/1321.37万」实质冲突，须采用鉴证值。\n+- **b894bf9d（188 msgs）**：LLM Wiki vs Khoj PKM 对比回顾（07-17 已记三范式，本次为延续，无新增经验）。\n+- 自动化例行（每日领券 05:55 / 经典电影推荐 07:55 / 每日待办 00:36）今日正常；AI 新闻推送(ENAMETOOLONG)、每日待办推送(orchestrator) 仍为已知 PAUSED。conversation_search 仍冻结（>32 天）。\n+\n+**经验沉淀（写入 MEMORY.md）**：\n+- 申报材料分析工作流扩展：① **数值须与 llm-wiki 第三方鉴证口径交叉核对**（新审计纪律，含今日 SBM 冲突实例）；② 申报模板提问「四步回复规约」（用户设定，复用标注+差异说明+无涉声明）。\n+- 新增「老格式 .doc 文本提取（antiword）」专节：antiword CLI 可用、`-m` 映射缺失须去掉、中文文件名须先 cp 为 ASCII（MSYS 转码坑）。\n+\n+**每日待办联动**：新增 item 19（科研行政/P1）：南京市概念验证中心申报定稿前待办——定共建高校+协议、定负责人、电话确认份数/受理机构冲突、核对模板缺章、数值用鉴证口径；8/17 截止。\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结\n+- 跟进核对项：item 19（南京市概念验证中心 8/17 紧迫）、item 8（重大科技专项）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）\n"
+      },
+      "createdAt": 1785400175333,
+      "updatedAt": 1785400175333
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-30.md",
+      "name": "2026-07-30.md",
+      "title": "2026-07-30.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-30.md",
+        "changeType": "created",
+        "additions": 11,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-30.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-30.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-30.md\n@@ -0,0 +1,11 @@\n+# 2026-07-30 工作日志\n+\n+## self-improving 自动化（16:25）\n+\n+- 基于本地 jsonl 语料（conv_local.py）复盘，禁用 conversation_search（冻结 >32 天）。\n+- 今日实质工作会话：0464823d（南京市概念验证中心申报全流程）、b894bf9d（LLM Wiki vs Khoj 回顾，无新经验）。\n+- 沉淀经验至 ~/.workbuddy/MEMORY.md：\n+  1. 申报数值须与 llm-wiki 第三方鉴证口径交叉核对（今日发现省申报书 SBM20261100055 研发费用 455万 vs 鉴证 367.87万 冲突）。\n+  2. 申报模板提问「四步回复规约」（直接回答→复用标注→差异说明→无涉声明）。\n+  3. antiword 提取老格式 .doc（去 `-m`、中文名先 cp 为 ASCII）。\n+- 追加每日待办 item 19（南京市概念验证中心申报定稿前待办，P1，8/17 截止）。\n"
+      },
+      "createdAt": 1785400175333,
+      "updatedAt": 1785400175333
+    }
+  ]
+}

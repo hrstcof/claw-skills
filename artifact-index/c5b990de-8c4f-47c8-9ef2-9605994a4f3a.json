@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "lastUpdated": 1784681318849,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-22-08-47-56/matrix-rain.html",
+      "name": "matrix-rain.html",
+      "title": "matrix-rain.html",
+      "mimeType": "text/html",
+      "contentType": "code",
+      "size": 5858,
+      "createdAt": 1784681314071,
+      "updatedAt": 1784681314072,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "22af902edde444be9b06da85efeb48b3"
+      }
+    }
+  ]
+}

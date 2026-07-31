@@ -3,7 +3,7 @@
 腾讯位置服务出品。一句自然语言调用腾讯地图全套能力——AI 旅游攻略、地点搜索、路线规划、地址解析、天气查询，无需开发者账号、开箱即用。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.4.9-green.svg)](https://github.com/TencentLBS/tencentmap-map-assistant-skill)
+[![Version](https://img.shields.io/badge/version-1.5.0-green.svg)](https://github.com/TencentLBS/tencentmap-map-assistant)
 
 ---
 
@@ -20,7 +20,7 @@
 | 📍 逆地址解析 | 坐标 → 地址（可附周边 POI） | `regeocoder` |
 | 🌐 IP 定位 | IP → 位置 | `ip_location` |
 | 🚗 路线规划 | 驾车 / 步行 / 公交 / 骑行 | `direction` |
-| 📏 批量距离计算 | 多对多距离矩阵 | `distance_matrix` |
+| 📏 两点间距离 | 计算两点之间的驾车/步行/骑行距离与用时 | `distance_matrix` |
 | 🌤 天气查询 | 行政区/坐标 → 实时或预报天气 | `weather` |
 | 🎨 行程可视化 | 把行程或多 POI 渲染成网页地图 | HTML 生成 |
 
@@ -65,7 +65,7 @@ weather = client.weather(adcode="110000", type="now")
 
 ### 配置正式 Key
 
-未配置 Key 时可通过 tempkey 流程申请临时体验 Key（手机验证，14 天有效，覆盖 WebService API + JSAPI 底图加载）。如已有腾讯位置服务 Key：
+未配置 Key 时可通过 tempkey 流程申请 AI 场景临时体验 Key（手机验证，1 年有效，覆盖 WebService API + JSAPI 底图加载）。如已有腾讯位置服务 Key：
 
 ```python
 from tmap_client import save_key_to_dotenv
@@ -156,9 +156,9 @@ IP → 位置。不传 IP 则定位调用方公网 IP。
 
 行政区划查询：全国省级列表 / 下级区划 / 关键词搜索。
 
-### `distance_matrix(from_list, to_list, mode="driving")`
+### `distance_matrix(origin, dest, mode="driving")`
 
-批量多对多距离与时长计算。
+计算两点之间的驾车/步行/骑行距离与用时。
 
 ### `weather(adcode=None, location=None, type="now")`
 

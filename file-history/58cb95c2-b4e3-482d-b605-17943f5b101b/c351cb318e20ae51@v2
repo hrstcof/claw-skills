@@ -1,0 +1,113 @@
+# -*- coding: utf-8 -*-
+import json
+
+BASE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis"
+d = json.load(open(f"{BASE}/stratz/match_full_8906783328.json", encoding="utf-8"))
+m = d["data"]["match"]
+
+# decoders
+heroes_list = json.load(open(f"{BASE}/heroes.json", encoding="utf-8"))
+heroes = {h["id"]: h for h in heroes_list}
+def hid(n):
+    v = heroes.get(n)
+    return v.get("localized_name") if v else str(n)
+items = json.load(open(f"{BASE}/items.json", encoding="utf-8"))
+iid = {int(v["id"]): (v.get("localized_name") or v.get("dname")) for v in items.values()
+       if isinstance(v, dict) and "id" in v}
+AB = {5158:"死亡脉冲(Q)", 5159:"心之钢光环(E)", 5160:"折磨(被动)", 1270:"鬼影护罩(W)",
+      5161:"死神镰刀(R)", 661:"死亡猎手(先天)"}
+
+necro = [p for p in m["players"] if p.get("heroId") == 36][0]
+def mmss(s):
+    s = max(0, int(s)); return f"{s//60}:{s%60:02d}"
+
+print("=== MATCH META ===")
+print("radiantWin", m["didRadiantWin"], "dur", mmss(m["durationSeconds"]),
+      "mode", m["gameMode"], "lobby", m["lobbyType"], "region", m["regionId"])
+tdk = sum(p["kills"] for p in m["players"] if not p["isRadiant"])
+trk = sum(p["kills"] for p in m["players"] if p["isRadiant"])
+print("firstBlood", m["firstBloodTime"], "teamRadKills", trk, "teamDireKills", tdk)
+for side,label in ((True,"RAD"),(False,"DIR")):
+    line=[hid(p["heroId"]) for p in m["players"] if p["isRadiant"]==side]
+    print(label, line)
+
+print("\n=== NECRO CORE ===")
+for k in ["kills","deaths","assists","numLastHits","numDenies","goldPerMinute",
+          "experiencePerMinute","networth","level","goldSpent","heroDamage",
+          "towerDamage","heroHealing","imp","lane","position","role","roleBasic"]:
+    print(" ", k, "=", necro[k])
+part = (necro["kills"]+necro["assists"])/max(1,tdk)*100
+print("  participation%% = %.1f" % part)
+
+print("\n=== DAMAGE TAKEN ===")
+rt = necro["stats"]["heroDamageReport"]["receivedTotal"]
+print("  physical", rt["physicalDamage"], "magical", rt["magicalDamage"], "pure", rt["pureDamage"])
+print("  stunDur", rt["stunDuration"], "disableDur", rt["disableDuration"])
+print("  receivedSourceAbility top:")
+for a in sorted(necro["stats"]["heroDamageReport"]["receivedSourceAbility"], key=lambda x:-x["amount"])[:8]:
+    print("    ", a["abilityId"], AB.get(a["abilityId"], a["abilityId"]), "x",a["count"], "amt", a["amount"])
+print("  receivedSourceItem top:")
+for a in sorted(necro["stats"]["heroDamageReport"]["receivedSourceItem"], key=lambda x:-x["amount"])[:6]:
+    print("    ", a["itemId"], iid.get(a["itemId"], a["itemId"]), "x",a["count"], "amt", a["amount"])
+
+print("\n=== ABILITY BUILD (abilities field) ===")
+for a in sorted(necro["abilities"], key=lambda x:x["time"]):
+    tag = "TALENT" if a.get("isTalent") else ""
+    print("  t=%s lvl=%s %s %s" % (a["time"], a["level"], AB.get(a["abilityId"], a["abilityId"]), tag))
+
+print("\n=== ABILITY LEARN EVENTS ===")
+for a in sorted(necro["playbackData"]["abilityLearnEvents"], key=lambda x:x["time"]):
+    print("  t=%s ab=%s(%s) lvlObtained=%s ult=%s talent=%s max=%s" % (
+        a["time"], a["abilityId"], AB.get(a["abilityId"], a["abilityId"]),
+        a["levelObtained"], a["isUltimate"], a["isTalent"], a["isMaxLevel"]))
+
+print("\n=== ABILITY USED (counts) ===")
+from collections import Counter
+cnt = Counter()
+for e in necro["playbackData"]["abilityUsedEvents"]:
+    cnt[e["abilityId"]] += 1
+for aid,c in sorted(cnt.items(), key=lambda x:-x[1]):
+    print("  ", AB.get(aid, aid), "=", c)
+
+print("\n=== REAPER SCYTHE CASTS ===")
+scythe = [e for e in necro["playbackData"]["abilityUsedEvents"] if e["abilityId"]==5161]
+print("  count", len(scythe))
+for s in scythe:
+    print("   t=%s target=%s" % (s["time"], s.get("target")))
+
+print("\n=== PURCHASES ===")
+for e in sorted(necro["playbackData"]["purchaseEvents"], key=lambda x:x["time"]):
+    print("  t=%s %s" % (e["time"], iid.get(e["itemId"], e["itemId"])))
+
+print("\n=== FINAL ITEMS ===")
+for i in range(6):
+    v = necro.get(f"item{i}Id")
+    if v: print("  slot%d"%i, iid.get(v, v))
+print("  neutral", iid.get(necro.get("neutral0Id")))
+print("  backpack", [iid.get(necro.get(f"backpack{i}Id")) for i in range(3)])
+
+print("\n=== WARDS ===")
+print("  ogre? no, necro wards:", len(necro["stats"].get("wards",[])))
+
+print("\n=== TEAMFIGHTS (death clusters <=25s) ===")
+alld = []
+for p in m["players"]:
+    for e in p["playbackData"]["deathEvents"]:
+        alld.append((e["time"], p["isRadiant"], p["heroId"]))
+alld.sort()
+clusters=[]; cur=[alld[0]]
+for t,rad,hid in alld[1:]:
+    if t-cur[-1][0] <= 25:
+        cur.append((t,rad,hid))
+    else:
+        clusters.append(cur); cur=[(t,rad,hid)]
+clusters.append(cur)
+for ci,c in enumerate(clusters):
+    rad=sum(1 for x in c if x[1]); dire=len(c)-rad
+    tprint=mmss(c[0][0])
+    print("  TF#%d @%s RADdeaths=%d DIRdeaths=%d  (winner: %s)" % (
+        ci+1, tprint, rad, dire, "RAD" if rad<dire else ("DIR" if dire<rad else "even")))
+
+print("\n=== NECRO DEATHS (timeline) ===")
+for e in sorted(necro["playbackData"]["deathEvents"], key=lambda x:x["time"]):
+    print("  t=%s" % e["time"])

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "lastUpdated": 1784709973049,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 33,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -403,5 +403,38 @@\n   - **LightPanda（WSL2 headless CDP）**：优先用于无头批量抽取/抓取（见「浏览器自动化规范」）。\n   - **browser-skill（bsk）**：适合交互式操控浏览器、需真实渲染/点击、且要隔离用户窗口的场景。\n   - **agent-browser / playwright-cli**：前述二者失败后的备选。\n \n+---\n+\n+### Gety 本地文件检索 API（2026-07-22）\n+\n+- 用户本地运行 **Gety**（本地文件语义检索引擎），提供 REST API（base URL + API key 由用户配置/粘贴，**勿写入记忆**）。\n+- 连接器（实测）：`ntfs_1` = Windows-SSD (C:)，索引 9244 文档 / 5298 可搜；`ntfs_2` = Data (D:)，568 / 240。均 NTFS、启用 OCR（图片/扫描件可被检索）。\n+- 关键接口与坑（实测于 ba5aa42f 会话）：\n+  - 列表连接器：`GET /connectors`；搜索：`POST /search`（body: `query, limit, semantic_search, sort_by, update_time_filter`）。\n+  - **`update_time_filter` 真实字段是 `{from, to}`（ISO 8601）**，而非文档暗示的 `start/end`；其余字段名（`start/end/gte/lte/start_time` 等）**均被静默忽略**（total 不变，等于未过滤）。\n+  - **中文请求体必须 UTF-8 编码**：用 Bash `curl` 直传中文 JSON 会被服务端以 `invalid unicode code point` 拒绝（疑似 Git Bash 以非 UTF-8 发出）；改用 Python `requests`/`urllib` 显式 UTF-8 发送可正常。\n+  - 排序 `sort_by=update_time` 生效（结果按更新时间倒序）；时间收窄**必须**用正确的 `from/to` 字段。\n+- 取详情/下载：`GET /connectors/{id}/docs/{doc_id}` 与 `.../docs/{doc_id}/file`。\n+- 可复用客户端：`2026-07-22-08-53-36/gety_client.py`（支持 `search` 与 `raw <json>` 原始请求体模式）。\n+\n+---\n+\n+### 多模型对比与 OpenRouter 路由（2026-07-22）\n+\n+- 用户环境有 **OpenRouter API Key**（`OPENROUTER_API_KEY` 环境变量可用）。OpenRouter 提供 OpenAI 兼容 `/v1` 接口，可用**单一 key 路由多模型**（DeepSeek / GLM / 等）做对比，无需每厂商单独 key。\n+- **DeepSeek 网页版（chat.deepseek.com）需登录**，浏览器自动化不可行；要调用 DeepSeek 模型改用 OpenRouter 路径（如 `deepseek/deepseek-chat`）。\n+- 已装 `nvidia-glm5` skill 可走 NVIDIA API 调 GLM-5.2；与 OpenRouter 互补。\n+- 适用场景：用户频繁做「同一问题多模型对比」（如 Humanity's Last Exam 题型让 o1/R1/DeepSeek 各答）。\n+- **⚠️ 充值前置条件（2026-07-22 实测修正）**：该 key **鉴权有效但账户零余额**（`GET /v1/credits` 返回 `total_credits:0, total_usage:0`）。调用任何付费模型（如 `deepseek/deepseek-v4-pro`，prompt $0.43/1M）均返回 `HTTP 402 Payment Required`。**使用前必须先到 OpenRouter 账户充值**，否则无法推理。环境中亦无 `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` 作备用路由。\n+\n+---\n+\n+### 冷门事实题的权威源取证法（2026-07-22，补充「数据引用红线」）\n+\n+- **题型**：Humanity's Last Exam 等冷门、专业事实题（如\"蜂鸟尾籽骨支持几对肌腱\"）。\n+- **正确做法**：识别被引用的**原始文献** → 下载其**原文 PDF**（如 Zusi 2013 *Introduction to the Skeleton of Hummingbirds*, Ornithological Monographs 66）→ `pdftotext` 抽取 → `grep` 精确措辞，从原文句子直接取证。实测该题型答案在 Zusi 原文 \"five paired tendons\" 一句明示，权威且可引用。\n+- **反模式**：依赖 TechRadar 式二手报道（\"o1 答 4、R1 答 2\"）或让 LLM 凭记忆猜——均无权威来源、不可引用（与「数据引用红线」冲突）。\n+- 该法与「数据引用红线」「数据缺失须标注推断」一脉相承，是其在\"取证型事实题\"上的具体操作化。\n+\n location_authorized: true\n"
+      },
+      "createdAt": 1784709973048,
+      "updatedAt": 1784709973048
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n@@ -1,6 +1,6 @@\n {\n-  \"lastUpdated\": \"2026-07-20\",\n+  \"lastUpdated\": \"2026-07-22\",\n   \"schema\": \"priority 取值 P0(最高)/P1/P2/P3(最低)；completed=true 时填 completedDate\",\n   \"items\": [\n     {\n       \"id\": 1,\n"
+      },
+      "createdAt": 1784709973048,
+      "updatedAt": 1784709973048
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 28,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -422,4 +422,32 @@\n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结\n - item 13（wiki G1–G6 核对）、item 14（G8 查询）仍可作跟进核对项\n - Dota2 复盘若再遇 OpenDota 数据缺口，直接走 STRATZ 路径（已沉淀）\n+\n+---\n+\n+## 2026-07-22 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 conv_local.py 列出今日 9 会话（禁用 conversation_search），读取 5 个实质会话正文\n+3. MEMORY.md 新增 3 专节（Gety 本地检索 API / 多模型对比与 OpenRouter 路由 / 冷门事实题权威源取证法）\n+4. 创建今日日志 2026-07-22.md；追加每日待办 item 15\n+\n+**今日观察（基于 jsonl 正文）**：\n+- 794f6995(45msgs)：Hummingbird 解剖学事实题（Humanity's Last Exam 题型）。权威源取证 Zusi 2013 单行本 PDF→pdftotext+grep→原文\"five paired tendons\"→答案=5。后续用户要求用 DeepSeek V4 Pro 作答，暴露环境事实：无 DEEPSEEK_API_KEY、DeepSeek 网页需登录不可浏览器自动化、但有 OPENROUTER_API_KEY 可路由多模型；该交叉验证被用户中断。\n+- ba5aa42f(28msgs)：Gety 本地文件语义检索 API 实测。关键坑：① `update_time_filter` 真实字段为 `{from,to}`（非文档暗示的 start/end，其余字段名均被静默忽略）；② 中文请求体须 UTF-8 编码（Bash curl 直传报 invalid unicode code point）。已写可复用 gety_client.py。\n+- c5b990de(4msgs)：Matrix 绿色代码雨 React 组件（一次性交付）。\n+- 4549d97a(52msgs)、58cb95c2(106msgs)：Dota2 Undying/Razor 复盘延续（STRATZ 工作流），无新增经验。\n+- 自动化例行（每日领券 05:55 / 经典电影推荐 07:55 / 每日待办 00:10）今日正常；AI 新闻推送(ENAMETOOLONG)、每日待办推送(orchestrator) 仍为已知 PAUSED。\n+\n+**经验沉淀**：3 条跨项目复用经验写入 MEMORY.md（Gety API、OpenRouter 路由、权威源取证法）\n+\n+**每日待办联动**：新增 item 15（模型评测/P3，用 OpenRouter 路由 DeepSeek 交叉验证蜂鸟答案——被中断任务的待补做）\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结（>23 天）\n+- item 13（wiki G1–G6 核对）、item 14（G8 查询）、item 15（DeepSeek 交叉验证）可作跟进核对项\n+- 后续多模型对比任务一律优先 OpenRouter 路由，勿尝试浏览器自动化登录 DeepSeek 网页\n"
+      },
+      "createdAt": 1784709973048,
+      "updatedAt": 1784709973048
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-22.md",
+      "name": "2026-07-22.md",
+      "title": "2026-07-22.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-22.md",
+        "changeType": "modified",
+        "additions": 36,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-22.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-22.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-22.md\n@@ -0,0 +1,36 @@\n+# 2026-07-22 工作日志\n+\n+## self-improving 复盘（16:25 定时触发）\n+\n+今日真实对话 9 个会话，排除自动化例行（每日待办/每日领券/经典电影推荐/self-improving 自身）后，重点读取 5 个实质会话正文。\n+\n+### 实质会话与要点\n+- **794f6995**（45msgs，02:14–02:52）：Hummingbird 解剖学事实题（Humanity's Last Exam 题型）。答案用权威源取证——下载 Zusi 2013 *Introduction to the Skeleton of Hummingbirds*（Ornithological Monographs 66）PDF，`pdftotext` 抽取 + `grep`，原文 \"five paired tendons\" 明示答案=5。随后用户要求用 DeepSeek V4 Pro 作答，发现：① 无 DEEPSEEK_API_KEY；② DeepSeek 网页版需登录，浏览器自动化不可行；③ 环境有 `OPENROUTER_API_KEY`，可走 OpenRouter 路由多模型。该交叉验证被用户中断，未完。\n+- **ba5aa42f**（28msgs，00:53–00:59）：Gety 本地文件检索 API 实测。两周内关于「高企申报」资料检索。关键坑：`update_time_filter` 真实字段是 `{from,to}`（不是文档暗示的 start/end，其余字段名均被静默忽略）；中文请求体须 UTF-8 编码（Bash curl 直传报 `invalid unicode code point`）。已写可复用 `gety_client.py`。\n+- **c5b990de**（4msgs，00:48）：Matrix 风格绿色代码雨 React 组件（一次性交付，matrix-rain.html），无跨项目复用价值。\n+- **4549d97a**（52msgs，02:00–03:02，承接 07-21）：Undying 对局 8905740316 复盘（STRATZ 工作流延续）。\n+- **58cb95c2**（106msgs，03:03–08:23，承接 07-17/07-21）：Razor 对局 8906874460 复盘进行中（POS3 劣势路、全肉装辅助流、IMP +11 全场第二），Dota2 工作流延续。\n+\n+### 沉淀到跨项目 MEMORY.md\n+1. 新增「Gety 本地文件检索 API」专节（连接器、接口、from/to 过滤坑、UTF-8 编码坑、可复用客户端路径）。\n+2. 新增「多模型对比与 OpenRouter 路由」专节（OPENROUTER_API_KEY 可用、DeepSeek 网页需登录→改 OpenRouter）。\n+3. 新增「冷门事实题的权威源取证法」专节（补充数据引用红线，具体操作化）。\n+\n+### 每日待办联动\n+- 新增 item 15（模型评测/P3）：用 OpenRouter 路由 DeepSeek 交叉验证蜂鸟答案（被中断任务的待补做）。\n+\n+### 自动化健康检查（基于会话元数据，未依赖 conversation_search）\n+- 今日自动化例行（每日领券 05:55、经典电影推荐 07:55、每日待办 00:10）正常。\n+- AI 新闻推送(ENAMETOOLONG)、每日待办推送(orchestrator，已被「每日待办」替代) 仍为已知 PAUSED，非新问题。\n+- conversation_search 仍冻结（>23 天），复盘完全依赖本地 jsonl 语料。\n+\n+## 蜂鸟题 OpenRouter 路由交叉验证实测（16:37 跟进）\n+- 按用户要求实操 item 15：用 OpenRouter 路由 `deepseek/deepseek-v4-pro` 提交蜂鸟尾籽骨题。\n+- 鉴权通过（key 有效），端点/模型 slug 正确，但调用返回 **HTTP 402 Payment Required**。\n+- 查 `GET /v1/credits`：`total_credits:0, total_usage:0` → **账户零余额**，须先充值才能推理。\n+- 环境无 `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` 备用路由。\n+- 修订跨项目 MEMORY.md「OpenRouter 路由」节，补「⚠️ 充值前置条件」；并回填 todo item 15 注明 402 阻断与充值前提。\n+- 结论：路由方法本身正确，执行被账户零余额阻断；交叉验证待 OpenRouter 充值后完成。\n+\n+## 待办清理（16:45）\n+- 用户要求移除蜂鸟题 OpenRouter 交叉验证待办（item 15），已删除；todo-list.json 现 14 项，max id=14，lastUpdated 2026-07-22。该议题不再跟进。\n"
+      },
+      "createdAt": 1784709973048,
+      "updatedAt": 1784709973048
+    }
+  ]
+}

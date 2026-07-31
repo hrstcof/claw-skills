@@ -1,0 +1,173 @@
+# -*- coding: utf-8 -*-
+import json
+
+m = json.load(open("opendota_match_8913460312.json", encoding="utf-8"))
+und = [p for p in m["players"] if p.get("hero_id") == 85][0]
+
+HERO = {"npc_dota_hero_bloodseeker": "血魔", "npc_dota_hero_earthshaker": "撼地者",
+        "npc_dota_hero_lich": "巫妖", "npc_dota_hero_viper": "冥界亚龙",
+        "npc_dota_hero_pudge": "帕吉", "npc_dota_hero_undying": "自身(反弹/自伤)"}
+
+def cat(unit):
+    if unit.startswith("npc_dota_hero_"): return "英雄"
+    if "tower" in unit: return "防御塔"
+    if "creep" in unit: return "小兵"
+    if any(k in unit for k in ["neut", "golem", "wolf", "frog", "dragon", "shaman", "furbolg", "mud"]): return "中立野怪"
+    if "roshan" in unit: return "肉山"
+    if "barracks" in unit or "fort" in unit: return "建筑"
+    return "其他"
+
+dt = und["damage_taken"]
+total = sum(dt.values())
+cat_sum = {}
+for u, d in dt.items():
+    c = cat(u); cat_sum[c] = cat_sum.get(c, 0) + d
+cat_sorted = sorted(cat_sum.items(), key=lambda x: -x[1])
+
+hero_sum = {}
+for u, d in dt.items():
+    if u.startswith("npc_dota_hero_"):
+        hero_sum[HERO.get(u, u)] = hero_sum.get(HERO.get(u, u), 0) + d
+hero_sorted = sorted(hero_sum.items(), key=lambda x: -x[1])
+
+di = und["damage_inflictor_received"]
+inf_list = []
+for k, v in sorted(di.items(), key=lambda x: -x[1]):
+    label = k if k else "未记录来源(普攻/杂项)"
+    inf_list.append((label, v))
+
+obs = [(w["time"], w["x"], w["y"]) for w in und["obs_log"]]
+sen = [(w["time"], w["x"], w["y"]) for w in und["sen_log"]]
+
+def bar_chart(pairs, total_ref=None, unit="", color="#4f7cff", w=560, h=240, maxlab=18):
+    maxv = max(v for _, v in pairs) if pairs else 1
+    n = len(pairs)
+    rowh = h / max(n, 1)
+    bh = min(rowh * 0.6, 26)
+    svg = [f'<svg viewBox="0 0 {w+160} {h+10}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="13">']
+    maxlabw = max(len(str(lbl)) for lbl, _ in pairs) * 13
+    maxlabw = min(max(maxlabw, 40), 150)
+    for i, (lbl, v) in enumerate(pairs):
+        y = i * rowh + (rowh - bh) / 2 + 5
+        bw = (v / maxv) * w
+        pct = (v / total_ref * 100) if total_ref else 0
+        svg.append(f'<text x="{maxlabw-6}" y="{y+bh*0.7}" text-anchor="end" fill="#333">{str(lbl)[:maxlab]}</text>')
+        svg.append(f'<rect x="{maxlabw}" y="{y}" width="{bw:.1f}" height="{bh:.1f}" rx="3" fill="{color}"/>')
+        svg.append(f'<text x="{maxlabw+bw+6}" y="{y+bh*0.7}" fill="#333">{v:,}{(" ("+format(pct,".1f")+"%)") if total_ref else ""}</text>')
+    svg.append('</svg>')
+    return "".join(svg)
+
+# ward scatter map (Dota map coords 0..256, radiant bottom-left)
+def ward_map(obs, sen, size=360):
+    pad = 20
+    scale = (size - 2 * pad) / 256.0
+    def px(x): return pad + x * scale
+    def py(y): return size - (pad + y * scale)  # y up
+    svg = [f'<svg viewBox="0 0 {size} {size}" xmlns="http://www.w3.org/2000/svg" font-size="10">']
+    svg.append(f'<rect x="{pad}" y="{pad}" width="{size-2*pad}" height="{size-2*pad}" fill="#0f1a12" stroke="#3a5"/>')
+    # mid lines
+    svg.append(f'<line x1="{size/2}" y1="{pad}" x2="{size/2}" y2="{size-pad}" stroke="#2a4" stroke-dasharray="3,3"/>')
+    svg.append(f'<line x1="{pad}" y1="{size/2}" x2="{size-pad}" y2="{size/2}" stroke="#2a4" stroke-dasharray="3,3"/>')
+    # radiant (bottom-left) / dire (top-right) labels
+    svg.append(f'<text x="{pad+4}" y="{size-pad-4}" fill="#7f7">天辉</text>')
+    svg.append(f'<text x="{size-pad-22}" y="{pad+12}" fill="#f77">夜魇</text>')
+    for t, x, y in obs:
+        cx, cy = px(x), py(y)
+        svg.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="6" fill="#22cc55" stroke="#fff" stroke-width="1.5"/>')
+        svg.append(f'<text x="{cx+8:.1f}" y="{cy+3:.1f}" fill="#cfe">真眼 {t//60}:{t%60:02d}</text>')
+    for t, x, y in sen:
+        cx, cy = px(x), py(y)
+        svg.append(f'<rect x="{cx-5:.1f}" y="{cy-5:.1f}" width="10" height="10" fill="#ffcc22" stroke="#fff" stroke-width="1.5"/>')
+        svg.append(f'<text x="{cx+8:.1f}" y="{cy+3:.1f}" fill="#ffe">假眼 {t//60}:{t%60:02d}</text>')
+    svg.append('</svg>')
+    return "".join(svg)
+
+html = []
+html.append('<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">')
+html.append('<meta name="viewport" content="width=device-width, initial-scale=1">')
+html.append('<title>不朽尸王 8913460312 · OpenDota 补充数据（承受伤害与眼位）</title>')
+html.append('<style>')
+html.append('body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;max-width:920px;margin:24px auto;padding:0 18px;color:#1d2330;line-height:1.6;background:#f7f9fc;}')
+html.append('h1{font-size:24px;border-bottom:3px solid #4f7cff;padding-bottom:8px;color:#1a3a8f;}')
+html.append('h2{font-size:19px;margin-top:30px;color:#22406f;border-left:6px solid #4f7cff;padding-left:10px;}')
+html.append('.note{background:#fff8e6;border:1px solid #f0d48a;padding:10px 14px;border-radius:8px;color:#6b5400;font-size:14px;}')
+html.append('.card{background:#fff;border:1px solid #e2e8f2;border-radius:12px;padding:16px 18px;margin:14px 0;box-shadow:0 1px 4px rgba(40,60,120,.06);}')
+html.append('table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px;}')
+html.append('th,td{border:1px solid #e2e8f2;padding:6px 10px;text-align:left;}')
+html.append('th{background:#eef3ff;color:#22406f;}')
+html.append('tr:nth-child(even){background:#f6f9ff;}')
+html.append('.meta{color:#667;font-size:13px;}')
+html.append('.mapwrap{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;}')
+html.append('ul{margin:6px 0;} li{margin:3px 0;}')
+html.append('</style></head><body>')
+
+html.append('<h1>不朽尸王（Undying）· OpenDota 补充复盘数据</h1>')
+html.append('<p class="meta">对局号：<b>8913460312</b> ｜ 数据源：OpenDota 全量接口（version 22，已触发解析）｜ 天辉胜 ｜ 时长 47:47 ｜ 你方三号位劣单（Undying，胜局）</p>')
+html.append('<div class="note">⚠️ <b>数据口径说明</b>：原 STRATZ 报告中「承受伤害构成 / 来源」「眼位」三块字段为 <code>None</code>（STRATZ 偶发缺口）。本页改用 OpenDota 补齐。'
+           '需注意：OpenDota 提供的是<b>按来源单位 / 技能</b>的承受伤害拆分，<u>不含物理 / 魔法 / 纯粹的类型拆分</u>（该类型拆分 STRATZ、OpenDota 两源均缺失）。眼位坐标采用 Dota 地图坐标系（0–256，天辉左下、夜魇右上）。</div>')
+
+# Section 1
+html.append('<h2>一、承受伤害构成（按来源类别）</h2>')
+html.append('<div class="card">')
+html.append('<p class="meta">合计承受伤害 <b>{:,}</b>。下表按造成伤害的来源类别归类（英雄 / 防御塔 / 中立野怪 / 小兵 / 其他）。</p>'.format(total))
+html.append(bar_chart(cat_sorted, total_ref=total, color="#4f7cff"))
+html.append('<ul>')
+html.append('<li><b>英雄伤害占 70.4%</b>：作为三号位前排，这是正常现象——团战持续顶在敌方火力下。</li>')
+html.append('<li><b>防御塔伤害占 16.5%（9,142）</b>：偏高是 Undying 频繁越塔强开 / 扛塔的标志，也说明你常作为先手吃塔伤。</li>')
+html.append('<li><b>中立野怪占 9.9%（5,475）</b>：主要来自入侵野区、拉野或 Roshan 周边交战时被中立单位波及。</li>')
+html.append('</ul></div>')
+
+# Section 2
+html.append('<h2>二、承受伤害来源（按英雄）</h2>')
+html.append('<div class="card">')
+html.append('<p class="meta">敌方英雄造成的伤害排名（含自身反弹）。</p>')
+html.append(bar_chart(hero_sorted, total_ref=total, color="#ff6b5e"))
+html.append('<ul>')
+html.append('<li><b>血魔（19,225）</b>是你最大的伤害来源——其大招血之祭祀（Rupture/Blood Bath）与持续抽血对肉盾也极为致命。</li>')
+html.append('<li><b>巫妖（6,770）+ 冥界亚龙（2,235）</b>：魔法 / 毒性持续伤害，正是你出<b>洞察烟斗（魔抗）</b>所针对的阵容。</li>')
+html.append('<li><b>撼地者（5,617）+ 帕吉（3,834）</b>：沟壑 / 肉钩 + 回声击的爆发与控制，是团战先手伤害主力。</li>')
+html.append('<li><b>自身反弹 1,415</b>：来自刃甲 / 神杖等反伤，属正常前排代价。</li>')
+html.append('</ul></div>')
+
+# Section 3
+html.append('<h2>三、承受伤害来源（按技能 / 装备）</h2>')
+html.append('<div class="card">')
+html.append('<p class="meta">具体技能或装备造成的伤害（Top 20）。「未记录来源」多为普攻 / 杂项。</p>')
+html.append(bar_chart(inf_list[:20], total_ref=total, color="#9b6bff", maxlab=26))
+html.append('<ul>')
+html.append('<li><b>裂解冰霜（lich_chain_frost，3,682）</b>、<b>血祭破裂（bloodseeker_rupture，3,528）</b>、<b>血之祭祀（bloodseeker_blood_bath，2,110）</b>为三大单点来源。</li>')
+html.append('<li><b>鱼叉被动（maelstrom，2,345）</b>：你自身装备连锁闪电的反弹 / 溅射被计入承受，说明你常贴脸输出。</li>')
+html.append('<li><b>刃甲反弹（blade_mail，1,253）</b>：你开刃甲被集火时的反伤回流，属主动换血收益。</li>')
+html.append('<li><b>沟壑（2,094）+ 腐烂（1,707）+ 余震（1,592）+ 回声击（1,022）</b>：撼地者 / 帕吉的控制链爆发。</li>')
+html.append('</ul></div>')
+
+# Section 4
+html.append('<h2>四、眼位信息（观察守卫 / 哨卫）</h2>')
+html.append('<div class="card">')
+html.append('<p class="meta">本局你布置：真眼（观察守卫）<b>{}</b> 个、假眼（哨卫）<b>{}</b> 个。坐标见下表与右侧地图。</p>'.format(len(obs), len(sen)))
+html.append('<div class="mapwrap"><div>')
+html.append('<table><tr><th>类型</th><th>时间</th><th>坐标(x,y)</th><th>位置说明</th></tr>')
+obsloc = {167: "夜魇中路野区 / 河道高台附近", 164: "夜魇野区纵深", 118: "天辉劣势路 / 河道口", 114: "天辉野区入口", 156: "夜魇半场推进位"}
+for t, x, y in obs:
+    html.append(f'<tr><td>真眼(obs)</td><td>{t//60}:{t%60:02d}</td><td>({x:.0f},{y:.0f})</td><td>{obsloc.get(int(x),"夜魇半场")}</td></tr>')
+for t, x, y in sen:
+    html.append(f'<tr><td>假眼(sen)</td><td>{t//60}:{t%60:02d}</td><td>({x:.0f},{y:.0f})</td><td>{obsloc.get(int(x),"河道 / 野区")}</td></tr>')
+html.append('</table>')
+html.append('</div><div>')
+html.append(ward_map(obs, sen, size=360))
+html.append('</div></div>')
+html.append('<ul>')
+html.append('<li><b>前期（3:52）假眼</b>位于天辉劣势路 / 河道口，保障劣势路对线视野——与你三号位劣单定位吻合。</li>')
+html.append('<li><b>中后期（37–42 分钟）3 个眼全在夜魇半场</b>（坐标 x≈156–167）：说明你随推进深入敌方野区布控，为 Roshan / 高地进攻提供视野。</li>')
+html.append('<li>眼位数偏少（共 5 个），作为三号位辅助型前排，视野更多由队伍四五号位承担；你负责的是<b>进攻性深入布眼</b>。</li>')
+html.append('</ul></div>')
+
+html.append('<h2>五、与原 STRATZ 主报告的衔接</h2>')
+html.append('<div class="card"><p>原 STRATZ 主报告（<code>undying_review_8913460312.html</code>）已覆盖：对线期、加点、团战技能时机与站位、出装、配合、关键决策、优劣势总结。本页补齐其缺失的<b>承受伤害来源</b>与<b>眼位</b>两块，使八维复盘完整。'
+           '若需将本页合并进主报告或三局横向对比，可随时告知。</p></div>')
+
+html.append('</body></html>')
+
+with open("undying_opendota_supplement_8913460312.html", "w", encoding="utf-8") as f:
+    f.write("\n".join(html))
+print("written undying_opendota_supplement_8913460312.html")

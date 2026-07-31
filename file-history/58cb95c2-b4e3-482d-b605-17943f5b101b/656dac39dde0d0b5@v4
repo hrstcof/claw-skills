@@ -1,0 +1,357 @@
+# -*- coding: utf-8 -*-
+import json, html
+
+BASE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis"
+d = json.load(open(f"{BASE}/stratz/match_full_8906783328.json", encoding="utf-8"))
+m = d["data"]["match"]
+
+items = json.load(open(f"{BASE}/items.json", encoding="utf-8"))
+iid = {int(v["id"]): (v.get("localized_name") or v.get("dname")) for v in items.values()
+       if isinstance(v, dict) and "id" in v}
+ac = json.load(open(f"{BASE}/stratz/ability_const.json", encoding="utf-8"))
+ABNAME = {a["id"]: a["name"] for a in ac["data"]["constants"]["abilities"] if a.get("id") is not None}
+AB = {5158:"死亡脉冲(Q)", 5159:"心之钢光环(E)", 5160:"折磨(被动)", 1270:"鬼影护罩(W)",
+      5161:"死神镰刀(R)", 661:"死亡猎手(先天)"}
+# enemy ability id -> chinese-ish label
+SRC = {5047:"[纯]莱恩·死亡一指", 5044:"[魔]莱恩·穿刺",
+       5345:"[魔]冰魄·寒冰封印", 5346:"[魔]冰魄·冰霜漩涡", 5347:"[魔]冰魄·冰冷之触", 5348:"[纯]冰魄·冰晶爆轰",
+       6480:"[魔]电炎绝手·爆裂射击", 6483:"[魔]电炎绝手·飞饼", 6482:"[魔]电炎绝手·爆裂飞吻",
+       5355:"[物]裂魂人·巨力重击", 5356:"[物]裂魂人·幽冥一击",
+       5086:"[魔]冥魂大帝·地狱火爆破", 5087:"[物]冥魂大帝·白骨守卫"}
+
+necro = [p for p in m["players"] if p.get("heroId") == 36][0]
+def mmss(s):
+    s = max(0, int(s)); return f"{s//60}:{s%60:02d}"
+
+tdk = sum(p["kills"] for p in m["players"] if not p["isRadiant"])
+part = (necro["kills"]+necro["assists"])/max(1,tdk)*100
+rt = necro["stats"]["heroDamageReport"]["receivedTotal"]
+magic_taken = rt["magicalDamage"]; phys_taken = rt["physicalDamage"]; pure_taken = rt["pureDamage"]
+total_taken = magic_taken+phys_taken+pure_taken
+
+# roster
+def roster(side):
+    return [p for p in m["players"] if p["isRadiant"]==side]
+rad = roster(True); dire = roster(False)
+
+# purchases decoded
+purch = sorted(necro["playbackData"]["purchaseEvents"], key=lambda x:x["time"])
+purch_dec = [(e["time"], iid.get(e["itemId"], e["itemId"])) for e in purch
+             if iid.get(e["itemId"]) not in (None,) ]
+
+# final items
+final_items = []
+for i in range(6):
+    v = necro.get(f"item{i}Id")
+    if v: final_items.append(iid.get(v, v))
+neutral = iid.get(necro.get("neutral0Id"))
+bp = [iid.get(necro.get(f"backpack{i}Id")) for i in range(3) if necro.get(f"backpack{i}Id")]
+
+# ability learn
+learns = sorted(necro["playbackData"]["abilityLearnEvents"], key=lambda x:x["time"])
+talents = [a for a in learns if a["isTalent"]]
+scythe = [e for e in necro["playbackData"]["abilityUsedEvents"] if e["abilityId"]==5161]
+# target id -> hero
+tid2hero = {}
+for p in m["players"]:
+    tid2hero[p["heroId"]] = p["hero"]["displayName"]
+scythe_targets = [tid2hero.get(s.get("target"), s.get("target")) for s in scythe]
+
+# ability used counts
+from collections import Counter
+cnt = Counter()
+for e in necro["playbackData"]["abilityUsedEvents"]:
+    cnt[e["abilityId"]] += 1
+
+# damage sources
+src_ab = sorted(necro["stats"]["heroDamageReport"]["receivedSourceAbility"], key=lambda x:-x["amount"])[:8]
+src_it = sorted(necro["stats"]["heroDamageReport"]["receivedSourceItem"], key=lambda x:-x["amount"])[:6]
+
+# deaths
+necro_deaths = sorted(necro["playbackData"]["deathEvents"], key=lambda x:x["time"])
+
+# teamfights
+alld = []
+for p in m["players"]:
+    for e in p["playbackData"]["deathEvents"]:
+        alld.append((e["time"], p["isRadiant"]))
+alld.sort()
+clusters=[]; cur=[alld[0]]
+for t,radf in alld[1:]:
+    if t-cur[-1][0] <= 25: cur.append((t,radf))
+    else: clusters.append(cur); cur=[(t,radf)]
+clusters.append(cur)
+
+# ============ SVG charts ============
+def bar_chart(players, key, title, unit="", color="#38bdf8", hi_name=None, w=560, h=260):
+    vals=[(p["hero"]["displayName"], p[key], p["isRadiant"]) for p in players]
+    mx=max(v[1] for v in vals) or 1
+    n=len(vals); rowh=h/(n+1); bw=w-150
+    svg=[f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">']
+    svg.append(f'<text x="6" y="16" fill="#94a3b8" font-size="13">{title}</text>')
+    for i,(name,v,rad) in enumerate(vals):
+        y=30+i*rowh
+        col = "#f43f5e" if (hi_name and name==hi_name) else ("#3b82f6" if rad else "#f59e0b")
+        svg.append(f'<text x="6" y="{y+rowh*0.32:.0f}" fill="#cbd5e1" font-size="11">{name}</text>')
+        svg.append(f'<rect x="96" y="{y:.0f}" width="{bw*v/mx:.0f}" height="{rowh*0.62:.0f}" rx="3" fill="{col}" opacity="0.85"/>')
+        svg.append(f'<text x="{96+bw*v/mx+5:.0f}" y="{y+rowh*0.32:.0f}" fill="#94a3b8" font-size="11">{v:,}{unit}</text>')
+    svg.append('</svg>')
+    return "".join(svg)
+
+def damage_split_chart():
+    w=560;h=200
+    segs=[("魔法",magic_taken,"#a855f7"),("物理",phys_taken,"#f59e0b"),("纯粹",pure_taken,"#ef4444")]
+    tot=sum(s[1] for s in segs) or 1
+    svg=[f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">']
+    svg.append(f'<text x="6" y="16" fill="#94a3b8" font-size="13">承受伤害构成（总计 {tot:,}）</text>')
+    y=40
+    for name,v,col in segs:
+        svg.append(f'<rect x="30" y="{y}" width="22" height="14" fill="{col}"/>')
+        svg.append(f'<text x="60" y="{y+12}" fill="#cbd5e1" font-size="12">{name}: {v:,} ({v/tot*100:.0f}%)</text>')
+        y+=26
+    # simple stacked bar
+    bx=30; by=130; bh=24; bw=480
+    x=bx
+    for name,v,col in segs:
+        ww=bw*v/tot
+        svg.append(f'<rect x="{x:.0f}" y="{by}" width="{ww:.0f}" height="{bh}" fill="{col}"/>')
+        if ww>40: svg.append(f'<text x="{x+ww/2:.0f}" y="{by+16}" text-anchor="middle" fill="#0b1220" font-size="11">{name}</text>')
+        x+=ww
+    svg.append('</svg>')
+    return "".join(svg)
+
+def src_bar():
+    w=560;h=240
+    rows=[(SRC.get(a["abilityId"], ABNAME.get(a["abilityId"], str(a["abilityId"]))), a["amount"]) for a in src_ab]
+    mx=max(v for _,v in rows) or 1
+    n=len(rows); rowh=h/(n+1); bw=w-180
+    svg=[f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">']
+    svg.append(f'<text x="6" y="16" fill="#94a3b8" font-size="13">Necro 承受伤害来源 TOP（按能力）</text>')
+    for i,(name,v) in enumerate(rows):
+        y=30+i*rowh
+        svg.append(f'<text x="6" y="{y+rowh*0.32:.0f}" fill="#cbd5e1" font-size="10.5">{name}</text>')
+        svg.append(f'<rect x="150" y="{y:.0f}" width="{bw*v/mx:.0f}" height="{rowh*0.62:.0f}" rx="3" fill="#a855f7" opacity="0.85"/>')
+        svg.append(f'<text x="{150+bw*v/mx+5:.0f}" y="{y+rowh*0.32:.0f}" fill="#94a3b8" font-size="11">{v:,}</text>')
+    svg.append('</svg>')
+    return "".join(svg)
+
+# ============ HTML assembly ============
+def row(p, hi=False):
+    bg = ' style="background:#1b2c44;"' if hi else ''
+    return (f'<tr{bg}><td style="padding:5px 8px;color:#94a3b8;">{"天辉" if p["isRadiant"] else "夜魇"}</td>'
+            f'<td style="padding:5px 8px;color:#e2e8f0;">{p["hero"]["displayName"]}</td>'
+            f'<td style="padding:5px 8px;color:#e2e8f0;">{p["kills"]}/{p["deaths"]}/{p["assists"]}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["goldPerMinute"]}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["experiencePerMinute"]}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["networth"]:,}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["heroDamage"]:,}</td>'
+            f'<td style="padding:5px 8px;color:#86efac;">{p["heroHealing"]:,}</td>'
+            f'<td style="padding:5px 8px;color:{"#86efac" if p["imp"]>=0 else "#f87171"};">{p["imp"]}</td></tr>')
+
+all_rows = "".join(row(p, hi=(p is necro)) for p in sorted(m["players"], key=lambda x:-x["networth"]))
+
+# purchase list
+pur_rows = "".join(f'<tr><td style="padding:4px 8px;color:#94a3b8;">{mmss(t)}</td>'
+                   f'<td style="padding:4px 8px;color:#e2e8f0;">{html.escape(nm)}</td></tr>'
+                   for t,nm in purch_dec)
+
+# ability learn table
+ab_rows = ""
+for a in learns:
+    nm = AB.get(a["abilityId"], ABNAME.get(a["abilityId"], str(a["abilityId"])))
+    if a["isTalent"]:
+        nm = "天赋: " + nm
+    ab_rows += (f'<tr><td style="padding:4px 8px;color:#94a3b8;">{mmss(a["time"])}</td>'
+                f'<td style="padding:4px 8px;color:#e2e8f0;">{html.escape(nm)}</td>'
+                f'<td style="padding:4px 8px;color:#cbd5e1;">{a["levelObtained"]}</td>'
+                f'<td style="padding:4px 8px;color:#94a3b8;">{"终极" if a["isUltimate"] else ""}{"天赋" if a["isTalent"] else ""}</td></tr>')
+
+# scythe rows
+sc_rows = "".join(f'<tr><td style="padding:4px 8px;color:#94a3b8;">{mmss(s["time"])}</td>'
+                  f'<td style="padding:4px 8px;color:#e2e8f0;">{html.escape(tid2hero.get(s.get("target"), str(s.get("target"))))}</td></tr>'
+                  for s in scythe)
+
+# death rows
+death_rows = "".join(f'<tr><td style="padding:4px 8px;color:#94a3b8;">#{i+1}</td>'
+                     f'<td style="padding:4px 8px;color:#e2e8f0;">{mmss(e["time"])}</td></tr>'
+                     for i,e in enumerate(necro_deaths))
+
+# teamfight summary (notable)
+tf_notable = []
+for ci,c in enumerate(clusters):
+    radf=sum(1 for x in c if x[1]); dirf=len(c)-radf
+    if radf+dirf >= 4:  # only sizeable fights
+        winner = "天辉" if radf<dirf else ("夜魇" if dirf<radf else "均势")
+        tf_notable.append((ci+1, mmss(c[0][0]), radf, dirf, winner))
+tf_rows = "".join(f'<tr><td style="padding:4px 8px;color:#94a3b8;">#{n}</td>'
+                  f'<td style="padding:4px 8px;color:#cbd5e1;">{t}</td>'
+                  f'<td style="padding:4px 8px;color:#3b82f6;">{r}</td>'
+                  f'<td style="padding:4px 8px;color:#f59e0b;">{dr}</td>'
+                  f'<td style="padding:4px 8px;color:#e2e8f0;">{w}</td></tr>'
+                  for n,t,r,dr,w in tf_notable)
+
+rad_names = "、".join(p["hero"]["displayName"] for p in rad)
+dire_names = "、".join(p["hero"]["displayName"] for p in dire)
+
+HTML = f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瘟疫法师（Necrophos）复盘 · 8906783328</title>
+<style>
+*{{box-sizing:border-box;}}
+body{{margin:0;background:#0b1220;color:#e2e8f0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:28px;line-height:1.65;}}
+h1{{font-size:22px;margin:0 0 4px;color:#f8fafc;}}
+h2{{font-size:17px;color:#7dd3fc;margin:22px 0 10px;border-left:3px solid #7dd3fc;padding-left:10px;}}
+.sub{{color:#94a3b8;font-size:13px;margin-bottom:8px;}}
+.kpi{{background:#111c30;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;text-align:center;}}
+.kv{{font-size:22px;font-weight:800;color:#f8fafc;}}
+.kl{{font-size:12px;color:#94a3b8;margin-top:2px;}}
+.card{{background:#111c30;border:1px solid #1e293b;border-radius:14px;padding:18px;margin:12px 0;}}
+.grid{{display:grid;gap:12px;}}
+.g4{{grid-template-columns:repeat(4,1fr);}}
+.g2{{grid-template-columns:repeat(2,1fr);}}
+table{{width:100%;border-collapse:collapse;font-size:13px;}}
+th{{text-align:left;color:#64748b;font-weight:600;padding:6px 8px;border-bottom:2px solid #1e293b;font-size:12px;}}
+.note{{background:#0f1a2e;border-left:3px solid #7dd3fc;border-radius:6px;padding:12px 14px;color:#cbd5e1;font-size:13px;margin-top:10px;}}
+.note b{{color:#f8fafc;}}
+.tag{{display:inline-block;background:#1e293b;border-radius:5px;padding:2px 8px;margin:2px;font-size:12px;color:#e2e8f0;}}
+.warn{{color:#fca5a5;}} .good{{color:#86efac;}} .mid{{color:#fcd34d;}}
+</style></head>
+<body>
+<h1>瘟疫法师（Necrophos）· 详细复盘</h1>
+<div class="sub">对局 8906783328 · {mmss(m["durationSeconds"])} · {m["gameMode"]} · 玩家 JohnDoe（夜魇 劣势路 POS3 核心）· 数据源：STRATZ 全量回放</div>
+
+<div class="card grid g4">
+  <div class="kpi"><div class="kv">{necro["kills"]}/{necro["deaths"]}/{necro["assists"]}</div><div class="kl">KDA（参战率 {part:.0f}%）</div></div>
+  <div class="kpi"><div class="kv">{necro["goldPerMinute"]}</div><div class="kl">GPM / XPM {necro["experiencePerMinute"]}</div></div>
+  <div class="kpi"><div class="kv">{necro["networth"]:,}</div><div class="kl">净资产（全场第 {sorted(m["players"],key=lambda x:-x["networth"]).index(necro)+1}）</div></div>
+  <div class="kpi"><div class="kv" style="color:#86efac;">+{necro["imp"]}</div><div class="kl">STRATZ IMP（夜魇最高）</div></div>
+  <div class="kpi"><div class="kv">{necro["heroDamage"]:,}</div><div class="kl">英雄伤害（全场第 5）</div></div>
+  <div class="kpi"><div class="kv" style="color:#86efac;">{necro["heroHealing"]:,}</div><div class="kl">治疗量（<b>全场最高</b>）</div></div>
+  <div class="kpi"><div class="kv" style="color:#fca5a5;">{magic_taken:,}</div><div class="kl">承受魔法伤害（占 {magic_taken/total_taken*100:.0f}%）</div></div>
+  <div class="kpi"><div class="kv" style="color:#fca5a5;">{necro["deaths"]}</div><div class="kl">阵亡（全场第 2，仅少于 Huskar）</div></div>
+</div>
+
+<h2>一、对局基础信息</h2>
+<div class="card grid g2">
+  <div>
+    <table>
+      <tr><th>项目</th><th>数值</th></tr>
+      <tr><td style="padding:5px 8px;color:#94a3b8;">对局模式</td><td style="padding:5px 8px;color:#e2e8f0;">{m["gameMode"]}（{m["lobbyType"]}）</td></tr>
+      <tr><td style="padding:5px 8px;color:#94a3b8;">时长</td><td style="padding:5px 8px;color:#e2e8f0;">{mmss(m["durationSeconds"])}</td></tr>
+      <tr><td style="padding:5px 8px;color:#94a3b8;">结果</td><td style="padding:5px 8px;color:#fca5a5;"><b>夜魇落败（天辉获胜）</b></td></tr>
+      <tr><td style="padding:5px 8px;color:#94a3b8;">地区 / 一血</td><td style="padding:5px 8px;color:#e2e8f0;">Region {m["regionId"]} / {mmss(m["firstBloodTime"])}</td></tr>
+      <tr><td style="padding:5px 8px;color:#94a3b8;">团队击杀</td><td style="padding:5px 8px;color:#e2e8f0;">夜魇 {tdk} : {sum(p["kills"] for p in rad)} 天辉</td></tr>
+    </table>
+  </div>
+  <div>
+    <div style="color:#3b82f6;font-size:13px;margin-bottom:4px;">天辉（胜方）阵容</div>
+    <div>{''.join(f'<span class="tag">{html.escape(p["hero"]["displayName"])}</span>' for p in rad)}</div>
+    <div style="color:#f59e0b;font-size:13px;margin:10px 0 4px;">夜魇（败方）阵容</div>
+    <div>{''.join(f'<span class="tag">{html.escape(p["hero"]["displayName"])}</span>' for p in dire)}</div>
+    <div class="note" style="margin-top:10px;">敌方为 <b>魔法爆发体系</b>：莱恩（死亡一指+穿刺）、远古冰魄（冰晶爆轰+寒冰封印+冰冷之触）、电炎绝手（飞饼/爆裂飞吻），外加物理肉核 Wraith King 与冲脸的裂魂人。你作为劣势路核心 Necro，应当预判到这是一场"被魔法灌死"的对局。</div>
+  </div>
+</div>
+
+<h2>二、个人数据分析</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>阵营</th><th>英雄</th><th>K/D/A</th><th>GPM</th><th>XPM</th><th>净资产</th><th>英雄伤害</th><th>治疗</th><th>IMP</th></tr></thead>
+    <tbody>{all_rows}</tbody>
+  </table>
+  <div class="note">
+    <b>定位评估：</b>你本局是<b>夜魇阵营 IMP 最高（+3）</b>、且是<b>全场治疗量第一（6,477）</b>的玩家——说明即便在败局中，你的贡献仍高于同位置均值。
+    但 16 次阵亡为全场第二高（仅少于 Huskar 的 19），且承受 <b>30,020 魔法伤害（占总承受 82%）</b>，暴露出面对魔法阵容的生存短板。
+    夜魇真正崩盘的根源是 Invoker（IMP −20）、Mirana（−20）、Huskar（−17）三名队友的严重负贡献，而非你。
+  </div>
+</div>
+<div class="card grid g2">
+  <div>{bar_chart(sorted(m["players"],key=lambda x:-x["networth"]), "networth", "净资产对比（高亮=Necro）", "", hi_name="Necrophos")}</div>
+  <div>{bar_chart(sorted(m["players"],key=lambda x:-x["heroDamage"]), "heroDamage", "英雄伤害对比（高亮=Necro）", "", hi_name="Necrophos")}</div>
+  <div>{damage_split_chart()}</div>
+  <div>{src_bar()}</div>
+</div>
+
+<h2>三、出装路线复盘</h2>
+<div class="card grid g2">
+  <div>
+    <div style="color:#94a3b8;font-size:13px;margin-bottom:6px;">购买时间线</div>
+    <table><thead><tr><th>时间</th><th>物品</th></tr></thead><tbody>{pur_rows}</tbody></table>
+  </div>
+  <div>
+    <div style="color:#94a3b8;font-size:13px;margin-bottom:6px;">最终装备</div>
+    <div style="margin-bottom:8px;">{''.join(f'<span class="tag">{html.escape(x)}</span>' for x in final_items)}</div>
+    <div style="color:#94a3b8;font-size:13px;margin:8px 0 6px;">中立 / 背包</div>
+    <div>{''.join(f'<span class="tag">{html.escape(x)}</span>' for x in ([neutral] if neutral else [])+[b for b in bp if b])}</div>
+    <div class="note">
+      <b>核心装备成型时间点：</b>辉耀 <b>18:20</b> → A杖碎片 <b>21:16</b> → 远行鞋 <b>25:43</b> → 莲花宝珠 <b>45:53</b>。
+      <br><span class="warn">不合理之处：</span>① 劣势路核心裸<b>辉耀</b>属极端贪婪打法，48 分钟才补出莲花宝珠，<b>BKB / 绿杖 / 烟斗始终未出</b>，直接放大了 30k 魔法伤害的代价；
+      ② 面对莱恩+冰魄+电炎绝手的魔法爆发，<b>闪避护符→绿杖 / 烟斗</b>才是正解；③ 莲花宝珠（解控/反弹）出得太晚，应在中期就考虑。
+    </div>
+  </div>
+</div>
+
+<h2>四、技能加点分析</h2>
+<div class="card grid g2">
+  <div>
+    <table><thead><tr><th>时间</th><th>技能</th><th>获得等级</th><th>类型</th></tr></thead><tbody>{ab_rows}</tbody></table>
+  </div>
+  <div class="note">
+    <b>加点评估：</b>主 <b>Q 死亡脉冲</b>（8 级满）→ 副 <b>E 心之钢光环</b>（11 级满）→ 最后 <b>W 鬼影护罩</b>（15 级满），大招 6/13/18 级各点；
+    天赋 10 级选"死亡脉冲治疗"、15 级选"鬼影护罩自我恢复强化"。这是当前版本 Necro 的<b>主流且合理</b>加点，无问题。
+    <br><span class="warn">鬼影护罩机制更正（重要）：</span>死亡脉冲 135 次（正常）。鬼影护罩 49 分钟仅 <b>19 次（≈每 2.5 分钟 1 次）</b>，看似偏少，但本局敌方以魔法爆发为主——鬼影护罩使 Necro 进入<b>虚无状态</b>：<b>免疫物理攻击</b>、获得治疗/法术吸血放大，却会<b>放大所受魔法伤害（+30%）</b>，<b>并非魔法免疫</b>。因此面对莱恩/冰魄的魔法爆发<b>不应开启</b>，保持关闭是合理本能；它正确用于对抗<b>物理威胁</b>（裂魂人重击、冥魂大帝普攻）或回血/逃生。本局 16 死主因是<b>缺 BKB/绿杖/烟斗等魔抗装</b>，而非鬼影护罩开得少。
+  </div>
+</div>
+
+<h2>五、关键时刻分析</h2>
+<div class="card grid g2">
+  <div>
+    <div style="color:#94a3b8;font-size:13px;margin-bottom:6px;">死神镰刀（R）6 次施放与目标</div>
+    <table><thead><tr><th>时间</th><th>目标</th></tr></thead><tbody>{sc_rows}</tbody></table>
+    <div class="note" style="margin-top:8px;">
+      6 次镰刀目标为：<b>裂魂人 ×4、莱恩 ×1、Wraith King ×1</b>。你主要用大招处决了<b>冲脸的裂魂人</b>（敌方先手），对线价值高；
+      但对<b>莱恩、冰魄、电炎绝手</b>这三个魔法威胁施放偏少——他们脆皮且依赖技能，是镰刀更理想的斩杀对象。
+    </div>
+  </div>
+  <div>
+    <div style="color:#94a3b8;font-size:13px;margin-bottom:6px;">较大规模团战（死亡≥4，共 {len(tf_notable)} 次）</div>
+    <table><thead><tr><th>#</th><th>时间</th><th>天辉死</th><th>夜魇死</th><th>胜方</th></tr></thead><tbody>{tf_rows}</tbody></table>
+    <div style="color:#94a3b8;font-size:13px;margin:10px 0 6px;">你的阵亡时间线（{len(necro_deaths)} 次）</div>
+    <table><thead><tr><th>#</th><th>时间</th></tr></thead><tbody>{death_rows}</tbody></table>
+  </div>
+</div>
+<div class="note">
+  <b>走位与输出环境：</b>你首死于 7:39，中期（20–35 分）进入密集阵亡期，后期几乎每波团战都送。作为辉耀+近战定位的施法核心，
+  你多次被莱恩/冰魄的魔法灌死——本质是<b>缺乏 BKB / 绿杖 / 烟斗等魔抗装</b>，且团战站位过于靠前导致"进场即被点名"。
+  <b>注意：鬼影护罩会放大魔法伤害，绝不能用它去吃莱恩/冰魄的魔法爆发。</b>建议团战时<b>站后排、等敌方先手交完关键技能再进，用死亡脉冲续航、心之钢光环削血</b>，必要时用 BKB/绿杖硬抗魔法。
+</div>
+
+<h2>六、与版本主流对比</h2>
+<div class="card">
+  <table>
+    <tr><th>维度</th><th>版本主流 Necro 核心思路</th><th>本局实际</th><th>差异</th></tr>
+    <tr><td style="padding:5px 8px;color:#94a3b8;">核心装</td><td style="padding:5px 8px;color:#cbd5e1;">A杖（全球镰刀+治疗）→ 碎片 → BKB/绿杖/烟斗（抗魔法）→ 玲珑心/刷新</td><td style="padding:5px 8px;color:#cbd5e1;">辉耀 → 碎片 → 远行 → 莲花</td><td style="padding:5px 8px;" class="warn">裸辉耀过贪，缺魔法抗装</td></tr>
+    <tr><td style="padding:5px 8px;color:#94a3b8;">抗魔法</td><td style="padding:5px 8px;color:#cbd5e1;">闪避护符→绿杖 / 烟斗 / BKB 必出其一</td><td style="padding:5px 8px;color:#cbd5e1;">全程无魔法抗装</td><td style="padding:5px 8px;" class="warn">致命短板（承魔 30k）</td></tr>
+    <tr><td style="padding:5px 8px;color:#94a3b8;">心之钢光环</td><td style="padding:5px 8px;color:#cbd5e1;">%最大生命值削血，对 WK/LS 高血核极强</td><td style="padding:5px 8px;color:#cbd5e1;">已点满，发挥正常</td><td style="padding:5px 8px;" class="good">一致</td></tr>
+    <tr><td style="padding:5px 8px;color:#94a3b8;">鬼影护罩</td><td style="padding:5px 8px;color:#cbd5e1;">虚无态：免疫物理但<b>放大魔法伤害</b>，应对物理威胁/续航用，非魔法保命技</td><td style="padding:5px 8px;color:#cbd5e1;">仅 19 次（魔法阵容下合理偏低）</td><td style="padding:5px 8px;" class="good">用法需纠正（见四）</td></tr>
+    <tr><td style="padding:5px 8px;color:#94a3b8;">大招目标</td><td style="padding:5px 8px;color:#cbd5e1;">优先斩杀脆皮魔法核心/辅助</td><td style="padding:5px 8px;color:#cbd5e1;">多斩裂魂人（前排）</td><td style="padding:5px 8px;" class="mid">可优化目标优先级</td></tr>
+  </table>
+  <div class="note">注：版本主流为当前高分段 Necro 核心的通用惯例（A 杖+抗魔装+玲珑心），非本局特定数据源；差异判断基于本局 STRATZ 实际数据。</div>
+</div>
+
+<h2>七、改进建议（按优先级）</h2>
+<div class="card">
+  <ol style="margin:0;padding-left:20px;color:#cbd5e1;font-size:14px;line-height:1.9;">
+    <li><b class="warn">补出魔法抗装</b>：面对莱恩+冰魄+电炎绝手的魔法体系，第二/三件应做 <b>闪避护符→绿杖</b> 或 <b>烟斗</b>（Hood→Pipe），必要时 <b>BKB</b>。本局 30k 魔法伤害、9.5 秒被眩晕，缺魔抗是 16 死主因。</li>
+    <li><b>重新评估裸辉耀</b>：劣势路核心裸辉耀风险极高，若坚持辉耀流，需确保有队友保护且farm 安全；否则 A 杖（全球镰刀+治疗）是更稳的核心装。</li>
+    <li><b class="warn">纠正鬼影护罩用法</b>：鬼影护罩<b>放大魔法伤害、不提供魔法免疫</b>，面对莱恩/冰魄爆发时<b>严禁开启</b>；应改在对抗<b>物理英雄</b>（裂魂人/冥魂大帝）或需要回血/逃生时开启，并用它获得法术吸血续航。真正的魔法保命靠 <b>BKB / 绿杖 / 烟斗</b>。</li>
+    <li><b class="mid">大招目标优先级</b>：优先斩杀<b>莱恩、冰魄、电炎绝手</b>等脆皮魔法核心，而非反复砸冲脸的裂魂人（他本就靠队友处理）。</li>
+    <li><b>团战站位靠后</b>：辉耀+近战施法核心易被先手，应等敌方关键控制/爆发交完再进场，用死亡脉冲续航、心之钢光环削血。</li>
+    <li><b>解控装提前</b>：莲花宝珠 45:53 太晚；中期可考虑 <b>绿杖/Eul's</b> 规避+解控，提升生存与反打能力。</li>
+  </ol>
+</div>
+</body></html>"""
+
+out = f"{BASE}/necro_review_8906783328.html"
+open(out, "w", encoding="utf-8").write(HTML)
+print("written:", out, "size:", len(HTML))

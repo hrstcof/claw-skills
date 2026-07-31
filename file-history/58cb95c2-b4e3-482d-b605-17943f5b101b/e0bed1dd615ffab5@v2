@@ -1,0 +1,466 @@
+# -*- coding: utf-8 -*-
+import json
+
+DATA = json.load(open('match_full_8908843805.json', encoding='utf-8'))
+items = json.load(open('items.json', encoding='utf-8'))
+heroes = json.load(open('heroes.json', encoding='utf-8'))
+
+# ---- 中文英雄名 ----
+HERO_CN = {
+    26: '莱恩', 155: '朗戈', 36: '瘟疫法师', 128: '电炎绝手', 17: '风暴之灵',
+    81: '混沌骑士', 74: '祈求者', 5: '水晶室女',     31: '巫妖', 6: '卓尔游侠',
+}
+
+# items.json: key=英文 item key, value 含 dname(中文)
+KEY2CN = {}
+ID2CN = {}
+for k, v in items.items():
+    if isinstance(v, dict):
+        if 'dname' in v:
+            KEY2CN[k] = v['dname']
+        if 'id' in v:
+            ID2CN[int(v['id'])] = v.get('dname')
+
+def id2en(hid):
+    for h in heroes:
+        if h.get('id') == hid:
+            return h.get('localized_name')
+    return f'?{hid}'
+
+def hero_cn(hid):
+    return HERO_CN.get(hid, id2en(hid))
+
+# purchase_log key -> 中文（用 items.json 的 dname；缺的手动补）
+ITEM_OVERRIDE = {
+    'blood_grenade': '血腥手雷', 'ward_sentry': '哨卫(真眼)', 'ward_observer': '侦察守卫(假眼)',
+    'tango': '树之祭祀', 'enchanted_mango': '魔法芒果', 'magic_stick': '魔杖', 'smoke_of_deceit': '诡计之雾',
+    'ring_of_regen': '回复戒指', 'wind_lace': '风速羚羊', 'boots': '鞋', 'tranquil_boots': '静谧之靴',
+    'shawl': '披风', 'shadow_amulet': '暗影护符', 'glimmer_cape': '微光披风', 'blink': '跳刀',
+    'dust': '显影之尘', 'tpscroll': '回城卷轴', 'staff_of_wizardry': '智力法杖', 'ogre_axe': '食人魔之斧',
+    'blade_of_alacrity': '敏捷之刃', 'point_booster': '点金手( boosts)', 'ultimate_scepter': '阿哈利姆神杖',
+    'aghanims_shard': '阿哈利姆魔晶', 'ward_dispenser': '岗哨分配器', 'magic_wand': '魔棒',
+}
+def item_cn(key):
+    if key in ITEM_OVERRIDE:
+        return ITEM_OVERRIDE[key]
+    return KEY2CN.get(key, key)
+
+# ---- 定位巫妖 ----
+lich = [p for p in DATA['players'] if p.get('hero_id') == 31][0]
+players = DATA['players']
+rad = [p for p in players if p['player_slot'] < 5]
+dire = [p for p in players if p['player_slot'] >= 5]
+
+def mmss(t):
+    if t is None: return '-'
+    t = int(t)
+    if t < 0:
+        return '出门'
+    m = t // 60
+    s = t % 60
+    return f'{m}:{s:02d}'
+
+# 经济/经验曲线 (gold_t/xp_t/lh_t 索引=时间/约59s)
+gt = lich.get('gold_t') or []
+xt = lich.get('xp_t') or []
+lt = lich.get('lh_t') or []
+dur = DATA.get('duration', 0)
+step = max(1, dur // max(1, len(gt)))
+
+# 技能加点顺序
+ABID = {5134: 'Q 冰霜新星', 7325: 'E 恶意凝视', 5136: 'W 冰霜护盾', 5137: 'R 连环霜冻',
+        775: '天赋(10级)', 6387: '天赋(15级)', 531: '天赋(20级)'}
+ab_arr = lich.get('ability_upgrades_arr') or []
+build_seq = [ABID.get(a, f'技能{a}') for a in ab_arr]
+
+# 承受伤害来源
+def src_name(k):
+    if k.startswith('npc_dota_hero_'):
+        return k.replace('npc_dota_hero_', '')
+    if 'tower' in k:
+        return '防御塔'
+    if 'creep' in k:
+        return '小兵'
+    if 'siege' in k:
+        return '攻城车'
+    if 'neut' in k or 'mud' in k:
+        return '野怪'
+    return k
+
+NAME2ID = {}
+for h in heroes:
+    NAME2ID[h.get('name')] = h.get('id')
+def npc_to_cn(k):
+    if k.startswith('npc_dota_hero_'):
+        en = k.replace('npc_dota_hero_', '')
+        hid = NAME2ID.get('npc_dota_hero_' + en)
+        if hid:
+            return hero_cn(hid)
+        return en
+    return src_name(k)
+hero_cn_next = npc_to_cn
+dmg_taken = sorted(lich['damage_taken'].items(), key=lambda x: -x[1])
+dmg_dealt = sorted(lich['damage'].items(), key=lambda x: -x[1])
+
+# 眼位
+obs = lich.get('obs_log') or []
+sen = lich.get('sen_log') or []
+
+# 团战参与（teamfight.players 按对局 players 数组下标对齐）
+tfs = DATA.get('teamfights') or []
+lich_idx = players.index(lich)
+tf_rows = []
+for tf in tfs:
+    pls = tf.get('players') or []
+    if lich_idx >= len(pls):
+        continue
+    pe = pls[lich_idx]
+    tf_rows.append({
+        'start': tf.get('start'), 'end': tf.get('end'),
+        'deaths': pe.get('deaths', 0), 'damage': pe.get('damage', 0),
+        'healing': pe.get('healing', 0), 'gold_delta': pe.get('gold_delta', 0),
+    })
+tf_total_deaths = sum(r['deaths'] for r in tf_rows)
+tf_total_dmg = sum(r['damage'] for r in tf_rows)
+
+# 关键数据
+kda = (lich['kills'], lich['deaths'], lich['assists'])
+nw = lich.get('net_worth')
+gpm = lich.get('gold_per_min')
+xpm = lich.get('xp_per_min')
+hd = lich.get('hero_damage')
+hh = lich.get('hero_healing')
+lh = lich.get('last_hits')
+dn = lich.get('denies')
+lvl = lich.get('level')
+obs_placed = lich.get('obs_placed', len(obs))
+sen_placed = lich.get('sen_placed', len(sen))
+tp_part = lich.get('teamfight_participation')
+
+# benchmarks
+bm = lich.get('benchmarks') or {}
+def bmpct(k):
+    b = bm.get(k)
+    if b and isinstance(b, dict):
+        return round(b.get('pct', 0) * 100)
+    return None
+bm_rows = [
+    ('经济/分 (GPM)', bmpct('gold_per_min'), gpm),
+    ('经验/分 (XPM)', bmpct('xp_per_min'), xpm),
+    ('英雄伤害/分', bmpct('hero_damage_per_min'), None),
+    ('击杀/分', bmpct('kills_per_min'), None),
+    ('补刀/分', bmpct('last_hits_per_min'), None),
+    ('英雄治疗/分', bmpct('hero_healing_per_min'), None),
+]
+
+# 三阶段
+def phase_stats(a, b):
+    # 在 [a,b) 分钟的净经济/经验增量近似（用 gold_t/xp_t 端点差）
+    ia, ib = a // (step / 60 if step else 1), b // (step / 60 if step else 1)
+    # 简化：用索引
+    def idx(minu):
+        return min(len(gt) - 1, max(0, int(minu * 60 / step)))
+    g0 = gt[idx(a)] if gt else 0
+    g1 = gt[idx(b)] if gt else 0
+    x0 = xt[idx(a)] if xt else 0
+    x1 = xt[idx(b)] if xt else 0
+    return g1 - g0, x1 - x0
+
+# 出装时间线（仅核心装备，含时间）
+core_items = []
+for e in lich['purchase_log']:
+    key = e['key']
+    if key in ('tango', 'enchanted_mango', 'magic_stick', 'magic_wand', 'smoke_of_deceit',
+              'ward_sentry', 'ward_observer', 'ward_dispenser', 'blood_grenade', 'dust',
+              'tpscroll', 'ring_of_regen', 'boots', 'wind_lace', 'shawl', 'shadow_amulet'):
+        continue
+    core_items.append((e['time'], item_cn(key), key))
+
+# 终局装备
+FINAL_CN = {1: '跳刀(Blink Dagger)', 254: '微光披风(Glimmer Cape)', 214: '静谧之靴(Tranquil Boots)',
+            108: '阿哈利姆神杖(Aghanim\'s Scepter)', 40: '显影之尘(Dust)', 218: '侦察/哨卫(Wards)',
+            1638: '休眠奇物(Dormant Curio·中立)', 1592: '永恒(Timeless·中立)'}
+final_items = []
+for i in range(6):
+    fid = lich.get(f'item_{i}')
+    if fid:
+        final_items.append(FINAL_CN.get(fid, ID2CN.get(fid, f'?{fid}')))
+neutral = lich.get('item_neutral')
+if neutral:
+    final_items.append('中立: ' + FINAL_CN.get(neutral, ID2CN.get(neutral, f'?{neutral}')))
+if lich.get('aghanims_shard'):
+    final_items.append('阿哈利姆魔晶(已购)')
+
+# 击杀/死亡日志
+kills_log = [{'time': k['time'], 'hero': npc_to_cn(k['key'])} for k in (lich.get('kills_log') or [])]
+killed_by = lich.get('killed_by') or {}
+death_by_src = [(npc_to_cn(k), v) for k, v in sorted(killed_by.items(), key=lambda x: -x[1])]
+snap_cnt = sum(v for k, v in (lich.get('killed_by') or {}).items() if 'snapfire' in k)
+
+# ============ 生成 HTML ============
+CSS = """
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:#0f1115;color:#d8dee9;margin:0;padding:28px;line-height:1.65;}
+h1{color:#88c0d0;border-bottom:2px solid #3b4252;padding-bottom:10px;}
+h2{color:#a3be8c;margin-top:30px;border-left:4px solid #a3be8c;padding-left:10px;}
+h3{color:#ebcb8b;margin-top:20px;}
+.card{background:#1c2026;border:1px solid #2e3440;border-radius:8px;padding:14px 18px;margin:10px 0;}
+.kv{display:flex;flex-wrap:wrap;gap:8px 24px;}
+.kv div{font-size:14px;}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px;}
+th,td{border:1px solid #3b4252;padding:6px 9px;text-align:left;}
+th{background:#2e3440;color:#88c0d0;}
+tr:nth-child(even){background:#181c22;}
+.win{color:#a3be8c;font-weight:bold;}
+.lose{color:#bf616a;font-weight:bold;}
+.tag{display:inline-block;background:#2e3440;border-radius:4px;padding:2px 8px;margin:2px;font-size:12.5px;}
+.good{color:#a3be8c;} .warn{color:#ebcb8b;} .bad{color:#bf616a;}
+.note{color:#9aa5b1;font-size:13px;}
+svg{background:#1c2026;border:1px solid #2e3440;border-radius:8px;}
+"""
+
+out = []
+out.append('<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>巫妖复盘 8908843805</title><style>' + CSS + '</style></head><body>')
+out.append('<h1>巫妖（Lich）对局复盘 · 对局号 8908843805</h1>')
+out.append('<div class="note">数据来源：OpenDota 全量接口（STRATZ 本次被 Cloudflare 拦截，改由 OpenDota 取数）。时长 %d 秒（约 %d 分 %d 秒），%s，玩家：JohnDoe（夜魇 / slot %d）。</div>'
+           % (dur, dur // 60, dur % 60, ('夜魇获胜 ✓' if not DATA['radiant_win'] else '天辉获胜'), lich['player_slot']))
+
+# 概览
+out.append('<h2>一、对局概览与阵容</h2>')
+out.append('<div class="card"><div class="kv">')
+out.append('<div>结果：<span class="%s">%s</span></div>' % ('win' if lich.get('win') else 'lose', '胜利' if lich.get('win') else '失败'))
+out.append('<div>游戏模式：%s</div>' % DATA.get('game_mode'))
+out.append('<div>分区：%s</div>' % DATA.get('region'))
+out.append('<div>版本(patch)：%s</div>' % DATA.get('patch'))
+out.append('</div></div>')
+
+def roster_table(team, title):
+    rows = []
+    rows.append('<h3>%s</h3>' % title)
+    rows.append('<table><tr><th>英雄</th><th>玩家</th><th>K/D/A</th><th>净经济</th><th>英雄伤害</th><th>英雄治疗</th><th>补刀</th><th>等级</th></tr>')
+    for p in team:
+        rows.append('<tr><td>%s</td><td>%s</td><td>%d/%d/%d</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%d</td></tr>'
+                    % (hero_cn(p['hero_id']), p.get('personaname'), p['kills'], p['deaths'], p['assists'],
+                       f"{p.get('net_worth',0):,}", f"{p.get('hero_damage',0):,}", f"{p.get('hero_healing',0):,}",
+                       p.get('last_hits', 0), p.get('level', 0)))
+    rows.append('</table>')
+    return ''.join(rows)
+
+out.append(roster_table(rad, '天辉方'))
+out.append(roster_table(dire, '夜魇方（巫妖所在阵营）'))
+
+# 巫妖核心数据
+out.append('<h2>二、巫妖核心数据</h2>')
+out.append('<div class="card"><div class="kv">')
+out.append('<div>K/D/A：<b>%d / %d / %d</b></div>' % kda)
+out.append('<div>等级：%d</div>' % lvl)
+out.append('<div>净经济：%s</div>' % f'{nw:,}')
+out.append('<div>GPM：%s　XPM：%s</div>' % (gpm, xpm))
+out.append('<div>英雄伤害：%s</div>' % f'{hd:,}')
+out.append('<div>英雄治疗：%s</div>' % f'{hh:,}')
+out.append('<div>补刀/反补：%d / %d</div>' % (lh, dn))
+out.append('<div>放置侦察眼：%d　哨眼：%d</div>' % (obs_placed, sen_placed))
+out.append('<div>团战参与：%s%%</div>' % (round(tp_part * 100) if tp_part else '?'))
+out.append('</div></div>')
+
+# 装备
+out.append('<h2>三、装备选择与购买顺序合理性</h2>')
+out.append('<div class="card"><b>终局装备：</b>')
+out.append('　'.join('<span class="tag">%s</span>' % it for it in final_items))
+out.append('</div>')
+out.append('<h3>核心装备购买时间线</h3>')
+out.append('<table><tr><th>时间</th><th>装备</th></tr>')
+for t, cn, key in core_items:
+    out.append('<tr><td>%s</td><td>%s</td></tr>' % (mmss(t), cn))
+out.append('</table>')
+out.append('<div class="card"><p><b>分析</b>：巫妖作为夜魇 5 号位辅助，出装路线以<b>生存 + 功能性</b>为核心。'
+           '静谧之靴（%s）保证续航与廉价移速；微光披风（%s）是辅助核心保人装；跳刀（%s）提供先手/逃生/拉扯走位；'
+           '阿哈利姆魔晶（%s）与阿哈利姆神杖（%s）强化大招连环霜冻与技能机制，是后期团战质变装。'
+           '整体方向符合当前版本 5 号位巫妖的标准出装，无明显偏误。</p>'
+           '<p class="note">说明：终局 6 格中后两格为显影之尘与真假眼（消耗品），属辅助常规补给，非独立大件。</p></div>'
+           % (mmss(489), mmss(1165), mmss(1502), mmss(1737), mmss(2536)))
+
+# 加点
+out.append('<h2>四、技能加点路线</h2>')
+out.append('<p>学习顺序（按时间先后，共 %d 次加点）：</p>' % len(build_seq))
+out.append('<div class="card">')
+for i, b in enumerate(build_seq, 1):
+    out.append('<span class="tag">%d. %s</span>' % (i, b))
+out.append('</div>')
+out.append('<div class="card"><p><b>分析</b>：主升 <b>Q 冰霜新星</b>（第 7 级满），作为核心消耗/清线/团战 AOE 伤害；'
+           '其次满 <b>E 恶意凝视</b>（第 12 级满）——该技能为强控（变形+牵引），副升强调对单体的硬控与先手能力；'
+           '<b>W 冰霜护盾</b>最后满，提供护盾与减速；大招 <b>R 连环霜冻</b>有等级就点（6/13/17 级）。'
+           '三档天赋（10/15/20 级）均点出。该加点属于「主 Q、副 E、W 后期」的功能型辅助路线，契合巫妖作为先手/反手控制的定位，'
+           '与跳刀先手的打法一致。</p></div>')
+
+# 技能释放与输出
+out.append('<h2>五、技能释放次数与输出表现</h2>')
+out.append('<table><tr><th>技能</th><th>释放次数</th></tr>')
+for k, v in sorted(lich['ability_uses'].items(), key=lambda x: -x[1]):
+    out.append('<tr><td>%s</td><td>%d</td></tr>' % (k.replace('lich_', 'Lich·').replace('ability_', ''), v))
+out.append('</table>')
+out.append('<h3>道具使用</h3>')
+out.append('<table><tr><th>道具</th><th>使用次数</th></tr>')
+for k, v in sorted(lich['item_uses'].items(), key=lambda x: -x[1]):
+    out.append('<tr><td>%s</td><td>%d</td></tr>' % (item_cn(k), v))
+out.append('</table>')
+out.append('<div class="card"><p><b>分析</b>：冰霜新星释放 41 次为最高，说明其作为主要消耗/输出手段被高频使用；'
+           '恶意凝视 21 次、冰霜护盾 14 次体现控制与保人频率；连环霜冻 8 次（含阿哈利姆强化后的多段弹射）为团战关键。'
+           '道具方面跳刀使用 21 次、微光披风 12 次、眼类（岗哨分配器 37 次）高频，反映其走位拉扯与保人/视野职责到位。</p></div>')
+
+# 经济与经验
+out.append('<h2>六、经济与经验获取效率</h2>')
+out.append('<table><tr><th>指标</th><th>百分位(同位置)</th><th>原始值</th></tr>')
+for name, pct, raw in bm_rows:
+    pcts = f'{pct}%' if pct is not None else '-'
+    raws = f'{raw:,}' if raw is not None else '-'
+    out.append('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (name, pcts, raws))
+out.append('</table>')
+# 曲线 SVG
+def build_svg():
+    W, H = 640, 260
+    if not gt or not xt:
+        return ''
+    n = len(gt)
+    maxg = max(gt) if gt else 1
+    maxx = max(xt) if xt else 1
+    pts_g = []
+    pts_x = []
+    for i in range(n):
+        xx = 40 + (W - 60) * i / (n - 1)
+        yg = H - 30 - (H - 50) * gt[i] / maxg
+        yx = H - 30 - (H - 50) * xt[i] / maxx
+        pts_g.append(f'{xx:.1f},{yg:.1f}')
+        pts_x.append(f'{xx:.1f},{yx:.1f}')
+    svg = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}">']
+    svg.append(f'<line x1="40" y1="{H-30}" x2="{W-20}" y2="{H-30}" stroke="#3b4252"/>')
+    svg.append(f'<polyline points="{" ".join(pts_g)}" fill="none" stroke="#ebcb8b" stroke-width="2"/>')
+    svg.append(f'<polyline points="{" ".join(pts_x)}" fill="none" stroke="#88c0d0" stroke-width="2"/>')
+    svg.append(f'<text x="46" y="20" fill="#ebcb8b" font-size="12">■ 金钱(gold_t)</text>')
+    svg.append(f'<text x="160" y="20" fill="#88c0d0" font-size="12">■ 经验(xp_t)</text>')
+    svg.append(f'<text x="{W-90}" y="{H-10}" fill="#9aa5b1" font-size="11">时间→</text>')
+    svg.append('</svg>')
+    return ''.join(svg)
+out.append('<p>经济/经验成长曲线（gold_t 与 xp_t 逐段序列，索引≈每 %d 秒）：</p>' % step)
+out.append(build_svg())
+out.append('<div class="card"><p><b>分析</b>：GPM %s / XPM %s，作为 5 号位辅助属正常区间；'
+           '经济百分位约 %s%%、经验约 %s%%，说明其在团队资源分配中处于辅助位（让经济给核心），符合职责预期。'
+           '补刀仅 %d（辅助正常水平）。</p></div>' % (gpm, xpm, bmpct('gold_per_min'), bmpct('xp_per_min'), lh))
+
+# 团战
+out.append('<h2>七、团战站位与输出表现</h2>')
+out.append('<div class="card"><div class="kv">')
+out.append('<div>参战团战次数：%d</div>' % len(tf_rows))
+out.append('<div>团战中阵亡：%d 次</div>' % tf_total_deaths)
+out.append('<div>团战总输出：%s</div>' % f'{tf_total_dmg:,}')
+out.append('<div>团战参与率：%s%%</div>' % (round(tp_part * 100) if tp_part else '?'))
+out.append('</div></div>')
+out.append('<table><tr><th>团战起始</th><th>巫妖阵亡</th><th>团战输出</th><th>团战治疗</th><th>经济Δ</th></tr>')
+for r in tf_rows:
+    out.append('<tr><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+               % (mmss(r['start']), r['deaths'], f"{r['damage']:,}", f"{r['healing']:,}", f"{r['gold_delta']:,}"))
+out.append('</table>')
+out.append('<div class="card"><p class="note"><b>站位说明</b>：本场 OpenDota 未提供逐秒走位坐标（pos 字段为空），'
+           '故站位分析以「团战输出/阵亡 + 承受伤害来源 + 眼位分布」为代理指标。巫妖团战输出 %s、参与率 %s%%，'
+           '阵亡 %d 次，结合其高跳刀/微光使用频率，定位为<b>后排控制 + 保人</b>角色，站位应靠后借助跳刀拉扯与微光保核心。</p></div>'
+           % (f'{tf_total_dmg:,}', round(tp_part * 100) if tp_part else '?', tf_total_deaths))
+
+# 视野
+out.append('<h2>八、视野贡献</h2>')
+out.append('<div class="card"><div class="kv">')
+out.append('<div>侦察守卫(假眼)记录：%d 次</div>' % len(obs))
+out.append('<div>哨卫(真眼)记录：%d 次</div>' % len(sen))
+out.append('<div>放置眼统计：侦察 %d / 哨 %d</div>' % (obs_placed, sen_placed))
+out.append('</div></div>')
+out.append('<p class="note">眼位坐标（前 8 个侦察眼）：</p>')
+out.append('<table><tr><th>时间</th><th>X</th><th>Y</th></tr>')
+for o in obs[:8]:
+    out.append('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (mmss(o.get('time')), o.get('x'), o.get('y')))
+out.append('</table>')
+
+# 关键决策
+out.append('<h2>九、关键决策时刻</h2>')
+out.append('<h3>击杀记录（巫妖参与击杀）</h3>')
+out.append('<table><tr><th>时间</th><th>击杀目标</th></tr>')
+for k in kills_log:
+    out.append('<tr><td>%s</td><td>%s</td></tr>' % (mmss(k['time']), hero_cn_next(k['hero'])))
+out.append('</table>')
+out.append('<h3>死亡来源</h3>')
+out.append('<table><tr><th>来源</th><th>次数</th></tr>')
+for s, c in death_by_src:
+    out.append('<tr><td>%s</td><td>%d</td></tr>' % (s, c))
+out.append('</table>')
+out.append('<div class="card"><p><b>分析</b>：巫妖 %d 杀 %d 死，死亡主要来自电炎绝手（%d 次）、朗戈、瘟疫法师、风暴之灵等天辉核心；'
+           '其中 %d 次死于电炎绝手，提示其需更注意规避对方爆发/先手。击杀多集中于前中期（%s 前后的朗戈/瘟疫法师），'
+           '与跳刀先手 + 冰霜新星 combo 节奏吻合。</p></div>'
+           % (kda[0], kda[1], snap_cnt, snap_cnt, mmss(kills_log[0]['time'] if kills_log else 0)))
+
+# 队友配合
+out.append('<h2>十、与队友配合情况</h2>')
+out.append('<p>巫妖造成伤害最高的目标（即主要输出/压制对象）：</p>')
+out.append('<table><tr><th>目标</th><th>造成伤害</th></tr>')
+for k, v in dmg_dealt[:6]:
+    out.append('<tr><td>%s</td><td>%s</td></tr>' % (npc_to_cn(k), f'{v:,}'))
+out.append('</table>')
+out.append('<div class="card"><p><b>分析</b>：巫妖的输出集中在天辉核心（电炎绝手、朗戈、瘟疫法师、风暴之灵），'
+           '与队友（混沌骑士、祈求者、水晶室女、卓尔游侠）形成集火链；其冰霜新星/连环霜冻的减速与控制为物理核心创造输出窗口。'
+           '作为 5 号位，其职责是控制 + 保人（微光披风 12 次、冰霜护盾 14 次），与团队胜利（夜魇获胜）结果一致。</p></div>')
+
+# 可改进
+out.append('<h2>十一、可改进之处</h2>')
+out.append('<div class="card"><ul>')
+out.append('<li><span class="warn">规避先手</span>：%d 次死亡中 %d 次来自电炎绝手，建议团战中更靠后站位、优先用跳刀拉开距离，避免被先手集火。</li>'
+           % (kda[1], snap_cnt))
+out.append('<li><span class="warn">大招时机</span>：连环霜冻仅释放 8 次，作为核心团战技，可在敌方扎堆时更主动交大，配合阿哈利姆强化打出多段弹射。</li>')
+out.append('<li><span class="warn">眼位质量</span>：放置眼 %d 个（侦察 %d / 哨 %d），作为 5 号位可进一步针对敌方进场路线（如风暴之灵、电炎绝手）布控真眼。</li>' % (obs_placed + sen_placed, obs_placed, sen_placed))
+out.append('<li><span class="good">保人到位</span>：微光披风 12 次、冰霜护盾 14 次、跳刀 21 次使用频繁，保人与走位意识良好，保持。</li>')
+out.append('<li><span class="good">出装合理</span>：跳刀 + 微光 + 静谧 + 双阿哈利姆路线标准，无需大改。</li>')
+out.append('</ul></div>')
+
+# 三阶段
+out.append('<h2>十二、逐阶段表现评估</h2>')
+def phase_block(title, a, b, desc):
+    g_inc, x_inc = phase_stats(a, b)
+    out.append('<div class="card"><h3>%s（%s - %s）</h3><p>%s</p>'
+               '<p class="note">该阶段经济增量约 %s，经验增量约 %s。</p></div>'
+               % (title, mmss(a * 60), mmss(b * 60), desc, f'{g_inc:,}', f'{x_inc:,}'))
+phase_block('对线期', 0, 10,
+            '0-10 分钟：巫妖作为辅助对线以消耗（冰霜新星）与保护为主，补刀 %d 属辅助正常。静谧之靴(%s) 于对线期末段到位，微光披风前置暗影护符(%s) 在对线后不久补出；眼位与诡计之雾早布，视野职责到位。'
+            % (lh, mmss(489), mmss(844)))
+phase_block('中期', 10, 25,
+            '10-25 分钟：跳刀(%s)、微光披风(%s)、阿哈利姆魔晶(%s) 陆续到位，巫妖开始具备先手/保人能力。此阶段参与多次击杀（朗戈/瘟疫法师），团战输出与参与率良好，是节奏带动期。'
+            % (mmss(1502), mmss(1165), mmss(1737)))
+phase_block('后期', 25, 60,
+            '25 分钟以后：阿哈利姆神杖(%s) 成型，大招连环霜冻质变。后期团战巫妖以控制 + 保核心为主，死亡多来自被集火（电炎绝手等），需更注意站位。整体随团队拿下胜利。'
+            % mmss(2536))
+
+# 统计概览
+out.append('<h2>十三、统计概览</h2>')
+out.append('<table><tr><th>指标</th><th>数值</th></tr>')
+stat_rows = [
+    ('英雄', '巫妖 (Lich, id31)'),
+    ('结果', '胜利（夜魇）' if lich.get('win') else '失败'),
+    ('K/D/A', '%d / %d / %d' % kda),
+    ('等级', str(lvl)),
+    ('净经济', f'{nw:,}'),
+    ('GPM / XPM', '%s / %s' % (gpm, xpm)),
+    ('英雄伤害', f'{hd:,}'),
+    ('英雄治疗', f'{hh:,}'),
+    ('补刀 / 反补', '%d / %d' % (lh, dn)),
+    ('放置眼', '侦察 %d / 哨 %d' % (obs_placed, sen_placed)),
+    ('技能释放(冰霜新星/恶意凝视/冰霜护盾/连环霜冻)', '%d / %d / %d / %d' %
+     (lich['ability_uses'].get('lich_frost_nova', 0), lich['ability_uses'].get('lich_sinister_gaze', 0),
+      lich['ability_uses'].get('lich_frost_shield', 0), lich['ability_uses'].get('lich_chain_frost', 0))),
+    ('团战参与率', '%s%%' % (round(tp_part * 100) if tp_part else '?')),
+]
+for k, v in stat_rows:
+    out.append('<tr><td>%s</td><td>%s</td></tr>' % (k, v))
+out.append('</table>')
+
+out.append('<div class="note" style="margin-top:24px;">生成说明：本报告基于 OpenDota 全量对局数据。STRATZ 接口本次因 Cloudflare 拦截无法取数，'
+           '故采用 OpenDota 作为数据源；OpenDota 不提供物理/魔法/纯粹伤害拆分与 IMP 胜率归因，相关维度以「承受伤害来源英雄」与团队结果替代。'
+           '英雄/装备中文名以 Valve 官方译名为准。</div>')
+out.append('</body></html>')
+
+html = '\n'.join(out)
+open('lich_review_8908843805.html', 'w', encoding='utf-8').write(html)
+print('written lich_review_8908843805.html size', len(html))

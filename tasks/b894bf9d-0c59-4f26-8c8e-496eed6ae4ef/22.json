@@ -1,0 +1,14 @@
+{
+  "subject": "抽取 raw 中可读财务/人员 xlsx、xls 关键数字",
+  "description": "用 openpyxl 读取 资产负债表及利润表/科目余额表/发票清单/花名册 等 xlsx、xls（仅取非重复副本），导出收入、研发费、利润、人员等关键字段，作为与 wiki 自述数字交叉核对的基准。图片型PDF不处理。",
+  "activeForm": "抽取可读财务/人员数据",
+  "status": "completed",
+  "id": "22",
+  "createdAt": 1785317135557,
+  "updatedAt": 1785372488105,
+  "metadata": {
+    "cancelled": true,
+    "cancelReason": "cancelled",
+    "cancelledAt": 1785317577402
+  }
+}

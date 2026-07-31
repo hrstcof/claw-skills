@@ -1,0 +1,9 @@
+{
+  "subject": "清空原画板全部章节",
+  "description": "删除根节点 3:1 下所有旧章节（Header/Assumptions/Sec1-6），并将根容器设为纵向布局 + 米白底。",
+  "activeForm": "清空原画板章节",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1785221570098,
+  "updatedAt": 1785221702654
+}

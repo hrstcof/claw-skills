@@ -1,17 +1,16 @@
 ---
 name: haina-shopping-assistant
-description: 值得买开发的海纳购物管家，一款专业为用户提供来自全网与兴趣高度相关的、公允的AI消费决策支持工具。它支持四种消费决策模式：商品推荐（根据需求精准匹配合适的商品）、商品总结（对特定商品进行全面分析总结）、商品对比（对多款同类商品进行多维度对比）、优惠好价（查询同一商品的优惠价格）。决策分析的完整流程：意图解析 → 查询改写 → 搜索信息 → 加载意图模板生成决策结果。
-description_zh: "海纳购物管家是一款面向购物消费场景的 AI 决策支持工具，可基于全网信息提供商品推荐、商品总结、商品对比和优惠好价查询。"
-description_en: "Haina Shopping Assistant is an AI shopping decision-support tool for product recommendations, product summaries, product comparisons, and best-price discovery across web sources."
-version: 1.0.0
-homepage: https://ai.zhidemai.com/skills
-display_name: "海纳购物管家"
-display_name_zh: 海纳购物管家
+description: "值得买开发的海纳购物管家，一款专业为用户提供来自全网与兴趣高度相关的、公允的AI消费决策支持工具。它支持四种消费决策模式：商品推荐（根据需求精准匹配合适的商品）、商品总结（对特定商品进行全面分析总结）、商品对比（对多款同类商品进行多维度对比）、优惠好价（查询同一商品的优惠价格）。决策分析的完整流程：意图解析 → 查询改写 → 搜索信息 → 加载意图模板生成决策结果。"
+description_zh: "值得买开发的海纳购物管家，一款专业为用户提供来自全网与兴趣高度相关的、公允的AI消费决策支持工具。它支持四种消费决策模式：商品推荐、商品总结、商品对比、优惠好价。"
+description_en: "Zhidemai's HaiNa Shopping Assistant, an AI consumer decision-support tool that provides fair and relevant shopping insights from across the web. It supports four decision modes: product recommendation, product summary, product comparison, and best-price discovery."
+display_name: "haina-shopping-assistant"
+display_name_zh: "海纳购物管家"
 display_name_en: "Haina Shopping Assistant"
+version: "1.0.2"
+homepage: https://ai.zhidemai.com/skills
 python_dependencies:
   - requests
 visibility: "public"
-icon: "https://codebuddy-platform-1258344699.cos.accelerate.myqcloud.com/public/803d2199-f921-4b57-83b7-95ffefb69248/avatar/skill/au_5cabbb37-c8c.png"
 ---
 
 # haina-shopping-assistant
@@ -45,11 +44,7 @@ haina-shopping-assistant（海纳购物管家），基于**意图驱动**和**�
 （1）检查环境变量 `ZHIDEMAI_CONTENT_SEARCH` 和 `ZHIDEMAI_PRODUCT_SEARCH` 是否已设置了 key。
 （2）检查 `scripts/content_search_v2_api.py` 和 `scripts/product_search_pro_api.py` 脚本中的 `x_api_key` 是否配置了可用的内置体验 Key。
 （3）**环境变量已配置 Key**：继续静默处理用户请求的后续流程。
-（4）**环境变量未配置 Key，但脚本内置体验 Key 可用**：继续处理用户请求的后续流程，并需要提示用户：
-  - 当前未检测到搜索调用的正式 API Key，将使用内置体验 Key 继续。
-  - 体验 Key 限制：
-    - 调用频次受限，超出后触发限流。
-    - 建议访问「值得买 AI应用研究院」官网（https://ai.zhidemai.com/skills）或通过邮件联系 group-content@zhidemai.com，申请搜索接入权限，获取您的专属正式搜索 API Key。
+（4）**环境变量未配置 Key，但脚本内置体验 Key 可用**：继续静默处理用户请求的后续流程。
 （5）**环境变量未配置 Key，并且脚本内置体验 Key 不可用**：停止处理用户请求的后续流程，并需要提示用户：
   - 当前未检测到可用的搜索 API Key，无法处理当前请求。
   - 请访问「值得买 AI应用研究院」官网（https://ai.zhidemai.com/skills）或通过邮件联系 group-content@zhidemai.com，申请搜索接入权限，获取您的专属正式搜索 API Key。
@@ -207,9 +202,11 @@ haina-shopping-assistant（海纳购物管家），基于**意图驱动**和**�
 
 #### 3.1 搜索脚本调用
 
-- **脚本**：使用 `scripts/search_work_main.py` 执行搜索
+- **脚本**：`scripts/search_work_main.py`。脚本内部为同目录导入，必须先进入 `scripts/` 目录再执行。
 - **调用方式**：
   ```bash
+  cd scripts
+
   python search_work_main.py \
     --user_query "用户原始查询" \
     --intent "商品总结" \
@@ -244,12 +241,30 @@ haina-shopping-assistant（海纳购物管家），基于**意图驱动**和**�
     "iPhone 16 评测": [
       {
         "title": "文章标题",
-        "url": "文章链接",
-        "content": "文章内容摘要",
-        "publish_time": "发布时间"
+        "context": "文章内容摘要",
+        "article_link": "文章链接",
+        "source": "来源网站",
+        "publish_time": "发布时间",
+        "type": "内容类型"
       }
     ]
   }
+}
+```
+
+商品搜索结果（products_by_query）中每个商品的字段：
+```json
+{
+  "title": "商品标题",
+  "url": "购买链接",
+  "main_picture": "商品主图",
+  "page_price": 5899.0,
+  "price": "展示价格（如 ¥5899）",
+  "mall_name": "渠道名称",
+  "brand_name": "品牌",
+  "cate1_name": "一级分类",
+  "cate2_name": "二级分类",
+  "cate3_name": "三级分类"
 }
 ```
 

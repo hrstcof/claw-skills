@@ -1,0 +1,9 @@
+{
+  "subject": "生成铜箔展示方案示意图",
+  "description": "使用 Python 生成铜箔产品展示方案的平面布局图、展墙立面图和展台效果图，保存到项目目录。",
+  "activeForm": "生成铜箔展示方案示意图",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1785228380586,
+  "updatedAt": 1785228750784
+}

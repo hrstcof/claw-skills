@@ -9,13 +9,20 @@
 
 ---
 
-### 浏览器自动化规范（2026-05-29）
-所有浏览器自动化任务，优先使用 LightPanda 方案：
-1. 先检测 LightPanda 是否已在 WSL2 中运行（CDP 端点 `ws://<WSL_IP>:9222/` 是否可连通）
-2. 若未运行，提示用户手动运行 `lightpanda.bat`（路径：`C:\Users\hrstc\lightpanda.bat`）
-3. LightPanda 方案执行失败后，再考虑 agent-browser / playwright-cli 等其他方案
-4. LightPanda CDP 端点通过运行 `lightpanda.bat` 输出的 `WSL IP` 获取，格式为 `ws://<WSL_IP>:9222/`
-5. **browser-skill（bsk，2026-07-20 新增可选）**：腾讯 BrowserSkill CLI（`bsk`，已安装至 `C:\Users\hrstc\.local\bin\bsk.exe`，skill 在 `~/.workbuddy/skills/browser-skill/`）。适合需要在**隔离 Agent Window** 中交互式操控浏览器（开页、导航、点击）的场景，不影响用户正常浏览器窗口。工作流：`bsk session start` → `bsk session navigate <url>` → 操作后 `bsk session stop <id>`（强制清理）。**查看类任务注意**：默认的"自动 stop"会关闭 Agent Window 导致用户看不到页面，查看意图下须**保持会话打开**直至用户确认，再手动 stop。
+### 公文 docx 审稿须审查 GB/T 9704-2012（2026-07-24）
+**常驻规则**：当用户提交 `.docx` 文档并要求"审稿/检查/审一下/看看有没有问题/格式对不对"时，**默认将是否符合 GB/T 9704-2012《党政机关公文格式》纳入审查**，与常规内容审稿并列。若文档含红头、发文字号、公文标题、主送、版记等要素，判定为公文类，必须逐项审查版式（页面边距、字体字号、22行×28字网格、红头与红色分隔线、2号小标宋标题、`-N-`页码、版记等）。可调用技能 `gb9704-docx-review` 获取审查清单；生成合规公文用技能 `gb9704-docx-gen`。
+
+---
+
+### 浏览器自动化规范（2026-05-29 修订于 2026-07-24）
+**不设固定优先方案**：浏览器自动化任务不再默认优先任何单一方案；选择依据为——**优先采用此前在该类任务中已验证成功的方案**（即历史上跑通过的方案优先复用），无固定优先级排序。
+
+可用方案（仅作能力参考，无默认先后顺序）：
+1. **LightPanda（WSL2 headless CDP）**：经 CDP 端点 `ws://<WSL_IP>:9222/` 连接；先检测是否已在 WSL2 运行，未运行则提示用户手动运行 `lightpanda.bat`（路径：`C:\Users\hrstc\lightpanda.bat`）；端点由 `lightpanda.bat` 输出的 `WSL IP` 获取。
+2. **browser-skill（bsk，2026-07-20 新增可选）**：腾讯 BrowserSkill CLI（`bsk`，已安装至 `C:\Users\hrstc\.local\bin\bsk.exe`，skill 在 `~/.workbuddy/skills/browser-skill/`）。适合需要在**隔离 Agent Window** 中交互式操控浏览器（开页、导航、点击）的场景，不影响用户正常浏览器窗口。工作流：`bsk session start` → `bsk session navigate <url>` → 操作后 `bsk session stop <id>`（强制清理）。**查看类任务注意**：默认的"自动 stop"会关闭 Agent Window 导致用户看不到页面，查看意图下须**保持会话打开**直至用户确认，再手动 stop。
+3. **agent-browser / playwright-cli**：前述方案不适用时的备选。
+
+注：抓取类（绕过 Cloudflare 等）曾用 Playwright 无头 Chromium；交互类曾用 bsk——具体选用仍以来源记忆中"当时成功"的记录为准，不预设先后。
 
 ---
 
@@ -86,8 +93,9 @@ ORDER BY ar.last_run_at DESC
   - 其余用户侧自动化（电影推荐、每日领券等）的 last_run_at 刷新正常，仅 self-improving 存在此滞后，疑似其调度器不回写自身 last_run_at。
   - 该现象最初于 2026-07-08 自动化执行记录中发现，本次提升为跨项目记忆以免未来误判。
 
-- **故障自动化处置模式（2026-07-10 观察）**：当某自动化长期卡在 PAUSED/失败态（如「每日待办推送」自 2026-05-14 起因 `orchestrator restarted` 持续 PAUSED），用户的实际处置是**新建一个干净的替代自动化**（2026-07-10 新建「每日待办」ACTIVE，沿用原意图），而非修复原实例。
-  - **status 检查注意**：此类情况下 DB 中会出现「旧的 PAUSED 实例 + 新的 ACTIVE 实例」并存。判断故障范围时须区分二者——旧 PAUSED 实例是历史遗留，不应再计为活跃故障；应以新实例的运行状态为准。
+- **故障自动化处置模式（2026-07-24 修订，覆盖 07-10 旧结论）**：当某自动化长期卡在 PAUSED/失败态时，用户的处置偏好为——**优先尝试修复旧实例**；仅当确认无法修复时，才**新建一个干净的替代自动化**沿用原意图。
+  - **历史数据点（保留以供核对）**：2026-07-10 曾对「每日待办推送」（自 2026-05-14 起因 `orchestrator restarted` 持续 PAUSED）直接新建「每日待办」ACTIVE 实例，而非修复旧实例。该个案属"无法修复才新建"规则下的旧实例，不代表默认偏好。
+  - **status 检查注意**：若确实存在「旧的 PAUSED 实例 + 新的 ACTIVE 实例」并存，判断故障范围时须区分二者——旧 PAUSED 实例是历史遗留，不应再计为活跃故障；应以新实例的运行状态为准。
   - 适用场景：自动化状态巡检、self-improving 复盘、给用户汇报自动化健康度时。
 
 ---
@@ -200,6 +208,17 @@ ORDER BY ar.last_run_at DESC
 
 ---
 
+### python-docx 1.2.0 兼容性陷阱（2026-07-24，公文排版工具审计）
+
+- 当日审计并修复一个 GB/T 9704-2012 公文自动排版工具（tkinter + python-docx 1.2.0），沉淀以下 python-docx 1.2.0 的坑（与「仿公文 Word」章节互补，后者是"从零生成"，本工具是"重排版已有 docx"）：
+  1. **`WD_OUTLINE_LEVEL` 已从 `docx.enum.text` 移除**：设置标题大纲级别（让 Word 目录域能捕获）须改写底层 XML `w:outlineLvl/@w:val`（`0`=一级、`1`=二级），不能用 `paragraph_format.outline_level = WD_OUTLINE_LEVEL.LEVEL_x`（导入即 `ImportError`）。
+  2. **`doc.paragraphs` 每次访问返回全新的 Paragraph 包装对象**：用 `para is title_para` 这类对象同一性判等会**恒为 False**（标题被误判为普通段落、套错字体）。正确做法是比较底层元素：`para._element is title_para._element`。
+  3. **重复写入 `w:rFonts` 导致中文字体（eastAsia）失效**：先 `run.font.name = ...` 会生成一个 `w:rFonts`，若再 `rPr.append(rFonts)` 追加第二个，读取时取到无 `eastAsia` 的第一个 → 中文字体不生效。须**复用同一 `w:rFonts`** 元素并写入 `eastAsia`。
+- 通用教训：python-docx 的枚举/特殊属性在版本间会变动，涉及大纲级别、特殊格式时优先走底层 `OxmlElement` XML 写入，避免依赖可能在大版本被移除的枚举。
+- 该排版工具已封装为单文件 `gb9704_formatter.py`（GUI，python-docx + win32com/LibreOffice 转 doc/docx），可作后续同类"公文国标重排版"需求的复用起点。
+
+---
+
 ### 操作纪律与工具调用规范（2026-07-09 整合·覆盖版）
 
 以下规则为本助手跨项目统一操作纪律，所有交互严格遵循。
@@ -286,6 +305,8 @@ ORDER BY ar.last_run_at DESC
 
 ### Khoj 自托管 RAG 知识库部署工作流（2026-07-14）
 
+> ⚠️ **已弃用移除（2026-07-27）**：用户决定彻底弃用 Khoj。`docker compose down -v` + 删除 5 个镜像 + 删除 `~/.khoj/` 已完成，所有痕迹清除；嵌入模型配置（原 item 11）前提已消失（item 11 已于 07-17 标记完成、但 Khoj 现已不存在）。以下为历史部署经验，仅供将来重新评估时参考。
+
 - **场景**：Docker 部署 Khoj（个人知识库/"第二大脑"RAG agent），大陆网络环境。当日已实测完整部署成功。
 - **可复用部署步骤**：
   1. compose 来源 `github.com/khoj-ai/khoj/blob/master/docker-compose.yml`，直连不通，走 `https://ghproxy.net/https://raw.githubusercontent.com/khoj-ai/khoj/master/docker-compose.yml` 拉取（已验证 6260 字节完整）。
@@ -300,6 +321,8 @@ ORDER BY ar.last_run_at DESC
 ---
 
 ### paperless-ngx 部署完成 + PDF/A OCR 坑（2026-07-14，接续 07-13 item10）
+
+> ⚠️ **已彻底删除（2026-07-27）**：用户决定彻底移除 paperless-ngx。`docker compose down -v` + 删除 2 个镜像（约 4GB）+ 删除项目目录 `paperless-ngx/` 已完成，所有痕迹清除（item 10 已于 07-14 标记完成、部署经验保留供将来重部署复用）。以下为历史经验。
 
 - **状态更新**：07-13 未完成的 paperless-ngx 部署，07-14 **已完成并验证入库成功**（文档总数 count=5，`龙电高企.pdf` 95MB 经 OCR 约 15 分钟成功入库，consume 目录已清空，容器 Up）。
 - **PDF/A OCR 崩溃坑（关键）**：paperless 默认 `PAPERLESS_OCR_OUTPUT_TYPE=pdfa`（PDF/A-2b 归档级），封装阶段走 **Ghostscript 会崩溃**；改为 `PAPERLESS_OCR_OUTPUT_TYPE=pdf`（普通 PDF + OCR 文本层）可**跳过 Ghostscript PDF/A 封装**，正常入库。代价：非 ISO 19005 归档级（字体非强制内嵌、无 XMP 元数据/ICC）。追求长期归档可后续单独用 veraPDF 校验或换环境重封装。
@@ -354,6 +377,17 @@ ORDER BY ar.last_run_at DESC
 - **场景**：荣誉证书/牌匾类 PDF 常为「图片页（无文字层）+ 文字层名单页」混合（当日实例 `企业荣誉.pdf` 5 页：1–3 页为证书图片、4–5 页为"入库登记"文字名单）。
 - **可复用两步法**：① 先用 **pypdf / pdfplumber** 抽文字层页（venv 内装）；② 对**无文字层的图片页**，用 **PyMuPDF 渲染成 PNG** 再交 **多模态 Read 工具**读图识别牌匾/证书内容。切勿只跑文字抽取就下"内容缺失"结论——须先判断哪些页是纯图片页。
 - **2026-07-20 扩展**：该两步法同样适用于**整本扫描型 PDF（全文无文字层）**。当日「营业执照.pdf」为纯扫描件，`pdftotext` 仅抽出 1 个字符、本环境无 `tesseract`/`pdftoppm`；改用在托管 venv（`~/.workbuddy/binaries/python/envs/default`）安装 **PyMuPDF**，将页面渲染为 PNG 后用 Read 工具视觉读取，成功提取全部工商字段。结论：遇到无 OCR 环境的扫描 PDF（执照/证书/合同），不必等 OCR 工具，**PyMuPDF 渲染 + 视觉读图**即可，与混合图文页手法一致。
+- **矢量绘制型表格/甘特图 PDF（2026-07-29 实测，补充诊断）**：由设计工具导出的时间表/甘特图类 PDF，文字以**矢量路径/图形渲染**而非嵌入文字层——PyMuPDF 文本抽取**不会返回空白，而是乱码噪声**（如混入「郝然2026-07-2911:40:10」、连续「0」、少量正常字符），极易误判为「提取成功但内容怪」。诊断要点：若抽取文本跨多页雷同、几乎全为符号/数字噪声，即判定**无真实文字层**，直接转「渲染 PNG + 多模态 Read 读图」。该法已在 `Desktop/项目申报/科技项目申报统计时间表.pdf`（13页：第1页40条项目甘特总览 + 2–13页1–12月逐项详述）验证，最终用视觉读图整理成按月分类表（42条目）。与「扫描型 PDF」并列为「PyMuPDF 抽不到真文字 → 渲染读图」的两类典型情形。
+
+---
+
+### 老格式 `.doc`（Word 97-2003）文本提取（antiword，2026-07-30）
+
+- 环境已装 **`antiword`** CLI，可抽取老版 `.doc`（OLE2 / Word 97-2003）正文——这是 `python-docx`（仅支持 `.docx`）之外的必要补充手段。2026-07-30 实测用于「南京市概念验证中心申报书.doc」。
+- **关键坑**：
+  1. `antiword -m 936.txt`（指定 GBK 映射）会报 `Can't open mapping file 936.txt`（该映射文件在本机缺失）→ **直接去掉 `-m` 参数**，`antiword <file>` 默认即能抽中文。
+  2. **中文文件名在 Git Bash / MSYS 下被转码**（UTF-8 字节被二次编码成乱码路径，工具打不开）→ 须先 `cp` 到 ASCII 名再处理（如 `cp "关于…通知.pdf" notice.pdf`）。此坑同样适用于 `pdftotext` 等任何 CLI 工具处理中文路径。
+- 适用：收到 `.doc`（非 `.docx`）类申报模板/旧文档时，优先 `antiword` 抽文本；`.docx` 仍走 `python-docx` 或 zipfile+xml 标准库。
 
 ---
 
@@ -364,6 +398,43 @@ ORDER BY ar.last_run_at DESC
 - `radiant_win=False` = 天辉负、夜魇胜；判断玩家胜负须结合其 `isRadiant`。
 
 ---
+
+### Dota2 比赛复盘工作流（STRATZ 全量数据 + 元数据解码，2026-07-21）
+
+- **数据源升级**：OpenDota 紧凑响应（见上节，07-17 已记局限）缺 `purchase_log`、逐次施法、团战、经济/经验曲线、承受伤害来源。改用 **STRATZ GraphQL**（`api.stratz.com/graphql`）可拿到上述全部回放级数据；本机已封装 skill `dota-stratz-fetch`（`~/.workbuddy/skills/dota-stratz-fetch/`，含 Playwright 绕过 Cloudflare 抓取逻辑）。
+- **Cloudflare 绕过**：STRATZ 接口被 Cloudflare 拦截，须用 **Playwright 无头 Chromium 以真实浏览器内核**请求（非裸 curl/WebFetch），否则 403。此与「浏览器自动化规范」互补：抓取类用 Playwright，交互类用 bsk。
+- **常量解码（实测）**：
+  - `items.json`：以道具**英文名**为键，值为 `{id: Valve数字ID, dname: 中文名}`；建映射用 `{int(v["id"]): v["dname"]}`（key 非数字，勿直接按数字取）。
+  - `heroes.json`：`heroId → localized_name`；`ability_const.json` 结构 `{data:{constants:{abilities:[{id,name}]}}}` → `id→name`。
+  - **STRATZ 的 itemId == Valve id**，与 OpenDota 一致；07-17「ID 须对照 constants 核验」教训仍适用。
+- **对局元数据解码**：`game_mode 22 = Ranked All Pick`（`ALL_PICK_RANKED`）、`lobby_type 7 = Ranked`；`rank_tier 15 = Archon 5`（10–19 = Archon 段）；`lane: OFF_LANE`、`position: POSITION_4`（辅助）；`region` 代码含义不明确，**勿断言**具体大区。
+- **多重施法（Ogre Magi）量化法**：`abilityCastReport.count` = 含多重施法的实例总数；`abilityUsedEvents` 计数 = 主动释放次数（按键）。二者比值 ≈ 多重施法倍率（实测火焰爆轰 27→42 = ×1.56）。二者不可混用。
+- **英雄 ID 纠正（已写入 skill）**：食人魔魔法师 = Valve **ID 84**（曾误记 113）。`dota-stratz-fetch` skill 已同步更新英雄映射 + items.json 解码说明，形成"复盘→修正 skill"的积累闭环。
+- **报告产物**：自包含 HTML（内联 SVG：经济/经验累积曲线、承受伤害来源条形图、256×256 插眼地图），可直接打开；所有数值标注数据来源（STRATZ 回放），缺数据时重建并明确标注「推断」，符合「数据引用红线」。
+- **STRATZ 可用性纠偏（2026-07-23，推翻 07-21 旧结论）**：07-21 曾记"STRATZ 在本环境不可用、一律走 OpenDota"——**该结论已作废**。07-23 08:13 对局 8908155039（Necro）用**原始方法**（无头 Chromium + `context.setExtraHTTPHeaders` 注入 token + 真实导航过 CF 挑战 + 页面内 fetch）**成功取回全量 JSON**（同一 token，2027-02 才过期）。CF 拦截是 **bot 评分波动**而非方法失效；`page.route` 注入对页面内 fetch 实测未生效，勿用。
+- **复盘处置原则（纠正后）**：下次复盘**优先尝试 STRATZ 原始方法**；仅当确被 CF 两层封杀（吃到 `bearer token is required` / `Just a moment...`）且**限次重试（1–2 次、换新上下文、不猛锤）仍失败**时，才回退 OpenDota 全量接口兜底。勿轻易判 STRATZ"不可用"。
+- **横向对比复盘方法论（2026-07-24 新增）**：对同一英雄在**不同对局/不同位置**的两局做对比，可快速隔离败因。实例：Necro 辅助败局(8908512070) vs 中单胜局(8908155039)——参战率几乎相同（62.1% vs 61.5%），但阵亡 14 vs 7、英雄伤害 2.5 倍差；结论败因在**保命装选择 + 阵容针对性**（胜局多出 BKB+希瓦的守护，败局错买克莱拉牧杖对抗魔法阵容为负收益），而非参与度或加点（两局加点一致）。对比维度：定位差异、承受伤害来源（英雄 ID 映射）、出装节点、加点、团战/大招。该方法是单局 STRATZ 报告的延伸，属可复用分析模式。
+
+---
+
+### 申报材料分析工作流（三件套 + 逐字段缺口，2026-07-23）
+
+- **场景**：用户频繁发起各类申报（高企、重大科技专项、市长质量奖、概念验证中心、新质生产力科技馆等）。典型输入是**三件套**——申报通知（PDF/网页）+ 公司/单位介绍（docx）+ 申报表（PDF/Word，含字段清单）。
+- **用户偏好的标准工作纪律（07-23「新质生产力科技馆」会话 7068d343 实测）**：
+  1. **先读全部三件套再开口**：用 PyMuPDF/python-docx 抽正文（已在 venv 装 pymupdf+python-docx），勿凭标题猜；
+  2. **交叉比对**：把申报表每个字段逐一对照通知条件 + 公司介绍可填信息，分"可直接填 / 待决策 / 完全缺失"三类；
+  3. **缺失信息主动指出、绝不臆测**（如邮编、负责人电话、展厅面积等无出处者，明示"不可填"而非编值）；
+  4. **输出纯文本段落、禁用表格**，且**不急着填表**——先给"分析完毕，可开始逐条提问"，等用户一个一个问，每问只答一段；
+  5. **硬门槛风险主动预警**：如该申报要求"常设展厅≥200㎡ + 常态化对外开放"，而申报单位若为研发机构（无独立科普展厅/开放记录），须第一时间点明此为达标风险，促用户决策。
+- **适用扩展**：凡"通知+介绍+申报表"类任务，默认套用此纪律；截止日期紧迫者（如本次 07-30 截止、距发起仅约 7 天）须显式提示时间风险并转入每日待办跟进。
+- **科技项目申报年度日历（2026-07-29 整理）**：用户桌面存有 `Desktop/项目申报/科技项目申报统计时间表.pdf`（矢量绘制、需渲染读图，PDF 诊断见上节），含南京市溧水区科技局口径下 **40+ 科技项目申报事项、覆盖 1–12 月**的全年度时间表（含国家级/省级/市级/区级及责任科室电话）。已整理为按月分类表（42条目）。后续做任何月度/季度申报规划时，可优先参考该日历定位「本月有哪些申报窗口」，再套用上方三件套工作纪律。
+
+- **数值须与 llm-wiki 第三方鉴证口径交叉核对（2026-07-30 新增，高价值审计纪律）**：生成/复用任何申报书时，**凡涉及收入、研发费用、人员、资产等数值，先查 `llm-wiki` 知识库中对应的「第三方鉴证/原始数据基准」页再填**，不可直接采信旧申报书或网络估算值。
+  - 实例（2026-07-30 南京市概念验证中心申报）：省概念验证中心申报书 `SBM20261100055` 的"承担单位基本情况"写「2025 研发费用约 455 万 / 三年累计超 1600 万」，而 `llm-wiki` 的 `财务与人员原始数据基准（龙电华鑫）.md`（第三方专项鉴证口径）为 **2025=367.87 万（占销售收入 35.89%）、三年合计 1321.37 万**——两者存在**实质性冲突**，须采用鉴证值；近三年主营收入亦以基准核准值（716.45 / 864.86 / 1025.13 万）为准，旧申报书的「约 708/850/1010 万」仅为取整。
+  - 应用方式：将 wiki 基准页视为「权威数据源」，申报书内所有数值字段溯源到基准；发现与既有申报书/SBM 不一致时，**标注冲突并采用鉴证口径**，不得静默沿用旧值。这与「数据引用红线」一致（数值须可追溯权威源）。
+  - 触发：凡做企业申报（高企/专项/中心申报等）且 `llm-wiki` 已摄入该单位财务/人员基准时，默认走此交叉核对。
+
+- **申报模板提问「四步回复规约」（2026-07-30 用户设定）**：用户针对申报书模板提问并要求按固定格式作答——**① 直接回答**（结论先行，给可填入正文）；**② 复用标注**（说明是否复用某份源申报书如 `SBM20261100055`，有则标具体章节/段落）；**③ 差异说明**（与原文不同则逐项列差异点+理由）；**④ 无涉声明**（原文档未涉及该内容时明示「原文档未涉及此内容」）。新增"参考 llm-wiki 已摄入资料、若与源申报书冲突须标注"的要求，与上述四步并用。
 
 ### Bash 沙箱网络限制与 PowerShell 网络可用性（2026-07-20）
 
@@ -376,6 +447,7 @@ ORDER BY ar.last_run_at DESC
   - **安全限制**：`irm <url> | iex`（Invoke-Expression 管道）被安全策略**直接拦截**（视为执行任意代码）。绕过法：先用 PowerShell `Invoke-WebRequest -OutFile <path>` 下载脚本到本地文件，再用调用运算符 `& <path>` 或 `powershell -File <path>` 执行，**避免 `iex`**。
   - 该模式已成功安装 BrowserSkill（`bsk` v0.1.7）。
 - **适用场景**：任何需要从公网拉取文件/二进制/镜像的本地安装、脚本下载、curl 下载失败且原因不明时，先怀疑 Bash 沙箱网络限制，改走 PowerShell。
+- - **工作区新建目录会被沙箱清理（2026-07-24 实测）**：会话工作区内新建的子目录（如 pip `--target _deps`）在**工具调用之间可能被环境清除**（依赖目录"装好即消失"）。**正确做法**：需要 Python 依赖时，安装到**受管 Python 的 site-packages**（`C:\Users\hrstc\.workbuddy\binaries\python\envs\default`，用该 venv 的 pip），而非工作区子目录；运行脚本时受管 Python 可稳定找到这些包。
 - **注意边界**：此差异指「Bash 沙箱网络层」，不代表全部 Bash 命令受限；本地文件操作、已安装 CLI 均正常。
 
 ### BrowserSkill（bsk）安装与浏览器自动化能力矩阵（2026-07-20）
@@ -385,8 +457,97 @@ ORDER BY ar.last_run_at DESC
 - **标准工作流**：`bsk session start` → `bsk session navigate <url>` → 交互操作 → **必须** `bsk session stop <id>` 清理（不清理会遗留隔离窗口）。
 - **查看类任务修正**：默认"用完即 stop"会关闭隔离窗口致用户看不到页面；当用户意图是"打开并查看"时，应**保持会话打开**直到用户确认，再手动 stop（当日 Bing 打开任务即此修正）。
 - **能力矩阵（与既有方案互补）**：
-  - **LightPanda（WSL2 headless CDP）**：优先用于无头批量抽取/抓取（见「浏览器自动化规范」）。
+  - **LightPanda（WSL2 headless CDP）**：适合用于无头批量抽取/抓取（详见「浏览器自动化规范」，现已不设固定优先级）。
   - **browser-skill（bsk）**：适合交互式操控浏览器、需真实渲染/点击、且要隔离用户窗口的场景。
   - **agent-browser / playwright-cli**：前述二者失败后的备选。
+
+---
+
+### Gety 本地文件检索 API（2026-07-22）
+
+- 用户本地运行 **Gety**（本地文件语义检索引擎），提供 REST API（base URL + API key 由用户配置/粘贴，**勿写入记忆**）。
+- 连接器（实测）：`ntfs_1` = Windows-SSD (C:)，索引 9244 文档 / 5298 可搜；`ntfs_2` = Data (D:)，568 / 240。均 NTFS、启用 OCR（图片/扫描件可被检索）。
+- 关键接口与坑（实测于 ba5aa42f 会话）：
+  - 列表连接器：`GET /connectors`；搜索：`POST /search`（body: `query, limit, semantic_search, sort_by, update_time_filter`）。
+  - **`update_time_filter` 真实字段是 `{from, to}`（ISO 8601）**，而非文档暗示的 `start/end`；其余字段名（`start/end/gte/lte/start_time` 等）**均被静默忽略**（total 不变，等于未过滤）。
+  - **中文请求体必须 UTF-8 编码**：用 Bash `curl` 直传中文 JSON 会被服务端以 `invalid unicode code point` 拒绝（疑似 Git Bash 以非 UTF-8 发出）；改用 Python `requests`/`urllib` 显式 UTF-8 发送可正常。
+  - 排序 `sort_by=update_time` 生效（结果按更新时间倒序）；时间收窄**必须**用正确的 `from/to` 字段。
+- 取详情/下载：`GET /connectors/{id}/docs/{doc_id}` 与 `.../docs/{doc_id}/file`。
+- 可复用客户端：`2026-07-22-08-53-36/gety_client.py`（支持 `search` 与 `raw <json>` 原始请求体模式）。
+
+---
+
+### 多模型对比与 OpenRouter 路由（2026-07-22）
+
+- 用户环境有 **OpenRouter API Key**（`OPENROUTER_API_KEY` 环境变量可用）。OpenRouter 提供 OpenAI 兼容 `/v1` 接口，可用**单一 key 路由多模型**（DeepSeek / GLM / 等）做对比，无需每厂商单独 key。
+- **DeepSeek 网页版（chat.deepseek.com）需登录**，浏览器自动化不可行；要调用 DeepSeek 模型改用 OpenRouter 路径（如 `deepseek/deepseek-chat`）。
+- 已装 `nvidia-glm5` skill 可走 NVIDIA API 调 GLM-5.2；与 OpenRouter 互补。
+- 适用场景：用户频繁做「同一问题多模型对比」（如 Humanity's Last Exam 题型让 o1/R1/DeepSeek 各答）。
+- **⚠️ 充值前置条件（2026-07-22 实测修正）**：该 key **鉴权有效但账户零余额**（`GET /v1/credits` 返回 `total_credits:0, total_usage:0`）。调用任何付费模型（如 `deepseek/deepseek-v4-pro`，prompt $0.43/1M）均返回 `HTTP 402 Payment Required`。**使用前必须先到 OpenRouter 账户充值**，否则无法推理。环境中亦无 `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` 作备用路由。
+
+---
+
+### 冷门事实题的权威源取证法（2026-07-22，补充「数据引用红线」）
+
+- **题型**：Humanity's Last Exam 等冷门、专业事实题（如"蜂鸟尾籽骨支持几对肌腱"）。
+- **正确做法**：识别被引用的**原始文献** → 下载其**原文 PDF**（如 Zusi 2013 *Introduction to the Skeleton of Hummingbirds*, Ornithological Monographs 66）→ `pdftotext` 抽取 → `grep` 精确措辞，从原文句子直接取证。实测该题型答案在 Zusi 原文 "five paired tendons" 一句明示，权威且可引用。
+- **反模式**：依赖 TechRadar 式二手报道（"o1 答 4、R1 答 2"）或让 LLM 凭记忆猜——均无权威来源、不可引用（与「数据引用红线」冲突）。
+- 该法与「数据引用红线」「数据缺失须标注推断」一脉相承，是其在"取证型事实题"上的具体操作化。
+
+---
+
+### WPS/zhishi 知识库 CLI（kwiki-cli）安装工作流 + 安全审计（2026-07-27）
+
+- 用户从 WPS 官方 CDN 安装「金山知识库（zhishi）配套技能」：`kwiki-cli`（v2.0.1）。安装包来自 `https://personal.wpscdn.cn/app/kwiki-cli/pro/v2.0.1/kwiki-cli-2.0.1.zip`，内含 SKILL.md / install.js / kwiki-cli.json / references/workflow.md。
+- **安全审计流程（关键）**：按规范，安装用户提供的外部 skill 前必须做安全审计。当 `skills-security-check` 技能在当前环境不可用时，**手动执行审计**（覆盖 SKILL.md + 全部捆绑文件）：逐项查「隐蔽外连/数据外泄 / 读无关文件凭据 / 破坏性命令 / 混淆 eval / 环境变量处理」；本例结论 P0=无、P1=供应链信任边界（CLI 二进制由 WPS CDN 下载、此处不可审计源码）+ 含删除/关闭知识库等高危写操作须二次确认、P2=文档清单安全。
+- **安装步骤（实测）**：① 用 **PowerShell `Invoke-WebRequest`** 下载 zip（**勿用 Bash curl**，沙箱网络禁用，见「Bash 沙箱网络限制」）；② 解压读全文 → 手动审计；③ `node install.js` 会以 `npm install -g` 装 CLI（注意 install.js 默认只复制到 `.cursor/.claude/.openclaw/.kimi`，**不覆盖 WorkBuddy**）；④ 手动把 skill 复制到 `~/.workbuddy/skills/wps-knowledgebase/`；⑤ 设环境变量 `X_KWIKI_AUTH`（CLI 鉴权 token）。
+- **环境变量持久化坑**：CLI 依赖 `X_KWIKI_AUTH` 运行时环境变量。临时 `Set-Item/export` 仅当前进程有效；要**跨会话持久**，须 `setx X_KWIKI_AUTH "<token>"`（用户级，永久写入）或写入 WorkBuddy 启动环境配置。否则下次新 shell 找不到该变量、CLI 鉴权失败。
+- **知识库现状（检索基准）**：个人库「项目申报」，`kuid=0s_3145907904`，含 246 个文件。CLI 命令：`kwiki-cli kwiki <tool>`，检索用 `knowledge-view-ask`（库内 RAG）/ `file-list`（标题级）；在线链接格式 `https://www.kdocs.cn/wiki/l/<kuid>`。
+
+### 知识库优先检索常驻指令（2026-07-27，用户偏好）
+
+- 用户明确要求：**执行后续任务时，先检索知识库再作答**。四条规定：
+  1. 任务开始前先 `kwiki-cli` 检索与关键词匹配的内容（`knowledge-view-ask` RAG / `file-list` 标题级）；
+  2. 回答以知识库内容为主要依据，并标注来源（知识库名 + 文件 + `https://www.kdocs.cn/wiki/l/<kuid>`）；
+  3. 库内无相关内容 → 明确说明 + 基于通用知识补充，不臆造；
+  4. 回答与库内信息保持一致，避免冲突。
+- 适用：凡是可能命中用户私有知识库（项目申报材料等）的任务，默认先检索再作答。注意与「数据引用红线」「企业涉密材料不外发」原则并存——知识库内容为用户自有，检索不外发第三方 LLM 则合规。
+
+### 小黑盒收藏抓取：browser-skill（bsk）替代 CDP（2026-07-27）
+
+- 原「每月小黑盒收藏整理」自动化依赖 CDP 端口 9222（需 Edge 以远程调试模式启动）；实际常因端口未开而跳过（2026-07-27 即因此跳过一次）。
+- **改用 browser-skill（bsk）方案（已验证成功）**：`bsk` 在隔离 Agent Window 复用用户**真实已登录的 Edge**，无需重登、不受 9222 端口影响。工作流（已固化进自动化 prompt + 沉淀为 `~/.workbuddy/skills/xiaoheihe-favorites/SKILL.md`）：`bsk doctor` 确认扩展连接 → `bsk session start` → 导航 `https://xiaoheihe.cn/community/user/favorite_list`（重定向至 SPA）→ 无限滚动加载（循环滚底 4 次、每次 wait 2s 至 `a.user-favour__item` 数量稳定）→ `bsk evaluate` 抽 JSON（id 从 `link/(\d+)` 取、分类与日期粘连无空格须先定位日期再切分）→ Node 脚本按 11 类分类 → 以链接 id 为增量 diff 主键 → `bsk session stop` 收尾。
+- **结论**：涉及"需登录态的抓取类"任务，browser-skill 复用真实浏览器登录态优于 CDP（免调试端口前置条件）。与「浏览器自动化规范」互补（CDP/LightPanda 仍适用于无头批量场景）。
+
+### Ardot 设计画布 MCP 调用规范（2026-07-28）
+
+- 连接器 `ardot`（mcp__ardot__* 系列工具，如 create_design / open_design / fetch_file_info / search_style_guide / build_style_guide / locate_available_space / batch_edit / capture_layout / capture_screenshot / apply_variables / save_tokens 等）当前作为 deferred tool 可用。
+- **关键调用约束（高频踩坑）**：ardot MCP 工具**必须通过 `DeferExecuteTool` 调用**（`toolName: "mcp__ardot__create_design"`, `params: {...}`）。直接以 `mcp__ardot__create_design({...})` 形式调用会报 **`Expected object, received string at path []`** —— 根因为本环境 harness 对 MCP 参数做了二次字符串化，直传对象在到达服务端时被解析为字符串。用 DeferExecuteTool 转发参数即可正常。
+- **标准画布工作流（已实测于铜箔展示概念板）**：
+  1. `create_design`（可选 `fileName`）→ 用 DeferExecuteTool 调；
+  2. `fetch_file_info` 确认就绪——首次常返回 `NO_ADAPTER`（适配器仍在加载），按工具规范 **sleep ~3s 后重试，最多 3 次**；
+  3. `search_style_guide` → `build_style_guide`（确定配色/字体基调）；
+  4. **插入根页面节点前必须 `locate_available_space`**（空页通常返回近 0,0）；
+  5. `batch_edit` 搭建画板，**单次 ≤ 25 个操作**，超出须分批；
+  6. `validate` 收尾校验。
+- **画布搭建坑（实测）**：
+  - 文本节点**不设 `width:'fill_container'` 会不换行、横向溢出父容器**；长文本务必设 `width:'fill_container'`（或在垂直 frame 内自动撑满换行）。
+  - 颜色简写 `fill: "#HEX"` / `stroke: "#HEX"` / `strokeWeight` 均可用；文本节点**必须**显式设 `fill` 与 `fontName: {family, style}` 与 `fontSize`，中文用 `Noto Sans SC`（全字重可用）。
+  - SVG 插画用 `{type:"frame", svg:"<svg…>"}`（图标类设 `layout:"none"`）。
+  - 批量操作的绑定名（binding）可在同一次 batch_edit 内复用，跨批需用返回的 nodeId。
+- **适用场景**：物理/产品展示概念板、海报、信息图等需矢量可视化、且用户意图在画布上呈现的design任务。注意与「浏览器自动化规范」区分——ardot 是设计画布 MCP，非浏览器操控。
+
+### 「可编辑文档」交付格式澄清（2026-07-28）
+
+- 用户说"生成一份可编辑的方案展示文档/报告"时，**先确认目标格式**再产出，避免返工。实测可选三向：① Ardot 画布（设计稿，适合需视觉排版对接广告公司）；② PPTX（演示稿）；③ DOCX（Word，最通用、最易编辑）。
+- 用户选 DOCX 时的已验证路径：在**受管 Python venv**（`C:\Users\hrstc\.workbuddy\binaries\python\envs\default`，先 `pip install python-docx`）用脚本生成 `.docx`；生成后用 `present_files` 交付，并可用 `tencent-local-office-edit` 技能（open_file）在编辑器内直接预览/修改（file_id 从 `get_pool_status` 取，勿重复 open）。
+- 对比表/参数表类结构化内容优先用表格呈现（python-docx `add_table`），便于横向比较与提取。本环境 docx 类任务已有专用 `docx` skill + `tencent-docs-routing`/`tencent-local-office-edit` 技能链，优先复用。
+
+### GB/T 9704-2012「仅套版式」变体（企业介绍等非公文，2026-07-27）
+
+- 场景：用户将「公司介绍/企业介绍」docx 套用 GB/T 9704-2012 合规格式，但**不要求完整公文要素**（无红头/发文字号/主送/版记）。当日实例：南京龙电华鑫《公司介绍》（9 章节）→ 用 `gb9704-docx-gen` skill 的生成逻辑做了**版式-only 改造**。
+- 落实的版式要素：A4、页边距（上3.7/下3.5/左2.8/右2.6cm）、文档网格 22行×28字、正文 3 号仿宋、标题 2 号小标宋居中、一级标题（章节）黑体、段首空二字、`-N-` 式奇偶页页码。
+- **用户选择**：明确选「仅套版式标准」而非「完整公文」。提示：字体依赖本机（仿宋_GB2312/方正小标宋简体/楷体_GB2312 须已安装），否则回退默认字体。
+- 适用扩展：凡「企业介绍/单位概况/项目简介」等需以正式公文观感提交、但非党政机关公文的支撑材料，默认走版式-only 路线，不强行套红头与发文字号。
 
 location_authorized: true

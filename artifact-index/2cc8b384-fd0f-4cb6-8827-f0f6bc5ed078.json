@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "lastUpdated": 1785141234277,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 36,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -304,8 +304,10 @@\n ---\n \n ### Khoj 自托管 RAG 知识库部署工作流（2026-07-14）\n \n+> ⚠️ **已弃用移除（2026-07-27）**：用户决定彻底弃用 Khoj。`docker compose down -v` + 删除 5 个镜像 + 删除 `~/.khoj/` 已完成，所有痕迹清除；嵌入模型配置（原 item 11）前提已消失（item 11 已于 07-17 标记完成、但 Khoj 现已不存在）。以下为历史部署经验，仅供将来重新评估时参考。\n+\n - **场景**：Docker 部署 Khoj（个人知识库/\"第二大脑\"RAG agent），大陆网络环境。当日已实测完整部署成功。\n - **可复用部署步骤**：\n   1. compose 来源 `github.com/khoj-ai/khoj/blob/master/docker-compose.yml`，直连不通，走 `https://ghproxy.net/https://raw.githubusercontent.com/khoj-ai/khoj/master/docker-compose.yml` 拉取（已验证 6260 字节完整）。\n   2. **镜像走 ghcr.io** → 改写为**南京大学镜像 `ghcr.nju.edu.cn`**（khoj / khoj-computer / terrarium 均 200 拉取成功）；`pgvector`、`searxng` 走 docker.io 国内加速。5 镜像共约 10.7GB。\n@@ -319,8 +321,10 @@\n ---\n \n ### paperless-ngx 部署完成 + PDF/A OCR 坑（2026-07-14，接续 07-13 item10）\n \n+> ⚠️ **已彻底删除（2026-07-27）**：用户决定彻底移除 paperless-ngx。`docker compose down -v` + 删除 2 个镜像（约 4GB）+ 删除项目目录 `paperless-ngx/` 已完成，所有痕迹清除（item 10 已于 07-14 标记完成、部署经验保留供将来重部署复用）。以下为历史经验。\n+\n - **状态更新**：07-13 未完成的 paperless-ngx 部署，07-14 **已完成并验证入库成功**（文档总数 count=5，`龙电高企.pdf` 95MB 经 OCR 约 15 分钟成功入库，consume 目录已清空，容器 Up）。\n - **PDF/A OCR 崩溃坑（关键）**：paperless 默认 `PAPERLESS_OCR_OUTPUT_TYPE=pdfa`（PDF/A-2b 归档级），封装阶段走 **Ghostscript 会崩溃**；改为 `PAPERLESS_OCR_OUTPUT_TYPE=pdf`（普通 PDF + OCR 文本层）可**跳过 Ghostscript PDF/A 封装**，正常入库。代价：非 ISO 19005 归档级（字体非强制内嵌、无 XMP 元数据/ICC）。追求长期归档可后续单独用 veraPDF 校验或换环境重封装。\n - **扫描件 OCR 耗时判断**：扫描质量一般的文档（表格/符号混杂）OCR 会反复告警 `lots of diacritics - possibly poor OCR`、逐页 `rotation appears correct`，**耗时长属正常非卡死**；判断是否卡死看日志是否仍在逐页推进 + 是否进入 `Postprocessing...` 收尾，勿凭\"无新日志\"误判。\n \n@@ -470,5 +474,37 @@\n - **正确做法**：识别被引用的**原始文献** → 下载其**原文 PDF**（如 Zusi 2013 *Introduction to the Skeleton of Hummingbirds*, Ornithological Monographs 66）→ `pdftotext` 抽取 → `grep` 精确措辞，从原文句子直接取证。实测该题型答案在 Zusi 原文 \"five paired tendons\" 一句明示，权威且可引用。\n - **反模式**：依赖 TechRadar 式二手报道（\"o1 答 4、R1 答 2\"）或让 LLM 凭记忆猜——均无权威来源、不可引用（与「数据引用红线」冲突）。\n - 该法与「数据引用红线」「数据缺失须标注推断」一脉相承，是其在\"取证型事实题\"上的具体操作化。\n \n+---\n+\n+### WPS/zhishi 知识库 CLI（kwiki-cli）安装工作流 + 安全审计（2026-07-27）\n+\n+- 用户从 WPS 官方 CDN 安装「金山知识库（zhishi）配套技能」：`kwiki-cli`（v2.0.1）。安装包来自 `https://personal.wpscdn.cn/app/kwiki-cli/pro/v2.0.1/kwiki-cli-2.0.1.zip`，内含 SKILL.md / install.js / kwiki-cli.json / references/workflow.md。\n+- **安全审计流程（关键）**：按规范，安装用户提供的外部 skill 前必须做安全审计。当 `skills-security-check` 技能在当前环境不可用时，**手动执行审计**（覆盖 SKILL.md + 全部捆绑文件）：逐项查「隐蔽外连/数据外泄 / 读无关文件凭据 / 破坏性命令 / 混淆 eval / 环境变量处理」；本例结论 P0=无、P1=供应链信任边界（CLI 二进制由 WPS CDN 下载、此处不可审计源码）+ 含删除/关闭知识库等高危写操作须二次确认、P2=文档清单安全。\n+- **安装步骤（实测）**：① 用 **PowerShell `Invoke-WebRequest`** 下载 zip（**勿用 Bash curl**，沙箱网络禁用，见「Bash 沙箱网络限制」）；② 解压读全文 → 手动审计；③ `node install.js` 会以 `npm install -g` 装 CLI（注意 install.js 默认只复制到 `.cursor/.claude/.openclaw/.kimi`，**不覆盖 WorkBuddy**）；④ 手动把 skill 复制到 `~/.workbuddy/skills/wps-knowledgebase/`；⑤ 设环境变量 `X_KWIKI_AUTH`（CLI 鉴权 token）。\n+- **环境变量持久化坑**：CLI 依赖 `X_KWIKI_AUTH` 运行时环境变量。临时 `Set-Item/export` 仅当前进程有效；要**跨会话持久**，须 `setx X_KWIKI_AUTH \"<token>\"`（用户级，永久写入）或写入 WorkBuddy 启动环境配置。否则下次新 shell 找不到该变量、CLI 鉴权失败。\n+- **知识库现状（检索基准）**：个人库「项目申报」，`kuid=0s_3145907904`，含 246 个文件。CLI 命令：`kwiki-cli kwiki <tool>`，检索用 `knowledge-view-ask`（库内 RAG）/ `file-list`（标题级）；在线链接格式 `https://www.kdocs.cn/wiki/l/<kuid>`。\n+\n+### 知识库优先检索常驻指令（2026-07-27，用户偏好）\n+\n+- 用户明确要求：**执行后续任务时，先检索知识库再作答**。四条规定：\n+  1. 任务开始前先 `kwiki-cli` 检索与关键词匹配的内容（`knowledge-view-ask` RAG / `file-list` 标题级）；\n+  2. 回答以知识库内容为主要依据，并标注来源（知识库名 + 文件 + `https://www.kdocs.cn/wiki/l/<kuid>`）；\n+  3. 库内无相关内容 → 明确说明 + 基于通用知识补充，不臆造；\n+  4. 回答与库内信息保持一致，避免冲突。\n+- 适用：凡是可能命中用户私有知识库（项目申报材料等）的任务，默认先检索再作答。注意与「数据引用红线」「企业涉密材料不外发」原则并存——知识库内容为用户自有，检索不外发第三方 LLM 则合规。\n+\n+### 小黑盒收藏抓取：browser-skill（bsk）替代 CDP（2026-07-27）\n+\n+- 原「每月小黑盒收藏整理」自动化依赖 CDP 端口 9222（需 Edge 以远程调试模式启动）；实际常因端口未开而跳过（2026-07-27 即因此跳过一次）。\n+- **改用 browser-skill（bsk）方案（已验证成功）**：`bsk` 在隔离 Agent Window 复用用户**真实已登录的 Edge**，无需重登、不受 9222 端口影响。工作流（已固化进自动化 prompt + 沉淀为 `~/.workbuddy/skills/xiaoheihe-favorites/SKILL.md`）：`bsk doctor` 确认扩展连接 → `bsk session start` → 导航 `https://xiaoheihe.cn/community/user/favorite_list`（重定向至 SPA）→ 无限滚动加载（循环滚底 4 次、每次 wait 2s 至 `a.user-favour__item` 数量稳定）→ `bsk evaluate` 抽 JSON（id 从 `link/(\\d+)` 取、分类与日期粘连无空格须先定位日期再切分）→ Node 脚本按 11 类分类 → 以链接 id 为增量 diff 主键 → `bsk session stop` 收尾。\n+- **结论**：涉及\"需登录态的抓取类\"任务，browser-skill 复用真实浏览器登录态优于 CDP（免调试端口前置条件）。与「浏览器自动化规范」互补（CDP/LightPanda 仍适用于无头批量场景）。\n+\n+### GB/T 9704-2012「仅套版式」变体（企业介绍等非公文，2026-07-27）\n+\n+- 场景：用户将「公司介绍/企业介绍」docx 套用 GB/T 9704-2012 合规格式，但**不要求完整公文要素**（无红头/发文字号/主送/版记）。当日实例：南京龙电华鑫《公司介绍》（9 章节）→ 用 `gb9704-docx-gen` skill 的生成逻辑做了**版式-only 改造**。\n+- 落实的版式要素：A4、页边距（上3.7/下3.5/左2.8/右2.6cm）、文档网格 22行×28字、正文 3 号仿宋、标题 2 号小标宋居中、一级标题（章节）黑体、段首空二字、`-N-` 式奇偶页页码。\n+- **用户选择**：明确选「仅套版式标准」而非「完整公文」。提示：字体依赖本机（仿宋_GB2312/方正小标宋简体/楷体_GB2312 须已安装），否则回退默认字体。\n+- 适用扩展：凡「企业介绍/单位概况/项目简介」等需以正式公文观感提交、但非党政机关公文的支撑材料，默认走版式-only 路线，不强行套红头与发文字号。\n+\n location_authorized: true\n"
+      },
+      "createdAt": 1785141234274,
+      "updatedAt": 1785141234274
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-27.md",
+      "name": "2026-07-27.md",
+      "title": "2026-07-27.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-27.md",
+        "changeType": "created",
+        "additions": 25,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-27.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-27.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-27.md\n@@ -0,0 +1,25 @@\n+# 2026-07-27 工作日志（self-improving 复盘）\n+\n+## 今日对话复盘（本地 jsonl 正文，conv_local.py --date 2026-07-27）\n+\n+### 实质工作会话（基于正文，非标题猜测）\n+- **3640f130（42 msgs，cwd 2026-07-27-09-17-43）**：安装 WPS/zhishi 知识库 CLI 技能 `kwiki-cli` v2.0.1。手动安全审计（skills-security-check 本环境不可用）→ PowerShell `Invoke-WebRequest` 下 zip（Bash 沙箱网络禁用）→ `node install.js` 以 `npm install -g` 装 CLI → 手动复制到 `~/.workbuddy/skills/wps-knowledgebase/` → 设 `X_KWIKI_AUTH`。随后用户给出常驻指令：后续任务先检索知识库再作答（四条规定）。\n+- **64d49a27（83 msgs，cwd 2026-05-26）**：每月小黑盒收藏整理自动化。首次因 CDP 9222 未开而跳过；用户改用 browser-skill（bsk）成功抓取，已将自动化 prompt 改写为 bsk 方案（复用真实 Edge 登录态）。\n+- **36a84b82（18 msgs，cwd 2026-07-14）**：Khoj 自托管服务彻底弃用移除（`docker compose down -v` + 删 5 镜像 + 删 `~/.khoj`）。\n+- **acc4d0a3（9 msgs，cwd 2026-07-13）**：paperless-ngx 彻底删除（`down -v` + 删 2 镜像 + 删项目目录）。\n+- **bf3426e1（20 msgs，cwd 2026-07-27-11-06-41）**：GB/T 9704-2012「仅套版式」改造《公司介绍》docx（9 章节），用户选版式-only（无红头/发文字号/主送/版记）。\n+- **58cb95c2（50 msgs，cwd 2026-07-17）**：Dota2 8899385704 Necro OpenDota 复盘（无 purchase_log，与既有经验一致，无新增）。\n+- **7068d343（20 msgs，cwd 2026-07-23）**：新质生产力科技馆申报分析延续（07-23 工作流复用，无新增方法）。\n+\n+### 自动化例行（每日领券 05:55 / 经典电影推荐 07:55 / 每日待办 00:10）今日正常；self-improving 当前 running（last_run_at 滞后属已知现象）。\n+\n+## 沉淀到 MEMORY.md\n+- WPS/zhishi 知识库 CLI（kwiki-cli）安装工作流 + 安全审计（skills-security-check 不可用→手动审计）+ 环境变量持久化坑\n+- 知识库优先检索常驻指令（用户偏好）\n+- 小黑盒收藏：browser-skill（bsk）替代 CDP 端口 9222（已验证成功）\n+- GB/T 9704-2012「仅套版式」变体（企业介绍等非公文适用）\n+- Khoj / paperless-ngx 标记「已弃用移除」（inline 标注于原章节）\n+\n+## 每日待办联动\n+- 无新增 action item：item 10/11/12 早已 completed，今日移除使其前提消失但无需改表；今日工作均为知识/偏好沉淀或已完成移除，无新开放行动项。\n+- 跟进核对项不变：item 15（科技馆 07-30 截止）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入推进）。\n"
+      },
+      "createdAt": 1785141234274,
+      "updatedAt": 1785141234274
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 31,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -505,4 +505,35 @@\n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结\n - item 15（科技馆 07-30 截止）、item 13（wiki G1–G6）、item 14（G8 查询）可作跟进核对项\n - 后续 python-docx 重排版任务直接复用 gb9704_formatter.py 思路与已记 XML 坑\n+\n+---\n+\n+## 2026-07-27 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 `conv_local.py --mode sessions --date 2026-07-27` 列出 11 会话，读取 7 个实质会话正文（禁用 conversation_search）\n+3. MEMORY.md 新增 4 专节（kwiki-cli 安装+安全审计 / 知识库优先检索常驻指令 / 小黑盒 bsk 替代 CDP / GB9704 仅套版式变体）+ inline 标注 Khoj/paperless 已弃用移除\n+4. 创建今日日志 2026-07-27.md；无每日待办新增\n+\n+**今日观察（基于 jsonl 正文）**：\n+- **3640f130（42msgs）**：安装 WPS/zhishi 知识库 CLI 技能 kwiki-cli 2.0.1（手动安全审计→PowerShell 下载→npm install -g→复制到 ~/.workbuddy/skills/wps-knowledgebase/→设 X_KWIKI_AUTH）；用户给常驻指令\"后续任务先检索知识库再作答\"。\n+- **64d49a27（83msgs）**：每月小黑盒收藏整理自动化，CDP 9222 未开先跳过、后改用 browser-skill（bsk）成功抓取，自动化 prompt 已改写为 bsk 方案。\n+- **36a84b82（18msgs）**：Khoj 自托管服务彻底弃用移除（down -v + 删5镜像 + 删 ~/.khoj）。\n+- **acc4d0a3（9msgs）**：paperless-ngx 彻底删除（down -v + 删2镜像 + 删项目目录）。\n+- **bf3426e1（20msgs）**：GB9704「仅套版式」改造《公司介绍》docx（用户选版式-only）。\n+- **58cb95c2（50msgs）**：Dota2 8899385704 Necro OpenDota 复盘（无 purchase_log，既经验证）。\n+- **7068d343（20msgs）**：新质生产力科技馆申报分析延续（07-23 工作流复用）。\n+- 自动化例行（领券/电影/待办）今日正常；conversation_search 仍冻结（>29 天）。\n+\n+**经验沉淀**：4 条跨项目复用经验写入 MEMORY.md + Khoj/paperless 弃用标注。\n+\n+**每日待办联动**：无新增（item 10/11/12 已 completed，今日移除使其前提消失但无需改表；无新开放行动项）。\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结\n+- 跟进核对项：item 15（科技馆 07-30 截止，剩约 3 天）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）\n+- 后续安装类任务优先 PowerShell 下载 + 手动安全审计外部 skill\n"
+      },
+      "createdAt": 1785141234274,
+      "updatedAt": 1785141234274
+    }
+  ]
+}

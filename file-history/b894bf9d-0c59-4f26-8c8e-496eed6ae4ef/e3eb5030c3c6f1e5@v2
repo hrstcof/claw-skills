@@ -1,0 +1,29 @@
+import openpyxl
+
+OUT = r"C:\Users\hrstc\WorkBuddy\2026-07-17-15-58-14\stats_hr.txt"
+raw = r"C:\Users\hrstc\.workbuddy\wiki-knowledge\raw"
+f = raw + "/企业资料/高企材料/13.研发型人员花名册/23-25年花名册.xlsx"
+
+lines = []
+wb = openpyxl.load_workbook(f, data_only=True, read_only=True)
+for ws in wb.worksheets:
+    rows = list(ws.iter_rows(values_only=True))
+    if not rows:
+        continue
+    hdr = rows[0]
+    data = [r for r in rows[1:] if any(v is not None for v in r)]
+    name_i, pos_i, entry_i, leave_i, note_i = 0, 1, 2, 3, 4
+    on_job = [r for r in data if r[leave_i] in (None, "")]
+    rd = [r for r in data if r[note_i] and "研发" in str(r[note_i])]
+    on_rd = [r for r in on_job if r[note_i] and "研发" in str(r[note_i])]
+    lines.append(f"\n== {ws.title} == 数据行 {len(data)}")
+    lines.append(f"  在职(无离职时间): {len(on_job)}")
+    lines.append(f"  备注含'研发'标记: {len(rd)} (其中在职 {len(on_rd)})")
+    lines.append(f"  表头: {hdr}")
+    for r in rd:
+        lines.append(f"    研发- {r[name_i]} | {r[pos_i]} | 备注={r[note_i]} | 入职={r[entry_i]} | 离职={r[leave_i]}")
+wb.close()
+
+with open(OUT, "w", encoding="utf-8") as fp:
+    fp.write("\n".join(lines))
+print("DONE")

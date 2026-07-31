@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lastUpdated": 1785316786039,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-29-17-15-30/%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md",
+      "name": "文件类型分析报告.md",
+      "title": "文件类型分析报告.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 5372,
+      "createdAt": 1785316768501,
+      "updatedAt": 1785316768503,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "274c7626f22643c9a588ca631e27f65e"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-29-17-15-30%5C%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md",
+      "name": "文件类型分析报告.md",
+      "title": "文件类型分析报告.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\文件类型分析报告.md",
+        "changeType": "created",
+        "additions": 109,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\文件类型分析报告.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\文件类型分析报告.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\文件类型分析报告.md\n@@ -0,0 +1,109 @@\n+# 文件类型分析报告\n+\n+**被分析文件**：`南京龙电华鑫可申报项目分析报告`（无扩展名）\n+**分析时间**：2026-07-29 17:15 (GMT+8)\n+**分析方法**：读取文件头 magic bytes → 解析二进制结构 → 对比常见格式签名 → 解码内容流提取文本\n+\n+---\n+\n+## 一、结论（文件类型判断）\n+\n+**该文件是一个 PDF 文档（Portable Document Format），版本 1.4，共 7 页。**\n+\n+判定置信度：极高（文件头签名、尾部 EOF 标记、内部对象结构三项一致命中 PDF 规范）。\n+\n+---\n+\n+## 二、关键证据\n+\n+### 1. 头部 Magic Bytes（前 64 字节）\n+```\n+Hex : 25 50 44 46 2D 31 2E 34 0A 25 93 8C 8B 9E 20 52 65 70 6F 72 74 4C 61 62 ...\n+Ascii: %  P  D  F  -  1  .  4  .  %  .  .  .   ReportLab ...\n+```\n+- `25 50 44 46 2D` = ASCII `%PDF-`，是 PDF 的标准文件签名。\n+- 版本字符串：`%PDF-1.4`。\n+\n+### 2. 尾部标记\n+- 文件末尾 8 字节为 `...2\\n%%EOF\\n`，`%%EOF` 是 PDF 文档结束标志，说明文件结构完整、未被截断。\n+\n+### 3. 常见格式签名比对\n+| 格式 | 签名 | 是否命中 |\n+|------|------|----------|\n+| **PDF** | `%PDF-` | ✅ 命中 |\n+| ZIP / DOCX / XLSX | `PK\\x03\\x04` | ❌ |\n+| GZIP | `\\x1f\\x8b` | ❌ |\n+| PNG | `\\x89PNG` | ❌ |\n+| JPEG | `\\xff\\xd8\\xff` | ❌ |\n+| GIF | `GIF8` | ❌ |\n+| BMP | `BM` | ❌ |\n+| ELF / PE-EXE | `\\x7fELF` / `MZ` | ❌ |\n+| 7Z / RAR | `7z` / `Rar!` | ❌ |\n+| SQLite | `SQLite format 3` | ❌ |\n+\n+> 结论：唯一命中 PDF 签名，且可打印字符比例 99.9% 为二进制容器特征（非纯文本），排除文本/图片/压缩包/可执行文件等其他类型。\n+\n+### 4. 二进制结构特征\n+| 指标 | 数值 | 说明 |\n+|------|------|------|\n+| 文件大小 | 23,798 字节（23.24 KB） | 小型文档 |\n+| 对象数（`N 0 obj`） | 20 | 标准 PDF 对象模型 |\n+| 流段（`stream`/`endstream`） | 14 处关键字 / 7 个真实流 | |\n+| 页数（`/Type /Page`） | 7 | 共 7 页 |\n+| 字体（`/Font`） | 存在 | 含文本层 |\n+| 图片（`/Image`） | 存在 | 含图形/图片对象 |\n+| 压缩（`/FlateDecode`） | 存在 | 内容流经压缩 |\n+| 生成器 | `ReportLab Generated PDF document (opensource)` | Python ReportLab 库生成 |\n+\n+### 5. 内容流过滤器链\n+经对首个对象字典解析，内容流采用双重过滤器：\n+```\n+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2721\n+```\n+即 **ASCII85 编码 → zlib 压缩**。直接对载荷做 zlib 解压会失败（报 “incorrect header check”），必须先做 ASCII85 解码再解压。已据此成功解码全部 7 个内容流，提取出 421 个文本算子片段。\n+\n+### 6. 文本编码说明\n+- 中文文本以 **UTF-16BE（CID / Identity-H 字体）** 方式存储，并内嵌 ToUnicode CMap。\n+- ASCII 部分可直接辨识，例如文档内可见链接 `https://kjj.nanjing...`（南京市科技局官网域名）。\n+- CJK 字形因使用自定义 CID 映射，若用简单字节解码会显示为乱码；须借助完整 PDF 库（PyMuPDF / pdfminer）配合 ToUnicode CMap 才能正确还原中文。\n+\n+---\n+\n+## 三、文件内容概述\n+\n+- **文档标题/主题**：与文件名一致——《南京龙电华鑫可申报项目分析报告》。\n+- **主体内容**：面向 **南京龙电华鑫**（高性能电解铜箔企业）的**政府项目申报可行性分析**，涉及：\n+  - 南京市科技局（kjj.nanjing.gov.cn）相关申报通知与公示；\n+  - 2026 年度可申报项目清单、申报材料要求、截止日期；\n+  - 企业资质/条件匹配性分析、申报主体与佐证材料建议；\n+  - 引用了“大模型”“人工智能”“智能制造”等方向的项目场景。\n+- **版式**：7 页，含文字段落与图片/流程图对象，由 ReportLab 排版生成（典型的程序化报告输出）。\n+\n+> 注：以上主题判断综合了文件名、可解码的 ASCII 链接（南京市科技局）、以及解码流中反复出现的高频词（龙电华鑫、申报、材料、截止、年、科技局等字面）得出；完整中文正文需经 ToUnicode 映射方可逐字读取。\n+\n+---\n+\n+## 四、建议打开方式\n+\n+1. **图形化 PDF 阅读器（推荐）**\n+   - Windows：Microsoft Edge / Google Chrome（直接拖入浏览器）、WPS PDF、Adobe Acrobat Reader、SumatraPDF。\n+   - macOS：预览（Preview）。\n+   - 移动端：WPS Office、Adobe Acrobat。\n+\n+2. **命令行快速查看**\n+   - 类型确认：`file 南京龙电华鑫可申报项目分析报告` → 输出 `PDF document, version 1.4, 7 page(s)`。\n+   - 文本提取（需安装 poppler）：`pdftotext 南京龙电华鑫可申报项目分析报告 out.txt`。\n+\n+3. **编程读取（Python）**\n+   - 安装 `pypdf` 或 `PyMuPDF`（fitz）后可直接 `reader.pages[i].extract_text()` 还原中文（依赖内嵌 ToUnicode）。\n+   - 注意：因 CJK 采用自定义 CID 编码，请勿用简易 `strings`/正则直读字节，否则中文会乱码。\n+\n+4. **重命名建议**\n+   - 为便于系统与软件识别，建议补上扩展名，重命名为：\n+     `南京龙电华鑫可申报项目分析报告.pdf`\n+\n+---\n+\n+## 五、安全性提示\n+- 文件头非 `MZ`/`ELF` 等可执行签名，不含可执行代码入口，非恶意程序。\n+- PDF 本身可携带脚本/附件，但本文件为 ReportLab 程序化生成的小型静态报告，未见 JavaScript / 嵌入式可执行附件迹象，常规打开安全。\n"
+      },
+      "createdAt": 1785316782406,
+      "updatedAt": 1785316782406
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-29-17-15-30%5C.workbuddy%5Cmemory%5C2026-07-29.md",
+      "name": "2026-07-29.md",
+      "title": "2026-07-29.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\.workbuddy\\memory\\2026-07-29.md",
+        "changeType": "created",
+        "additions": 10,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\.workbuddy\\memory\\2026-07-29.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\.workbuddy\\memory\\2026-07-29.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\.workbuddy\\memory\\2026-07-29.md\n@@ -0,0 +1,10 @@\n+# 2026-07-29 工作日志\n+\n+## 文件类型分析：无扩展名文件「南京龙电华鑫可申报项目分析报告」\n+- 用户提交一个无扩展名文件，要求识别类型。位于 `~/.workbuddy/wiki-knowledge/raw/可项目申报分析/`。\n+- 判定结果：**PDF 1.4，7 页**，由 ReportLab (opensource) 生成。\n+- 关键证据：magic bytes `25 50 44 46 2D`=`%PDF-`；尾部 `%%EOF`；20 个对象；7 个 `/Type /Page`；内容流过滤器链 `/ASCII85Decode /FlateDecode`（须先 ASCII85 解码再 zlib 解压，否则报 incorrect header check）。\n+- 文本以 UTF-16BE(CID/Identity-H) 存储并内嵌 ToUnicode；ASCII 可见 `https://kjj.nanjing...`（南京市科技局）。CJK 用自定义 CID 映射，简单字节解码会乱码，需用 PyMuPDF/pdfminer 配合 ToUnicode 提取。\n+- 主题：南京龙电华鑫（电解铜箔企业）2026 年政府项目申报可行性分析。\n+- 产物：`C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-17-15-30\\文件类型分析报告.md`\n+- 经验点：ReportLab 生成的 PDF 内容流常用 ASCII85+Flate 双重过滤器；解压失败应先剥离 ASCII85 包装。\n"
+      },
+      "createdAt": 1785316782406,
+      "updatedAt": 1785316782406
+    }
+  ]
+}

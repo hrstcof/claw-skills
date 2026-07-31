@@ -20,8 +20,7 @@
     "connector:ima-mcp": {
       "type": "streamableHttp",
       "url": "https://ima.qq.com/mcp",
-      "timeout": 20000,
-      "disabled": true
+      "timeout": 20000
     },
     "connector:lexiang": {
       "timeout": 600000,
@@ -239,9 +238,6 @@
     "connector:qixinhuiyan-mcp": {
       "type": "streamableHttp",
       "url": "https://mcp.qixin.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${QIXIN_API_KEY}"
-      },
       "disabled": true
     },
     "connector:patsnap-search": {
@@ -314,6 +310,12 @@
       "url": "https://api.cjbdi.com:8443/354347/mcp_law_service",
       "disabled": true
     },
+    "connector:yzf-invoice-mcp-server": {
+      "type": "streamableHttp",
+      "url": "https://super-ai-app.yunzhangfang.com/api/mcp/invoice/stream",
+      "timeout": 30000,
+      "disabled": true
+    },
     "connector:tongzhou-fin-research": {
       "type": "streamableHttp",
       "url": "https://mcp-gateway.textmind-gz.com/mcp/tongzhou-research",
@@ -332,6 +334,96 @@
       "env": {
         "YINGMI_API_KEY": "${YINGMI_API_KEY}"
       },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:jinshuju": {
+      "url": "https://jinshuju.net/mcp",
+      "type": "streamableHttp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:moka": {
+      "type": "streamableHttp",
+      "url": "https://mcp.mokahr.com/mcp",
+      "disabled": true
+    },
+    "connector:infimind-ecommerce-image": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@infimind/image-mcp-cli@1.0.9"
+      ],
+      "runtime": {
+        "type": "node",
+        "version": ">=18.0.0"
+      },
+      "env": {
+        "MCP_TOKEN": "${MCP_TOKEN}"
+      },
+      "staticEnv": {
+        "API_URL": "https://aigc-next.ecpro.com"
+      },
+      "timeout": 600000,
+      "disabledTools": [
+        "get_user_credits",
+        "get_user_products",
+        "create_smart_refine_task",
+        "prepare_koc_collage_task",
+        "submit_koc_collage_task",
+        "create_image_expand_task",
+        "prepare_image_expand_task",
+        "submit_image_expand_task",
+        "create_color_change_task",
+        "create_visual_migration_task",
+        "create_koc_note_package_task",
+        "prepare_koc_note_package_task",
+        "submit_koc_note_package_task"
+      ],
+      "disabled": true
+    },
+    "connector:infimind-video": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@infimind/video-mcp-cli@1.0.11"
+      ],
+      "env": {
+        "SORA_MCP_TOKEN": "${SORA_MCP_TOKEN}"
+      },
+      "staticEnv": {
+        "SORA_API_URL": "https://aigc-next.iclip.cn/api"
+      },
+      "timeout": 60000,
+      "runtime": {
+        "type": "node",
+        "version": ">=18.0.0"
+      },
+      "disabled": true
+    },
+    "connector:linkfox-product-selection": {
+      "type": "streamableHttp",
+      "url": "https://mcp-tool-gateway.linkfox.com/mcp/any-tool",
+      "headers": {
+        "Authorization": "${LINKFOX_AGENT_API_KEY}"
+      },
+      "disabled": true
+    },
+    "connector:gangtise-mcp": {
+      "type": "streamableHttp",
+      "url": "https://openapi.gangtise.com/application/open-mcp/",
+      "headers": {
+        "accessKey": "${GTS_ACCESS_KEY}",
+        "secretKey": "${GTS_SECRET_KEY}"
+      },
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:archive-hospital-mcp": {
+      "type": "streamableHttp",
+      "url": "https://bingli.tengmed.com/mcp",
       "timeout": 30000,
       "disabled": true
     }

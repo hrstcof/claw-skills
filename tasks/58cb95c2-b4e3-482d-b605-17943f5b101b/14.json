@@ -1,0 +1,9 @@
+{
+  "subject": "Decode and analyze Necrophos performance",
+  "description": "Parse JSON: rosters, duration, KDA, GPM/XPM, LH/DN, participation, hero damage/taken/healing, item timeline, ability build, ability usage counts, teamfights, ult targets. Print actual 10-player roster to verify hero names.",
+  "activeForm": "Decoding and analyzing Necrophos data",
+  "status": "completed",
+  "id": "14",
+  "createdAt": 1784765615756,
+  "updatedAt": 1784765994986
+}

@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+import json, collections, html
+BASE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis"
+M = json.load(open(f"{BASE}/stratz/match_full_8905363881.json", encoding="utf-8"))
+m = M["data"]["match"]
+heroes = json.load(open(f"{BASE}/heroes.json", encoding="utf-8"))
+hb = {int(h["id"]): h["localized_name"] for h in heroes}
+items = json.load(open(f"{BASE}/items.json", encoding="utf-8"))
+imap = {int(v["id"]): v.get("dname", k) for k, v in items.items() if isinstance(v, dict) and "id" in v}
+araw = json.load(open(f"{BASE}/stratz/ability_const.json", encoding="utf-8"))
+amap = {int(a["id"]): a["name"] for a in araw["data"]["constants"]["abilities"]}
+
+og = [p for p in m["players"] if p["heroId"] == 84][0]
+dur = m["durationSeconds"]
+win = m["didRadiantWin"]
+
+def mm(s):
+    s = int(s); return f"{s//60}:{s%60:02d}"
+
+# ---- per-player table ----
+players = []
+for p in m["players"]:
+    players.append(dict(
+        hero=hb[p["heroId"]], radiant=p["isRadiant"], slot=p["playerSlot"],
+        k=p["kills"], d=p["deaths"], a=p["assists"], lh=p["numLastHits"],
+        dn=p["numDenies"], gpm=p["goldPerMinute"], xpm=p["experiencePerMinute"],
+        nw=p["networth"], hd=p["heroDamage"], td=p["towerDamage"], lvl=p["level"],
+        imp=p.get("imp")))
+
+# ---- Ogre core ----
+og_core = dict(k=og["kills"], d=og["deaths"], a=og["assists"], lh=og["numLastHits"],
+               dn=og["numDenies"], gpm=og["goldPerMinute"], xpm=og["experiencePerMinute"],
+               nw=og["networth"], hd=og["heroDamage"], td=og["towerDamage"],
+               heal=og["heroHealing"], lvl=og["level"], imp=og.get("imp"),
+               lane=og.get("lane"), pos=og.get("position"), role=og.get("role"))
+
+# ---- items final ----
+final_items = []
+for i in range(6):
+    v = og.get(f"item{i}Id")
+    if v: final_items.append(imap.get(int(v), f"id{v}"))
+neu = og.get("neutral0Id")
+if neu: final_items.append("中立:" + imap.get(int(neu), f"id{neu}"))
+
+# ---- purchase timeline ----
+pe = sorted(og.get("playbackData", {}).get("purchaseEvents", []), key=lambda e: e["time"])
+purch = [(mm(e["time"]), imap.get(int(e["itemId"]), f"id{e['itemId']}")) for e in pe]
+
+# ---- skill build ----
+ale = sorted(og.get("playbackData", {}).get("abilityLearnEvents", []), key=lambda e: e["time"])
+def aname(aid): return amap.get(int(aid), f"id{aid}")
+skills = []
+for e in ale:
+    typ = "大招" if e.get("isUltimate") else ("天赋" if e.get("isTalent") else "技能")
+    skills.append((mm(e["time"]), aname(e["abilityId"]).replace("ogre_magi_", "").replace("special_bonus_unique_ogre_magi", "天赋:多重施法强化"), e.get("levelObtained"), typ))
+
+# ---- multicast ----
+cast_report = {amap.get(r["abilityId"], str(r["abilityId"])): r["count"] for r in og.get("stats", {}).get("abilityCastReport", [])}
+used = collections.Counter()
+for e in og.get("playbackData", {}).get("abilityUsedEvents", []):
+    used[amap.get(e["abilityId"], str(e["abilityId"]))] += 1
+fb_act = used.get("ogre_magi_fireblast", 0)
+fb_inst = cast_report.get("ogre_magi_fireblast", 0)
+ig_act = used.get("ogre_magi_ignite", 0)
+ig_inst = cast_report.get("ogre_magi_ignite", 0)
+bl_act = used.get("ogre_magi_bloodlust", 0)
+# ignite is a 4-tick DoT; effective casts = instances/4
+ig_eff = round(ig_inst / 4) if ig_inst else 0
+fb_mult = round(fb_inst / fb_act, 2) if fb_act else 0
+ig_mult = round(ig_eff / ig_act, 2) if ig_act else 0
+
+# ---- teamfights ----
+alld = []
+for p in m["players"]:
+    for e in p.get("playbackData", {}).get("deathEvents", []):
+        alld.append((e["time"], p["heroId"], p["isRadiant"]))
+alld.sort()
+fights = []; cur = [alld[0]]
+for ev in alld[1:]:
+    if ev[0] - cur[-1][0] <= 20: cur.append(ev)
+    else: fights.append(cur); cur = [ev]
+fights.append(cur)
+og_fights = []
+for f in fights:
+    og_d = sum(1 for (_, hid, _) in f if hid == 84)
+    if og_d:
+        tot = len(f); rad = sum(1 for (_, _, r) in f if r); dire = tot - rad
+        og_fights.append((mm(f[0][0]), tot, rad, dire, f[-1][0] - f[0][0], og_d))
+
+# ---- wards ----
+wards = og.get("stats", {}).get("wards", [])
+obs = [(w["positionX"], w["positionY"]) for w in wards if w.get("type") == 0]
+sen = [(w["positionX"], w["positionY"]) for w in wards if w.get("type") == 1]
+ward_per_player = [(("RAD" if p["isRadiant"] else "DIR"), hb[p["heroId"]], len(p.get("stats", {}).get("wards", []))) for p in m["players"]]
+ward_per_player.sort(key=lambda x: -x[2])
+
+# ---- received damage by source ----
+rt = og["stats"]["heroDamageReport"]["receivedSourceAbility"]
+rcv = sorted(((amap.get(r["abilityId"], str(r["abilityId"])).replace("zuus_", "宙斯:").replace("skywrath_mage_", "神谕:").replace("juggernaut_", "剑圣:").replace("ringmaster_", "戏法:").replace("axe_", "斧王:"), r["amount"]) for r in rt), key=lambda x: -x[1])[:9]
+recv_tot = og["stats"]["heroDamageReport"]["receivedTotal"]
+
+# ---- curves ----
+def cum(arr):
+    c = 0; out = []
+    for v in arr: c += (v or 0); out.append(c)
+    return out
+cg = cum(og["stats"]["goldPerMinute"]); cx = cum(og["stats"]["experiencePerMinute"])
+
+# ================= SVG charts =================
+# 1) gold/xp curve
+def line_chart(cg, cx, w=720, h=240):
+    maxv = max(max(cg), max(cx))
+    n = len(cg)
+    def pt(arr, i, pad=40):
+        x = pad + (w - 2*pad) * i / (n - 1)
+        y = h - pad - (h - 2*pad) * arr[i] / maxv
+        return x, y
+    gold = " ".join(f"{pt(cg,i)[0]:.1f},{pt(cg,i)[1]:.1f}" for i in range(n))
+    xp = " ".join(f"{pt(cx,i)[0]:.1f},{pt(cx,i)[1]:.1f}" for i in range(n))
+    # axis labels
+    grid = ""
+    for frac in [0, .25, .5, .75, 1]:
+        y = h - 40 - (h - 80) * frac
+        grid += f'<line x1="40" y1="{y:.1f}" x2="{w-40}" y2="{y:.1f}" stroke="#2a2f3a" stroke-width="1"/>'
+    return f'''<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">
+    <text x="10" y="16" fill="#9aa4b2" font-size="11">经济/经验累积曲线（Ogre Magi）</text>
+    {grid}
+    <polyline fill="none" stroke="#f0a020" stroke-width="2.5" points="{gold}"/>
+    <polyline fill="none" stroke="#3da9fc" stroke-width="2.5" points="{xp}"/>
+    <text x="46" y="{h-22}" fill="#f0a020" font-size="11">■ 累积金钱 {cg[-1]}</text>
+    <text x="220" y="{h-22}" fill="#3da9fc" font-size="11">■ 累积经验 {cx[-1]}</text>
+    <text x="{w-70}" y="{h-22}" fill="#9aa4b2" font-size="10">时长 {mm(dur)}</text>
+    </svg>'''
+
+# 2) received damage bar
+def bar_chart(data, w=720, h=260, color="#e5484d"):
+    maxv = max(v for _, v in data)
+    n = len(data); bh = (h - 50) / n
+    rows = ""
+    for i, (name, v) in enumerate(data):
+        y = 30 + i * bh
+        bw = (w - 200) * v / maxv
+        rows += f'<text x="6" y="{y+bh*0.7:.1f}" fill="#c9d1d9" font-size="11">{name}</text>'
+        rows += f'<rect x="180" y="{y+2:.1f}" width="{bw:.1f}" height="{bh-6:.1f}" rx="3" fill="{color}" opacity="0.85"/>'
+        rows += f'<text x="{180+bw+6:.1f}" y="{y+bh*0.7:.1f}" fill="#9aa4b2" font-size="10">{v}</text>'
+    return f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg"><text x="6" y="16" fill="#9aa4b2" font-size="11">Ogre 承受伤害来源 Top9（按技能）</text>{rows}</svg>'
+
+# 3) ward map 256x256
+def ward_map(obs, sen, w=300, h=300):
+    def tx(x): return 10 + (w-20) * x / 256
+    def ty(y): return 10 + (h-20) * (256 - y) / 256  # flip y (screen down)
+    dots = ""
+    for (x, y) in obs:
+        dots += f'<circle cx="{tx(x):.1f}" cy="{ty(y):.1f}" r="3.5" fill="#3fb950" opacity="0.85"/>'
+    for (x, y) in sen:
+        dots += f'<circle cx="{tx(x):.1f}" cy="{ty(y):.1f}" r="3.5" fill="#e5484d" opacity="0.85"/>'
+    # river diagonal
+    river = f'<line x1="{tx(20):.1f}" y1="{ty(236):.1f}" x2="{tx(236):.1f}" y2="{ty(20):.1f}" stroke="#1f6feb" stroke-width="14" opacity="0.15"/>'
+    return f'''<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="{w-20}" height="{h-20}" fill="#0d1117" stroke="#2a2f3a"/>
+    {river}
+    <text x="14" y="24" fill="#3fb950" font-size="9">天辉(左下)</text>
+    <text x="{w-54}" y="{h-14}" fill="#e5484d" font-size="9">夜魇(右上)</text>
+    {dots}
+    </svg>'''
+
+curve_svg = line_chart(cg, cx)
+dmg_svg = bar_chart(rcv)
+ward_svg = ward_map(obs, sen)
+
+# ================= HTML =================
+def tbl(rows, head):
+    h = "".join(f"<th>{c}</th>" for c in head)
+    body = ""
+    for r in rows:
+        cls = " class='ogre'" if r[0] == "Ogre Magi" else ""
+        body += "<tr" + cls + ">" + "".join(f"<td>{c}</td>" for c in r) + "</tr>"
+    return f"<table><thead><tr>{h}</tr></thead><tbody>{body}</tbody></table>"
+
+# player table rows
+ptbl = []
+for p in players:
+    ptbl.append([p["hero"], "天辉" if p["radiant"] else "夜魇", p["k"], p["d"], p["a"],
+                 p["lh"], p["gpm"], p["xpm"], p["nw"], p["hd"], p["lvl"]])
+player_table = tbl(ptbl, ["英雄", "阵营", "K", "D", "A", "补刀", "GPM", "XPM", "净资产", "英雄伤害", "等级"])
+
+purch_html = "".join(f"<div class='pi'><span class='t'>{t}</span><span class='i'>{i}</span></div>" for t, i in purch)
+skill_html = "".join(f"<div class='sk'><span class='t'>{t}</span><span class='n {('ult' if typ=='大招' else 'tal' if typ=='天赋' else '')}'>{n}</span><span class='lv'>Lv{lv}</span><span class='ty'>{typ}</span></div>" for t, n, lv, typ in skills)
+fight_html = "".join(f"<div class='f'><span class='ft'>{t}</span><span class='fd'>阵亡 {tot}（天辉{rad}/夜魇{dire}）</span><span class='fs'>持续 {span}s</span><span class='fo'>Ogre 阵亡 {od}</span></div>" for t, tot, rad, dire, span, od in og_fights)
+ward_tbl = tbl([(s, h, n) for s, h, n in ward_per_player], ["阵营", "英雄", "插眼总数"])
+dmg_list = "".join(f"<li><b>{n}</b>：{v}</li>" for n, v in rcv)
+
+HTML = f'''<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dota2 对局 8905363881 · 食人魔魔法师复盘</title>
+<style>
+*{{box-sizing:border-box}}
+body{{margin:0;background:#0d1117;color:#c9d1d9;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.6}}
+.wrap{{max-width:980px;margin:0 auto;padding:24px}}
+h1{{font-size:24px;margin:0 0 4px;color:#f0f6fc}}
+h2{{font-size:18px;margin:28px 0 10px;color:#58a6ff;border-left:4px solid #58a6ff;padding-left:10px}}
+.sub{{color:#8b949e;font-size:13px;margin-bottom:4px}}
+.card{{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:16px;margin:12px 0}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}}
+.kpi{{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center}}
+.kpi .v{{font-size:22px;font-weight:700;color:#f0f6fc}}
+.kpi .l{{font-size:12px;color:#8b949e;margin-top:2px}}
+.kpi.bad .v{{color:#f85149}}
+.kpi.good .v{{color:#3fb950}}
+table{{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}}
+th,td{{padding:7px 8px;text-align:center;border-bottom:1px solid #21262d}}
+th{{background:#0d1117;color:#8b949e;font-weight:600}}
+td:first-child,th:first-child{{text-align:left}}
+tr.ogre{{background:#3a2d12}}
+tr.ogre td:first-child{{color:#f0a020;font-weight:700}}
+.bad{{color:#f85149}} .good{{color:#3fb950}} .mut{{color:#8b949e}}
+.purch,.skills,.fights{{display:flex;flex-wrap:wrap;gap:6px}}
+.pi,.sk,.f{{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:5px 9px;font-size:12px}}
+.pi .t{{color:#8b949e;margin-right:6px}} .pi .i{{color:#c9d1d9}}
+.sk .t{{color:#8b949e;margin-right:6px}} .sk .n{{color:#e3b341}} .sk .lv{{color:#8b949e;margin:0 6px}} .sk .ty{{color:#6e7681}}
+.sk .ult{{color:#bc8cff}} .sk .tal{{color:#3fb950}}
+.f .ft{{color:#58a6ff;font-weight:600;margin-right:8px}} .f .fo{{color:#f85149;margin-left:8px}}
+.two{{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+@media(max-width:720px){{.two{{grid-template-columns:1fr}}}}
+.note{{background:#161b22;border-left:4px solid #d29922;border-radius:6px;padding:10px 14px;margin:10px 0;font-size:14px}}
+.pos{{border-left-color:#3fb950}} .neg{{border-left-color:#f85149}}
+ul{{margin:6px 0;padding-left:20px}} li{{margin:3px 0;font-size:14px}}
+svg{{max-width:100%;height:auto;background:#0d1117;border:1px solid #21262d;border-radius:8px}}
+.wmtable{{font-size:12px}}
+</style></head><body><div class="wrap">
+<h1>Dota 2 对局复盘 · 食人魔魔法师（Ogre Magi）</h1>
+<div class="sub">对局号 8905363881 · {"天辉胜利" if win else "夜魇胜利"} · 时长 {mm(dur)} · 模式 {m.get("gameMode")} · 区域 {m.get("regionId")} · 数据来源 STRATZ GraphQL</div>
+<div class="sub">玩家：JohnDoe（夜魇 · 4号位辅助 / 劣势路） · 本局结果：<span class="bad">失利</span></div>
+
+<h2>一、对局基础信息</h2>
+<div class="card">
+{player_table}
+<div class="mut" style="margin-top:8px;font-size:12px">天辉：斧王 / 剑圣 / 宙斯 / 戏法大师 / 神谕法师 ｜ 夜魇：瘟疫法师 / 食人魔魔法师 / 祈求者 / 复仇之魂 / 帕吉</div>
+<div class="note neg">核心矛盾：敌方为<b>爆发魔法阵容</b>（宙斯+神谕+戏法大师），而 Ogre 作为近战力量辅助缺乏魔抗与位移，全场阵亡 <b>{og_core['d']}</b> 次，为全场最高，直接拖垮团战节奏。</div>
+</div>
+
+<h2>二、Ogre Magi 核心数据</h2>
+<div class="grid">
+<div class="kpi bad"><div class="v">{og_core['k']}/{og_core['d']}/{og_core['a']}</div><div class="l">K / D / A</div></div>
+<div class="kpi bad"><div class="v">{og_core['d']}</div><div class="l">阵亡（全场最高）</div></div>
+<div class="kpi"><div class="v">{og_core['gpm']}</div><div class="l">GPM</div></div>
+<div class="kpi"><div class="v">{og_core['xpm']}</div><div class="l">XPM</div></div>
+<div class="kpi"><div class="v">{og_core['nw']}</div><div class="l">净资产（全场倒数第2）</div></div>
+<div class="kpi"><div class="v">{og_core['hd']}</div><div class="l">英雄伤害（全场最低）</div></div>
+<div class="kpi"><div class="v">{og_core['lh']}</div><div class="l">补刀（49分钟仅 {og_core['lh']}）</div></div>
+<div class="kpi bad"><div class="v">{og_core['imp']}</div><div class="l">STRATZ 影响力 IMP</div></div>
+</div>
+<div class="card">
+<div class="sub">终局装备：{ " / ".join(final_items) }</div>
+<div class="sub">对线定位：{og_core['lane']} · {og_core['pos']} · {og_core['role']} ｜ 等级 {og_core['lvl']} ｜ 推塔伤害 {og_core['td']} ｜ 治疗量 {og_core['heal']}</div>
+</div>
+
+<h2>三、经济与经验曲线</h2>
+<div class="card">{curve_svg}
+<div class="mut" style="font-size:12px">经济曲线全程平缓（末值 {cg[-1]}），GPM 仅 {og_core['gpm']}；经验在 29 分钟后因频繁阵亡出现多次"平台期"（曲线停滞），说明阵亡打断了经验获取。49 分钟净资产 {og_core['nw']}，远低于同局核心（剑圣 37950 / 复仇之魂 27354）。</div>
+</div>
+
+<h2>四、技能加点顺序</h2>
+<div class="card"><div class="skills">{skill_html}</div>
+<div class="note">加点思路：1 级点燃（对线消耗）→ 2 级火焰爆轰 → 6 级多重施法 → 7 级嗜血术。点燃主升（8/10/18 级点满），火焰爆轰副升，嗜血术最后点满，天赋选择多重施法强化——属于标准辅助加点，无明显问题。</div>
+</div>
+
+<h2>五、出装路线与合理性评估</h2>
+<div class="card"><div class="purch">{purch_html}</div>
+<div class="note neg"><b>关键问题 1 — 手感贪婪：</b>21:27 购买<b>补刀斧（Hand of Midas）</b>。作为 4 号位辅助，这把装备拖慢了防御装节奏，而全场净资产仅 {og_core['nw']}，说明米达斯并未转化为有效战力。</div>
+<div class="note neg"><b>关键问题 2 — 防御装方向错误：</b>敌方是宙斯+神谕+戏法大师的<b>魔法爆发阵容</b>，Ogre 承受的魔法伤害高达 <b>{recv_tot['magicalDamage']}</b>（物理仅 {recv_tot['physicalDamage']}）。他却出了<b>幽魂权杖（Ghost Scepter，仅克物理）</b>，对魔法爆发几乎无效。应优先<b>闪避护符（Glimmer Cape）/ 绿杖（Hood of Defiance）</b>。</div>
+<div class="note neg"><b>关键问题 3 — 缺乏位移逃生：</b>全场仅 1 件位移/逃生装（幽魂权杖 28:28 才出），没有<b>原力法杖（Force Staff）</b>。这是 22 次阵亡的首要原因——近战辅助没有任何拉开距离的手段。</div>
+<div class="note"><b>问题 4：</b>魔法杖（Magic Stick）始终未升级为魔杖（Magic Wand）；梅肯（Mekansm）与头巾（Headdress）直到 46 分才出，过于滞后。莲花法球（Lotus Orb，36:24）出得合理（反制点控）。</div>
+</div>
+
+<h2>六、多重施法（Multicast）触发与关键操作</h2>
+<div class="card">
+<div class="grid">
+<div class="kpi"><div class="v">{fb_act}</div><div class="l">火焰爆轰 主动施放次数</div></div>
+<div class="kpi"><div class="v">{fb_inst}</div><div class="l">火焰爆轰 实际触发实例（含多重）</div></div>
+<div class="kpi good"><div class="v">×{fb_mult}</div><div class="l">火焰爆轰 平均倍率</div></div>
+<div class="kpi"><div class="v">{ig_act}</div><div class="l">点燃 主动施放次数</div></div>
+<div class="kpi"><div class="v">{ig_eff}</div><div class="l">点燃 有效施放（除去 4 段 DOT）</div></div>
+<div class="kpi good"><div class="v">×{ig_mult}</div><div class="l">点燃 平均倍率</div></div>
+<div class="kpi"><div class="v">{bl_act}</div><div class="l">嗜血术 施放次数（强化队友）</div></div>
+</div>
+<div class="note">多重施法等级：6 级（12:20）→ 13 级（30:30）→ 18 级（46:06）。由于大半个中期仅 1~2 级，平均倍率约 ×1.5~1.56（即约 55% 的施放吃到一次额外触发，相当于额外多打出约 <b>{fb_inst-fb_act}</b> 次火焰爆轰、约 <b>{ig_eff-ig_act}</b> 次点燃）。</div>
+<div class="note neg"><b>关键操作缺失：</b>多重施法最高价值在于"一次火焰爆轰眩晕多人 / 一次嗜血术强化多个队友"。但 Ogre 频繁先手阵亡（见第七节），往往在放出控制前就被秒掉，导致多重施法的团战收益未被兑现。理想场景下应在后方用嗜血术给核心、用火焰爆轰远程点控宙斯/神谕这类脆皮。</div>
+</div>
+
+<h2>七、团战参与度与阵亡时间线</h2>
+<div class="card"><div class="sub">Ogre 在以下 {len(og_fights)} 个团战窗口中均有阵亡（共 23 个团战窗口，他参与了带阵亡的 {len(og_fights)} 个）：</div>
+<div class="fights">{fight_html}</div>
+<div class="mut" style="font-size:12px;margin-top:8px">注：团战窗口由双方阵亡事件按 ≤20s 间隔聚类得到。Ogre 几乎"逢战必死"——在 28:41（R4/D3）、31:52（D4）、37:26（R4/D2）、45:42（R2/D4）等团灭级交战中均阵亡，是夜魇连续输团的直接因素之一。</div>
+<div class="note neg">首条人命（0:16 第一滴血）即由 Ogre 送出，前 4 分 22 秒已阵亡 4 次，说明劣势路对线期就严重低估了敌方（斧王/剑圣）的伤害与切入能力。</div>
+</div>
+
+<h2>八、承受伤害分布（谁在杀你）</h2>
+<div class="card">{dmg_svg}
+<ul>{dmg_list}</ul>
+<div class="note neg">魔法伤害合计 <b>{recv_tot['magicalDamage']}</b> 远超物理 <b>{recv_tot['physicalDamage']}</b>。宙斯"神之力量"（Thundergod's Wrath）单人就造成 <b>8983</b> 伤害——这是全球流大招，无法通过走位躲避，只能通过<b>魔抗/闪避护符</b>减伤。Ogre 既无魔抗又常暴露在宙斯大招范围内，是阵亡的主因。</div>
+</div>
+
+<h2>九、视野控制贡献</h2>
+<div class="two">
+<div class="card">{ward_svg}
+<div class="mut" style="font-size:12px">绿点=侦察守卫(12) 红点=岗哨守卫(22)</div>
+</div>
+<div class="card"><div class="sub">全场插眼排名：</div>{ward_tbl}
+<div class="note pos">视野是 Ogre 本局最大亮点：全场共插 <b>{len(wards)}</b> 个眼（12 侦察 + 22 岗哨），为全场最多，且岗哨占比高（积极反眼）。作为辅助，其视野贡献到位。</div>
+<div class="note neg">但 22 次阵亡意味着大量眼是在"送完命"后补插，且自身频繁阵亡会让已布视野瞬间失效（敌方可安全反眼）。</div>
+</div>
+</div>
+
+<h2>十、对胜负走向的关键影响力与改进建议</h2>
+<div class="card">
+<div class="note neg"><b>影响力结论（IMP = {og_core['imp']}，负值）：</b>Ogre 本局是夜魇的"负资产"。22 次阵亡持续给敌方（尤其剑圣 32 杀、宙斯 18 杀）输送金钱与经验；0 推塔伤害、全场最低英雄伤害（{og_core['hd']}）、仅 1 次击杀，意味着他在正面团战中既扛不住也打不出。唯一正向贡献是视野（34 眼）与 17 次助攻（提供了部分控制衔接）。</div>
+<b>改进建议（按优先级）：</b>
+<ul>
+<li><b>1. 必出位移装：</b>原力法杖（Force Staff）应作为 4 号位核心装，优先于米达斯/莲花。没有逃生手段是 22 死的根源。</li>
+<li><b>2. 针对魔法爆发做魔抗：</b>对阵宙斯/神谕/戏法，优先闪避护符（Glimmer Cape）或绿杖（Hood→Pipe）。幽魂权杖换掉或仅作备选。</li>
+<li><b>3. 放弃米达斯：</b>辅助经济应投入到团队/自保装（原力、闪避、魔杖、梅肯/微光），而非刷钱装。</li>
+<li><b>4. 站位与进场时机：</b>作为近战辅助，永远站在核心身后；用嗜血术给己方核心、用火焰爆轰远程点控脆皮，切勿先手冲锋。多重施法的最大价值在"远程多目标控制"，应在安全距离释放。</li>
+<li><b>5. 升级魔杖：</b>Magic Stick → Magic Wand，廉价提升对线/团战续航。</li>
+<li><b>6. 尊重全球流：</b>宙斯大招无法走位躲，团战/带线时保持满血、靠魔抗减伤，避免残血暴露。</li>
+</ul>
+</div>
+
+<div class="sub" style="margin-top:24px;text-align:center;color:#6e7681">本报告由 STRATZ 全量对局数据驱动生成 · 所有数值均有对局回放数据支撑</div>
+</div></body></html>'''
+
+out = f"{BASE}/ogre_review_8905363881.html"
+open(out, "w", encoding="utf-8").write(HTML)
+print("written", out, len(HTML))

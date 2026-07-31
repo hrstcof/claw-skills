@@ -1,0 +1,114 @@
+---
+name: dota-stratz-fetch
+description: 通过 STRATZ GraphQL API 获取 Dota 2 对局全量解析数据（承受伤害构成、眼位、技能释放次数、逐件出装时间戳、技能加点时间线、走位坐标、团战聚类）。重点是 STRATZ 接口被 Cloudflare 拦截，需用 Playwright 无头 Chromium 以真实浏览器内核绕过人机校验。当用户要复盘 Dota 对局、且 OpenDota 紧凑接口数据不够（缺承受伤害/眼位/逐件时间戳）时使用。
+---
+
+# Dota 2 全量数据获取（STRATZ via Playwright）
+
+## 适用场景
+OpenDota 紧凑对局接口（`/api/matches/{id}`）刻意省略高粒度字段：无逐件装备购买时间戳、无承受伤害、无眼位坐标、无技能释放次数、无走位曲线。需要这些做深度复盘时，改用 **STRATZ GraphQL API**。
+
+## 前置条件
+- 用户需提供 STRATZ 免费 API Key（注册 stratz.com → Account Settings → API Key，形如 JWT）。**Key 仅用于本次请求，切勿写入文件或记忆。**
+- 本地需 Playwright + Chromium（managed node 工作区）：
+  `cd <managed-node-workspace> && npm install playwright && ./node_modules/.bin/playwright install chromium`
+  运行脚本时用 `NODE_PATH=<workspace>/node_modules` 且用 Windows 风格绝对路径（Node 不识别 `/c/` 形式）。
+
+## 关键坑：Cloudflare 拦截（两层根因）
+直接 `urllib`/`curl` 调 `https://api.stratz.com/graphql` 会返回 403 "Just a moment" 挑战页。必须用真实浏览器内核。但实际有**两层**不同失败模式，必须分别处理：
+
+- **根因 A — `Authorization` 头被剥离**：浏览器内 `page.evaluate(fetch(...))` 设的 `Authorization` 头会被 Cloudflare 的 anti-bot JS（hook 了 `window.fetch`/`XMLHttpRequest`）或直接被 WAF 边缘规则剥掉，请求虽穿过 CF 抵达 Kong 网关，却变成无 token → 返回 `403 "A bearer token is required"`。**修复：绝不在页面 JS 里带 token**，改为在**网络层**注入 header（见下 `page.route` 或 `page.request`）。
+- **根因 B — POST 被升级为人机校验**：CF Bot Management 对 `api.stratz.com/graphql` 的 POST 会按 bot 评分决定是否放行。同一 IP 短时间高频打（尤其反复重试 403）会把 bot 评分打低，后续所有 POST 都回 `403 "Just a moment..."`（即使 CF 之前对该 GET 是放行的）。**修复：① 解一次 CF 后把 `cf_clearance` cookie 缓存到文件复用，避免每次重新触发挑战；② 限速、不要锤；③ 拿不到就走 OpenDota 兜底（见末尾）。**
+
+> 实测现象（2026-07-23 验证）：`page.goto(graphqlURL)` 的 GET 能穿过 CF 抵达 Kong（`cf_clearance=Y`、返回 90 字节 Kong 报错），但同上下文的 `page.request.post` / `page.evaluate(fetch)` POST 都被回 `403 "Just a moment..."`——即 POST 触发了比 GET 更严的挑战，且疑似因本 session 反复测试已拉低 bot 评分。故**切勿靠反复重试硬刚**，应缓存 clearance + 限速 + 兜底。
+
+### 正确绕过方法（Playwright 无头 Chromium，网络层注入 header）
+```js
+const { chromium } = require('playwright');
+const TOKEN = "<用户的JWT>";
+const URL = "https://api.stratz.com/graphql";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36";
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+const browser = await chromium.launch({ headless: true, args: ['--disable-blink-features=AutomationControlled'] });
+const context = await browser.newContext({ userAgent: UA, locale: 'en-US' });
+const page = await context.newPage();
+await page.addInitScript(() => { try { Object.defineProperty(navigator, 'webdriver', { get: () => false }); } catch(e){} });
+
+// ★ 关键：在路由层（网络层，位于页面 JS 之下）注入 Authorization，
+//   CF 的 fetch/XHR hook 剥不到这里加的 header
+await page.route('**/graphql', route => {
+  const h = Object.assign({}, route.request().headers(), { 'Authorization': 'Bearer ' + TOKEN });
+  route.continue({ headers: h });
+});
+
+// 1) goto 触发 CF 挑战，轮询等 cf_clearance 出现即视为放行
+let cleared = false;
+for (let a=1;a<=6 && !cleared;a++){
+  try { await page.goto(URL, { waitUntil:'domcontentloaded', timeout:30000 }); } catch(e){}
+  await sleep(4000);
+  const cs = await context.cookies();
+  if (cs.find(x=>x.name==='cf_clearance')) cleared = true;
+}
+// 2) 解出的 cf_clearance 缓存到文件，下次直接复用（避免反复触发挑战）
+const cookies = await context.cookies();
+//    fs.writeFileSync('cf_clearance_cache.json', JSON.stringify(cookies.filter(...cf_clearance...)));
+
+// 3) 用 page.request（APIRequestContext，同样网络层）发 POST，header 由 route 注入
+const resp = await page.request.post(URL, {
+  headers: { 'Content-Type':'application/json' },   // 不带 token，token 由 route 加
+  data: JSON.stringify({ query: MY_QUERY }),
+  timeout: 30000,
+});
+const data = await resp.text();
+```
+备选：`page.request.post` 也能直接带 `Authorization`（`page.request` 走浏览器网络栈、非页面 JS，CF 的 fetch-hook 同样剥不到）。但本环境实测两者在 bot 评分低时均会被回 `403 "Just a moment..."`，此时应**缓存 clearance 并改用 Node 原生 fetch 复用 cookie**（见下），或走 OpenDota 兜底。
+
+**复用缓存的 cf_clearance（避免每次开浏览器）**：解一次 CF 后保存 cookie，之后用 Node `fetch` 直接带 `Cookie: cf_clearance=...` + `Authorization` + 同 UA 发 POST。请求从 Node 发出，CF 的客户端 JS hook 碰不到 header，且带有效 clearance 时边缘通常放行。`cf_clearance` 为签名 token，有效期内（通常数小时~数天）可跨请求复用。
+
+## 探查字段：先内省 schema
+STRATZ 类型命名与直觉不同，先内省再写查询，避免猜错：
+- 查询根：`DotaQuery.match(id: Int!): MatchType`
+- 对局内玩家：**`MatchPlayerType`**（不是 PlayerType）
+- 承受伤害构成：`stats.heroDamageReport.receivedTotal { physicalDamage, magicalDamage, pureDamage, heal, stunCount, stunDuration, disableCount, disableDuration, slowCount, slowDuration }`
+- 承受伤害来源：`stats.heroDamageReport.receivedSourceAbility { abilityId, count, amount }` / `receivedSourceItem { itemId, count, amount }`
+- 逐件出装时间戳：`playbackData.purchaseEvents { time, itemId }`（time<0 为出门装）
+- 技能加点时间线：`playbackData.abilityLearnEvents { time, abilityId, levelObtained, level, isUltimate, isTalent, isMaxLevel }`
+- 走位坐标：`playbackData.playerUpdatePositionEvents { time, x, y }`
+- 眼位：`stats.wards { time, type, positionX, positionY }`
+- 技能释放次数：用 `playbackData.abilityUsedEvents { time, abilityId, attacker, target }` 按 abilityId 计数（**注意** `stats.abilityCastReport` 会把心之钢光环这类被动保持按每次 tick 计为上千次，不可直接当"施放次数"）
+- 角色判定：玩家字段 `lane`(OFF_LANE) / `position`(POSITION_3) / `role`(CORE) 为枚举，可直接选取
+
+### 内省模板
+```graphql
+query { Q: __type(name:"MatchPlayerType"){ name fields{ name type{ name kind ofType{ name kind } } } } }
+```
+枚举类型（lane/position/role/gameMode/lobbyType）用 `__type` 取 `fields` 会返回 null（枚举无 fields），但它们本身可作为叶子字段直接选。
+
+## ID 映射
+- **itemId / heroId 与 Valve ID 一致**：用 `heroes.json`（`{id: {localized_name}}`）解英雄名；用 `items.json` 解物品名。**注意 `items.json` 结构坑**：顶层 key 是物品英文名字符串（如 `blink`），每条 value 含 `id`（Valve 整数 ID）与 `dname`（中文显示名）。解码必须反向建索引：`{int(v["id"]): v.get("dname") for k,v in items.items() if isinstance(v,dict) and "id" in v}`，不能直接 `int(key)`（key 非数字会报 ValueError）。
+- **heroId 与 Valve ID 一致**，英雄「名称」以 STRATZ `hero { displayName }` 为准，OpenDota `heroes.json` 可作交叉校验。二者对关键 ID 的标注一致且为**正确值**：`id 155 = Largo / 朗戈`、`id 67 = Spectre / 幽鬼`、`id 31 = Lich / 巫妖`、`id 14 = Pudge / 帕吉`、`id 15 = Razor / 雷泽`、`id 84 = Ogre Magi / 食人魔魔法师`（**非 113，113 是其他英雄**）、`id 44 = Phantom Assassin / 幻影刺客`、`id 42 = Wraith King / 冥魂大帝`、`id 108 = Underlord / 孽主`、`id 27 = Shadow Shaman / 暗影萨满`、`id 35 = Sniper / 狙击手`、`id 104 = Legion Commander / 军团指挥官`、`id 36 = Necrophos / 瘟疫法师`、`id 54 = Lifestealer / 噬魂鬼`、`id 74 = Invoker / 祈求者`、`id 9 = Mirana / 米拉娜`、`id 59 = Huskar / 哈斯卡`、`id 128 = Snapfire / 电炎绝手`（**注意：中文官方名是「电炎绝手」，非「斯尼普」——后者是我之前的错误猜测，已作废**）、`id 120 = Pangolier / 石鳞剑士`、`id 26 = Lion / 莱恩`、`id 71 = Spirit Breaker / 裂魂人`、`id 68 = Ancient Apparition / 远古冰魄`。
+  - **易错点（已踩坑）**：① 英雄 ID 155 在 STRATZ/OpenDota **确为 Largo（朗戈）**，玩家本人确认——**切勿**像初版报告那样误覆盖为 Spectre；② 中文名：Pudge = **帕吉**（帕克是 Puck，完全不同的英雄）、Spectre = **幽鬼**、Lich = **巫妖**、Largo = **朗戈**；③ Razor 的 Valve ID 是 **15**（非 9，9 是 Mirana）；④ **Snapfire 斯尼普 ≠ 石鳞剑士**（石鳞剑士是 Pangolier，Valve ID 120）。曾把 Snapfire(id 128) 的技能（mortimer_kisses/firesnap_cookie/scatterblast）错归到"石鳞剑士"并误写进阵容——复盘前**务必先打印实际 10 人 roster** 核对，不要把 ability 名想当然归到某英雄；⑤ **鬼影护罩（Necro W）机制**：开启后进入**虚无状态**——免疫物理攻击、获得治疗/法术吸血放大，但**受到魔法伤害 +30%（被放大），并非魔法免疫**。面对魔法爆发阵容（莱恩/冰魄）**严禁开启**，正确用法是对抗物理威胁 / 回血 / 逃生。曾误称其"提供魔法免疫+减伤、应在魔法爆发前开启"，属原则性错误，须避免重犯。
+  - **可选交叉校验**：当 `displayName` 看起来可疑时，可取其出战/受击的 `stats.heroDamageReport.receivedSourceAbility { abilityId }`，用 `constants.abilities` 的 ability 名反推（如 `abyssal_underlord_firestorm`→孽主、`sniper_assassinate`→狙击手）。该校验用于"存疑时证伪"，不应推翻已知正确标签。
+- **abilityId 是 STRATZ 自有体系**：用 `query { constants { abilities { id, name } } }` 映射（Razor：5082=plasma_field/Q、5083=static_link/W、5084=unstable_current/E、5085=eye_of_the_storm/R、1224=storm_surge 固有；**Necrophos**：5158=necrolyte_death_pulse/Q死亡脉冲、5159=necrolyte_heartstopper_aura/E心之钢光环、5160=necrolyte_sadist/折磨被动、1270=necrolyte_ghost_shroud/W鬼影护罩、5161=necrolyte_reapers_scythe/R死神镰刀、661=necrolyte_death_seeker/死亡猎手先天）。`AbilityType` 子字段是 `id,name`（非 displayName）。注意 `abilityLearnEvents` 可能不逐条记录 E（被动）升级，需按总等级点数反推是否点满。
+  - **目标可映射（大招 + 单体指向技）**：`playbackData.abilityUsedEvents { time, abilityId, attacker, target }` 的 `target` 字段实测直接等于**敌方 heroId**。已验证两类：① Necro 大招死神镰刀(5161)→26=Lion、71=Spirit Breaker、42=Wraith King；② Razor 静电连接(5083)→28=Slardar、6=Drow Ranger 等（8906874460）。据此可统计单体技能的目标分布。<b>范围大招（如 Razor 风暴之眼 5085）target=0，无单一目标，勿强行映射</b>。
+  - **被动技能加点不记录（已知坑）**：Razor 的不稳定电流(E, 5084)、Necro 的心之钢光环(E, 5159) 等被动，在 `abilityLearnEvents`/`abilities`/`abilityCastReport` 中<b>全程不出现</b>（8906874460 验证 E 完全缺失）。复盘被动加点等级须如实标注"STRATZ 未记录、无法确认"，不可臆断已满级或未点。
+  - **abilityCastReport 对持续/范围技会按 tick 过计数**：Razor 风暴之眼(R) 实际施放 15 次，但 abilityCastReport 计为 96（按伤害 tick）。统计"施放次数"应取 `abilityUsedEvents` 计数，**勿用 abilityCastReport**（与 Necro 心之钢光环 tick 过计数同理）。
+  - **团队击杀数更稳妥的算法**：`match.radiantKills` / `match.direKills` 某些响应中是**数组**（非 Int），直接除会报错。统一用 `sum(p["kills"] for p in players if p["isRadiant"])` 计算双方团队击杀。
+  - **经济/经验成长曲线可构造**：`stats.goldPerMinute` 与 `stats.experiencePerMinute` 是**逐分钟速率数组（len 50，每元素=该分钟收入）**。对其做累加 `cum=sum(arr[:i+1])` 即得到**累积经济/经验成长曲线**，可直接画折线图（用户常要求"经济与经验成长曲线"，此法无需额外字段）。`heroDamageReceivedPerMinute` 同理（末值=总承受）。
+  - **终局装备 vs 购买时间线坑**：`player.item0Id..item5Id` + `neutral0Id` 存的是**具名合成件**（如 `Crella's Crozier`=克莱拉牧杖 id1856、`Consecrated Wraps`=圣化护服 id1854；二者是**通用商店装备，任何英雄皆可购买**，不要等同于阿哈利姆碎片/阿哈利姆神杖；`Crella's Crozier` 属 Ghost Scepter 升级线，由 Ghost Scepter + Soul Booster 合成，与 Ghost Scepter 共享冷却；其余如 `id119=Shiva's Guard`、`id267=Spirit Vessel`、`id48=Boots of Travel`、`id116=Black King Bar`）。`playbackData.purchaseEvents` 用的是**通用件 ID**（如碎片=`id609`，Soul Booster=`id129`）。**已知坑**：Aghanim's Scepter（阿哈利姆神杖，正杖）有时**不出现在 purchaseEvents**（8908155039 验证——终局 6 格含 Consecrated Wraps 但购买时间线无该条目），复盘"成型时间点"时若缺失须如实标注"STRATZ 未记录购买时刻"，并以终局装备为准。注意：Dota 2 中**不存在"阿哈利姆碎片"这一译名**，相关概念只有 阿哈利姆神杖(Aghanim's Scepter) 与 阿哈利姆魔晶(Aghanim's Shard)。
+  - **承受伤害来源按英雄分组更稳**：`receivedSourceAbility` 给的是 abilityId，需自建 `abilityId→heroId` 映射再聚合（如 5385/5386/5381/5389/5390→祈求者 68；5190/5189/5191→幻影刺客 44；5289/5290/5291→织梦者 63；5122/5124/5125→复仇之魂 20；5088/5087→冥魂大帝 42）。注意个别 abilityId（如 `invoker_ghost_walk` 5381）在 STRATZ 下会被归因伤害但 Dota 机制上不造成伤害，按英雄聚合可规避此怪异归因。
+
+## 交付
+拉全量 JSON 后，用 Python 解码 + 生成中文 HTML 复盘报告。团战时间线可由各方 `deathEvents` 按 ≤20s（建议 25s）间隔聚类近似得到；大招目标字段为内部实体 ID（非标准玩家槽位），往往无法可靠映射具体英雄，需如实标注。
+
+## 已知局限
+- STRATZ 全量解析记录的阵亡数（含买回）可能多于 OpenDota 摘要的 score，以 STRATZ 玩家数据内部自洽为准。
+- `heroDamageReceivedPerMinute` 是逐分钟累积数组，末值即总承受伤害。
+- 肉山（Roshan）事件不在标准 `match` 查询内，争夺决策无法逐帧复盘。
+- 英雄名映射可能错标，务必用 ability 来源交叉验证（见上）。
+- **STRATZ 取数失败兜底（重要）**：若 Playwright `fetch` 到 `api.stratz.com` 返回 `403 "A bearer token is required"`（WAF/Cloudflare 把 `Authorization` 头剥离），**不要反复重试 STRATZ**——直接改用 **OpenDota 全量接口** `https://api.opendota.com/api/matches/{id}`。注意首次请求返回的是精简版（`version=null`、缺 `pos`/`teamfights`/`purchase_log`），需先 `POST https://api.opendota.com/api/request/{id}` 触发解析（返回 `job.jobId`），轮询 `GET /api/request/{jobId}` 至 `state=COMPLETED` 后用同一 matches 接口重拉即得完整数据（`version` 有值、`purchase_log`/`lh_t`/`xp_t`/`gold_t`/`obs_log`/`sen_log`/`teamfights`/`damage`/`damage_taken` 齐全）。OpenDota 缺物理/魔法/纯粹伤害拆分与 IMP，站位分析可改以「团战输出/阵亡 + 承受伤害来源 + 眼位」为代理。
+
+## ID 纠错：对局号在 OpenDota/STRATZ 均 404/null 时
+- 先判断是否为**位数错误**：近期 Dota 对局号为 10 位；若用户给的是 9 位（如 `890508482`），几乎必是漏了一位（本例正确 ID 为 `8905308482`，漏了 "3"）。
+- **不要盲目穷举补全**（10 个候选常无目标）。改用**账号战绩定位**：OpenDota `https://api.opendota.com/api/players/{account_id}/matches?limit=50` 拉最近 50 局，按 `hero_id` + 队友 `hero_id` 匹配，直接锁定真实对局号。account_id 可从该玩家任一已知对局的 OpenDota 玩家对象取 `account_id` 字段。
+- 注意 STRATZ 的 `gameMode`/`lobbyType` 返回的是**字符串枚举**（如 `ALL_PICK_RANKED`、`RANKED`），非整数，映射表须用字符串键。

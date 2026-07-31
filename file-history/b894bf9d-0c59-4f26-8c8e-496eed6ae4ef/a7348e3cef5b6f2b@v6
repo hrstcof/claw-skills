@@ -1,0 +1,157 @@
+{
+  "lastUpdated": "2026-07-30",
+  "schema": "priority 取值 P0(最高)/P1/P2/P3(最低)；completed=true 时填 completedDate",
+  "items": [
+    {
+      "id": 1,
+      "content": "高企申报材料准备工作",
+      "category": "科研行政",
+      "priority": "P0",
+      "completed": true,
+      "completedDate": "2026-07-10"
+    },
+    {
+      "id": 2,
+      "content": "国自然联合基金填报",
+      "category": "科研行政",
+      "priority": "P1",
+      "completed": true,
+      "completedDate": "2026-07-10"
+    },
+    {
+      "id": 3,
+      "content": "研发费用归集",
+      "category": "科研行政",
+      "priority": "P1",
+      "completed": true,
+      "completedDate": "2026-07-10"
+    },
+    {
+      "id": 4,
+      "content": "南钢质量奖申报材料",
+      "category": "科研行政",
+      "priority": "P1",
+      "completed": true,
+      "completedDate": "2026-07-10"
+    },
+    {
+      "id": 5,
+      "content": "JITRI 概念验证基金申报（E-ALD 控铜箔结构）",
+      "category": "项目申报",
+      "priority": "P0",
+      "completed": true,
+      "completedDate": "2026-07-10"
+    },
+    {
+      "id": 6,
+      "content": "AI 周报竞品调研（Coda/Monday/ClickUp/Linear）",
+      "category": "项目调研",
+      "priority": "P2",
+      "completed": true,
+      "completedDate": "2026-05-14"
+    },
+    {
+      "id": 7,
+      "content": "携客云平台培训跟进",
+      "category": "项目行政",
+      "priority": "P2",
+      "completed": true,
+      "completedDate": "2026-05-14"
+    },
+    {
+      "id": 8,
+      "content": "重大科技专项申报",
+      "category": "项目申报",
+      "priority": "P1",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 9,
+      "content": "MBA毕业论文",
+      "category": "个人发展",
+      "priority": "P2",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 10,
+      "content": "完成 paperless-ngx Docker 部署并验证 Web 可访问（端口 8000）；当前容器未运行、镜像拉取未完成",
+      "category": "技术基建",
+      "priority": "P2",
+      "completed": true,
+      "completedDate": "2026-07-14"
+    },
+    {
+      "id": 11,
+      "content": "配置 Khoj 嵌入模型以启用 RAG（当前 huggingface.co 拉取 gte-small 失败、文档语义检索不可用）：本地 Ollama nomic-embed-text 或国内嵌入 API 二选一",
+      "category": "技术基建",
+      "priority": "P2",
+      "completed": true,
+      "completedDate": "2026-07-17"
+    },
+    {
+      "id": 12,
+      "content": "续跑《Khoj 服务使用手册》生成：文档生成团队 07-16 仅完成 3/10 章 PASS 后中断、无手册落盘；建议改用显式唯一命名子代理+分批(每批3章)重跑，或降级由主理人直撰补齐剩余章节",
+      "category": "技术文档",
+      "priority": "P2",
+      "completed": true,
+      "completedDate": "2026-07-17"
+    },
+    {
+      "id": 13,
+      "content": "回原文核对《龙电高企-回原文核对清单》G1–G6（源文件 ~/.workbuddy/wiki-knowledge/raw/龙电高企.docx，清单见 ~/.workbuddy/wiki-knowledge/wiki/龙电高企-回原文核对清单.md）：G1 联系人邮箱断字、G2 IP1授权号截断、G3 己用II类表体空、G4 发明申请跨RD01/RD02重复归集、G5 RD06技术领域不一致、G6 IP1授权时效与权属；核验后回填清单进度表并同步摘要页对应缺口",
+      "category": "科研行政",
+      "priority": "P1",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 14,
+      "content": "查询实用新型专利共同权利人 `91411282MA9KQ84195` 主体名称（高企 wiki 核对清单 G8 缺口）：当前企查查/天眼查连接器未连接，改用国家企业信用信息公示系统公开网页（WebFetch/WebSearch）检索，结果回填 wiki 缺口页",
+      "category": "科研行政",
+      "priority": "P3",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 15,
+      "content": "江苏省新质生产力科技馆申报（2026年度，江苏省科协）：自主申报期 2026-07-09 至 2026-07-30 截止（审核推荐 08-03）。硬门槛决策——常设展厅≥200㎡、常态化对外开放机制是否具备（南京龙电华鑫为研发机构，公司介绍未提独立科普展厅/公众开放记录）；待用户逐条提问后据申报表字段填报。距发起仅约 7 天，时间紧迫。",
+      "category": "科研行政",
+      "priority": "P1",
+      "completed": true,
+      "completedDate": "2026-07-30"
+    },
+    {
+      "id": 16,
+      "content": "提供 STRATZ API Key 后续跑 Necro 复盘 8908155039（2026-07-23 分析中因等待 key 被中断；Playwright 已装、heroes/items/abilities 映射表已下，用户已选「我提供 STRATZ Key」后中断）。提供后一键执行页面内 fetch 取全量回放数据。",
+      "category": "个人娱乐",
+      "priority": "P3",
+      "completed": true,
+      "completedDate": "2026-07-24"
+    },
+    {
+      "id": 17,
+      "content": "依据 raw/ 可摄入性扫描结果决定 LLM Wiki 摄入推进方案并启动：扫描明细见 ~/WorkBuddy/2026-07-17-15-58-14/scan_result.txt（raw/ 共 252 文件，约 156 可直接摄入、96 受限）。在以下三选一后推进：A 装 tesseract 中文 OCR 批量抽取 74 个图片型 PDF + 1 个 jpg 正文；B 切到多模态模型后用『渲染 PNG→视觉读取』摄入；C 仅先摄入阶段1 文本类（DOCX 77 + 文本型 PDF 46 + 文本/MD 11 + PPTX 2 + XLSX 16，约 152 份可直接）。注意：已摄入的龙电高企.docx/知识产权证书.pdf/企业荣誉.pdf/营业执照.pdf 副本勿重复摄入（共 20 组重复）；营业执照 wiki 页因渲染读取实际未生效须标『待视觉确认』。",
+      "category": "科研行政",
+      "priority": "P1",
+      "completed": false,
+      "completedDate": null
+    },
+    {
+      "id": 18,
+      "content": "铜箔展示 Ardot 概念板（会话 184ce7db）于 07-03 被用户中断，Sec5『性能参数可视化层』未建、未校验交付；已有 DOCX 版《铜箔样品展示方案_V1.0.docx》作为可编辑交付物替代。如仍需画布版概念板，续建 Sec5 并校验（注意 ardot MCP 工具须走 DeferExecuteTool 调用，直传会报 Expected object, received string）。",
+      "category": "科研行政",
+      "priority": "P3",
+      "completed": false,
+      "completedDate": null
+    }
+  ],
+  "completedHistory": [
+    { "completedDate": "2026-05-14", "items": [6, 7] },
+    { "completedDate": "2026-07-10", "items": [1, 2, 3, 4, 5] },
+    { "completedDate": "2026-07-14", "items": [10] },
+    { "completedDate": "2026-07-17", "items": [11, 12] },
+    { "completedDate": "2026-07-24", "items": [16] }
+  ]
+}

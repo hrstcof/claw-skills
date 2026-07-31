@@ -1,0 +1,10 @@
+## 2026-07-20 工作日志
+
+### WorkBuddy Gitee 同步（第 5 次）
+
+- 提交 `dfac4e3b`：2791 个文件，+307,418 / -128,143 行
+- 推送成功，本地/远程一致（`dfac4e3b`）
+- 排除规则正常生效：app/、connectors/*/.credentials.json、WAL 文件未误传
+- 剩余 9 个未提交文件均为运行期增量（app/、WAL 等已忽略路径）
+
+**环境注意**：本环境 TaskOutput 工具不可用（DeferExecuteTool 报 "not found in deferred tools index"），改用 `git ls-remote` 比对远程/本地 HEAD 确认推送完成，可靠有效。

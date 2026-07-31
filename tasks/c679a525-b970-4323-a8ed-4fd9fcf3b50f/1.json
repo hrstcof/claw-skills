@@ -1,0 +1,9 @@
+{
+  "subject": "本地验证与展示",
+  "description": "在浏览器/预览中验证看板功能是否正常，使用 present_files 展示成果。",
+  "activeForm": "本地验证与展示",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1785310764103,
+  "updatedAt": 1785310871550
+}

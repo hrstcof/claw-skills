@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1784104564495,
+  "lastUpdated": 1785121071032,
   "artifacts": [
     {
       "type": "file-changes",
@@ -13,8 +13,8 @@
         "uri": "C:\\tmp\\write_mineru_config.py",
         "changeType": "modified"
       },
-      "createdAt": 1784104564266,
-      "updatedAt": 1784104564266
+      "createdAt": 1785121071000,
+      "updatedAt": 1785121071000
     },
     {
       "type": "file-changes",
@@ -27,8 +27,8 @@
         "uri": "C:\\tmp\\write_mineru2.py",
         "changeType": "modified"
       },
-      "createdAt": 1784104564266,
-      "updatedAt": 1784104564266
+      "createdAt": 1785121071000,
+      "updatedAt": 1785121071000
     },
     {
       "type": "file-changes",
@@ -41,8 +41,8 @@
         "uri": "C:\\tmp\\probe_mineru_auth.py",
         "changeType": "modified"
       },
-      "createdAt": 1784104564266,
-      "updatedAt": 1784104564266
+      "createdAt": 1785121071000,
+      "updatedAt": 1785121071000
     },
     {
       "type": "file-changes",
@@ -55,8 +55,8 @@
         "uri": "C:\\tmp\\write_mineru3.py",
         "changeType": "created"
       },
-      "createdAt": 1784104564266,
-      "updatedAt": 1784104564266
+      "createdAt": 1785121071000,
+      "updatedAt": 1785121071000
     },
     {
       "type": "file-changes",
@@ -69,8 +69,8 @@
         "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\mineru-setup\\SKILL.md",
         "changeType": "created"
       },
-      "createdAt": 1784104564266,
-      "updatedAt": 1784104564266
+      "createdAt": 1785121071000,
+      "updatedAt": 1785121071000
     },
     {
       "type": "file-changes",
@@ -83,8 +83,8 @@
         "uri": "C:\\Users\\hrstc\\.workbuddy\\skills\\mineru-setup\\_meta.json",
         "changeType": "created"
       },
-      "createdAt": 1784104564266,
-      "updatedAt": 1784104564266
+      "createdAt": 1785121071000,
+      "updatedAt": 1785121071000
     }
   ]
 }

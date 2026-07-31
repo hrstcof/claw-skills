@@ -1,0 +1,225 @@
+# -*- coding: utf-8 -*-
+"""横向对比：A 局(8908512070, 4号位辅助败) vs B 局(8908155039, 中单胜) 的 Necro 表现。"""
+import json, html
+
+A_ID="8908512070"; B_ID="8908155039"
+
+def load(p): return json.load(open(p,encoding="utf-8"))["data"]["match"]
+def necro(m): return [p for p in m["players"] if p.get("heroId")==36][0]
+def fnum(n): return f"{n:,}"
+
+ma=load(f"stratz/match_full_{A_ID}.json"); mb=load(f"stratz/match_full_{B_ID}.json")
+na=necro(ma); nb=necro(mb)
+
+def team(m,ne): return [p for p in m["players"] if p["isRadiant"]==ne["isRadiant"]]
+ta=[hid for hid in [p["heroId"] for p in team(ma,na)]]
+# 用 heroId 文本即可，下面用中文名映射
+HERO_CN={
+ 36:"瘟疫法师",123:"酒仙",17:"风暴之灵",155:"虚无之灵",74:"灰烬之灵",81:"混沌骑士",
+ 31:"巫妖",35:"狙击手",85:"不朽尸王",6:"卓尔游侠",111:"神谕者",
+ 5:"水晶室女",2:"痛苦女王",11:"狙击手",
+}
+# 直接用 localized_name
+import json as _j
+heroes=_j.load(open("heroes.json",encoding="utf-8"))
+HID={h["id"]:h.get("localized_name") or h.get("name") for h in heroes if isinstance(h,dict) and "id" in h}
+def lineup(m):
+    rad=[HID.get(p["heroId"],p["heroId"]) for p in m["players"] if p["isRadiant"]]
+    dire=[HID.get(p["heroId"],p["heroId"]) for p in m["players"] if not p["isRadiant"]]
+    return rad,dire
+
+rad_a,dire_a=lineup(ma)
+rad_b,dire_b=lineup(mb)
+
+def part(m,ne):
+    tk=sum(p["kills"] for p in team(m,ne))
+    return round((ne["kills"]+ne["assists"])/tk*100,1) if tk else 0
+
+def recv(m,ne):
+    rt=ne["stats"]["heroDamageReport"]
+    r=rt["receivedTotal"]
+    return r.get("physicalDamage",0),r.get("magicalDamage",0),r.get("pureDamage",0)
+
+pa_phys,pa_mag,pa_pure=recv(ma,na)
+pb_phys,pb_mag,pb_pure=recv(mb,nb)
+
+def row(label,a,b,better=None):
+    # better: 'a' if lower is better (e.g. deaths), else 'b' if higher is better by default
+    return f"<tr><td class='lbl'>{label}</td><td>{a}</td><td>{b}</td></tr>"
+
+# 承受伤害来源（A 局，已手工计入）
+src_a=[
+ ("不朽尸王（腐烂/蜕壳/衰变）",10001),
+ ("狙击手（爆头/暗杀/榴弹）",6679),
+ ("巫妖（冰霜新星/连环霜冻）",5544),
+ ("神谕者（气定神闲/虚妄之祸）",5138),
+ ("卓尔游侠（精准光环/狂风/强击）",622),
+]
+
+HTML=f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瘟疫法师双局横向对比 · A(辅助败) vs B(中单胜)</title>
+<style>
+:root{{--bg:#0f1420;--card:#1a2233;--ink:#e8edf5;--mut:#9fb0c8;--acc:#5fb0ff;--good:#37d39b;--bad:#ff6b6b;--line:#2b3850;}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.7}}
+.wrap{{max-width:1080px;margin:0 auto;padding:28px 20px 60px}}
+h1{{font-size:26px;margin:0 0 4px}}
+.sub{{color:var(--mut);font-size:14px;margin-bottom:24px}}
+h2{{font-size:19px;margin:34px 0 12px;padding-left:10px;border-left:4px solid var(--acc)}}
+h3{{font-size:15px;color:var(--acc);margin:20px 0 8px}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}}
+table{{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}}
+th,td{{padding:9px 12px;text-align:center;border-bottom:1px solid var(--line)}}
+th{{color:var(--mut);font-weight:600;background:#141c2b}}
+td.lbl{{text-align:left;color:var(--mut)}}
+tr:nth-child(even) td{{background:#161e2e}}
+.tag{{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;margin-right:6px}}
+.tA{{background:rgba(255,107,107,.15);color:var(--bad)}}
+.tB{{background:rgba(55,211,155,.15);color:var(--good)}}
+.note{{font-size:13px;color:var(--mut);margin-top:8px}}
+.grid2{{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+@media(max-width:720px){{.grid2{{grid-template-columns:1fr}}}}
+.bar{{height:14px;border-radius:7px;background:linear-gradient(90deg,#5fb0ff,#37d39b);margin:3px 0}}
+.kv{{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);padding:2px 0}}
+.big{{font-size:30px;font-weight:700}}
+.good{{color:var(--good)}} .bad{{color:var(--bad)}} .acc{{color:var(--acc)}}
+ul{{margin:6px 0 6px 4px;padding-left:18px}} li{{margin:5px 0}}
+.hl{{background:rgba(95,176,255,.12);border-left:3px solid var(--acc);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:13.5px}}
+</style></head><body><div class="wrap">
+
+<h1>瘟疫法师（Necrophos）双局横向对比</h1>
+<div class="sub">A 局 <b>8908512070</b>（4 号位辅助 · 败） &nbsp;vs&nbsp; B 局 <b>8908155039</b>（中单核心 · 胜） · 数据源 STRATZ 全量</div>
+
+<div class="card">
+<div class="grid2">
+  <div><h3><span class="tag tA">A 局</span>4 号位辅助 · 败</h3>
+    <div class="kv"><span>定位</span><span>POSITION_4 / LIGHT_SUPPORT</span></div>
+    <div class="kv"><span>对局时长</span><span>{ma['durationSeconds']}s（约 {ma['durationSeconds']//60} 分）</span></div>
+    <div class="kv"><span>结果</span><span class="bad">夜魇获胜，你方落败</span></div>
+    <div class="kv"><span>天辉阵容</span><span>{' · '.join(rad_a)}</span></div>
+    <div class="kv"><span>敌方(夜魇)阵容</span><span class="acc">{' · '.join(dire_a)}</span></div>
+  </div>
+  <div><h3><span class="tag tB">B 局</span>中单核心 · 胜</h3>
+    <div class="kv"><span>定位</span><span>POSITION_2 / CORE</span></div>
+    <div class="kv"><span>对局时长</span><span>{mb['durationSeconds']}s（约 {mb['durationSeconds']//60} 分）</span></div>
+    <div class="kv"><span>结果</span><span class="good">天辉获胜，你方取胜</span></div>
+    <div class="kv"><span>天辉阵容</span><span>{' · '.join(rad_b)}</span></div>
+    <div class="kv"><span>敌方(夜魇)阵容</span><span class="acc">{' · '.join(dire_b)}</span></div>
+  </div>
+</div>
+<div class="hl">两局阵容差异巨大：A 局敌方是 <b>远程消耗 + 强开团体系</b>（狙击手/卓尔游侠远程点杀、巫妖与神谕者魔法爆发、不朽尸王强开+减速），正面极度克制少位移的 Necro；B 局敌方是 <b>物理爆发核心</b>（幻影刺客/编织者/冥魂大帝）+ Invoker/复仇之魂，Necro 靠 BKB+希瓦即可稳住。</div>
+</div>
+
+<h2>一、核心数据对比</h2>
+<table>
+<tr><th>指标</th><th><span class="tag tA" style="margin:0">A 局（辅助败）</span></th><th><span class="tag tB" style="margin:0">B 局（中单胜）</span></th></tr>
+{row("英雄等级", na['level'], nb['level'])}
+{row("K / D / A", f"{na['kills']} / <b class='bad'>{na['deaths']}</b> / {na['assists']}", f"{nb['kills']} / <b class='good'>{nb['deaths']}</b> / {nb['assists']}")}
+{row("GPM（每分钟金钱）", na['goldPerMinute'], nb['goldPerMinute'])}
+{row("XPM（每分钟经验）", na['experiencePerMinute'], nb['experiencePerMinute'])}
+{row("净资产 Networth", fnum(na['networth']), fnum(nb['networth']))}
+{row("补刀 / 反补", f"{na['numLastHits']} / {na['numDenies']}", f"{nb['numLastHits']} / {nb['numDenies']}")}
+{row("英雄伤害", fnum(na['heroDamage']), fnum(nb['heroDamage']))}
+{row("推塔伤害", fnum(na['towerDamage']), fnum(nb['towerDamage']))}
+{row("治疗量", fnum(na['heroHealing']), fnum(nb['heroHealing']))}
+{row("参战率", f"{part(ma,na)}%", f"{part(mb,nb)}%")}
+{row("IMP（影响力评分）", na['imp'], nb['imp'])}
+</table>
+<div class="hl">参战率两局几乎相同（A 62.1% / B 61.5%），说明<b>你不是「没参与团战」</b>。真正的分水岭是：A 局 14 死 vs B 局 7 死，以及英雄伤害 A 25,848 vs B 65,075（2.5 倍差距）。辅助位经济少、保命装缺，是死亡数与伤害数双低的结构性原因；而中单位经济充裕、出到 BKB 与希瓦，既保命又打出成吨伤害。</div>
+
+<h2>二、承受伤害构成对比</h2>
+<div class="card">
+<div class="grid2">
+  <div><h3><span class="tag tA">A 局</span>承受总伤害 {fnum(pa_phys+pa_mag+pa_pure)}</h3>
+    <div class="kv"><span>物理</span><span>{fnum(pa_phys)}（{round(pa_phys/(pa_phys+pa_mag+pa_pure)*100)}%）</span></div>
+    <div class="kv"><span>魔法</span><span class="acc">{fnum(pa_mag)}（{round(pa_mag/(pa_phys+pa_mag+pa_pure)*100)}%）</span></div>
+    <div class="kv"><span>纯粹</span><span>{fnum(pa_pure)}（0%）</span></div>
+  </div>
+  <div><h3><span class="tag tB">B 局</span>承受总伤害 {fnum(pb_phys+pb_mag+pb_pure)}</h3>
+    <div class="kv"><span>物理</span><span>{fnum(pb_phys)}（{round(pb_phys/(pb_phys+pb_mag+pb_pure)*100)}%）</span></div>
+    <div class="kv"><span>魔法</span><span class="acc">{fnum(pb_mag)}（{round(pb_mag/(pb_phys+pb_mag+pb_pure)*100)}%）</span></div>
+    <div class="kv"><span>纯粹</span><span>{fnum(pb_pure)}（{round(pb_pure/(pb_phys+pb_mag+pb_pure)*100)}%）</span></div>
+  </div>
+</div>
+<div class="hl">A 局魔法伤害占比高达 <b>{round(pa_mag/(pa_phys+pa_mag+pa_pure)*100)}%</b>，且来自 4 个不同法系/远程英雄——这恰恰是「出克莱拉牧杖（虚无受魔法+30%）反伤自己」最错误的阵容环境；B 局以物理伤害为主，Necro 出 BKB（魔法免疫）与希瓦（护甲+减速）完全对症。</div>
+</div>
+
+<h2>三、A 局承受伤害来源（敌方英雄能力）</h2>
+<div class="card">
+<table>
+<tr><th>来源英雄</th><th>承受伤害</th><th>占比</th></tr>
+{''.join(f"<tr><td class='lbl'>{n}</td><td>{fnum(a)}</td><td>{round(a/(pa_phys+pa_mag+pa_pure)*100)}%</td></tr>" for n,a in src_a)}
+</table>
+<div class="note">来源：STRATZ heroDamageReport.receivedSourceAbility，按英雄能力前缀聚合。不朽尸王单人造成 10,001 伤害（腐烂/蜕壳/衰变 + 强开团），狙击手 6,679（远程点杀），巫妖 5,544（魔法爆发），神谕者 5,138（魔法+反手）。四方向混合伤害让 Necro 几乎无法用单一抗性装应对。</div>
+</div>
+
+<h2>四、出装路线对比</h2>
+<div class="card">
+<h3><span class="tag tA">A 局（辅助）</span> 关键节点</h3>
+<ul>
+<li><b>魂瓮→灵瓮</b>（7:47→14:16）：标准辅助节奏，合理。</li>
+<li><b>远行鞋</b>（32:27）：辅助后期必备，但成型偏晚。</li>
+<li><b>圣化护服</b>（+15% 魔抗，应对 43% 魔法伤害）：方向对，但<b>挤占了保命装预算</b>。</li>
+<li><b>克莱拉牧杖</b>（虚无受魔法 +30%）：<span class="bad">对魔法阵容是负收益</span>，全队唯一一件，反放大敌方伤害。</li>
+<li><b>终局缺口</b>：无微光斗篷 / 推推杖 / 永恒之盘 / BKB —— 14 死的直接原因。</li>
+</ul>
+<h3><span class="tag tB">B 局（中单）</span> 关键节点</h3>
+<ul>
+<li><b>魂瓮→灵瓮 + 阿哈利姆魔晶</b>（17:02）：中单 Necro 标准续航。</li>
+<li><b>远行鞋</b>（24:19）+ <b>灵魂之匣组件</b>（35:10）。</li>
+<li><b>希瓦的守护</b>（43:22）：护甲+范围减速，物理阵容对症。</li>
+<li><b>黑皇杖 BKB</b>（49:36）：<span class="good">关键保命+输出环境</span>，团战可站桩放 Q。</li>
+<li>最终：希瓦 + 克莱拉牧杖 + 灵瓮 + 圣化护服 + 远行鞋 + BKB，攻守兼备。</li>
+</ul>
+<div class="hl">两局都出了克莱拉牧杖 + 圣化护服 + 灵瓮 + 远行鞋的「Necro 通用四件套」，但 B 局多出的 <b>BKB + 希瓦</b> 正是 A 局所缺的核心保命/护甲装。辅助经济不足以同时买齐，因此 A 局应<b>砍掉克莱拉牧杖</b>，把预算让给微光/推推/永恒之盘。</div>
+</div>
+
+<h2>五、技能加点对比</h2>
+<table>
+<tr><th>等级</th><th><span class="tag tA" style="margin:0">A 局（辅助）</span></th><th><span class="tag tB" style="margin:0">B 局（中单）</span></th></tr>
+<tr><td class="lbl">1</td><td>Q 死亡脉冲</td><td>Q 死亡脉冲</td></tr>
+<tr><td class="lbl">2-4</td><td>E 副加（3/4/5 级满级前）</td><td>Q 主加</td></tr>
+<tr><td class="lbl">6</td><td>R 死神镰刀</td><td>R 死神镰刀</td></tr>
+<tr><td class="lbl">7</td><td>W 鬼影护罩</td><td>Q 继续主加</td></tr>
+<tr><td class="lbl">8-10</td><td>Q 主加 / E 副加</td><td>W 鬼影护罩 / E 副加</td></tr>
+<tr><td class="lbl">大招 2 点</td><td>13 级（1444s）</td><td>13 级（1423s）</td></tr>
+</table>
+<div class="hl">两局加点逻辑一致（主 Q + 副 E、大招 6/13/18 节奏），<b>加点本身不是败因</b>。差异在于：A 局作为辅助 W 鬼影护罩 7 级才学（应更早用于保 C/自保），且面对魔法爆发阵容时 W 的「减伤+魔抗」会被敌方魔法放大，需谨慎开。</div>
+
+<h2>六、团战与大招对比</h2>
+<div class="card">
+<div class="grid2">
+<div><h3><span class="tag tA">A 局</span></h3>
+<ul>
+<li>大招 6 次：尸王 3 / 狙击手 2 / 卓尔 1。<b>3 次砸肉度极高的尸王收益低</b>。</li>
+<li>14 次阵亡贯穿全场（几乎每分钟 0.25 次），被眩晕 29s、减速 11s —— 长期站位靠前。</li>
+<li>理想目标优先级应为：狙击手 / 卓尔 / 神谕者（脆皮高输出）＞ 巫妖 ＞ 尸王。</li>
+</ul></div>
+<div><h3><span class="tag tB">B 局</span></h3>
+<ul>
+<li>大招目标偏向敌方核心（物理爆发英雄），配合 BKB 站桩输出。</li>
+<li>仅 7 次阵亡，团战存活率高，英雄伤害 65,075 主要来自存活后的持续 Q。</li>
+<li>团战站位靠后，用 Q 远程 AOE 消耗而非深入火力区。</li>
+</ul></div>
+</div>
+</div>
+
+<h2>七、改进结论（从 B 局胜势反推 A 局可改点）</h2>
+<div class="card">
+<ol>
+<li><b>保命装优先级 > 输出装</b>：A 局砍掉克莱拉牧杖（魔法阵容负收益），把预算给微光斗篷→推推杖→永恒之盘，可大幅降低 14 死。</li>
+<li><b>站位后撤</b>：辅助 Necro 应与核心保持距离，用 Q 远程消耗；14 死证明你长期处于火力覆盖区。</li>
+<li><b>W 鬼影护罩提前学 + 慎重开</b>：面对巫妖/神谕者魔法爆发时，开 W 会放大魔法伤害，应在敌方交完关键技能后再开。</li>
+<li><b>大招优先斩脆皮核心</b>：A 局 3 次砸尸王属浪费，目标应锁定狙击手/卓尔/神谕者。</li>
+<li><b>经济分配认知</b>：辅助位 GPM 363 远低于中单 530，不可能买齐中单那套；做视野（11 次真眼+多次雾/粉尘）是辅助本职，应保留，但同时必须确保至少一件位移/保命装。</li>
+</ol>
+<div class="hl">一句话总结：两局你玩的「是同一个 Necro」，但 <b>B 局靠中单经济买到了 BKB+希瓦所以又肉又输出</b>，<b>A 局因辅助经济+错误买了克莱拉牧杖而既脆又易被魔法集火</b>。败因不在操作或加点，而在 <b>辅助位保命装选择与阵容针对性</b>。</div>
+</div>
+
+<div class="note" style="margin-top:30px;text-align:center">报告基于 STRATZ 全量数据生成 · 对局 A={A_ID}（败）B={B_ID}（胜）· 横向对比视角</div>
+</div></body></html>"""
+
+open("necro_compare_A_vs_B.html","w",encoding="utf-8").write(HTML)
+print("written", len(HTML))

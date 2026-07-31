@@ -1,0 +1,9 @@
+{
+  "subject": "探测 tesseract 与包管理器可用性",
+  "description": "检查 tesseract 是否已安装于 PATH；检测 winget / choco / scoop 等 Windows 包管理器是否可用，决定安装方式。",
+  "activeForm": "探测 tesseract 与包管理器",
+  "status": "completed",
+  "id": "27",
+  "createdAt": 1785373874328,
+  "updatedAt": 1785373892077
+}

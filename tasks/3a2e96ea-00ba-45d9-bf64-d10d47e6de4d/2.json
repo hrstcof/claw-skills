@@ -1,0 +1,9 @@
+{
+  "subject": "评估本助手生成文档的合规性",
+  "description": "基于 GB/T 9704-2012 的要素与排版要求，逐项评估 WorkBuddy 生成的文档（默认 Markdown/Word 输出）是否遵循该规范，指出符合项、缺失项与偏差，并说明边界。",
+  "activeForm": "评估本助手生成文档的合规性",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1784882583767,
+  "updatedAt": 1784882871439
+}

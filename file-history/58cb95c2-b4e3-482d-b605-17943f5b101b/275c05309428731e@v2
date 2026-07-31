@@ -1,0 +1,144 @@
+# -*- coding: utf-8 -*-
+import json
+from collections import Counter
+
+BASE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis"
+d = json.load(open(f"{BASE}/stratz/match_full_8906874460.json", encoding="utf-8"))
+m = d["data"]["match"]
+
+heroes_list = json.load(open(f"{BASE}/heroes.json", encoding="utf-8"))
+heroes = {h["id"]: h for h in heroes_list}
+def hname(n):
+    v = heroes.get(n)
+    return v.get("localized_name") if v else str(n)
+items = json.load(open(f"{BASE}/items.json", encoding="utf-8"))
+iid = {int(v["id"]): (v.get("localized_name") or v.get("dname")) for v in items.values()
+       if isinstance(v, dict) and "id" in v}
+AB = {5082:"等离子场(Q)", 5083:"静电连接(W)", 5084:"不稳定电流(E)", 5085:"风暴之眼(R)", 1224:"风暴涌动(先天)"}
+
+razor = [p for p in m["players"] if p.get("heroId") == 15][0]
+def mmss(s):
+    s = max(0, int(s)); return f"{s//60}:{s%60:02d}"
+
+print("=== MATCH META ===")
+print("radiantWin", m["didRadiantWin"], "dur", mmss(m["durationSeconds"]),
+      "mode", m["gameMode"], "lobby", m["lobbyType"], "region", m["regionId"])
+tdk = sum(p["kills"] for p in m["players"] if not p["isRadiant"])
+trk = sum(p["kills"] for p in m["players"] if p["isRadiant"])
+print("firstBlood", m["firstBloodTime"], "teamRadKills", trk, "teamDireKills", tdk)
+for side,label in ((True,"RADIANT"),(False,"DIRE")):
+    line=[f"{hname(p['heroId'])}({p['steamAccount']['name'] if p.get('steamAccount') else '?'})" for p in m["players"] if p["isRadiant"]==side]
+    print(label, line)
+
+print("\n=== RAZOR CORE ===")
+for k in ["kills","deaths","assists","numLastHits","numDenies","goldPerMinute",
+          "experiencePerMinute","networth","level","goldSpent","heroDamage",
+          "towerDamage","heroHealing","imp","lane","position","role","roleBasic"]:
+    print(" ", k, "=", razor[k])
+part = (razor["kills"]+razor["assists"])/max(1,tdk)*100
+print("  participation%% = %.1f" % part)
+
+print("\n=== DAMAGE TAKEN ===")
+rt = razor["stats"]["heroDamageReport"]["receivedTotal"]
+print("  physical", rt["physicalDamage"], "magical", rt["magicalDamage"], "pure", rt["pureDamage"])
+tot = rt["physicalDamage"]+rt["magicalDamage"]+rt["pureDamage"]
+print("  total", tot, "magic%%=%.1f" % (rt["magicalDamage"]/max(1,tot)*100))
+print("  stunDur", rt["stunDuration"], "disableDur", rt["disableDuration"], "slowDur", rt["slowDuration"])
+print("  receivedSourceAbility top:")
+for a in sorted(razor["stats"]["heroDamageReport"]["receivedSourceAbility"], key=lambda x:-x["amount"])[:10]:
+    print("    ", a["abilityId"], "x",a["count"], "amt", a["amount"])
+print("  receivedSourceItem top:")
+for a in sorted(razor["stats"]["heroDamageReport"]["receivedSourceItem"], key=lambda x:-x["amount"])[:6]:
+    print("    ", a["itemId"], iid.get(a["itemId"], a["itemId"]), "x",a["count"], "amt", a["amount"])
+
+print("\n=== DAMAGE DEALT ===")
+dt = razor["stats"]["heroDamageReport"]["dealtTotal"]
+print("  physical", dt["physicalDamage"], "magical", dt["magicalDamage"], "pure", dt["pureDamage"])
+print("  dealtSourceAbility top:")
+for a in sorted(razor["stats"]["heroDamageReport"]["dealtSourceAbility"], key=lambda x:-x["amount"])[:8]:
+    print("    ", a["abilityId"], AB.get(a["abilityId"], a["abilityId"]), "x",a["count"], "amt", a["amount"])
+
+print("\n=== ABILITY BUILD (abilities field, non-talent) ===")
+for a in sorted(razor["abilities"], key=lambda x:x["time"]):
+    tag = "TALENT" if a.get("isTalent") else ""
+    print("  t=%s lvl=%s %s %s" % (a["time"], a["level"], AB.get(a["abilityId"], a["abilityId"]), tag))
+
+print("\n=== ABILITY USED (counts) ===")
+cnt = Counter()
+for e in razor["playbackData"]["abilityUsedEvents"]:
+    cnt[e["abilityId"]] += 1
+for aid,c in sorted(cnt.items(), key=lambda x:-x[1]):
+    print("  ", AB.get(aid, aid), "=", c)
+
+print("\n=== EYE OF STORM (R) CASTS ===")
+ult = [e for e in razor["playbackData"]["abilityUsedEvents"] if e["abilityId"]==5085]
+print("  count", len(ult))
+for s in ult:
+    print("   t=%s target=%s attacker=%s" % (s["time"], s.get("target"), s.get("attacker")))
+
+print("\n=== STATIC LINK (W) usage detail ===")
+wl = [e for e in razor["playbackData"]["abilityUsedEvents"] if e["abilityId"]==5083]
+print("  count", len(wl))
+for s in wl[:25]:
+    print("   t=%s target=%s" % (s["time"], s.get("target")))
+
+print("\n=== PURCHASES (chronological) ===")
+for e in sorted(razor["playbackData"]["purchaseEvents"], key=lambda x:x["time"]):
+    print("  t=%s %s" % (e["time"], iid.get(e["itemId"], e["itemId"])))
+
+print("\n=== FINAL ITEMS ===")
+for i in range(6):
+    v = razor.get(f"item{i}Id")
+    if v: print("  slot%d"%i, iid.get(v, v))
+print("  neutral", iid.get(razor.get("neutral0Id")))
+print("  backpack", [iid.get(razor.get(f"backpack{i}Id")) for i in range(3)])
+
+print("\n=== WARDS ===")
+print("  razor wards:", len(razor["stats"].get("wards",[])))
+
+print("\n=== GOLD/XP/LH CURVES (per minute arrays) ===")
+gpm_arr = razor["stats"]["goldPerMinute"]
+xpm_arr = razor["stats"]["experiencePerMinute"]
+lh_arr = razor["stats"]["lastHitsPerMinute"]
+# cumulative gold/xp
+cg = 0; cx = 0
+print("  min | cumGold | cumXP | LH")
+for i in range(min(len(gpm_arr), len(xpm_arr), len(lh_arr))):
+    cg += gpm_arr[i]; cx += xpm_arr[i]
+    print("  %2d | %6d | %6d | %3d" % (i+1, cg, cx, lh_arr[i]))
+
+print("\n=== 10-PLAYER TABLE ===")
+print("%-4s %-14s %2s/%-2s/%-2s  NW %7s  DMG %7s  TDmg %6s  HEAL %5s  IMP %+4s  LH %4s"%("side","hero","K","D","A","","","","","",""))
+for p in sorted(m["players"], key=lambda x:-x["networth"]):
+    print("%-4s %-14s %2d/%-2d/%-2d  NW %7d  DMG %7d  TDmg %6d  HEAL %5d  IMP %+4d  LH %4d"%(
+        "RAD" if p["isRadiant"] else "DIR", hname(p["heroId"]), p["kills"],p["deaths"],p["assists"],
+        p["networth"],p["heroDamage"],p["towerDamage"],p["heroHealing"],p["imp"],p["numLastHits"]))
+
+print("\n=== TEAMFIGHTS (death clusters <=25s) ===")
+alld = []
+for p in m["players"]:
+    for e in p["playbackData"]["deathEvents"]:
+        alld.append((e["time"], p["isRadiant"], p["heroId"]))
+alld.sort()
+clusters=[]; cur=[alld[0]]
+for t,rad,hidv in alld[1:]:
+    if t-cur[-1][0] <= 25:
+        cur.append((t,rad,hidv))
+    else:
+        clusters.append(cur); cur=[(t,rad,hidv)]
+clusters.append(cur)
+for ci,c in enumerate(clusters):
+    rad=sum(1 for x in c if x[1]); dire=len(c)-rad
+    tprint=mmss(c[0][0])
+    razor_died = any(x[2]==15 for x in c)
+    print("  TF#%d @%s RADdeaths=%d DIRdeaths=%d  razorDied=%s  (winner: %s)" % (
+        ci+1, tprint, rad, dire, razor_died, "RAD" if rad<dire else ("DIR" if dire<rad else "even")))
+    for x in c:
+        print("     t=%s %s %s" % (mmss(x[0]), "RAD" if x[1] else "DIR", hname(x[2])))
+
+print("\n=== RAZOR DEATHS (timeline) ===")
+for e in sorted(razor["playbackData"]["deathEvents"], key=lambda x:x["time"]):
+    print("  t=%s" % mmss(e["time"]))
+
+print("\n=== RAZOR POSITION EVENTS count ===")
+print("  ", len(razor["playbackData"]["playerUpdatePositionEvents"]))

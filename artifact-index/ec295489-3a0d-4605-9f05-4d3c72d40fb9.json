@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "lastUpdated": 1785456712040,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/2026-07-30-daily-todo.md",
+      "name": "2026-07-30-daily-todo.md",
+      "title": "2026-07-30-daily-todo.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 5641,
+      "createdAt": 1785371885934,
+      "updatedAt": 1785371885934,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "0621e7899a1146f5a080a501bdee803b"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/memory/2026-07-30.md",
+      "name": "2026-07-30.md",
+      "title": "2026-07-30.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 291,
+      "createdAt": 1785371893556,
+      "updatedAt": 1785371893557,
+      "_meta": {
+        "sourceTool": "Checkpoint"
+      }
+    }
+  ]
+}

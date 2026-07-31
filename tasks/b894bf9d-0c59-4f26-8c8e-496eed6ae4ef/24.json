@@ -1,0 +1,9 @@
+{
+  "subject": "摄入 2 份无扩展名文本型分析 PDF",
+  "description": "核查并摄入2份无扩展名分析PDF（工信局版/通用版）——经核实源文件在用户本次raw删改中已被移除，目录仅余时间表md(已建页)与图片型统计时间表.pdf(无OCR，内容由md覆盖)，任务终止无新增摄入",
+  "activeForm": "摄入无扩展名分析 PDF",
+  "status": "completed",
+  "id": "24",
+  "createdAt": 1785317180949,
+  "updatedAt": 1785373672995
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "解压 zip 包并查看内容",
+  "description": "unzip 解压，查看 SKILL.md 及所有捆绑文件（scripts/、references/、assets/）的结构与内容。",
+  "activeForm": "解压 zip 包并查看内容",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1785115090691,
+  "updatedAt": 1785115133571
+}

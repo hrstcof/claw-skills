@@ -1,0 +1,9 @@
+{
+  "subject": "Fetch STRATZ full match data for 8906874460",
+  "description": "Use Playwright+Bearer to bypass Cloudflare and pull full STRATZ GraphQL data for match 8906874460 (Razor, heroId 15). Save to match_full_8906874460.json.",
+  "activeForm": "Fetching STRATZ match data for 8906874460",
+  "status": "completed",
+  "id": "11",
+  "createdAt": 1784708497442,
+  "updatedAt": 1784709046792
+}

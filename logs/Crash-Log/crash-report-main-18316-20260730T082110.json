@@ -1,0 +1,170 @@
+{
+  "launchedAt": "2026-07-30T08:21:10.398+08:00",
+  "pid": 18316,
+  "processName": "main",
+  "versions": {
+    "node": "22.21.1",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "v8": "13.8.258.32-electron.0"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "appVersion": "5.3.5",
+  "entries": [
+    {
+      "timestamp": "2026-07-30T08:21:16.546+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "An object could not be cloned.",
+      "stack": "Error: An object could not be cloned."
+    },
+    {
+      "timestamp": "2026-07-30T08:21:22.513+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:21:22.519+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:21:34.363+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:21:34.367+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:21:35.402+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:21:35.408+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:35:13.471+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:35:13.473+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:41:36.606+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:41:36.608+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:41:47.202+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:41:47.205+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:43:22.679+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T08:43:22.681+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T09:17:32.619+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T09:17:32.621+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T09:26:54.530+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T09:26:54.534+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T09:26:57.770+08:00",
+      "type": "renderer_js_error",
+      "errorName": "RendererJSError",
+      "errorMessage": "ResizeObserver loop completed with undelivered notifications.",
+      "stack": null
+    },
+    {
+      "timestamp": "2026-07-30T17:30:48.251+08:00",
+      "type": "renderer_crash",
+      "errorName": "RendererCrash",
+      "errorMessage": "Renderer process gone: reason=killed, exitCode=1073807364",
+      "stack": null,
+      "renderer": {
+        "reason": "killed",
+        "exitCode": 1073807364,
+        "url": "file:///C:/Users/hrstc/AppData/Local/Programs/WorkBuddy/resources/app.asar/renderer/index.html",
+        "webContentsId": 1
+      }
+    }
+  ],
+  "droppedCount": 0
+}

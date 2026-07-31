@@ -1,0 +1,9 @@
+{
+  "subject": "规划任务看板功能与界面",
+  "description": "确定任务看板的核心功能（多列、卡片增删改、拖拽、本地存储、暗色主题）与技术方案（单文件 HTML/CSS/JS）。",
+  "activeForm": "规划任务看板功能与界面",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1785310764134,
+  "updatedAt": 1785310773771
+}

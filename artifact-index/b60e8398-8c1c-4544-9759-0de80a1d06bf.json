@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdated": 1785286107945,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-29-08-45-33/kanban-board.html",
+      "name": "kanban-board.html",
+      "title": "kanban-board.html",
+      "mimeType": "text/html",
+      "contentType": "code",
+      "size": 22025,
+      "createdAt": 1785286107879,
+      "updatedAt": 1785286107881,
+      "_meta": {
+        "sourceTool": "Checkpoint"
+      }
+    }
+  ]
+}

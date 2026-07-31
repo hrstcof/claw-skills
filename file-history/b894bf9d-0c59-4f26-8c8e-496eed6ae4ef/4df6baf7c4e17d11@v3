@@ -1,0 +1,23 @@
+# 2026-07-29 工作日志
+
+## 重新扫描 raw/ 可摄入性（用户 07-29 新增粘贴素材后）
+- 用扩展版 scan_raw.py（新增 VIDEO 分类 + video_meta 用 ffprobe；但本机 ffprobe 缺失，ffmpeg 在 `/c/Users/hrstc/.local/bin/ffmpeg` 可用）重新扫描。
+- 总文件 262（不含 ~$ 锁文件）。类型：PDF 125（图片型 75）、DOCX 77、SHEET 23（xlsx 17 + xls 6）、ARCHIVE 12、TEXT/MD 12、IMAGE 4、DOC_OLD 3、OTHER 2、PPTX 2、VIDEO 1、AUDIO 1。
+- 07-29 新增三类目录：
+  - `可项目申报分析/`：工信局/可申报项目分析报告（docx/md/pdf，均可读）。
+  - `新质生产力科技馆/`：申报通知PDF、申报表docx(可读)+pdf(图片型)、展厅细节介绍(3 jpg + xlsx)、`龙电华鑫南京快闪片.mp4`(362MB, h264 1080p, 含 AAC 音轨)。
+  - `龙鑫市长质量奖/`：市长质量奖全套（多 docx 可读 + 2 .doc 旧版 + 若干图片型PDF + zip），主体为南京龙鑫电子/周广岭个人奖。
+- 2 个无扩展名文件实为 PDF（`%PDF-1.4`），按 PDF 处理（疑为同名 .md 报告导出，文本型可读）。
+- 关键环境事实：ffmpeg 可用（可抽视频音轨）→ 视频/音频可经"ffmpeg 抽音 + local-whisper 转写"摄入（视频画面帧仍不可摄入）；local-whisper 可用于 m4a(.高企申报材料准备说明) 转写。
+- 仍待 OCR 决策（07-24 item 17）：75 个图片型 PDF + 4 jpg 需 A(装tesseract)/B(切多模态)/C(搁置)。
+- 20 组重复（龙电高企.docx×3 等）保持不变；已摄入的副本勿重复摄入。
+- 结果文件：scan_result.txt（已重命名为 raw_scan.txt，UTF-8）。
+
+## 17:10 重新扫描 raw/（用户大量删改后）
+- 用户称 raw/ 已做大量删改，再次扫描。脚本已升级：新增 `sniff_kind()` 按文件头(magic bytes)识别**无扩展名**文件（%PDF→PDF，PK→docx/xlsx/pptx/zip 细分，图片头→IMAGE），消除误报。
+- 总文件 **214**（较 07-29 早次 262 减少约 49，确认大量删除）。类型：PDF 140（图片型 93）、SHEET 30、DOCX 23、TEXT 6、ARCHIVE 6、IMAGE 5、VIDEO 1、PPTX 1、AUDIO 1、DOC_OLD 1、OTHER 0。
+- 误报修正：原 2 个"OTHER"实为无扩展名 PDF（可项目申报分析/南京龙电华鑫-工信局可申报项目分析报告 8页、南京龙电华鑫可申报项目分析报告 7页），现正确归入 PDF，且为文本型（ReportLab 生成，可读）。
+- 可摄入（文本原生）：约 107 = 文本型PDF(47,含1份36字符近空) + SHEET 30 + DOCX 23 + TEXT 6 + PPTX 1。
+- 受限/需处理：图片型PDF 93（扫描件，需 OCR 或人工誊录）、图片 5(jpg)、VIDEO 1(快闪片.mp4)、ARCHIVE 6(zip/rar 需解压)、AUDIO 1(m4a 可 whisper)、DOC_OLD 1(.doc 需转 docx)。
+- 重复：**43 组**（同名同大小），集中在 企业资料/高企/省概念验证中心 三套高企材料互拷，须仅摄入一次。
+- 结果文件：raw_scan.txt（UTF-8，已含魔数识别）。

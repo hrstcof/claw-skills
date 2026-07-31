@@ -1,0 +1,31 @@
+# 2026-07-22 工作日志
+
+## Dota 2 对局复盘: Necrophos (瘟疫法师) Match #8906783328
+
+- 复用 dota-stratz-fetch 技能基础设施，拉取 197KB STRATZ 全量对局数据
+- Necrophos (id=36), Dire OFF_LANE/POSITION_3, 48.9分钟长局, 天辉胜
+- 29件装备购买记录, 17个技能加点事件, 184次技能施放, 16次阵亡(全场最高), 10次插眼
+- 死亡事件聚类识别 30 个团战节点
+
+### Necrophos 技能 ID 映射
+- 5158: Death Pulse (Q/死亡脉冲)
+- 5159: Heartstopper Aura (E/竭心光环)
+- 1270: Ghost Shroud (W/幽魂护罩)
+- 5161: Reaper's Scythe (R/死神镰刀)
+- 661: Death Seeker (魔晶技能)
+- 1049/7111: 天赋
+
+### 复盘核心发现
+- KDA 10/16/16, GPM 407, XPM 429 (全场最低), Lv19 (全场最低)
+- 辉耀 18:20 完成 → 严重超时 (正常 14-16min)
+- 从辉耀完成 (18min) 到第一件防御装清莲宝珠 (45min) 之间整整 27 分钟无防御装，导致 22-35min 连续阵亡 7 次
+- 大招 (死神镰刀) 仅使用 6 次/理论可施放约 28 次，利用率极低
+- 阵容被 AA (远古冰魂) 完全克制：AA 冰晶爆轰禁止所有治疗，废掉 Necrophos 全部核心机制
+- 敌方控制链极强：裂魂人冲撞 + 莱恩变羊 + 冥魂大帝晕 + 电炎绝手减速
+- 技能加点符合主流 (Q-E 对点、5级 W、6级 R)，问题在于执行而非加点
+- 建筑伤害为 0，49分钟从未推塔
+
+### 关键技术改进
+- 购买记录中 itemId 与 OpenDota constants 的 Valve ID 一致，直接映射无需特殊处理
+- 非英雄专属技能 (如 ability_lamp_use 2610、ability_capture 5669、twin_gate_portal_warp 8873) 不在 NEC_AB 映射中，需 .get() 容错
+- 大招理论施放次数计算：按 skill_events 识别各级 R 的解锁时间，用对应 CD 计算

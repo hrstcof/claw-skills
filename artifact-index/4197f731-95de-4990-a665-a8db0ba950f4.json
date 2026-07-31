@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "lastUpdated": 1784872639632,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E9%A2%86%E5%88%B8%5C.workbuddy%5Cautomations%5Cautomation%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\automations\\automation\\memory.md",
+        "changeType": "modified",
+        "additions": 8,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\automations\\automation\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\automations\\automation\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\automations\\automation\\memory.md\n@@ -365,4 +365,12 @@\n - 券类型：Workbuddy外卖专享神券 x4（7元满25、20元满40、10元满30、18元满38）、闪购促消费神券 x1（10元满39）\n - 有效期：2026-07-23 至 2026-07-30\n - 备注：首次领取(is_first_issue=true)\n - 微信推送：✅ Server酱推送成功 (pushid: 47049279)\n+\n+## 2026-07-24 (周五) 14:00\n+- 状态：✅ 领券成功\n+- 券数量：5 张\n+- 券类型：Workbuddy外卖专享神券 x4（7元满25、20元满40、10元满30、18元满38）、闪购促消费神券 x1（10元满39）\n+- 有效期：2026-07-24 至 2026-07-31\n+- 备注：首次领取(is_first_issue=true)\n+- 微信推送：✅ Server酱推送成功 (pushid: 47222380)\n"
+      },
+      "createdAt": 1784872639627,
+      "updatedAt": 1784872639627
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E9%A2%86%E5%88%B8%5C.workbuddy%5Cmemory%5C2026-07-24.md",
+      "name": "2026-07-24.md",
+      "title": "2026-07-24.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\memory\\2026-07-24.md",
+        "changeType": "created",
+        "additions": 7,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\memory\\2026-07-24.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\memory\\2026-07-24.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日领券\\.workbuddy\\memory\\2026-07-24.md\n@@ -0,0 +1,7 @@\n+# 2026-07-24 工作记录\n+\n+## 每日领券自动化（14:00）\n+- 状态：✅ 领券成功，5 张券（Workbuddy外卖专享神券 x4 + 闪购促消费神券 x1），首次领取\n+- 有效期：2026-07-24 至 2026-07-31\n+- Server酱推送：✅ 成功 (pushid: 47222380)\n+- 备注：按 skill 快速路径静默检查 terms/token 均有效，直接发券；推送沿用 Python urllib 规避 GBK 编码坑\n"
+      },
+      "createdAt": 1784872639627,
+      "updatedAt": 1784872639627
+    }
+  ]
+}

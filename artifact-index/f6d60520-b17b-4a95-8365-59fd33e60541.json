@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "lastUpdated": 1784795427287,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 13,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -376,11 +376,24 @@\n - **对局元数据解码**：`game_mode 22 = Ranked All Pick`（`ALL_PICK_RANKED`）、`lobby_type 7 = Ranked`；`rank_tier 15 = Archon 5`（10–19 = Archon 段）；`lane: OFF_LANE`、`position: POSITION_4`（辅助）；`region` 代码含义不明确，**勿断言**具体大区。\n - **多重施法（Ogre Magi）量化法**：`abilityCastReport.count` = 含多重施法的实例总数；`abilityUsedEvents` 计数 = 主动释放次数（按键）。二者比值 ≈ 多重施法倍率（实测火焰爆轰 27→42 = ×1.56）。二者不可混用。\n - **英雄 ID 纠正（已写入 skill）**：食人魔魔法师 = Valve **ID 84**（曾误记 113）。`dota-stratz-fetch` skill 已同步更新英雄映射 + items.json 解码说明，形成\"复盘→修正 skill\"的积累闭环。\n - **报告产物**：自包含 HTML（内联 SVG：经济/经验累积曲线、承受伤害来源条形图、256×256 插眼地图），可直接打开；所有数值标注数据来源（STRATZ 回放），缺数据时重建并明确标注「推断」，符合「数据引用红线」。\n+- **STRATZ 可用性纠偏（2026-07-23，推翻 07-21 旧结论）**：07-21 曾记\"STRATZ 在本环境不可用、一律走 OpenDota\"——**该结论已作废**。07-23 08:13 对局 8908155039（Necro）用**原始方法**（无头 Chromium + `context.setExtraHTTPHeaders` 注入 token + 真实导航过 CF 挑战 + 页面内 fetch）**成功取回全量 JSON**（同一 token，2027-02 才过期）。CF 拦截是 **bot 评分波动**而非方法失效；`page.route` 注入对页面内 fetch 实测未生效，勿用。\n+- **复盘处置原则（纠正后）**：下次复盘**优先尝试 STRATZ 原始方法**；仅当确被 CF 两层封杀（吃到 `bearer token is required` / `Just a moment...`）且**限次重试（1–2 次、换新上下文、不猛锤）仍失败**时，才回退 OpenDota 全量接口兜底。勿轻易判 STRATZ\"不可用\"。\n \n ---\n \n+### 申报材料分析工作流（三件套 + 逐字段缺口，2026-07-23）\n+\n+- **场景**：用户频繁发起各类申报（高企、重大科技专项、市长质量奖、概念验证中心、新质生产力科技馆等）。典型输入是**三件套**——申报通知（PDF/网页）+ 公司/单位介绍（docx）+ 申报表（PDF/Word，含字段清单）。\n+- **用户偏好的标准工作纪律（07-23「新质生产力科技馆」会话 7068d343 实测）**：\n+  1. **先读全部三件套再开口**：用 PyMuPDF/python-docx 抽正文（已在 venv 装 pymupdf+python-docx），勿凭标题猜；\n+  2. **交叉比对**：把申报表每个字段逐一对照通知条件 + 公司介绍可填信息，分\"可直接填 / 待决策 / 完全缺失\"三类；\n+  3. **缺失信息主动指出、绝不臆测**（如邮编、负责人电话、展厅面积等无出处者，明示\"不可填\"而非编值）；\n+  4. **输出纯文本段落、禁用表格**，且**不急着填表**——先给\"分析完毕，可开始逐条提问\"，等用户一个一个问，每问只答一段；\n+  5. **硬门槛风险主动预警**：如该申报要求\"常设展厅≥200㎡ + 常态化对外开放\"，而申报单位若为研发机构（无独立科普展厅/开放记录），须第一时间点明此为达标风险，促用户决策。\n+- **适用扩展**：凡\"通知+介绍+申报表\"类任务，默认套用此纪律；截止日期紧迫者（如本次 07-30 截止、距发起仅约 7 天）须显式提示时间风险并转入每日待办跟进。\n+\n ### Bash 沙箱网络限制与 PowerShell 网络可用性（2026-07-20）\n \n - **关键环境差异（当日安装 BrowserSkill 时实测）**：\n   - **Bash 工具**：沙箱内**出站网络被禁**——`curl`/`wget` 等命令看似正常退出（exit 0），但**不下载任何数据、不写文件**（静默空操作）。此前易误判为\"github 慢/被重置\"，实为沙箱网络层直接阻断。\n"
+      },
+      "createdAt": 1784795427284,
+      "updatedAt": 1784795427284
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "modified",
+        "additions": 17,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n@@ -1,6 +1,6 @@\n {\n-  \"lastUpdated\": \"2026-07-22\",\n+  \"lastUpdated\": \"2026-07-23\",\n   \"schema\": \"priority 取值 P0(最高)/P1/P2/P3(最低)；completed=true 时填 completedDate\",\n   \"items\": [\n     {\n       \"id\": 1,\n@@ -112,8 +112,24 @@\n       \"category\": \"科研行政\",\n       \"priority\": \"P3\",\n       \"completed\": false,\n       \"completedDate\": null\n+    },\n+    {\n+      \"id\": 15,\n+      \"content\": \"江苏省新质生产力科技馆申报（2026年度，江苏省科协）：自主申报期 2026-07-09 至 2026-07-30 截止（审核推荐 08-03）。硬门槛决策——常设展厅≥200㎡、常态化对外开放机制是否具备（南京龙电华鑫为研发机构，公司介绍未提独立科普展厅/公众开放记录）；待用户逐条提问后据申报表字段填报。距发起仅约 7 天，时间紧迫。\",\n+      \"category\": \"科研行政\",\n+      \"priority\": \"P1\",\n+      \"completed\": false,\n+      \"completedDate\": null\n+    },\n+    {\n+      \"id\": 16,\n+      \"content\": \"提供 STRATZ API Key 后续跑 Necro 复盘 8908155039（2026-07-23 分析中因等待 key 被中断；Playwright 已装、heroes/items/abilities 映射表已下，用户已选「我提供 STRATZ Key」后中断）。提供后一键执行页面内 fetch 取全量回放数据。\",\n+      \"category\": \"个人娱乐\",\n+      \"priority\": \"P3\",\n+      \"completed\": false,\n+      \"completedDate\": null\n     }\n   ],\n   \"completedHistory\": [\n     { \"completedDate\": \"2026-05-14\", \"items\": [6, 7] },\n"
+      },
+      "createdAt": 1784795427284,
+      "updatedAt": 1784795427284
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-23.md",
+      "name": "2026-07-23.md",
+      "title": "2026-07-23.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-23.md",
+        "changeType": "created",
+        "additions": 15,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-23.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-23.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-23.md\n@@ -0,0 +1,15 @@\n+# 2026-07-23 工作日志\n+\n+## 实质工作会话（基于本地 jsonl 正文，conv_local.py 检索，禁用 conversation_search）\n+\n+- **7068d343**（39 msgs，cwd 2026-07-23-16-08-33）：江苏省新质生产力科技馆申报分析。用户上传三件套（申报通知 PDF + 公司介绍 docx + 申报表 PDF），给出明确工作纪律——先读全部→交叉比对→逐字段标\"可填/待决策/缺失\"→纯文本段落禁表格→不急着填表、等用户逐条提问。已析出硬门槛风险（常设展厅≥200㎡、常态化对外开放）与缺失信息（邮编/负责人电话/展厅面积无出处，明示不可臆测）。该申报**自主申报期 07-09~07-30 截止**，距发起约 7 天。\n+- **58cb95c2**（301 msgs）：Dota2 Necro 复盘 8899385704 续做 + **STRATZ 处置原则纠正**。用户纠正 07-21\"STRATZ 在本环境不可用、一律走 OpenDota\"定论——07-23 08:13 用原始方法（无头 Chromium + setExtraHTTPHeaders 注入 token + 真实导航过 CF 挑战 + 页面内 fetch）**成功取回全量 JSON**（对局 8908155039，同一 token 2027-02 才过期）。CF 拦截为 bot 评分波动，非方法失效；`page.route` 注入对页面内 fetch 实测未生效。已更新 `dota-stratz-fetch` SKILL.md 并追加 memory 覆盖说明，未破坏原日志。\n+- **ff065d0d**（17 msgs）：Dota2 Necro 复盘 8908155039 起步，因等待用户 STRATZ Key 被中断（已选\"我提供 STRATZ Key\"后中断；Playwright 已装、heroes/items/abilities 映射表已下）。\n+\n+## 经验沉淀\n+- 跨项目 MEMORY.md：① Dota2 章节补「STRATZ 可用性纠偏」（推翻 07-21 旧结论，复盘优先重试 STRATZ 原始方法）；② 新增「申报材料分析工作流（三件套 + 逐字段缺口）」章节。\n+- 每日待办：追加 item 15（新质生产力科技馆申报 / 科研行政 / P1，07-30 截止）、item 16（STRATZ Key 续跑 Necro 复盘 / 个人娱乐 / P3）。\n+\n+## 待办联动\n+- item 15 为时间敏感（约 7 天截止 + 硬门槛需决策），已提示用户。\n+- item 16 为被中断的待补做复盘，待用户提供 STRATZ Key 后续跑。\n"
+      },
+      "createdAt": 1784795427284,
+      "updatedAt": 1784795427284
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 27,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -450,4 +450,31 @@\n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结（>23 天）\n - item 13（wiki G1–G6 核对）、item 14（G8 查询）、item 15（DeepSeek 交叉验证）可作跟进核对项\n - 后续多模型对比任务一律优先 OpenRouter 路由，勿尝试浏览器自动化登录 DeepSeek 网页\n+\n+---\n+\n+## 2026-07-23 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 conv_local.py 列出今日 7 会话（禁用 conversation_search），读取 3 个实质会话正文（58cb95c2 Dota 主会话 301msgs / 7068d343 新质生产力科技馆申报 / ff065d0d Dota 新会话）\n+3. MEMORY.md 补「STRATZ 可用性纠偏」（推翻 07-21 旧结论）+ 新增「申报材料分析工作流」章节\n+4. 创建今日日志 2026-07-23.md；追加每日待办 item 15 / item 16\n+\n+**今日观察（基于 jsonl 正文）**：\n+- 7068d343(39msgs)：江苏省新质生产力科技馆申报分析。用户明确工作纪律——先读三件套→交叉比对→逐字段标缺口→纯文本段落禁表格→等用户逐条问；硬门槛（常设展厅≥200㎡+常态化开放）对研发机构存达标风险；07-30 截止。\n+- 58cb95c2(301msgs)：用户纠正 07-21\"STRATZ 不可用\"定论——07-23 08:13 原始方法曾成功取全量 JSON（对局 8908155039），CF 拦截为 bot 评分波动。已更新 dota-stratz-fetch SKILL.md + 追加 memory 覆盖说明。\n+- ff065d0d(17msgs)：Necro 复盘 8908155039 因等 STRATZ Key 被中断（Playwright 已装、映射表已下）。\n+- 自动化例行（每日领券 05:55 / 经典电影推荐 07:55 / 每日待办 00:10）今日正常；AI 新闻推送(ENAMETOOLONG)、每日待办推送(orchestrator) 仍为已知 PAUSED。self-improving 当前 running=1（last_run_at 滞后属已知现象）。\n+\n+**经验沉淀**：2 条跨项目复用经验写入 MEMORY.md（STRATZ 纠偏 + 申报分析工作流）\n+\n+**每日待办联动**：新增 item 15（科研行政/P1，新质生产力科技馆申报 07-30 截止）、item 16（个人娱乐/P3，STRATZ Key 续跑 Necro 复盘）\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结（>24 天）\n+- item 15（07-30 截止，硬门槛决策）、item 13（wiki G1–G6）、item 14（G8 查询）可作跟进核对项\n+- 后续 Dota 复盘一律优先尝试 STRATZ 原始方法（已纠正），勿直接判不可用\n"
+      },
+      "createdAt": 1784795427284,
+      "updatedAt": 1784795427284
+    }
+  ]
+}

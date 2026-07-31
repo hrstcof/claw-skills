@@ -1,0 +1,33 @@
+const { chromium } = require('playwright');
+const TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJTdWJqZWN0IjoiYjIyYjM5ZTctOGJiOC00Mjc1LWE2YjMtODUyMzMwYzZhOTk1IiwiU3RlYW1JZCI6IjE0MzU5NTYzNiIsIkFQSVVzZXIiOiJmYWxzZSIsIm5iZiI6MTc3MDQ2MjAwMiwiZXhwIjoxODAxOTk4MDAyLCJpYXQiOjE3NzA0NjIwMDIsImlzcyI6Imh0dHBzOi8vYXBpLnN0cmF0ei5jb20ifQ.cHevaobmvO7XToIFA1RP28uO0-Kx1OoPIBsShVey6Ik";
+const URL = "https://api.stratz.com/graphql";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+(async () => {
+  const browser = await chromium.launch({ headless: true, args: ['--disable-blink-features=AutomationControlled'] });
+  const context = await browser.newContext({ userAgent: UA, locale: 'en-US' });
+  await context.setExtraHTTPHeaders({ 'Authorization': `Bearer ${TOKEN}` });
+  const page = await context.newPage();
+  await page.addInitScript(() => { try { Object.defineProperty(navigator, 'webdriver', { get: () => false }); } catch(e){} });
+  let passed=false;
+  for (let a=1;a<=4&&!passed;a++){
+    try{
+      const resp=await page.goto(URL,{waitUntil:'domcontentloaded',timeout:30000});
+      await sleep(3500);
+      const txt=await page.evaluate(()=>document.body?document.body.innerText:'');
+      if(/just a moment|challenge|verify you are human/i.test(txt)||(resp&&resp.status()===403)){await sleep(2000);continue;}
+      passed=true;
+    }catch(e){console.log('err',e.message);await sleep(2000);}
+  }
+  if(!passed){console.log("FAILED");await browser.close();process.exit(2);}
+
+  const types = ["MatchPlayerType","WardType","MatchPlaybackDataType","ItemPurchaseType","Damage","MatchPlayerWardEventType"];
+  let sel="";
+  types.forEach((t,i)=>{ sel += ` Q${i}: __type(name:"${t}"){ name fields{ name type{ name kind ofType{ name kind } } } } `; });
+  const q = `query { ${sel} }`;
+  const txt = await page.evaluate(async (arg)=>{ const r=await fetch(arg.u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:arg.q})}); return await r.text(); }, {u:URL,q});
+  const fs=require('fs');
+  fs.writeFileSync('dota_analysis/stratz/fields2.json', txt);
+  console.log("saved fields2.json size", txt.length);
+  await browser.close();
+})();

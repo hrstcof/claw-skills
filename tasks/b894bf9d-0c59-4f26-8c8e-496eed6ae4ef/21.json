@@ -1,0 +1,9 @@
+{
+  "subject": "扫描 raw 全部文件可摄入性",
+  "description": "用 Python 脚本递归扫描 ~/.workbuddy/wiki-knowledge/raw/，按扩展名判定每类文件可摄入性与风险，重点识别图片型PDF、老.doc、压缩包、音频、图片、快捷方式、重复文件。",
+  "activeForm": "扫描 raw 全部文件可摄入性",
+  "status": "completed",
+  "id": "21",
+  "createdAt": 1784885142805,
+  "updatedAt": 1784885350211
+}

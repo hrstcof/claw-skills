@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lastUpdated": 1785311967684,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90/2026-07-29-movie.md",
+      "name": "2026-07-29-movie.md",
+      "title": "2026-07-29-movie.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1487,
+      "createdAt": 1785311954594,
+      "updatedAt": 1785311954595,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "0158d58bcf6f44288c4e670ea2ba67fe"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C2026-07-29-movie.md",
+      "name": "2026-07-29-movie.md",
+      "title": "2026-07-29-movie.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-07-29-movie.md",
+        "changeType": "created",
+        "additions": 18,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-07-29-movie.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-07-29-movie.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-07-29-movie.md\n@@ -0,0 +1,18 @@\n+# 今日经典电影推荐 · 2026-07-29\n+\n+## 奥本海默（Oppenheimer，2023）\n+\n+**评分信息**\n+- 豆瓣 8.9 / IMDb 8.3\n+- 第 96 届奥斯卡金像奖：最佳影片、最佳导演（克里斯托弗·诺兰）、最佳男主角（基里安·墨菲）、最佳男配角（小罗伯特·唐尼）等共 7 项大奖\n+\n+**剧情梗概（不剧透）**\n+影片聚焦\"原子弹之父\"罗伯特·奥本海默在二战期间主导曼哈顿计划、成功研制出人类首枚核武器，以及战后因政治立场与安全审查陷入听证会漩涡的起伏人生。故事以非线性叙事交织\"裂变\"与\"聚变\"双线时间，展现一位科学家在改变世界与背负良知之间的撕扯。\n+\n+**三大亮点**\n+1. **诺兰的作者性升华**：首次放下宏大特效奇观，以 IMAX 胶片实拍与紧凑心理剪辑，把一部历史传记拍出悬疑惊悚的张力，拿下个人首座奥斯卡最佳导演。\n+2. **表演群像封神**：基里安·墨菲以内敛而濒临崩溃的表演承载奥本海默的精神重负，小罗伯特·唐尼贡献职业生涯最佳反派之一，双双斩获奥斯卡表演奖。\n+3. **视听与配乐的压迫感**：路德维希·戈兰松的配乐与低频轰鸣交织，原子弹试爆\"三位一体\"一场以\"静默—爆裂\"的声画反差成为影史经典段落。\n+\n+**一句话推荐理由**\n+诺兰生涯最具作者表达的历史传记，以原子弹的\"创造与毁灭\"叩问科学家的良知边界，IMAX 大银幕体验极致。\n"
+      },
+      "createdAt": 1785311954697,
+      "updatedAt": 1785311954697
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C.workbuddy%5Cautomations%5Cautomation-2%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md",
+        "changeType": "modified",
+        "additions": 7,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n@@ -328,4 +328,11 @@\n - 豆瓣 8.9，IMDb 7.7，王家卫导演，张国荣/梁朝伟/张震主演，第50届戛纳电影节最佳导演奖（王家卫，首位华人导演获此殊荣）\n - 轮选分区：华语经典（1990s 文艺/同志）；王家卫作者性视觉语言+张国荣梁朝伟化学反应+戛纳最佳导演里程碑为三大亮点\n - 轮选区判定：华语分区距上次（07-22 大话西游之大圣娶亲）已6天，为六区中非耗尽区（华语/好莱坞）最久未轮到者；日本(1天)/韩国(4天)/欧洲(8天)/印度(13天)分区均已耗尽跳过；好莱坞(5天)未耗尽但天数更短；本次选 1990s 文艺/同志分区，年份带 1997 承接上次 1995，延续王家卫 1990s 香港作者线\n - 去重排除：全历史去重校验通过——本片未出现于历史推荐黑名单（共约51部已荐），不在已推荐集合中\n+\n+## 2026-07-29\n+- 推荐电影：《奥本海默》(Oppenheimer, 2023)\n+- 豆瓣 8.9，IMDb 8.3，第96届奥斯卡金像奖最佳影片/最佳导演/最佳男主角等7项大奖，克里斯托弗·诺兰执导，基里安·墨菲/小罗伯特·唐尼主演\n+- 轮选分区：经典好莱坞/英语（2020s 传记/历史）；诺兰作者性升华(首夺奥斯卡最佳导演)+墨菲与唐尼表演群像+三位一体试爆声画反差为三大亮点\n+- 轮选区判定：日本(1天)/韩国(5天)/欧洲(9天)/印度(14天)分区均已耗尽跳过；非耗尽区仅余华语与好莱坞，好莱坞距上次（07-23 上帝之城）已6天，为最久未轮到者（华语07-28仅1天）；好莱坞库内 2020s 年代带此前从未推荐（已覆盖 1940s–2010s），本次选 2020s 传记/历史分区，选毕后 2020s 唯余本片入列并推荐，好莱坞分区仍未耗尽\n+- 去重排除：全历史去重校验通过——本片未出现于历史推荐黑名单（共约51部已荐），不在已推荐集合中\n"
+      },
+      "createdAt": 1785311954697,
+      "updatedAt": 1785311954697
+    }
+  ]
+}

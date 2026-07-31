@@ -54,36 +54,28 @@ callCloudApi({
 
 ### Preferred path
 
-Use `manageGateway(action="createAccess")`.
-
-### Plan B: `callCloudApi`
-
-Use raw cloud API only after checking the documentation for `CreateCloudBaseGWAPI` and confirming the gateway parameter contract.
+Use Domain/Route via `manageGateway(action="createRoute")`. Omit `domain` to attach the route on the environment default HTTP domain (`IsDefault`).
 
 ```javascript
-callCloudApi({
-  service: "tcb",
-  action: "CreateCloudBaseGWAPI",
-  params: {
-    EnableUnion: true,
-    Path: "/api/users",
-    ServiceId: "{envId}",
-    Type: 6,
-    Name: "functionName",
-    AuthSwitch: 2,
-    PathTransmission: 2,
-    EnableRegion: true,
-    Domain: "*"
-  }
+manageGateway({
+  action: "createRoute",
+  targetName: "functionName",
+  upstreamResourceType: "SCF", // Event function -> SCF; HTTP function -> WEB_SCF
+  path: "/api/users",
+  auth: false
 });
 ```
 
-Key parameters:
+Upstream type:
 
-- `Type: 6` -> function gateway type.
-- `AuthSwitch: 2` -> no auth. Use an authenticated mode only when the requirement says so.
-- `Domain: "*"` -> default domain.
+- HTTP cloud function -> `upstreamResourceType="WEB_SCF"`
+- Event cloud function -> `upstreamResourceType="SCF"`
+- CloudRun -> `upstreamResourceType="CBR"`
+- Static hosting -> `upstreamResourceType="STATIC_STORE"` (serviceName often `staticstore`)
 
+Do **not** use deprecated GWAPI / `CreateCloudBaseGWAPI` via `callCloudApi` (blocked in evaluate mode and removed from MCP).
+Do **not** pass `manageFunctions` `type="HTTP"|"Event"` into `manageGateway`; gateway uses `upstreamResourceType` only.
+When a deploy/create tool returns `accessUrl` or `accessUrls`, prefer those values directly; they already rank gateway custom domains before default domains when routes exist.
 ## Environment variable updates
 
 Do not overwrite function environment variables blindly.
@@ -128,11 +120,13 @@ Examples:
 
 ### VPC access
 
+For **non-native TCP** MySQL / PostgreSQL / Redis clients, `vpc` is mandatory and IDs must be real (never placeholders). Full policy: `./vpc-and-tcp-database.md`.
+
 ```javascript
 {
   vpc: {
-    vpcId: "vpc-xxxxx",
-    subnetId: "subnet-xxxxx"
+    vpcId: "<real-vpc-id>",
+    subnetId: "<real-subnet-id>"
   }
 }
 ```
@@ -152,7 +146,7 @@ Prefer the converged entrances below, but translate historical names when they a
 | `manageFunctionTriggers` | `manageFunctions(action="createFunctionTrigger"|"deleteFunctionTrigger")` |
 | `readFunctionLayers` | `queryFunctions(action="listLayers"|"listLayerVersions"|"getLayerVersionDetail"|"listFunctionLayers")` |
 | `writeFunctionLayers` | `manageFunctions(action="createLayerVersion"|"deleteLayerVersion"|"attachLayer"|"detachLayer"|"updateFunctionLayers")` |
-| `createFunctionHTTPAccess` | `manageGateway(action="createAccess")` |
+| `createFunctionHTTPAccess` | `manageGateway(action="createRoute")` with `upstreamResourceType="WEB_SCF"` |
 
 ## CLI fallback
 

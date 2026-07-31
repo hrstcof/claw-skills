@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "lastUpdated": 1785314824449,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-29-16-42-16%5C.workbuddy%5Cmemory%5C2026-07-29.md",
+      "name": "2026-07-29.md",
+      "title": "2026-07-29.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-42-16\\.workbuddy\\memory\\2026-07-29.md",
+        "changeType": "created",
+        "additions": 11,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-42-16\\.workbuddy\\memory\\2026-07-29.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-42-16\\.workbuddy\\memory\\2026-07-29.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-42-16\\.workbuddy\\memory\\2026-07-29.md\n@@ -0,0 +1,11 @@\n+# 2026-07-29 工作日志\n+\n+## 视频缩放为 480P（龙电华鑫南京快闪片）\n+- 源文件：`C:\\Users\\hrstc\\Desktop\\龙电华鑫南京快闪片.mp4`（1920×1080, H.264, 25fps, AAC）\n+- 产物：`C:\\Users\\hrstc\\Desktop\\龙电华鑫南京快闪片_480p.mp4`（854×480, 16:9, 25fps）\n+- 命令（ffmpeg 7.1，位于 `C:\\Users\\hrstc\\.local\\bin\\ffmpeg.exe`）：\n+  `ffmpeg -i <in> -vf \"scale=-2:480\" -c:v libx264 -crf 23 -preset medium -pix_fmt yuv420p -c:a copy -movflags +faststart <out>`\n+- 坑与规避：原生 `ffmpeg.exe` 不识别含中文路径的参数，也不识别 msys 的 `/tmp` 路径。\n+  - 解决：先把源文件 `cp` 到桌面英文临时名 `src_flash.mp4`，ffmpeg 用 Windows 风格正斜杠路径 `C:/Users/hrstc/Desktop/src_flash.mp4` 读取/写出，处理完再用 `mv` 重命名回中文名。\n+  - 同源中文路径用 `ls`/`cp` 正常，但传给 `ffmpeg.exe` 会报 “No such file or directory”。\n+- 结果：362MB → 28MB，音频流复制、画质 CRF23，时长/帧率不变。\n"
+      },
+      "createdAt": 1785314824443,
+      "updatedAt": 1785314824443
+    }
+  ]
+}

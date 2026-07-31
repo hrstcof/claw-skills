@@ -1,0 +1,9 @@
+{
+  "subject": "解码分析巫妖数据",
+  "description": "用 Python 解码 match_full_8908843805.json：核对 10 人 roster、定位巫妖玩家、提取装备购买顺序、技能加点时间线、经济/经验成长曲线、承受/造成伤害构成、团战(阵亡聚类)、大招/技能释放与队友配合、IMP。",
+  "activeForm": "正在解码并分析巫妖对局数据",
+  "status": "completed",
+  "id": "18",
+  "createdAt": 1784773015603,
+  "updatedAt": 1784774518598
+}

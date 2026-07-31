@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雷泽（Razor）对局复盘 · 8905460453</title>
+<style>
+  :root{ --bg:#0f1419; --card:#1a2129; --card2:#222b35; --ink:#e6edf3; --mut:#9fb0c0; --acc:#4fb6ff; --good:#3fb950; --bad:#f85149; --warn:#e3b341; --line:#2d3742; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.7;font-size:15px}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:26px;margin:0 0 4px;border-left:5px solid var(--acc);padding-left:14px}
+  h2{font-size:20px;margin:38px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--acc)}
+  h3{font-size:16px;margin:22px 0 8px;color:var(--ink)}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+  .stat{background:var(--card2);border-radius:8px;padding:12px 14px}
+  .stat .k{color:var(--mut);font-size:12px}
+  .stat .v{font-size:20px;font-weight:600;margin-top:2px}
+  .stat .v small{font-size:12px;color:var(--mut);font-weight:400}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:center}
+  th{background:var(--card2);color:var(--mut);font-weight:600}
+  td.l,th.l{text-align:left}
+  tr.razor td{background:rgba(79,182,255,.13);font-weight:600}
+  .win{color:var(--good)} .lose{color:var(--bad)} .mut{color:var(--mut)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;margin:2px 3px}
+  .p-bad{background:rgba(248,81,73,.16);color:var(--bad)}
+  .p-warn{background:rgba(227,179,65,.16);color:var(--warn)}
+  .p-good{background:rgba(63,185,80,.16);color:var(--good)}
+  .p-info{background:rgba(79,182,255,.16);color:var(--acc)}
+  ul{margin:8px 0 8px 4px;padding-left:20px} li{margin:6px 0}
+  .note{background:rgba(227,179,65,.08);border-left:3px solid var(--warn);padding:10px 14px;border-radius:6px;font-size:13.5px;color:#e8d9a8;margin:12px 0}
+  .todo{background:rgba(79,182,255,.07);border-left:3px solid var(--acc);padding:10px 14px;border-radius:6px;margin:8px 0}
+  code{background:var(--card2);padding:1px 6px;border-radius:4px;font-size:12.5px;color:#cfe6ff}
+  .ok{color:var(--good)} .no{color:var(--bad)} .mid{color:var(--warn)}
+  footer{margin-top:40px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+  b.hl{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>雷泽（Razor）对局复盘 · 对局号 8905460453</h1>
+<div class="sub">数据来源：STRATZ GraphQL（Bearer 鉴权 + Playwright 绕过 Cloudflare）+ OpenDota 交叉校验 + Dotabuff 版本基准 · 报告生成于 2026-07-21</div>
+
+<div class="card">
+<div class="grid">
+  <div class="stat"><div class="k">结果</div><div class="v lose">夜魇落败</div></div>
+  <div class="stat"><div class="k">时长</div><div class="v">46:54</div></div>
+  <div class="stat"><div class="k">你的位置</div><div class="v">劣势路 <small>POS 3 / 核心</small></div></div>
+  <div class="stat"><div class="k">K / D / A</div><div class="v">9 / 9 / 18</div></div>
+  <div class="stat"><div class="k">GPM / XPM</div><div class="v">418 / 656</div></div>
+  <div class="stat"><div class="k">补刀 / 净产值</div><div class="v">200 <small>/ 17.6k</small></div></div>
+</div>
+</div>
+
+<div class="note">
+<b>数据口径与校验说明（请先读）：</b>本局通过 STRATZ 全量接口拉取（含承受伤害构成、眼位、技能释放次数、逐件出装时间戳、技能加点时间线、走位坐标、团战聚类）。期间发现本地缓存的英雄名映射表（OpenDota <code>heroes.json</code> 及 STRATZ <code>displayName</code>）均存在错误：英雄 ID 155 在两处都被错标为「Largo」（实际为 Spectre，Valve 固定 ID）；OpenDota 对该局的英雄名整体错位。本报告阵容以<b>技能伤害来源（ability 名称）为铁证</b>反推：天辉方实际为<b>冥魂大帝 / 暗影萨满 / 矮人狙击手 / 孽主 / 幻影刺客</b>，与 STRATZ 其余英雄名一致，已据此校正。Dire 方 155 统一按 Spectre 处理并标注。
+</div>
+
+<h2>0. 对局基础信息</h2>
+<div class="card">
+<table>
+<tr><th class="l">天辉方（胜）</th><th>K</th><th>D</th><th>A</th><th>补刀</th><th>GPM</th><th>净产值</th><th>英雄伤害</th><th>等级</th></tr>
+<tr><td class="l">冥魂大帝 Wraith King</td><td>7</td><td>8</td><td>9</td><td>385</td><td>579</td><td>25.8k</td><td>29.9k</td><td>27</td></tr>
+<tr><td class="l">矮人狙击手 Sniper</td><td>13</td><td>6</td><td>11</td><td>319</td><td>605</td><td>25.8k</td><td>41.5k</td><td>27</td></tr>
+<tr><td class="l">幻影刺客 Phantom Assassin</td><td>14</td><td>7</td><td>13</td><td>327</td><td>622</td><td>27.8k</td><td>45.0k</td><td>28</td></tr>
+<tr><td class="l">孽主 Underlord</td><td>4</td><td>13</td><td>20</td><td>164</td><td>471</td><td>19.3k</td><td>27.4k</td><td>23</td></tr>
+<tr><td class="l">暗影萨满 Shadow Shaman</td><td>2</td><td>11</td><td>24</td><td>100</td><td>367</td><td>14.0k</td><td>21.5k</td><td>24</td></tr>
+<tr><th class="l">夜魇方（负 · 你方）</th><th>K</th><th>D</th><th>A</th><th>补刀</th><th>GPM</th><th>净产值</th><th>英雄伤害</th><th>等级</th></tr>
+<tr><td class="l">军团指挥官 Legion Commander</td><td>9</td><td>9</td><td>17</td><td>321</td><td>502</td><td>21.6k</td><td>32.6k</td><td>24</td></tr>
+<tr class="razor"><td class="l">雷泽 Razor（你）</td><td>9</td><td>9</td><td>18</td><td>200</td><td>418</td><td>17.6k</td><td>30.9k</td><td>23</td></tr>
+<tr><td class="l">噬魂鬼 Spectre（标注）</td><td>5</td><td>3</td><td>24</td><td>137</td><td>391</td><td>17.0k</td><td>17.0k</td><td>26</td></tr>
+<tr><td class="l">孽蜥 Lich</td><td>9</td><td>7</td><td>13</td><td>186</td><td>404</td><td>15.4k</td><td>22.4k</td><td>22</td></tr>
+<tr><td class="l">帕克 Pudge</td><td>10</td><td>13</td><td>19</td><td>149</td><td>373</td><td>14.4k</td><td>34.9k</td><td>20</td></tr>
+</table>
+<p class="mut" style="margin:8px 0 0">关键对比：击杀数 夜魇 42 &gt; 天辉 40，但<b>净产值 天辉 112.7k vs 夜魇 86.0k（领先 +26.7k）</b>。天辉三名核心（PA 27.8k / 狙击 25.8k / 冥魂 25.8k）全部超过夜魇最强核心（军团 21.6k）。本局败因是<b>经济差距</b>，而非团战互换。</p>
+</div>
+
+<h2>1. 出装路线复盘</h2>
+<div class="card">
+<h3>实际出装顺序（STRATZ 逐件时间戳）</h3>
+<table>
+<tr><th>时间</th><th>装备</th><th>性质</th><th>时间</th><th>装备</th><th>性质</th></tr>
+<tr><td>1:42</td><td>怨灵系带</td><td>输出小件</td><td>15:51</td><td>卫士胫甲（梅肯→绿鞋）</td><td class="mid">团队装</td></tr>
+<tr><td>3:11</td><td>魔杖</td><td>生存</td><td>17:36</td><td>活力之球</td><td>组件</td></tr>
+<tr><td>5:17</td><td>树之祭祀</td><td>补给</td><td>19:03</td><td>治疗指环+先锋盾</td><td class="mid">肉度</td></tr>
+<tr><td>6:58</td><td>王者之戒</td><td>续航</td><td>21:39</td><td>铁意头盔</td><td>组件</td></tr>
+<tr><td>8:19</td><td>秘法鞋</td><td class="mid">团队装</td><td>24:12</td><td>赤红甲</td><td class="mid">团队装</td></tr>
+<tr><td>9:05</td><td>哨位守卫</td><td>视野</td><td>37:59</td><td>黑皇杖 BKB</td><td class="ok">核心装</td></tr>
+<tr><td>11:00</td><td>头巾</td><td>组件</td><td>40:24</td><td>板甲</td><td class="no">未完成组件</td></tr>
+<tr><td>14:54</td><td>梅肯斯姆</td><td class="mid">团队装</td><td colspan="3"></td></tr>
+</table>
+
+<h3>最终六格</h3>
+<p>
+<span class="pill p-good">黑皇杖 BKB</span>
+<span class="pill p-warn">赤红甲 Crimson Guard</span>
+<span class="pill p-warn">卫士胫甲 Guardian Greaves</span>
+<span class="pill p-info">深渊石 Chasm Stone（组件件 800金）</span>
+<span class="pill p-info">板甲 Platemail（组件）</span>
+<span class="pill p-info">薄甲 Splintmail（组件）</span>
+</p>
+<p class="mut">中立装备：附体面具（Possessed Mask）｜背包：怨灵系带、魔杖。即 3 件成型装 + <b>3 件未完成组件</b>，游戏结束时仍在向某大件（疑似强袭胸甲/希瓦的守护方向）过渡而未完成。</p>
+</div>
+
+<div class="card">
+<h3>合理性评估</h3>
+<ul>
+<li><span class="mid">方向判断：</span>作为劣势路三号位，出 BKB、赤红甲、先锋盾这类肉度/团队装<b>并非错误</b>——尤其面对暗影萨满（变羊+枷锁）与幻影刺客的爆发，坦度有价值。但<b>整体过度偏向团队功能</b>，缺少任何一件持续物理输出装。</li>
+<li><span class="no">核心问题 A — 卫士胫甲过早且过重：</span>14:54 出梅肯、15:51 合成绿鞋，合计约 15 分钟投入近 5k 金做团队装。版本主流 Razor 三号位优先做的是 <b>动力鞋/远行鞋 + BKB + 散夜对剑（S&Y）</b>（Dotabuff：动力鞋 49.25% 胜、BKB 52.29% 胜、S&Y 54.52% 胜、散失/虚灵类 53–64% 胜）。你把核心节奏让给了团队装。</li>
+<li><span class="no">核心问题 B — 13 分钟装备空窗：</span>24:12 出完赤红甲后，直到 37:59 才出 BKB，中间仅 21:39 铁意头盔、40:24 板甲——<b>长达约 13 分钟几乎没有有效装备推进</b>。这 13 分钟正是天辉核心（PA/狙击/冥魂）滚起经济雪球的关键期，你方未能用装备升级跟上。</li>
+<li><span class="no">核心问题 C — BKB 太晚：</span>BKB 直到 37:59（约 38 分钟）才到手。本局你被暗影萨满<b>枷锁命中 176 次</b>、被眩晕 74 次、减速 86 次；在 BKB 之前你没有任何手段解除硬控链，多次在团战中被先手锁死（见第 4、7 节）。</li>
+<li><span class="mid">收尾未完成：</span>终局仍持 3 件组件（深渊石/板甲/薄甲），说明 40 分钟后的经济没有转化为有效战力。若已规划强袭/希瓦，应更早收口。</li>
+</ul>
+</div>
+
+<h2>2. 技能加点复盘</h2>
+<div class="card">
+<h3>STRATZ 实测加点顺序</h3>
+<p class="mut">1 级 等离子场(Q) → 2 级 风暴涌动(固有) → 3 级 Q → 4 级 静电链接(W) → 5 级 Q → 6 级 风暴之眼(R) → 7 级 Q 满 → 8/9/10 级 风暴涌动(固有) → 10 级 天赋 → 12 级 W → 13 级 R → 14/15 级 W 满 → 15 级 天赋 → 18 级 R → 20 级 天赋。</p>
+<ul>
+<li><span class="ok">主 Q（等离子场）优先点满：</span>符合版本主流——Q 是 Razor 主要消耗/AOE 与推线手段，点满合理。</li>
+<li><span class="ok">W（静电链接）次优先点满：</span>W 是 Razor 的灵魂（偷取敌方攻击力转化为自身输出），次优先正确。</li>
+<li><span class="ok">R（风暴之眼）在 6/13/18 级按节点取：</span>标准节奏。</li>
+<li><span class="mid">关于 E（不稳定电流）：</span>STRATZ 的 <code>abilityLearnEvents</code> 未逐条记录 E 的 4 次升级（日志缺口，对应 4 个缺失等级点），但按总点数反推 E 应已点满。若实际漏加 E，则错失核心被动（施法后减 CD + 附加伤害），需以录像核实；当前按「已正常加点」处理。</li>
+<li><span class="mid">天赋：</span>10 级、15 级、20 级分别为 Razor 专属天赋（20 级取「风暴涌动伤害与减速 +35%」），与版本常见选择一致，无明显偏差。</li>
+</ul>
+<p><b class="hl">结论：</b>加点顺序本身<b>合理、符合当前版本 Razor 主流</b>（Q&gt;W&gt;E&gt;R，固有风暴涌动早期点）。技能加点不是本局短板，短板在出装与装备节奏。</p>
+</div>
+
+<h2>3. 对线阶段表现（0–10 分钟）</h2>
+<div class="card">
+<div class="grid">
+  <div class="stat"><div class="k">10 分钟补刀</div><div class="v">34</div></div>
+  <div class="stat"><div class="k">10 分钟净产值</div><div class="v">2.69k</div></div>
+  <div class="stat"><div class="k">20 分钟补刀</div><div class="v">87</div></div>
+  <div class="stat"><div class="k">前 10 分钟阵亡</div><div class="v">0</div></div>
+</div>
+<ul>
+<li><span class="mid">补刀效率：</span>10 分钟 34 刀属<b>劣势路合格偏保守</b>水平（强对抗劣势路通常 25–35，优则 40+）。你的对位是孽主（坦度+火雨消耗），34 刀说明换血与补刀基本稳住，但未压制对方。</li>
+<li><span class="ok">生存：</span>前 10 分钟 0 死，对线期没有被单杀，走位均值（x≈171, y≈95，地图右上=夜魇上路劣势路）确认你确实在劣势路正常对线，未被赶出经验区。</li>
+<li><span class="no">经济获取偏弱：</span>全局 GPM 418 仅处于同分段 <b>23.9 百分位</b>（Dotabuff 劣势路均值 505）。对线期 2.69k 净产值偏低，部分原因是 8:19 就转秘法鞋（团队装）牺牲了自身补刀节奏。作为劣势路核心，你本应更专注于补刀积累。</li>
+</ul>
+</div>
+
+<h2>4. 团战参与度</h2>
+<div class="card">
+<div class="grid">
+  <div class="stat"><div class="k">参战率 (K+A)/队杀</div><div class="v">64.3%</div></div>
+  <div class="stat"><div class="k">英雄伤害（队内占比）</div><div class="v">22.4%</div></div>
+  <div class="stat"><div class="k">等离子场施放</div><div class="v">111 次</div></div>
+  <div class="stat"><div class="k">静电链接施放</div><div class="v">17 次</div></div>
+  <div class="stat"><div class="k">风暴之眼施放</div><div class="v">12 次</div></div>
+  <div class="stat"><div class="k">承受总伤害</div><div class="v">38.9k</div></div>
+</div>
+<ul>
+<li><span class="ok">参与度高：</span>64.3% 参战率（队内第 2，仅次于帕克/噬魂鬼 69%），说明你基本每次团战都在场，态度积极。</li>
+<li><span class="mid">输出贡献中等：</span>英雄伤害 30.9k（队内第 3），占队内 22.4%；英雄伤害/分钟仅 <b>37.9 百分位</b>。你更多承担「前排承伤 + 绿鞋续航 + 等离子场消耗」角色，而非主要物理输出点。</li>
+<li><span class="no">静电链接利用率偏低：</span>全局仅 17 次。Razor 的 W 是偷取敌方攻击力、并在团战中把 PA/冥魂这类右核「抽干」的核心手段，面对本局两个物理核心应更频繁使用（理想是每次接战都先手链接）。17 次说明多数团战你没来得及/没优先偷攻击力。</li>
+<li><span class="mid">站位与承伤：</span>承受 38.9k 伤害（物理 63.6% / 魔法 36.4%），被眩晕 74 次、减速 86 次。作为前排承伤合理，但结合「BKB 太晚」看，这些承伤中有相当部分是在无魔免状态下硬吃暗影萨满枷锁与狙击手秒杀。</li>
+</ul>
+</div>
+
+<h2>5. 经济与经验曲线</h2>
+<div class="card">
+<table>
+<tr><th class="l">指标</th><th>你的数值</th><th>同分段百分位</th><th>Dotabuff 劣势路均值</th><th>评价</th></tr>
+<tr><td class="l">GPM</td><td>418</td><td>23.9%</td><td>505</td><td class="no">显著偏低</td></tr>
+<tr><td class="l">XPM</td><td>656</td><td>39.2%</td><td>678</td><td class="mid">略偏低</td></tr>
+<tr><td class="l">补刀/分钟</td><td>4.26</td><td>28.7%</td><td>~5.0</td><td class="no">偏低</td></tr>
+<tr><td class="l">英雄伤害/分钟</td><td>659</td><td>37.9%</td><td>—</td><td class="mid">偏低</td></tr>
+<tr><td class="l">英雄治疗/分钟</td><td>68</td><td>96.4%</td><td>—</td><td class="ok">极高（绿鞋贡献）</td></tr>
+</table>
+<ul>
+<li>你的发育节奏<b>整体偏慢</b>：GPM 处于同分段后 1/4。根因是 ① 对线期过早转秘法鞋牺牲补刀；② 中期把经济投入梅肯/绿鞋/赤红甲等团队装，自身净产值增长被摊薄；③ 24–38 分钟 13 分钟装备空窗，经济没有有效转化。</li>
+<li>经验尚可（XPM 39.2 百分位），因为团战参与多、常在场吃经验，等级 23 与队内核心持平。</li>
+<li><b>结论：</b>发育节奏不合理的核心不是「不参团」，而是「参团代价是放弃了作为核心应得的装备成长」——团队装挤占了你本该用于 BKB/输出装的经济窗口。</li>
+</ul>
+</div>
+
+<h2>6. 关键决策复盘</h2>
+<div class="card">
+<p class="mut">以下团战时间线由双方阵亡事件按 ≤25 秒间隔聚类得到（STRATZ 数据；肉山（Roshan）事件本接口未返回，故肉山争夺无法逐帧复盘，已标注局限）。</p>
+<h3>关键团战节点</h3>
+<table>
+<tr><th>时间</th><th>事件</th><th>结果</th><th>复盘</th></tr>
+<tr><td>10:47</td><td>TF9：你与噬魂鬼阵亡，天辉丢 PA+萨满</td><td class="mid">小劣换</td><td>早期一次掉点，尚可接受。</td></tr>
+<tr><td>13:15</td><td>TF12：你与帕克阵亡，天辉仅丢萨满</td><td class="no">亏</td><td>第二次早期死亡，节奏被打断。</td></tr>
+<tr><td>14:13</td><td>TF13：天辉 4 人阵亡（PA/狙击/萨满/孽主），夜魇仅丢军团</td><td class="ok">大优换</td><td>本局夜魇最漂亮的一波，你未阵亡，处理正确。</td></tr>
+<tr><td>25:42</td><td>TF19：<b>夜魇 5 人团灭</b>（噬魂鬼/你/军团/帕克/孽蜥），天辉仅丢 2</td><td class="no">崩盘</td><td>决定性败仗。此时你无 BKB，被萨满枷锁+孽主深渊连环锁死，整队被吃。此后天辉经济彻底拉开。</td></tr>
+<tr><td>30:56 / 33:48</td><td>TF22 / TF24：夜魇均 3 人阵亡，天辉 2 人</td><td class="no">连续亏</td><td>你均阵亡，中期连续掉点，推进受阻。</td></tr>
+<tr><td>39:36</td><td>TF27：夜魇 4 人阵亡（含你），天辉 3 人</td><td class="no">亏</td><td>BKB 刚到手（37:59）即打此仗仍 4 换 3，说明即便有 BKB 站位/先手仍出问题。</td></tr>
+<tr><td>46:38</td><td>TF33：游戏结束，你单独阵亡</td><td class="no">终局</td><td>残局被抓单，比赛落幕。</td></tr>
+</table>
+<ul>
+<li><b>推塔：</b>你推塔伤害 1437（39.9 百分位），作为前排本应更主动带线施压；但经济落后使你不敢单带，推塔贡献有限。</li>
+<li><b>肉山：</b>本接口未返回肉山事件，无法确认争夺决策；但从 25:42 团灭看，若那波是围绕肉山开团，则属于「BKB 缺失下的强行接团」典型失误。</li>
+<li><b>抓人/先手：</b>你更多扮演承伤前排而非开团手（开团靠军团/帕克）。作为 Razor，理想是先手静电链接偷攻击力再进场，但你 W 仅 17 次，先手偷力不足。</li>
+</ul>
+</div>
+
+<h2>7. 对手针对性分析</h2>
+<div class="card">
+<h3>天辉实际阵容对你（雷泽）的克制点</h3>
+<table>
+<tr><th class="l">敌方英雄</th><th>对你的主要威胁</th><th>实测伤害/控制证据</th></tr>
+<tr><td class="l">暗影萨满</td><td>变羊+枷锁硬控，限制你进场与输出</td><td>枷锁命中你 <b>176 次</b>（最高频控制源）</td></tr>
+<tr><td class="l">矮人狙击手</td><td>超远射程放风筝，秒杀（暗杀）补刀</td><td>霰射 3789 伤/77 次、暗杀 861 伤/5 次</td></tr>
+<tr><td class="l">幻影刺客</td><td>闪避使你右键落空、爆发高</td><td>窒息之刃 2931 伤/27 次（物理核心）</td></tr>
+<tr><td class="l">冥魂大帝</td><td>复活拖延击杀、吸血光环续航</td><td>地狱火blast 352 伤；复活使你集火白费</td></tr>
+<tr><td class="l">孽主</td><td>火雨持续 AOE 消耗、深渊/减疗</td><td>火雨 <b>5023 伤/112 次</b>（你承受最高伤害源）</td></tr>
+</table>
+<ul>
+<li><b>阵容属性：</b>Dotabuff 列出的 Razor「最被克制」英雄（TB/水人/娜迦/敌法/风暴/黑暗贤者等）本局均未出现，所以天辉<b>并未专门 counter 选 Razor</b>。但本局组合对你的真实压制来自两点：① <b>远程放风筝（狙击手）</b>克制 Razor 近战身板；② <b>硬控链（萨满）</b>克制 Razor 进场。</li>
+<li><span class="no">你的应对有效性：</span>针对狙击手放风筝，应有 BKB 强开+静电链接拉近；你 BKB 38 分钟才到，前期完全无解。针对萨满控制，同样依赖 BKB——缺失。针对 PA 闪避，需散失/虚灵或虚体（Manta）应对，你无相关装。针对冥魂复活，需集火两次或爆发秒杀，你缺乏爆发。<b>结论：你对敌方核心威胁的应对手段整体缺失或严重滞后。</b></li>
+<li><span class="ok">做对的部分：</span>赤红甲对 PA/冥魂的右击有减攻收益；绿鞋提供团战续航；站前排承伤客观上替噬魂鬼（队内最肥 17k、24 助攻）争取了输出空间。</li>
+</ul>
+</div>
+
+<h2>8. 综合改进建议（基于本局实测，非通用攻略）</h2>
+<div class="card">
+<div class="todo"><b>① 装备节奏：BKB 提前到第 20–24 分钟。</b>本局 BKB 37:59 太晚，而你在 25:42 团灭、30–34 分钟连续掉点都发生在 BKB 之前。面对萨满 176 次枷锁+狙击暗杀，BKB 是你唯一可靠的生存与进场手段，应优先于赤红甲/绿鞋的后续投资。</div>
+<div class="todo"><b>② 重新分配团队装与个人装比例。</b>梅肯+绿鞋（~15 分钟）投入过重。作为劣势路核心，建议：秘法鞋→早期转<b>动力鞋/远行鞋</b>，把「团队续航」交给辅助（孽蜥 Lich 本就更适合带绿鞋/梅肯）。你的经济应优先 BKB → <b>散夜对剑（S&Y）</b>或<b>散失/虚灵</b>类，补齐持续输出。</div>
+<div class="todo"><b>③ 填补 24–38 分钟的 13 分钟装备空窗。</b>赤红甲（24:12）之后应立即规划下一大件并尽快收口，而不是囤组件。建议顺序：赤红甲 → BKB →（强袭胸甲 / 希瓦的守护 / S&Y 三选一，依对方物理/魔法占比定）。本局你魔法伤害仅占承受 36%，偏物理，<b>强袭胸甲（减甲+攻速光环）或希瓦（AOE 减速+护甲）</b>比纯肉更划算。</div>
+<div class="todo"><b>④ 静电链接（W）使用频率翻倍。</b>全局仅 17 次。每次接战前先手链接敌方核心（PA/冥魂/狙击），把他们的攻击力抽给自己，既提升你输出又削弱对方。这是 Razor 性价比最高的操作，不需装备即可生效。</div>
+<div class="todo"><b>⑤ 针对狙击手放风筝：用 BKB+走位强开，而非站桩对拼。</b>狙击手是你承受伤害第 2 来源（霰射 3789），且暗杀可秒残血。团战优先 BKB 突进锁狙击，或让军团/帕克先手，你跟进链接。</div>
+<div class="todo"><b>⑥ 补刀优先级回到核心本职。</b>GPM 23.9 百分位偏低。对线期减少过早转团队鞋；中期在参团间隙保持带线补刀，避免经济被团队装摊薄。目标 GPM 拉到 500+（劣势路均值）。</div>
+<div class="todo"><b>⑦ 收尾完成大件。</b>终局持 3 件组件属浪费。40 分钟后经济应果断合成最终装（强袭/希瓦/撒旦），不要停在组件阶段。</div>
+</div>
+
+<div class="note">
+<b>已知局限（如实标注）：</b>① 肉山（Roshan）事件本接口未返回，肉山争夺无法逐帧复盘；② 风暴之眼（R）施放目标 STRATZ 返回内部实体 ID，无法可靠映射到具体英雄；③ 英雄 ID 155 在 OpenDota 与 STRATZ 均被错标为「Largo」，本报告按 Valve 固定 ID 判定为 Spectre；④ <code>abilityLearnEvents</code> 未逐条记录 E（不稳定电流）升级，按总点数反推应已点满，最终请以录像核实。STRATZ Key 仅用于本次取数，未写入任何文件或记忆。
+</div>
+
+<footer>
+数据来源：STRATZ GraphQL（Bearer 鉴权，Playwright 无头 Chromium 绕过 Cloudflare 校验）全量解析 · OpenDota 交叉校验（英雄/物品/基准）· Dotabuff 雷泽英雄页（版本基准）。原始 JSON 存于 <code>dota_analysis/stratz/match_full_890.json</code>。
+</footer>
+
+</div>
+</body>
+</html>

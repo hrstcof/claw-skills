@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1783928121604,
+  "lastUpdated": 1784603318584,
   "artifacts": [
     {
       "type": "file-changes",
@@ -13,8 +13,8 @@
         "uri": "C:\\Users\\hrstc\\.workbuddy\\mcp.json",
         "changeType": "modified"
       },
-      "createdAt": 1783928121582,
-      "updatedAt": 1783928121582
+      "createdAt": 1784603318536,
+      "updatedAt": 1784603318536
     }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "subject": "解析数据、映射英雄/物品/技能名称，生成 Necrophos 专项复盘报告",
+  "description": "用 Python 解码 JSON，加载 OpenDota 映射文件，提取 Necrophos 所有关键数据并生成 7 个维度的中文 HTML 复盘报告",
+  "activeForm": "解析 Necrophos 数据并生成 HTML 复盘报告",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1784685670282,
+  "updatedAt": 1784685977808
+}

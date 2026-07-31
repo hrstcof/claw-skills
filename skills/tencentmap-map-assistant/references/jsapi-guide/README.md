@@ -11,68 +11,7 @@
 
 1. **底图 key 与 HTML 生成示例** → 下方「API Key」与「HTML 生成示例」段（照抄即可出图）
 2. **画路线** → 下方「画路线：polyline 解压」段
-3. **JSAPI 核心 API** → `jsapigl/docs/*.md`（下方有完整文件名清单）
-4. **可视化扩展库** → `visualization/docs/*.md`（下方有完整文件名清单）
-5. **demo 代码** → `*/demos/`
-
-## jsapigl/docs/ 文件清单（21 个核心 API 文档）
-
-| 文档 | 说明 / 何时读 |
-|------|--------------|
-| `概述.md` | API 总览，第一次接入先看 |
-| `地图.md` | 地图初始化、移动、缩放等核心 API |
-| `基础类.md` | LatLng / Point 等基础数据类型 |
-| `点标记.md` | Marker（POI 标记必读） |
-| `点聚合.md` | MarkerCluster（多 POI 聚合） |
-| `信息窗体.md` | InfoWindow（POI 弹窗，旅游攻略必读） |
-| `矢量图形.md` | Polyline / Polygon（路线连线必读） |
-| `文本标记.md` | Label 文字标注 |
-| `DOM覆盖物.md` | 自定义 HTML 覆盖物 |
-| `事件.md` | 地图/marker 事件处理 |
-| `控件.md` | 缩放/比例尺等内置控件 |
-| `室内图.md` | 室内地图 |
-| `自定义图层.md` | 自定义图层 |
-| `环境检测.md` | 浏览器/WebGL 支持检测 |
-| `附加库：几何计算库.md` | geometry 库（距离/面积计算） |
-| `附加库：地图工具.md` | tools 库（标尺/绘图工具） |
-| `附加库：地图视角附加库.md` | view 库（视角控制） |
-| `附加库：天气图层.md` | weather 图层 |
-| `附加库：服务类库.md` | service 库（地理编码等） |
-| `附加库：模型库.md` | model 库（3D GLTF/3DTiles） |
-| `附加库：矢量数据图层.md` | vector 库（GeoJSON/MVT） |
-
-## visualization/docs/ 文件清单（15 个可视化扩展）
-
-| 文档 | 说明 / 何时读 |
-|------|--------------|
-| `参考手册.md` | 可视化扩展库总览 |
-| `基础类.md` | 通用基础类 |
-| `事件.md` | 可视化层事件 |
-| `散点图.md` | 散点图（旅游 POI 可用） |
-| `热力图.md` | 热力图 |
-| `网格热力图.md` | 网格化热力图 |
-| `蜂窝热力图.md` | 六边形热力图 |
-| `辐射圈.md` | 辐射圈（POI 影响范围） |
-| `弧线图.md` | 弧线（跨城路线视觉化好） |
-| `轨迹图.md` | 轨迹动画（旅游路线播放） |
-| `管道图.md` | 管道连线 |
-| `区域图.md` | 多边形区域 |
-| `围墙面.md` | 立体围墙 |
-| `水晶体.md` | 立体水晶 |
-| `行政区划.md` | 省市区边界 |
-
-## 目录结构
-
-```
-jsapi-guide/
-├── README.md            本文档
-├── jsapigl/
-│   ├── docs/            核心 API 文档（上方 21 个 md）
-│   └── demos/           核心 API 的 demo HTML
-└── visualization/
-    ├── docs/            可视化扩展库文档（上方 15 个 md）
-    └── demos/           可视化扩展库的 demo HTML
-```
+3. **JSAPI 核心 API 与可视化扩展** → 腾讯地图 JSAPI GL 官方文档 https://lbs.qq.com/webApi/javascriptGL/glDoc
 
 ## API Key
 

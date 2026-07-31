@@ -1,0 +1,9 @@
+{
+  "subject": "通过 STRATZ GraphQL API 拉取对局 8905740316 全量数据",
+  "description": "使用 Playwright + headless Chromium 绕过 Cloudflare，获取对局基本信息、Undying 个人数据、装备购买时间线、技能加点、团战等全量数据",
+  "activeForm": "拉取 STRATZ 对局数据",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1784623576088,
+  "updatedAt": 1784623713662
+}

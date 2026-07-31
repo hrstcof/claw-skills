@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+import json, os, collections
+
+BASE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis"
+M = json.load(open(f"{BASE}/stratz/match_full_8905363881.json", encoding="utf-8"))
+m = M["data"]["match"]
+
+# decoders
+_raw_items = json.load(open(f"{BASE}/items.json", encoding="utf-8"))
+items = {int(v["id"]): v.get("dname", k) for k, v in _raw_items.items() if isinstance(v, dict) and "id" in v}
+heroes = json.load(open(f"{BASE}/heroes.json", encoding="utf-8"))
+heroes_by_id = {int(h["id"]): h for h in heroes}
+abil_raw = json.load(open(f"{BASE}/stratz/ability_const.json", encoding="utf-8"))
+abil_list = abil_raw["data"]["constants"]["abilities"]
+abil = {int(a["id"]): a["name"] for a in abil_list}
+
+def iname(i):
+    if i is None: return "(none)"
+    return items.get(int(i), {}).get("localized_name") if isinstance(items.get(int(i)), dict) else items.get(int(i), f"id{i}")
+
+def hname(h):
+    if h is None: return "(none)"
+    e = heroes_by_id.get(int(h))
+    return e["localized_name"] if e else f"id{h}"
+
+def aname(a):
+    if a is None: return "(unknown)"
+    return abil.get(int(a), f"abil{a}")
+
+# Ogre player
+ogre = [p for p in m["players"] if p["heroId"] == 84]
+assert ogre, "Ogre not found"
+og = ogre[0]
+
+print("="*70)
+print("MATCH SUMMARY")
+print("="*70)
+print("Radiant win:", m["didRadiantWin"], "| Duration(s):", m["durationSeconds"],
+      f"({m['durationSeconds']//60}:{m['durationSeconds']%60:02d})")
+print("GameMode:", m.get("gameMode"), "| Lobby:", m.get("lobbyType"), "| Region:", m.get("regionId"))
+print("First blood(s):", m.get("firstBloodTime"))
+print("Score  Rad:", m.get("radiantKills"), "Dir:", m.get("direKills"))
+print()
+print("ROSTERS")
+for p in m["players"]:
+    tag = "RAD" if p["isRadiant"] else "DIR"
+    me = " <== OGRE" if p["heroId"]==84 else ""
+    print(f"  {tag} slot{p['playerSlot']:>3} {hname(p['heroId']):<18} {p['steamAccount']['name'] if p.get('steamAccount') else '?'}{me}")
+
+print()
+print("="*70)
+print("OGRE MAGI (JohnDoe) CORE STATS")
+print("="*70)
+for k in ["kills","deaths","assists","numLastHits","numDenies","goldPerMinute","networth",
+          "experiencePerMinute","level","goldSpent","heroDamage","towerDamage","heroHealing",
+          "lane","position","role","roleBasic","imp"]:
+    print(f"  {k:<20}: {og.get(k)}")
+
+print("\nFinal items:")
+for i in range(6):
+    print(f"  slot{i}: {iname(og.get(f'item{i}Id'))}")
+print("  neutral:", iname(og.get("neutral0Id")))
+for i in range(3):
+    print(f"  backpack{i}: {iname(og.get(f'backpack{i}Id'))}")
+
+print("\nPurchase timeline (time -> item):")
+pe = sorted(og.get("playbackData",{}).get("purchaseEvents",[]), key=lambda e:e["time"])
+for e in pe:
+    t = e["time"]
+    mm = f"{t//60}:{t%60:02d}" if t>=0 else f"-{-t//60}:{-t%60:02d}"
+    print(f"  {mm:<8} {iname(e['itemId'])}")
+
+print("\nAbility learn events (skill build):")
+ale = sorted(og.get("playbackData",{}).get("abilityLearnEvents",[]), key=lambda e:e["time"])
+for e in ale:
+    t=e["time"]; mm=f"{t//60}:{t%60:02d}" if t>=0 else f"-{-t//60}:{-t%60:02d}"
+    ult="[ULT]" if e.get("isUltimate") else ("[TAL]" if e.get("isTalent") else "")
+    print(f"  {mm:<7} {aname(e['abilityId']):<35} lvl={e.get('levelObtained')} {ult}")
+
+print("\nAbility cast report (counts):")
+for r in og.get("stats",{}).get("abilityCastReport",[]):
+    print(f"  {aname(r['abilityId']):<40} count={r['count']}")
+
+print("\nAbility used events (per ability):")
+aue = og.get("playbackData",{}).get("abilityUsedEvents",[])
+cnt = collections.Counter(a["abilityId"] for a in aue)
+for aid,c in cnt.most_common():
+    print(f"  {aname(aid):<40} used={c}")
+
+print("\nHero damage dealt source ability:")
+for r in og.get("stats",{}).get("heroDamageReport",{}).get("dealtSourceAbility",[]):
+    print(f"  {aname(r['abilityId']):<40} count={r.get('count')} amount={r.get('amount')}")
+dt = og.get("stats",{}).get("heroDamageReport",{}).get("dealtTotal",{})
+print("  dealtTotal:", dt)
+rt = og.get("stats",{}).get("heroDamageReport",{}).get("receivedTotal",{})
+print("  receivedTotal:", rt)
+print("  receivedSourceAbility:")
+for r in og.get("stats",{}).get("heroDamageReport",{}).get("receivedSourceAbility",[]):
+    print(f"    {aname(r['abilityId']):<40} count={r.get('count')} amount={r.get('amount')}")
+
+print("\nWards placed by Ogre:")
+wards = og.get("stats",{}).get("wards",[])
+print("  total wards:", len(wards))
+for w in wards:
+    print(f"  t={w.get('time')} type={w.get('type')} ({w.get('positionX')},{w.get('positionY')})")

@@ -1,0 +1,423 @@
+# -*- coding: utf-8 -*-
+import json, html
+from collections import Counter
+
+BASE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis"
+d = json.load(open(f"{BASE}/stratz/match_full_8906874460.json", encoding="utf-8"))
+m = d["data"]["match"]
+
+items = json.load(open(f"{BASE}/items.json", encoding="utf-8"))
+iid = {int(v["id"]): (v.get("localized_name") or v.get("dname")) for v in items.values()
+       if isinstance(v, dict) and "id" in v}
+ac = json.load(open(f"{BASE}/stratz/ability_const.json", encoding="utf-8"))
+ABNAME = {a["id"]: a["name"] for a in ac["data"]["constants"]["abilities"] if a.get("id") is not None}
+AB = {5082:"等离子场(Q)", 5083:"静电连接(W)", 5084:"不稳定电流(E)", 5085:"风暴之眼(R)", 1224:"风暴涌动(先天)"}
+# enemy damage source ability id -> chinese label
+SRC = {5140:"[纯]巫医·巫蛊咒术", 343:"[物]卓尔游侠·齐射", 5138:"[魔]巫医·麻痹药剂",
+       5026:"[魔]撼地者·回音击", 5023:"[魔]撼地者·沟壑", 5115:"[物]斯拉达·鱼人碎击",
+       5025:"[魔]撼地者·余震", 1258:"[物]力丸·背刺(先天)", 5024:"[物]撼地者·强化图腾",
+       5145:"[物]力丸·绝杀秘籍"}
+
+razor = [p for p in m["players"] if p.get("heroId") == 15][0]
+def mmss(s):
+    s = max(0, int(s)); return f"{s//60}:{s%60:02d}"
+
+tdk = sum(p["kills"] for p in m["players"] if not p["isRadiant"])
+trk = sum(p["kills"] for p in m["players"] if p["isRadiant"])
+part = (razor["kills"]+razor["assists"])/max(1,tdk)*100
+rt = razor["stats"]["heroDamageReport"]["receivedTotal"]
+mag=rt["magicalDamage"]; phy=rt["physicalDamage"]; pur=rt["pureDamage"]
+tot_taken=mag+phy+pur
+dt = razor["stats"]["heroDamageReport"]["dealtTotal"]
+
+def roster(side): return [p for p in m["players"] if p["isRadiant"]==side]
+rad=roster(True); dire=roster(False)
+rad_names="、".join(p["hero"]["displayName"] for p in rad)
+dire_names="、".join(p["hero"]["displayName"] for p in dire)
+
+# purchases
+purch=sorted(razor["playbackData"]["purchaseEvents"], key=lambda x:x["time"])
+purch_dec=[(e["time"], iid.get(e["itemId"], e["itemId"])) for e in purch]
+final_items=[]
+for i in range(6):
+    v=razor.get(f"item{i}Id")
+    if v: final_items.append(iid.get(v,v))
+neutral=iid.get(razor.get("neutral0Id"))
+bp=[iid.get(razor.get(f"backpack{i}Id")) for i in range(3) if razor.get(f"backpack{i}Id")]
+
+# ability learn
+learns=sorted(razor["playbackData"]["abilityLearnEvents"], key=lambda x:x["time"])
+# ability used counts
+cnt=Counter()
+for e in razor["playbackData"]["abilityUsedEvents"]:
+    cnt[e["abilityId"]]+=1
+# W targets
+tid2hero={p["heroId"]:p["hero"]["displayName"] for p in m["players"]}
+wl=[e for e in razor["playbackData"]["abilityUsedEvents"] if e["abilityId"]==5083]
+w_targets=Counter(tid2hero.get(e["target"],e["target"]) for e in wl)
+ult=[e for e in razor["playbackData"]["abilityUsedEvents"] if e["abilityId"]==5085]
+
+# damage sources
+src_ab=sorted(razor["stats"]["heroDamageReport"]["receivedSourceAbility"], key=lambda x:-x["amount"])[:8]
+src_it=sorted(razor["stats"]["heroDamageReport"]["receivedSourceItem"], key=lambda x:-x["amount"])[:6]
+dealt_ab=sorted(razor["stats"]["heroDamageReport"]["dealtSourceAbility"], key=lambda x:-x["amount"])[:5]
+
+# deaths
+rz_deaths=sorted(razor["playbackData"]["deathEvents"], key=lambda x:x["time"])
+
+# teamfights
+alld=[]
+for p in m["players"]:
+    for e in p["playbackData"]["deathEvents"]:
+        alld.append((e["time"], p["isRadiant"], p["heroId"]))
+alld.sort()
+clusters=[]; cur=[alld[0]]
+for t,radf,hidv in alld[1:]:
+    if t-cur[-1][0]<=25: cur.append((t,radf,hidv))
+    else: clusters.append(cur); cur=[(t,radf,hidv)]
+clusters.append(cur)
+
+# cumulative gold/xp curves (Razor vs Terrorblade carry vs Jugg)
+def cum_arr(p, key):
+    arr=p["stats"][key]; out=[]; s=0
+    for v in arr: s+=v; out.append(s)
+    return out
+tb=[p for p in m["players"] if p["heroId"]==109][0]
+jugg=[p for p in m["players"] if p["heroId"]==8][0]
+rz_gold=cum_arr(razor,"goldPerMinute"); tb_gold=cum_arr(tb,"goldPerMinute"); jug_gold=cum_arr(jugg,"goldPerMinute")
+nmin=min(len(rz_gold),len(tb_gold),len(jug_gold))
+
+# ===== SVG charts =====
+def gold_chart():
+    w=580;h=280; pad=44
+    mx=max(max(rz_gold[:nmin]),max(tb_gold[:nmin]),max(jug_gold[:nmin])) or 1
+    svg=[f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">']
+    svg.append(f'<text x="6" y="16" fill="#94a3b8" font-size="13">经济累积曲线（雷泽 vs 恐怖利刃 vs 主宰）</text>')
+    # axes
+    svg.append(f'<line x1="{pad}" y1="{h-24}" x2="{w-10}" y2="{h-24}" stroke="#334155"/>')
+    svg.append(f'<line x1="{pad}" y1="28" x2="{pad}" y2="{h-24}" stroke="#334155"/>')
+    bw=w-pad-10; bh=h-24-28
+    def pts(arr,col):
+        pts=[]
+        for i in range(nmin):
+            x=pad+bw*i/(nmin-1); y=(h-24)-bh*arr[i]/mx
+            pts.append(f'{x:.0f},{y:.0f}')
+        svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2"/>')
+    pts(tb_gold,"#22c55e"); pts(jug_gold,"#38bdf8"); pts(rz_gold,"#f59e0b")
+    # legend
+    svg.append(f'<rect x="{pad+6}" y="30" width="12" height="3" fill="#22c55e"/><text x="{pad+24}" y="35" fill="#cbd5e1" font-size="11">恐怖利刃(核心)</text>')
+    svg.append(f'<rect x="{pad+6}" y="46" width="12" height="3" fill="#38bdf8"/><text x="{pad+24}" y="51" fill="#cbd5e1" font-size="11">主宰</text>')
+    svg.append(f'<rect x="{pad+6}" y="62" width="12" height="3" fill="#f59e0b"/><text x="{pad+24}" y="67" fill="#cbd5e1" font-size="11">雷泽(你)</text>')
+    svg.append(f'<text x="{w-50}" y="{h-8}" fill="#64748b" font-size="10">分钟→</text>')
+    svg.append(f'<text x="6" y="30" fill="#64748b" font-size="10">金</text>')
+    svg.append('</svg>')
+    return "".join(svg)
+
+def damage_split_chart():
+    w=560;h=200
+    segs=[("物理",phy,"#f59e0b"),("魔法",mag,"#a855f7"),("纯粹",pur,"#ef4444")]
+    tot=sum(s[1] for s in segs) or 1
+    svg=[f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">']
+    svg.append(f'<text x="6" y="16" fill="#94a3b8" font-size="13">承受伤害构成（总计 {tot:,}）</text>')
+    y=40
+    for name,v,col in segs:
+        svg.append(f'<rect x="30" y="{y}" width="22" height="14" fill="{col}"/>')
+        svg.append(f'<text x="60" y="{y+12}" fill="#cbd5e1" font-size="12">{name}: {v:,} ({v/tot*100:.0f}%)</text>')
+        y+=26
+    bx=30; by=130; bh=24; bw=480; x=bx
+    for name,v,col in segs:
+        ww=bw*v/tot
+        svg.append(f'<rect x="{x:.0f}" y="{by}" width="{ww:.0f}" height="{bh}" fill="{col}"/>')
+        if ww>40: svg.append(f'<text x="{x+ww/2:.0f}" y="{by+16}" text-anchor="middle" fill="#0b1220" font-size="11">{name}</text>')
+        x+=ww
+    svg.append('</svg>')
+    return "".join(svg)
+
+def src_bar():
+    w=560;h=240
+    rows=[(SRC.get(a["abilityId"], ABNAME.get(a["abilityId"], str(a["abilityId"]))), a["amount"]) for a in src_ab]
+    mx=max(v for _,v in rows) or 1
+    n=len(rows); rowh=h/(n+1); bw=w-180
+    svg=[f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">']
+    svg.append(f'<text x="6" y="16" fill="#94a3b8" font-size="13">雷泽承受伤害来源 TOP（按技能）</text>')
+    for i,(name,v) in enumerate(rows):
+        y=30+i*rowh
+        svg.append(f'<text x="6" y="{y+rowh*0.32:.0f}" fill="#cbd5e1" font-size="10.5">{name}</text>')
+        svg.append(f'<rect x="150" y="{y:.0f}" width="{bw*v/mx:.0f}" height="{rowh*0.62:.0f}" rx="3" fill="#a855f7" opacity="0.85"/>')
+        svg.append(f'<text x="{150+bw*v/mx+5:.0f}" y="{y+rowh*0.32:.0f}" fill="#94a3b8" font-size="11">{v:,}</text>')
+    svg.append('</svg>')
+    return "".join(svg)
+
+def w_target_chart():
+    w=560;h=200
+    rows=sorted(w_targets.items(), key=lambda x:-x[1])
+    mx=max(v for _,v in rows) or 1
+    n=len(rows); rowh=h/(n+1); bw=w-170
+    svg=[f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">']
+    svg.append(f'<text x="6" y="16" fill="#94a3b8" font-size="13">静电连接(W) 目标分布（共 {len(wl)} 次）</text>')
+    for i,(name,v) in enumerate(rows):
+        y=30+i*rowh
+        col="#ef4444" if name=="Drow Ranger" else "#38bdf8"
+        svg.append(f'<text x="6" y="{y+rowh*0.32:.0f}" fill="#cbd5e1" font-size="11">{name}</text>')
+        svg.append(f'<rect x="110" y="{y:.0f}" width="{bw*v/mx:.0f}" height="{rowh*0.62:.0f}" rx="3" fill="{col}" opacity="0.85"/>')
+        svg.append(f'<text x="{110+bw*v/mx+5:.0f}" y="{y+rowh*0.32:.0f}" fill="#94a3b8" font-size="11">{v}</text>')
+    svg.append('</svg>')
+    return "".join(svg)
+
+# ===== HTML rows =====
+def prow(p, hi=False):
+    bg=' style="background:#1b2c44;"' if hi else ''
+    return (f'<tr{bg}><td style="padding:5px 8px;color:#94a3b8;">{"天辉" if p["isRadiant"] else "夜魇"}</td>'
+            f'<td style="padding:5px 8px;color:#e2e8f0;">{p["hero"]["displayName"]}</td>'
+            f'<td style="padding:5px 8px;color:#e2e8f0;">{p["kills"]}/{p["deaths"]}/{p["assists"]}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["goldPerMinute"]}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["networth"]:,}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["heroDamage"]:,}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["towerDamage"]:,}</td>'
+            f'<td style="padding:5px 8px;color:#86efac;">{p["heroHealing"]:,}</td>'
+            f'<td style="padding:5px 8px;color:#cbd5e1;">{p["numLastHits"]}</td>'
+            f'<td style="padding:5px 8px;color:{"#86efac" if p["imp"]>=0 else "#f87171"};">{p["imp"]:+d}</td></tr>')
+all_rows="".join(prow(p, hi=(p is razor)) for p in sorted(m["players"], key=lambda x:-x["networth"]))
+
+pur_rows="".join(f'<tr><td style="padding:4px 8px;color:#94a3b8;">{mmss(t)}</td>'
+                 f'<td style="padding:4px 8px;color:#e2e8f0;">{html.escape(nm)}</td></tr>' for t,nm in purch_dec)
+
+ab_rows=""
+for a in learns:
+    nm=AB.get(a["abilityId"], ABNAME.get(a["abilityId"], str(a["abilityId"])))
+    if a["isTalent"]: nm="天赋: "+nm
+    ab_rows+=(f'<tr><td style="padding:4px 8px;color:#94a3b8;">{mmss(a["time"])}</td>'
+              f'<td style="padding:4px 8px;color:#e2e8f0;">{html.escape(nm)}</td>'
+              f'<td style="padding:4px 8px;color:#cbd5e1;">英雄{a["levelObtained"]}级</td>'
+              f'<td style="padding:4px 8px;color:#94a3b8;">{"终极" if a["isUltimate"] else ""}{"天赋" if a["isTalent"] else ""}</td></tr>')
+
+ult_rows="".join(f'<tr><td style="padding:4px 8px;color:#94a3b8;">#{i+1}</td>'
+                 f'<td style="padding:4px 8px;color:#e2e8f0;">{mmss(s["time"])}</td>'
+                 f'<td style="padding:4px 8px;color:#94a3b8;">范围大招（无单一目标）</td></tr>' for i,s in enumerate(ult))
+
+death_rows="".join(f'<tr><td style="padding:4px 8px;color:#94a3b8;">#{i+1}</td>'
+                   f'<td style="padding:4px 8px;color:#e2e8f0;">{mmss(e["time"])}</td></tr>' for i,e in enumerate(rz_deaths))
+
+tf_notable=[]
+for ci,c in enumerate(clusters):
+    radf=sum(1 for x in c if x[1]); dirf=len(c)-radf
+    if radf+dirf>=4:
+        winner="天辉" if radf<dirf else ("夜魇" if dirf<radf else "均势")
+        rz_died=any(x[2]==15 for x in c)
+        tf_notable.append((ci+1, mmss(c[0][0]), radf, dirf, winner, "是" if rz_died else "否"))
+tf_rows="".join(f'<tr><td style="padding:4px 8px;color:#94a3b8;">#{n}</td>'
+                f'<td style="padding:4px 8px;color:#cbd5e1;">{t}</td>'
+                f'<td style="padding:4px 8px;color:#3b82f6;">{r}</td>'
+                f'<td style="padding:4px 8px;color:#f59e0b;">{dr}</td>'
+                f'<td style="padding:4px 8px;color:#e2e8f0;">{w}</td>'
+                f'<td style="padding:4px 8px;color:{"#f87171" if rz=="是" else "#94a3b8"};">{rz}</td></tr>' for n,t,r,dr,w,rz in tf_notable)
+
+cnt_rows="".join(f'<tr><td style="padding:4px 8px;color:#e2e8f0;">{AB.get(aid,ABNAME.get(aid,str(aid)))}</td>'
+                 f'<td style="padding:4px 8px;color:#cbd5e1;">{c}</td></tr>' for aid,c in sorted(cnt.items(), key=lambda x:-x[1]))
+
+# early LH (first 10 min)
+early_lh=sum(razor["stats"]["lastHitsPerMinute"][:10])
+
+HTML = f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雷泽（Razor）复盘 · 8906874460</title>
+<style>
+*{{box-sizing:border-box;}}
+body{{margin:0;background:#0b1220;color:#e2e8f0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:28px;line-height:1.65;}}
+h1{{font-size:22px;margin:0 0 4px;color:#f8fafc;}}
+.sub{{color:#64748b;font-size:13px;margin-bottom:18px;}}
+h2{{font-size:17px;color:#38bdf8;border-left:3px solid #38bdf8;padding-left:10px;margin:28px 0 12px;}}
+.card{{background:#0f1b2e;border:1px solid #1e2f47;border-radius:10px;padding:16px 18px;margin-bottom:14px;}}
+table{{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;}}
+th{{text-align:left;padding:6px 8px;color:#64748b;font-weight:600;border-bottom:1px solid #1e2f47;}}
+.note{{color:#94a3b8;font-size:13.5px;}}
+.kpi{{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;}}
+.kpi div{{background:#0f1b2e;border:1px solid #1e2f47;border-radius:8px;padding:8px 14px;min-width:90px;}}
+.kpi b{{display:block;font-size:18px;color:#f8fafc;}}
+.kpi span{{font-size:11px;color:#64748b;}}
+.warn{{color:#f87171;}} .mid{{color:#fbbf24;}} .good{{color:#34d399;}}
+.tag{{display:inline-block;background:#1e2f47;color:#93c5fd;border-radius:4px;padding:1px 7px;font-size:11px;margin:0 3px;}}
+</style></head><body>
+
+<h1>雷泽（Razor）对局复盘 · 8906874460</h1>
+<div class="sub">数据来源：STRATZ 全量回放（Playwright 绕过 Cloudflare 获取） · 角色定位：劣势路 POS3 核心 · 结果：<b class="warn">夜魇落败</b></div>
+
+<div class="card">
+<b>对局基础信息</b><br>
+<span class="note">模式 ALL_PICK_RANKED（天梯） · 时长 55:01 · 区域 5 · 天辉获胜 · 团队击杀 天辉 {trk} : {tdk} 夜魇 · 一血时间 {mmss(m['firstBloodTime'])}</span><br>
+<b>天辉阵容</b>：{rad_names}<br>
+<b>夜魇阵容（你方）</b>：{dire_names}<br>
+<span class="note">你（JohnDoe）= 雷泽，夜魇劣势路 POS3 核心。敌方核心为卓尔游侠（481 补刀/34k 净资产）与斯拉达（物理穿甲），辅以撼地者连控、力丸切入、巫医魔法爆发。</span>
+</div>
+
+<h2>一、个人核心数据</h2>
+<div class="card">
+<div class="kpi">
+<div><b>{razor['kills']}/{razor['deaths']}/{razor['assists']}</b><span>K/D/A</span></div>
+<div><b>{razor['goldPerMinute']}</b><span>GPM</span></div>
+<div><b>{razor['experiencePerMinute']}</b><span>XPM</span></div>
+<div><b>{razor['networth']:,}</b><span>净资产（全场第8）</span></div>
+<div><b>{razor['numLastHits']}</b><span>补刀</span></div>
+<div><b>{razor['heroDamage']:,}</b><span>英雄伤害</span></div>
+<div><b>{razor['towerDamage']:,}</b><span>塔伤</span></div>
+<div><b>{razor['heroHealing']:,}</b><span>治疗(卫士胫甲)</span></div>
+<div><b class="good">+{razor['imp']}</b><span>IMP（全场第2）</span></div>
+<div><b>{part:.0f}%</b><span>参战率</span></div>
+</div>
+<span class="note">10 名玩家对比（按净资产排序，雷泽高亮）：</span>
+<table>
+<tr><th>阵营</th><th>英雄</th><th>K/D/A</th><th>GPM</th><th>净资产</th><th>英雄伤害</th><th>塔伤</th><th>治疗</th><th>补刀</th><th>IMP</th></tr>
+{all_rows}
+</table>
+<div class="note" style="margin-top:8px;">
+<b>解读</b>：你的净资产 <b>19,174（全场第 8，仅高于两名辅助）</b>、补刀 <b>139</b>（己方核心恐怖利刃 585、主宰 334）、<b>塔伤仅 798（近乎为 0）</b>——典型的"不刷钱、不推塔"打法。
+但 <b>IMP +11（全场第 2，仅次于主宰 +13）</b>、治疗 9,655（全场第 2，卫士胫甲贡献）、参战率 72%——说明 STRATZ 模型认为你作为"光环肉辅"对团队胜率贡献很高。<b>矛盾点</b>：你用雷泽这个本应打伤害/推塔的英雄，却打出了辅助的贡献模型。
+</div>
+</div>
+
+<h2>二、出装路线与装备选择时机</h2>
+<div class="card">
+<table>
+<tr><th>时间</th><th>装备</th></tr>
+{pur_rows}
+</table>
+<b>最终装备</b>：{' / '.join(final_items)} ｜ 中立：{neutral} ｜ 背包：{', '.join(bp) if bp else '无'}
+<div class="note" style="margin-top:10px;">
+<b>出装顺序</b>：幽魂系带(1:22) → 魔杖(2:40) → 远行? 否 → <b>秘法鞋(10:33) → 梅肯(15:51) → 卫士胫甲(19:21)</b> → 挑战头巾组件 → <b>先锋盾(26:58) → 赤红甲(28:55)</b> → <b>烟斗(35:14)</b> → 残暴(35:02 买组件未完成) → <b>黑皇杖(45:28)</b>。
+<br><br>
+<b class="warn">核心问题：纯光环肉装流，零伤害装、零推塔装。</b>卫士胫甲+赤红甲+烟斗+BKB 是一个典型的"5 号位/功能型劣势路"出装（更像孽主/潮汐/斧王的思路），<b>完全没用上雷泽的技能组</b>（静电连接偷攻速、等离子场魔法爆发、风暴之眼推塔/团战）。
+<br><br>
+<b class="warn">黑皇杖 45:28 才出，严重过晚。</b>敌方撼地者连控（沟壑+回音击+余震）+ 力丸切入 + 斯拉达穿甲 + 巫医魔法，BKB 应是第 2-3 件（约 20-25 分），而非拖到 45 分钟第 4 件。<b>35:02 买了恐鳌之心组件（活力之球）却一直没合出来</b>，是死钱。
+<br><br>
+<b>合理之处</b>：赤红甲针对敌方物理核心（卓尔/斯拉达/力丸均为物理）方向正确；卫士胫甲的团队治疗（9,655）确实是全场第 2 治疗来源。
+</div>
+</div>
+
+<h2>三、技能加点顺序</h2>
+<div class="card">
+<table>
+<tr><th>时间</th><th>技能</th><th>英雄等级</th><th>备注</th></tr>
+{ab_rows}
+</table>
+<div class="note" style="margin-top:8px;">
+<b>加点思路</b>：等离子场(Q) 优先满级（1/3/5/7 级点满）→ 风暴涌动(先天) 2/8/9/10 级 → 静电连接(W) <b>4 级学 1 点后，直到 12 级才补第 2 点</b>，15 级满 → 风暴之眼(R) 6/13/18 标准时点 → 天赋 11/16/20 级。
+<br><br>
+<b class="mid">问题①：W（静电连接）推迟到 12 级才升满。</b>W 是雷泽的灵魂技能——偷攻速既是削弱敌方核心 DPS、又是提升自身输出与推塔的核心机制。4 级学 1 点后空缺 8 级，直接削弱了中前期的决斗与对线压制能力。主流雷泽通常 Q、W 同步或 Q→W 早期满级。
+<br><br>
+<b class="mid">问题②：不稳定电流(E) 未在回放中记录。</b>STRATZ 的 abilityLearnEvents/abilities 字段<b>全程未出现 E(5084)</b>（被动技能记录缺失是 STRATZ 已知现象，无法据此断定你没点 E）。但请留意：E 提供魔法抗性、移速与法术反弹，是雷泽对抗魔法阵容（撼地者/巫医）的关键被动，通常应早投资 1 点、中期满。建议日后对局自查 E 的加点。
+</div>
+</div>
+
+<h2>四、技能释放与使用情况</h2>
+<div class="card">
+<table>
+<tr><th>技能</th><th>释放次数</th></tr>
+{cnt_rows}
+</table>
+<div class="note">注：风暴之眼(R) 的 abilityCastReport 计为 96 是按伤害 tick 计数，<b>实际大招施放 15 次</b>（见下表）。等离子场(Q) 117 次（频繁消耗，合理）。</div>
+<br>
+<b>静电连接(W) 目标分布（共 {len(wl)} 次）</b>：
+{w_target_chart()}
+<div class="note" style="margin-top:8px;">
+<b class="warn">核心失误：W 几乎没锁敌方核心卓尔游侠。</b>19 次静电连接中，<b>卓尔游侠仅被锁 1 次</b>（且发生在 49:12，已经很晚），而斯拉达被锁 7 次、巫医 5 次。
+W 的价值在于"偷走敌方核心的攻击速度"——卓尔游侠是敌方 481 补刀、25.9k 伤害的第一物理 DPS，锁她既能压低她的输出、又能把攻速转移到你身上打伤害/推塔。反复锁斯拉达（力量肉核、不依赖攻速）和巫医（辅助）几乎是在浪费这个技能。<b>改进：W 优先锁卓尔游侠，每次团战第一目标应是它。</b>
+</div>
+<br>
+<b>风暴之眼(R) 施放记录（{len(ult)} 次）</b>：
+<table>
+<tr><th>#</th><th>时间</th><th>说明</th></tr>
+{ult_rows}
+</table>
+<div class="note">R 为范围大招（风暴之眼），无单一目标字段（target=0），15 次施放覆盖了主要团战，频率合理（满级冷却约 80s）。</div>
+</div>
+
+<h2>五、对线期表现</h2>
+<div class="card">
+<b>前 10 分钟补刀</b>：{early_lh} 刀（逐分钟：{', '.join(str(x) for x in razor['stats']['lastHitsPerMinute'][:10])}）<br>
+<b>对线期阵亡</b>：第 2:20、3:56 两次死亡（前 4 分钟死 2 次，对线直接崩盘）<br>
+<div class="note" style="margin-top:8px;">
+你作为劣势路对上卓尔游侠（远程）+ 辅助，前 10 分钟仅 {early_lh} 补刀、且 4 分钟内死 2 次，<b>对线被压制明显</b>。之后补刀曲线始终低迷（全场仅 139），未通过刷野/收线补经济，而是全程跟着队伍打团（参战率 72%）。
+<b>建议</b>：对线期注意站位与补给消耗，避免前 4 分钟的连续阵亡；中期利用雷泽带大招+静电连接的推塔能力收外塔补经济，而非纯跟团。
+</div>
+</div>
+
+<h2>六、经济与经验成长曲线</h2>
+<div class="card">
+{gold_chart()}
+<div class="note" style="margin-top:8px;">
+雷泽（橙线）经济全程垫底，与己方核心恐怖利刃（绿线）的差距随时间越拉越大，最终净资产 19k vs 恐怖利刃 37k。<b>原因</b>：补刀仅 139、塔伤 798（不参与推塔分红）、纯肉装无滚雪球能力。XP 曲线靠团战经验维持在中游（XPM 565 尚可），但经济跟不上导致装备永远慢半拍。
+</div>
+</div>
+
+<h2>七、承受伤害分布</h2>
+<div class="card">
+{damage_split_chart()}
+{src_bar()}
+<div class="note" style="margin-top:8px;">
+承受伤害 <b>物理 {phy:,}（55%）、魔法 {mag:,}（34%）、纯粹 {pur:,}（11%）</b>。主要伤害来源：巫医巫蛊咒术/麻痹药剂、卓尔游侠齐射、撼地者回音击/沟壑/余震、斯拉达鱼人碎击、力丸背刺。<b>物理占主导</b>（卓尔+斯拉达+力丸均为物理），所以赤红甲方向正确；但撼地者的连控魔法链是你 11 死的重要诱因——这正说明 BKB 应早出。
+承受物品来源还包含<b>敌方碎裂背心(19 次)、暴风创造者、压制之刃跳刀、刃甲</b>的反射/光环伤害。
+</div>
+</div>
+
+<h2>八、团战参与与阵亡时间线</h2>
+<div class="card">
+<b>主要团战（≥4 人参与）</b>：
+<table>
+<tr><th>#</th><th>时间</th><th>天辉亡</th><th>夜魇亡</th><th>胜方</th><th>雷泽阵亡</th></tr>
+{tf_rows}
+</table>
+<b>雷泽阵亡时间线（共 {len(rz_deaths)} 次）</b>：
+<table>
+<tr><th>#</th><th>时间</th></tr>
+{death_rows}
+</table>
+<div class="note" style="margin-top:8px;">
+<b>节奏</b>：前中期夜魇其实占优——TF#7(9:18) 4-0、TF#19(23:09) 3-1、TF#22(27:44) 5-1，一度建立优势。但 <b>45 分钟后崩盘</b>：TF#29(45:28, 3-4 负)、TF#31(49:27, 1-3 负)、TF#35(52:52, 0-3 负)、TF#36(53:57, 1-5 惨败终结)。<b>雷泽在这 4 场决定胜负的后期团战中全部阵亡</b>。
+原因链条：BKB 45 分才出（此时已进入崩盘期）、纯肉装无后期伤害、W 没锁卓尔游侠导致敌方核心 DPS 全程无压力输出。后期敌方卓尔游侠装备成型（34k 净资产），而你这边的"光环肉"既扛不住集火、也打不出反击伤害。
+</div>
+</div>
+
+<h2>九、队友配合与定位</h2>
+<div class="card">
+<span class="note">
+夜魇核心为<b>恐怖利刃（14/5/7，77k 伤害，但 IMP -6）</b>与<b>主宰（15/10/13，IMP +13 全场最高）</b>，二人承担了主要输出；<b>米拉娜（9/9/18，+6）</b>辅助开团；<b>水晶室女（3/16/23）</b>吃伤害。<br>
+你的角色实际是"第 5 个辅助/光环肉"：卫士胫甲全场治疗 9,655（仅次于巫医 10,864）、买眼 8 个、赤红甲/烟斗为团队减伤。这套配合在<b>前中期打出了 46:51 的接近局面</b>。<br><br>
+<b class="mid">定位矛盾</b>：队伍已有恐怖利刃+主宰两个核心，缺的是能推塔/带线/决斗的劣势路。你选了雷泽却打辅助流——<b>如果队伍需要纯光环肉，孽主/潮汐/斧王更合适</b>；既然选了雷泽，就应利用其静电连接+大招的推塔与决斗特性，而不是把自己变成第二个辅助。
+</span>
+</div>
+
+<h2>十、关键决策与失误点</h2>
+<div class="card">
+<ol>
+<li><b class="warn">黑皇杖 45:28 才出</b>——面对撼地者连控+物理集火，BKB 应是第 2-3 件（20-25 分）。这是 11 死与后期团战崩盘的首要原因。</li>
+<li><b class="warn">零伤害装、零推塔（塔伤 798）</b>——完全没用上雷泽的技能组，英雄选择与打法严重错配。</li>
+<li><b class="warn">静电连接(W) 几乎不锁卓尔游侠（1/19）</b>——敌方第一核心 DPS 全程不受 W 削弱，等于放任她输出。</li>
+<li><b>W 加点推迟到 12 级</b>——削弱了中前期的决斗/对线能力。</li>
+<li><b>对线前 4 分钟死 2 次</b>——对线崩盘的起点。</li>
+<li><b>35:02 买恐鳌之心组件未完成</b>——死钱，拖慢 BKB 节奏。</li>
+<li><b>补刀仅 139、不参与推塔</b>——经济与装备永远慢半拍。</li>
+</ol>
+</div>
+
+<h2>十一、改进建议（按优先级）</h2>
+<div class="card">
+<ol>
+<li><b class="good">BKB 早出（第 2-3 件，20-25 分）</b>：面对撼地者沟壑+回音击+余震的连控，以及力丸切入，BKB 是生存与输出的前提。本局拖到 45 分是致命的。</li>
+<li><b class="good">至少一件伤害/核心装</b>：雷泽的静电连接+等离子场+风暴之眼要打伤害和推塔。推荐 <b>雷神之锤（Mjollnir）</b>或 <b>阿哈利姆神杖/刷新球</b>，让大招+静电连接能在团战和推塔中兑现伤害。</li>
+<li><b class="good">静电连接(W) 优先锁敌方核心（卓尔游侠）</b>：每次团战第一目标应是敌方第一物理 DPS，偷她攻速既削弱她、又强化你，而不是反复锁斯拉达/巫医。</li>
+<li><b>重新评估"纯辅助流雷泽"</b>：若队伍需要纯光环肉，换<b>孽主/潮汐/斧王</b>更合适；选雷泽就应发挥其决斗/推塔特性。</li>
+<li><b>W 加点提前</b>：W 是雷泽灵魂技能，建议 Q、W 早期同步满级，4 级只点 1 点会削弱中前期能力。</li>
+<li><b>对线稳健 + 推塔参与</b>：避免前 4 分钟连死；中期用大招+静电连接收外塔补经济，塔伤不应是 798。</li>
+<li><b>核实 E（不稳定电流）加点</b>：E 提供魔抗/移速/法术反弹，对抗撼地者+巫医的魔法阵容价值很高，确保早投资。</li>
+</ol>
+</div>
+
+<div class="note" style="margin-top:18px;border-top:1px solid #1e2f47;padding-top:10px;">
+说明：所有数值来自 STRATZ 全量回放。团战按各方阵亡事件 ≤25s 间隔聚类近似；静电连接/大招目标字段经实测直接等于敌方 heroId（已映射为英雄名）；不稳定电流(E)因 STRATZ 被动技能记录缺失无法从数据确认等级，建议自查。肉山事件不在标准查询内，争夺决策未纳入。
+</div>
+
+</body></html>"""
+
+open(f"{BASE}/razor_review_8906874460.html", "w", encoding="utf-8").write(HTML)
+print(f"written: {BASE}/razor_review_8906874460.html size", len(HTML))

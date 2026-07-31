@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": 1784536584769,
+  "lastUpdated": 1784621691195,
   "artifacts": [
     {
       "type": "file-changes",
@@ -11,13 +11,10 @@
       "contentType": "diff",
       "fileChangeInfo": {
         "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
-        "changeType": "modified",
-        "additions": 27,
-        "deletions": 0,
-        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -14,8 +14,9 @@\n 1. 先检测 LightPanda 是否已在 WSL2 中运行（CDP 端点 `ws://<WSL_IP>:9222/` 是否可连通）\n 2. 若未运行，提示用户手动运行 `lightpanda.bat`（路径：`C:\\Users\\hrstc\\lightpanda.bat`）\n 3. LightPanda 方案执行失败后，再考虑 agent-browser / playwright-cli 等其他方案\n 4. LightPanda CDP 端点通过运行 `lightpanda.bat` 输出的 `WSL IP` 获取，格式为 `ws://<WSL_IP>:9222/`\n+5. **browser-skill（bsk，2026-07-20 新增可选）**：腾讯 BrowserSkill CLI（`bsk`，已安装至 `C:\\Users\\hrstc\\.local\\bin\\bsk.exe`，skill 在 `~/.workbuddy/skills/browser-skill/`）。适合需要在**隔离 Agent Window** 中交互式操控浏览器（开页、导航、点击）的场景，不影响用户正常浏览器窗口。工作流：`bsk session start` → `bsk session navigate <url>` → 操作后 `bsk session stop <id>`（强制清理）。**查看类任务注意**：默认的\"自动 stop\"会关闭 Agent Window 导致用户看不到页面，查看意图下须**保持会话打开**直至用户确认，再手动 stop。\n \n ---\n \n ### 在职单位信息（2026-06-02）\n@@ -278,8 +279,9 @@\n **E. 沙箱网络限制（2026-07-10 实测）**\n - `r.jina.ai`（Jina Reader）等外部 API 在 WorkBuddy 沙箱内 **TCP 连接超时/不可达**，属网络层限制（非 DNS 问题）。\n - 处置：需抓取网页正文时优先用**内置 WebFetch 工具**（可正常返回），不依赖外部 reader 服务。\n - 延伸：外部 MCP/SaaS（如麦当劳 MCP streamableHttp、需公网回调的服务）在沙箱或客户端重启后也可能出现 404/连接失败；排查时先区分\"本地配置错误\"与\"网络/端点不可达\"，避免无效改配置。\n+- **2026-07-20 细化**：Bash 工具在沙箱内**出站网络整体被禁**（curl 静默退出 0 但不写文件），并非仅 r.jina.ai 不可达；而 **PowerShell 工具具备可用出站网络**。因此涉及「从 GitHub 下载脚本/二进制」的安装任务须走 PowerShell `Invoke-WebRequest`，不能走 Bash curl。详见下方「Bash 沙箱网络限制与 PowerShell 网络可用性」专节。\n \n ---\n \n ### Khoj 自托管 RAG 知识库部署工作流（2026-07-14）\n@@ -350,8 +352,9 @@\n ### 混合图文 PDF 提取工作流（2026-07-17）\n \n - **场景**：荣誉证书/牌匾类 PDF 常为「图片页（无文字层）+ 文字层名单页」混合（当日实例 `企业荣誉.pdf` 5 页：1–3 页为证书图片、4–5 页为\"入库登记\"文字名单）。\n - **可复用两步法**：① 先用 **pypdf / pdfplumber** 抽文字层页（venv 内装）；② 对**无文字层的图片页**，用 **PyMuPDF 渲染成 PNG** 再交 **多模态 Read 工具**读图识别牌匾/证书内容。切勿只跑文字抽取就下\"内容缺失\"结论——须先判断哪些页是纯图片页。\n+- **2026-07-20 扩展**：该两步法同样适用于**整本扫描型 PDF（全文无文字层）**。当日「营业执照.pdf」为纯扫描件，`pdftotext` 仅抽出 1 个字符、本环境无 `tesseract`/`pdftoppm`；改用在托管 venv（`~/.workbuddy/binaries/python/envs/default`）安装 **PyMuPDF**，将页面渲染为 PNG 后用 Read 工具视觉读取，成功提取全部工商字段。结论：遇到无 OCR 环境的扫描 PDF（执照/证书/合同），不必等 OCR 工具，**PyMuPDF 渲染 + 视觉读图**即可，与混合图文页手法一致。\n \n ---\n \n ### OpenDota 比赛数据分析局限（2026-07-17）\n@@ -361,5 +364,29 @@\n - `radiant_win=False` = 天辉负、夜魇胜；判断玩家胜负须结合其 `isRadiant`。\n \n ---\n \n+### Bash 沙箱网络限制与 PowerShell 网络可用性（2026-07-20）\n+\n+- **关键环境差异（当日安装 BrowserSkill 时实测）**：\n+  - **Bash 工具**：沙箱内**出站网络被禁**——`curl`/`wget` 等命令看似正常退出（exit 0），但**不下载任何数据、不写文件**（静默空操作）。此前易误判为\"github 慢/被重置\"，实为沙箱网络层直接阻断。\n+  - **PowerShell 工具**：**具备可用出站网络**——`Invoke-WebRequest` / `irm` 可正常拉取 GitHub raw 文件与二进制。\n+  - **WebFetch 工具**：服务端执行，网络可用（此前章节已记）。\n+- **对安装任务的影响与正确路径**：\n+  - 从 GitHub 下载 `install.ps1` 等脚本或 `bsk.exe` 等二进制时，**务必用 PowerShell**，勿用 Bash curl。\n+  - **安全限制**：`irm <url> | iex`（Invoke-Expression 管道）被安全策略**直接拦截**（视为执行任意代码）。绕过法：先用 PowerShell `Invoke-WebRequest -OutFile <path>` 下载脚本到本地文件，再用调用运算符 `& <path>` 或 `powershell -File <path>` 执行，**避免 `iex`**。\n+  - 该模式已成功安装 BrowserSkill（`bsk` v0.1.7）。\n+- **适用场景**：任何需要从公网拉取文件/二进制/镜像的本地安装、脚本下载、curl 下载失败且原因不明时，先怀疑 Bash 沙箱网络限制，改走 PowerShell。\n+- **注意边界**：此差异指「Bash 沙箱网络层」，不代表全部 Bash 命令受限；本地文件操作、已安装 CLI 均正常。\n+\n+### BrowserSkill（bsk）安装与浏览器自动化能力矩阵（2026-07-20）\n+\n+- **安装**：`bsk` CLI v0.1.7 已装至 `C:\\Users\\hrstc\\.local\\bin\\bsk.exe`；`bsk install-skill --yes` 将其 skill 注入多个 agent 目录（含 `~/.workbuddy/skills/browser-skill/SKILL.md`）；`bsk doctor` 全 ok。\n+- **机制**：通过在 Edge（或 Chrome）开启**隔离的 Agent Window** 控制浏览器，与用户日常浏览器窗口互不干扰；会话以短 ID 标识（`bsk session start` 返回，如 `oldp`/`dbhb`）。\n+- **标准工作流**：`bsk session start` → `bsk session navigate <url>` → 交互操作 → **必须** `bsk session stop <id>` 清理（不清理会遗留隔离窗口）。\n+- **查看类任务修正**：默认\"用完即 stop\"会关闭隔离窗口致用户看不到页面；当用户意图是\"打开并查看\"时，应**保持会话打开**直到用户确认，再手动 stop（当日 Bing 打开任务即此修正）。\n+- **能力矩阵（与既有方案互补）**：\n+  - **LightPanda（WSL2 headless CDP）**：优先用于无头批量抽取/抓取（见「浏览器自动化规范」）。\n+  - **browser-skill（bsk）**：适合交互式操控浏览器、需真实渲染/点击、且要隔离用户窗口的场景。\n+  - **agent-browser / playwright-cli**：前述二者失败后的备选。\n+\n location_authorized: true\n"
+        "changeType": "modified"
       },
-      "createdAt": 1784536584736,
-      "updatedAt": 1784536584736
+      "createdAt": 1784621690989,
+      "updatedAt": 1784621690989
     },
     {
       "type": "file-changes",
@@ -28,47 +25,10 @@
       "contentType": "diff",
       "fileChangeInfo": {
         "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
-        "changeType": "modified",
-        "additions": 9,
-        "deletions": 1,
-        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n@@ -1,6 +1,6 @@\n {\n-  \"lastUpdated\": \"2026-07-17\",\n+  \"lastUpdated\": \"2026-07-20\",\n   \"schema\": \"priority 取值 P0(最高)/P1/P2/P3(最低)；completed=true 时填 completedDate\",\n   \"items\": [\n     {\n       \"id\": 1,\n@@ -104,8 +104,16 @@\n       \"category\": \"科研行政\",\n       \"priority\": \"P1\",\n       \"completed\": false,\n       \"completedDate\": null\n+    },\n+    {\n+      \"id\": 14,\n+      \"content\": \"查询实用新型专利共同权利人 `91411282MA9KQ84195` 主体名称（高企 wiki 核对清单 G8 缺口）：当前企查查/天眼查连接器未连接，改用国家企业信用信息公示系统公开网页（WebFetch/WebSearch）检索，结果回填 wiki 缺口页\",\n+      \"category\": \"科研行政\",\n+      \"priority\": \"P3\",\n+      \"completed\": false,\n+      \"completedDate\": null\n     }\n   ],\n   \"completedHistory\": [\n     { \"completedDate\": \"2026-05-14\", \"items\": [6, 7] },\n"
+        "changeType": "modified"
       },
-      "createdAt": 1784536584736,
-      "updatedAt": 1784536584736
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
-      "name": "memory.md",
-      "title": "memory.md",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
-        "changeType": "modified",
-        "additions": 26,
-        "deletions": 0,
-        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -367,4 +367,30 @@\n \n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结（>18 天）\n - item 8（重大科技专项）、item 13（wiki 数据缺口）可作跟进核对项\n+\n+---\n+\n+## 2026-07-20 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 conv_local.py 列出今日 6 会话（禁用 conversation_search），读取 2 个实质工作会话正文（4a9c1761 安装 BrowserSkill、b894bf9d LLM Wiki 摄入营业执照）\n+3. MEMORY.md 新增 2 专节（Bash/PowerShell 网络差异、BrowserSkill 能力矩阵）+ 补 2 处（浏览器自动化规范第5条、混合图文 PDF 扩展）\n+4. 追加每日待办 item 14（G8 共同权利人查询）；创建今日日志 2026-07-20.md\n+\n+**今日观察（基于 jsonl 正文）**：\n+- 4a9c1761(68msgs)：安装腾讯 BrowserSkill（bsk v0.1.7），暴露关键环境差异——Bash 沙箱出站网络被禁、PowerShell 具可用网络；`iex` 管道被安全策略拦截，绕过=下载到文件后 `&` 调用。browser-skill 在隔离 Agent Window 操控浏览器，查看类任务须保持会话打开。\n+- b894bf9d(113msgs，07-17 延续)：LLM Wiki 摄入营业执照.pdf（扫描型，PyMuPDF 渲染+视觉读取），工商字段与 MEMORY 在职单位信息一致；G8 共同权利人缺口未闭合。\n+- 自动化例行（每日领券/经典电影推荐/每日待办）今日正常；self-improving 当前 running=1（last_run_at 滞后属已知现象）。\n+\n+**经验沉淀**：3 条跨项目复用经验写入 MEMORY.md（含「Bash 沙箱网络限制与 PowerShell 网络可用性」这一高价值环境教训）\n+\n+**每日待办联动**：新增 item 14（科研行政/P3，查询 G8 共同权利人 91411282MA9KQ84195 主体）\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结（>21 天）\n+- item 13（wiki G1–G6 核对）、item 14（G8 查询）可作跟进核对项\n+- 后续安装类任务一律优先 PowerShell 下载，勿用 Bash curl\n"
-      },
-      "createdAt": 1784536584736,
-      "updatedAt": 1784536584736
-    },
-    {
-      "type": "file-changes",
-      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-20.md",
-      "name": "2026-07-20.md",
-      "title": "2026-07-20.md",
-      "mimeType": "text/x-diff",
-      "contentType": "diff",
-      "fileChangeInfo": {
-        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-20.md",
-        "changeType": "modified",
-        "additions": 21,
-        "deletions": 0,
-        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-20.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-20.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-20.md\n@@ -0,0 +1,21 @@\n+# 2026-07-20 工作日志\n+\n+## 实质会话复盘（基于本地 jsonl 正文，conv_local.py 检索，禁用 conversation_search）\n+\n+### 4a9c1761（68 msgs，cwd 2026-07-20-11-25-37）：安装腾讯 BrowserSkill（bsk）\n+- 完整安装 `bsk` CLI v0.1.7 → `C:\\Users\\hrstc\\.local\\bin\\bsk.exe`；`bsk install-skill --yes` 注入 `~/.workbuddy/skills/browser-skill/`；`bsk doctor` 全 ok。\n+- **关键环境教训**：Bash 沙箱出站网络被禁（curl 静默空写、exit 0 但不落盘）；PowerShell 工具具备可用出站网络；`irm <url> | iex` 被安全策略直接拦截，绕过法 = 用 PowerShell `Invoke-WebRequest -OutFile` 下载到本地文件后再用 `&` 调用运算符执行。\n+- 用 browser-skill 在 Edge 隔离 Agent Window 打开 Bing 验证；修正\"查看类任务须保持会话打开直至用户确认\"的工作流。\n+\n+### b894bf9d（113 msgs，07-17 PKM 会话延续）：LLM Wiki 摄入营业执照.pdf\n+- 扫描型 PDF，`pdftotext` 仅抽 1 字符；本环境无 tesseract/pdftoppm；改用托管 venv 安装 PyMuPDF 渲染 PNG → 视觉读取，成功提取全部工商字段，与 MEMORY「在职单位信息」完全一致（统一社会信用代码 91320117MA27G05659、周广岭、3000万、2021-11-23、溧水新能源大道98号）。\n+- 延伸了 07-17「混合图文 PDF」工作流至**整本扫描型 PDF**（无文字层）。\n+- 遗留 G8 缺口：实用新型专利共同权利人 `91411282MA9KQ84195` 主体名称未闭合（营业执照不含该主体），需外部查询。\n+\n+## 沉淀到跨项目 MEMORY.md 的经验\n+1. Bash 沙箱网络限制与 PowerShell 网络可用性（新专节）——高价值环境教训\n+2. BrowserSkill（bsk）安装 + 浏览器自动化能力矩阵（并入「浏览器自动化规范」第 5 条 + 新专节）\n+3. 混合图文 PDF 工作流扩展：整本扫描型 PDF 同样适用 PyMuPDF 渲染 + 视觉读取\n+\n+## 写入每日待办\n+- item 14（科研行政 / P3）：查询 G8 共同权利人 `91411282MA9KQ84195` 主体名称（国家企业信用信息公示系统公开检索，企查查/天眼查连接器当前未连接）\n"
-      },
-      "createdAt": 1784536584736,
-      "updatedAt": 1784536584736
+      "createdAt": 1784621690989,
+      "updatedAt": 1784621690989
     }
   ]
 }

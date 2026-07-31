@@ -1,0 +1,132 @@
+import json, sys, time, subprocess, os
+from curl_cffi import requests as cffi
+
+TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJTdWJqZWN0IjoiYjIyYjM5ZTctOGJiOC00Mjc1LWE2YjMtODUyMzMwYzZhOTk1IiwiU3RlYW1JZCI6IjE0MzU1NjM2IiwiQVBJVXNlciI6ImZhbHNlIiwibmJmIjoxNzcwNDYyMDAyLCJleHAiOjE4MDE5OTgwMDIsImlhdCI6MTc3MDQ2MjAwMiwiaXNzIjoiaHR0cHM6Ly9hcGkuc3RyYXR6LmNvbSJ9.cHevaobmvO7XToIFA1RP28uO0-Kx1OoPIBsShVey6Ik"
+URL = "https://api.stratz.com/graphql"
+CACHE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis/stratz/cf_clearance_cache.json"
+OUT = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis/stratz/match_full_8908843805_stratz.json"
+
+Q = """query {
+  match(id: 8908843805) {
+    didRadiantWin durationSeconds startDateTime gameMode lobbyType regionId firstBloodTime radiantKills direKills towerStatusRadiant towerStatusDire
+    players {
+      playerSlot isRadiant isVictory heroId
+      hero { displayName shortName }
+      steamAccount { name }
+      kills deaths assists numLastHits numDenies goldPerMinute networth experiencePerMinute level goldSpent heroDamage towerDamage heroHealing
+      item0Id item1Id item2Id item3Id item4Id item5Id neutral0Id backpack0Id backpack1Id backpack2Id
+      lane position role roleBasic imp
+      abilities { abilityId time level isTalent }
+      stats {
+        lastHitsPerMinute goldPerMinute experiencePerMinute healPerMinute heroDamagePerMinute towerDamagePerMinute actionsPerMinute deniesPerMinute heroDamageReceivedPerMinute
+        wards { time type positionX positionY }
+        abilityCastReport { abilityId count }
+        heroDamageReport {
+          receivedTotal { physicalDamage magicalDamage pureDamage heal stunCount stunDuration disableCount disableDuration slowCount slowDuration }
+          receivedSourceAbility { abilityId count amount }
+          receivedSourceItem { itemId count amount }
+          dealtTotal { physicalDamage magicalDamage pureDamage }
+          dealtSourceAbility { abilityId count amount }
+        }
+        locationReport { positionX positionY }
+      }
+      playbackData {
+        abilityLearnEvents { time abilityId levelObtained level isUltimate isTalent isMaxLevel }
+        abilityUsedEvents { time abilityId attacker target }
+        purchaseEvents { time itemId }
+        playerUpdatePositionEvents { time x y }
+        deathEvents { time }
+        heroDamageEvents { time }
+      }
+    }
+  }
+}"""
+
+def load_cookie():
+    try:
+        c = json.load(open(CACHE, encoding='utf-8'))
+        if time.time()*1000 - c.get('savedAt',0) < 6*3600*1000 and c.get('value'):
+            return c.get('value')
+    except: pass
+    return None
+
+def solve_cf():
+    # 用 Playwright 解一次 CF，返回 cf_clearance
+    import subprocess, json as _json
+    js = r'''
+    const { chromium } = require('playwright');
+    (async () => {
+      const b = await chromium.launch({ headless:true, args:['--disable-blink-features=AutomationControlled'] });
+      const ctx = await b.newContext({ userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36', locale:'en-US' });
+      const p = await ctx.newPage();
+      await p.addInitScript(()=>{try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){}});
+      try { await p.goto('https://api.stratz.com/graphql', { waitUntil:'domcontentloaded', timeout:30000 }); } catch(e){}
+      let val=null;
+      for (let i=0;i<8;i++){ await new Promise(r=>setTimeout(r,3000)); const cs=await ctx.cookies(); const cf=cs.find(x=>x.name==='cf_clearance'); if(cf){val=cf.value;break;} }
+      await b.close();
+      console.log(JSON.stringify({val}));
+    })();
+    '''
+    tmp = os.path.join(os.path.dirname(CACHE), "_cf_solve.js")
+    open(tmp,'w').write(js)
+    node = "C:/Users/hrstc/.workbuddy/binaries/node/versions/22.22.2/node.exe"
+    env = os.environ.copy(); env['NODE_PATH']="C:/Users/hrstc/.workbuddy/binaries/node/workspace/node_modules"
+    out = subprocess.run([node, tmp], capture_output=True, text=True, env=env, cwd=os.path.dirname(CACHE)).stdout
+    try:
+        return _json.loads(out.strip().splitlines()[-1])['val']
+    except: 
+        print("solve parse fail:", out[-200:]); return None
+
+def fetch_with(val):
+    headers = {
+        'Content-Type':'application/json',
+        'Authorization': f'Bearer {TOKEN}',
+        'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept':'application/json',
+        'Origin':'https://stratz.com',
+        'Referer':'https://stratz.com/',
+    }
+    cookies = {'cf_clearance': val}
+    r = cffi.post(URL, headers=headers, cookies=cookies, json={'query': Q}, impersonate='chrome', timeout=30)
+    return r
+
+def is_good(r):
+    try:
+        t = r.text
+        return r.status_code == 200 and len(t) > 100 and ('bearer token' not in t.lower()) and ('just a moment' not in t.lower())
+    except: return False
+
+def summarize(txt):
+    d = json.loads(txt)
+    m = d['data']['match']
+    print('match found:', bool(m), 'players:', len(m['players']))
+    for p in m['players']:
+        print(f"  slot {p['playerSlot']} {'RAD' if p['isRadiant'] else 'DIR'} heroId={p['heroId']} {p['hero']['displayName']} ({p.get('steamAccount',{}).get('name','?')})")
+    l = [p for p in m['players'] if p['heroId']==31][0]
+    rt = l['stats']['heroDamageReport']['receivedTotal']
+    print('LICH imp=', l['imp'], 'nw=', l['networth'], 'hd=', l['heroDamage'])
+    print('LICH dmg taken: phys=', rt['physicalDamage'], 'mag=', rt['magicalDamage'], 'pure=', rt['pureDamage'])
+
+if __name__ == '__main__':
+    val = load_cookie()
+    if val:
+        print('[1] cached cookie -> curl_cffi POST')
+        r = fetch_with(val)
+        print('   status', r.status_code, 'len', len(r.text))
+        if is_good(r):
+            open(OUT,'w').write(r.text); print('SUCCESS (cached)'); summarize(r.text); sys.exit(0)
+        else:
+            print('   preview:', r.text[:120])
+    print('[2] solving CF then curl_cffi POST')
+    val = solve_cf()
+    if not val:
+        print('FAILED: no clearance'); sys.exit(2)
+    json.dump({'value':val,'savedAt':time.time()*1000}, open(CACHE,'w'))
+    r = fetch_with(val)
+    print('   status', r.status_code, 'len', len(r.text))
+    if is_good(r):
+        open(OUT,'w').write(r.text); print('SUCCESS (fresh)'); summarize(r.text); sys.exit(0)
+    else:
+        print('   preview:', r.text[:160])
+        print('FAILED')
+        sys.exit(2)

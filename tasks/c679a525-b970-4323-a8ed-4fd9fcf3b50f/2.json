@@ -1,0 +1,9 @@
+{
+  "subject": "编写任务看板 HTML 应用",
+  "description": "实现单文件 HTML 看板应用，包含列管理、卡片拖拽、编辑、localStorage 持久化、暗色主题 UI。",
+  "activeForm": "编写任务看板 HTML 应用",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1785310764122,
+  "updatedAt": 1785310859473
+}

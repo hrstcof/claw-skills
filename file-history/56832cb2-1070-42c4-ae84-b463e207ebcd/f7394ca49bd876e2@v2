@@ -1,0 +1,25 @@
+# 2026-07-22 工作日志
+
+## self-improving 复盘（16:25 定时触发）
+
+今日真实对话 9 个会话，排除自动化例行（每日待办/每日领券/经典电影推荐/self-improving 自身）后，重点读取 5 个实质会话正文。
+
+### 实质会话与要点
+- **794f6995**（45msgs，02:14–02:52）：Hummingbird 解剖学事实题（Humanity's Last Exam 题型）。答案用权威源取证——下载 Zusi 2013 *Introduction to the Skeleton of Hummingbirds*（Ornithological Monographs 66）PDF，`pdftotext` 抽取 + `grep`，原文 "five paired tendons" 明示答案=5。随后用户要求用 DeepSeek V4 Pro 作答，发现：① 无 DEEPSEEK_API_KEY；② DeepSeek 网页版需登录，浏览器自动化不可行；③ 环境有 `OPENROUTER_API_KEY`，可走 OpenRouter 路由多模型。该交叉验证被用户中断，未完。
+- **ba5aa42f**（28msgs，00:53–00:59）：Gety 本地文件检索 API 实测。两周内关于「高企申报」资料检索。关键坑：`update_time_filter` 真实字段是 `{from,to}`（不是文档暗示的 start/end，其余字段名均被静默忽略）；中文请求体须 UTF-8 编码（Bash curl 直传报 `invalid unicode code point`）。已写可复用 `gety_client.py`。
+- **c5b990de**（4msgs，00:48）：Matrix 风格绿色代码雨 React 组件（一次性交付，matrix-rain.html），无跨项目复用价值。
+- **4549d97a**（52msgs，02:00–03:02，承接 07-21）：Undying 对局 8905740316 复盘（STRATZ 工作流延续）。
+- **58cb95c2**（106msgs，03:03–08:23，承接 07-17/07-21）：Razor 对局 8906874460 复盘进行中（POS3 劣势路、全肉装辅助流、IMP +11 全场第二），Dota2 工作流延续。
+
+### 沉淀到跨项目 MEMORY.md
+1. 新增「Gety 本地文件检索 API」专节（连接器、接口、from/to 过滤坑、UTF-8 编码坑、可复用客户端路径）。
+2. 新增「多模型对比与 OpenRouter 路由」专节（OPENROUTER_API_KEY 可用、DeepSeek 网页需登录→改 OpenRouter）。
+3. 新增「冷门事实题的权威源取证法」专节（补充数据引用红线，具体操作化）。
+
+### 每日待办联动
+- 新增 item 15（模型评测/P3）：用 OpenRouter 路由 DeepSeek 交叉验证蜂鸟答案（被中断任务的待补做）。
+
+### 自动化健康检查（基于会话元数据，未依赖 conversation_search）
+- 今日自动化例行（每日领券 05:55、经典电影推荐 07:55、每日待办 00:10）正常。
+- AI 新闻推送(ENAMETOOLONG)、每日待办推送(orchestrator，已被「每日待办」替代) 仍为已知 PAUSED，非新问题。
+- conversation_search 仍冻结（>23 天），复盘完全依赖本地 jsonl 语料。

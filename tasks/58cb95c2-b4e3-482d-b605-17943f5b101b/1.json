@@ -1,0 +1,9 @@
+{
+  "subject": "STRATZ 全量数据拉取（绕过 Cloudflare）",
+  "description": "用 Playwright 无头 Chromium 过 Cloudflare，Bearer 鉴权拉取 890508482 全量 GraphQL 数据（承受伤害构成、眼位、技能释放次数、出装时间戳、加点时间线、走位、团战聚类），存 match_full_890508482.json。",
+  "activeForm": "拉取 STRATZ 全量数据",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1784606096022,
+  "updatedAt": 1784607229672
+}

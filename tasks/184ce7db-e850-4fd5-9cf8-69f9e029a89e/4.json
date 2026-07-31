@@ -1,0 +1,14 @@
+{
+  "subject": "构建 A2 性能参数可视化层",
+  "description": "新增 A2 章节：性能参数维度、对比条/参数卡/雷达图示意与数据源说明。",
+  "activeForm": "构建 A2 性能参数可视化层",
+  "status": "in_progress",
+  "id": "4",
+  "createdAt": 1785221570147,
+  "updatedAt": 1785222202975,
+  "metadata": {
+    "cancelled": true,
+    "cancelReason": "cancelled",
+    "cancelledAt": 1785222202963
+  }
+}

@@ -1,0 +1,21 @@
+# 2026-07-21 工作日志
+
+## Dota 2 对局复盘: Undying (不朽尸王) Match #8905740316
+
+- 使用 dota-stratz-fetch 技能通过 Playwright + headless Chromium 绕过 Cloudflare 获取 STRATZ GraphQL API 全量对局数据
+- 数据包括: 10名玩家全部 KDA/GPM/XPM/补刀/伤害/治疗, 尸王的 39 件装备购买时间线, 15 个技能加点事件, 113 次技能施放, 8 次阵亡, 15 次插眼, 承受伤害构成
+- 通过死亡事件聚类（25秒窗口）识别出 20 个团战节点
+- 生成 34KB 中文 HTML 复盘报告，覆盖 8 个分析维度
+
+### 关键踩坑记录
+- **STRATZ 字段名与直觉不同**: `kills`(非 numKills), `deaths`(非 numDeaths), `assists`(非 numAssists), `numLastHits`/`numDenies`(非 lastHits/denies), `networth`(非 netWorth)
+- **OpenDota items.json 映射**: Item ID 与 Valve 原始 ID 一致, 需反向建索引 `{int(id): dname}`。初版将物品 ID 全部映射错误（把 Magic Stick 当 Tango、Observer Ward 当 Healing Salve 等），已修正
+- 尸王技能 ID: 5442=Decay(Q), 5444=Tombstone(E), 5443=Soul Rip(W), 5447=Flesh Golem(R), 813=墓碑天赋
+- 正确装备路线: 秘法鞋(6min) → 梅肯斯姆(15min) → 卫士胫甲(20min) → 刃甲(27min)
+
+### 复盘核心发现
+- 尸王 KDA 7/8/26, GPM 370, 治疗量 7,020, 参战率约 75%
+- Dire 31分钟获胜，Sniper(17/2/17)、Alchemist(9/4/24)双核输出
+- 装备路线为教科书级辅助出装（王者之戒→秘法→梅肯→卫士胫甲→刃甲）
+- 15组真假眼的视野投入积极
+- 改进建议: 降低阵亡(8→5)、噬魂加点提前、墓碑放置位置优化

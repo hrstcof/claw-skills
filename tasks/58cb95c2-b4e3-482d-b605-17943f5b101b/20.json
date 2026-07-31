@@ -1,0 +1,9 @@
+{
+  "subject": "STRATZ v2 取数：8908843805（route注入+cookie缓存）",
+  "description": "用新 Playwright 流程（page.route 网络层注入 Authorization + 缓存 cf_clearance cookie + Node fetch 带 cookie 直发）重新拉取 STRATZ 对局 8908843805 全量数据，存为 match_full_8908843805_stratz.json。限速、不反复锤。",
+  "activeForm": "正在用新流程从 STRATZ 拉取 8908843805",
+  "status": "completed",
+  "id": "20",
+  "createdAt": 1784776468264,
+  "updatedAt": 1784777202621
+}

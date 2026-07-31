@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "lastUpdated": 1785313695487,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-29-16-18-49/ocr_output/%E6%B1%9F%E8%8B%8F%E7%9C%81%E6%96%B0%E8%B4%A8%E7%94%9F%E4%BA%A7%E5%8A%9B%E7%A7%91%E6%8A%80%E9%A6%86%E7%94%B3%E6%8A%A5%E8%A1%A8.md",
+      "name": "江苏省新质生产力科技馆申报表.md",
+      "title": "江苏省新质生产力科技馆申报表.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 6531,
+      "createdAt": 1785313250942,
+      "updatedAt": 1785313250943,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "d97fa6feebdf4c2d8fcd9e6af5eccc5b"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-29-16-18-49%5C.workbuddy%5Cmemory%5C2026-07-29.md",
+      "name": "2026-07-29.md",
+      "title": "2026-07-29.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\.workbuddy\\memory\\2026-07-29.md",
+        "changeType": "modified",
+        "additions": 17,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\.workbuddy\\memory\\2026-07-29.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\.workbuddy\\memory\\2026-07-29.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\.workbuddy\\memory\\2026-07-29.md\n@@ -0,0 +1,17 @@\n+# 2026-07-29 工作日志\n+\n+## 扫描件 OCR：江苏省新质生产力科技馆申报表.pdf\n+- 文件：`Documents/WXWork/.../2026-07/江苏省新质生产力科技馆申报表.pdf`（约 898KB，扫描件）\n+- 工具：`mineru-open-api` flash-extract（v0.5.9，无需 token，中文 ch，输出 Markdown）\n+- 输出：`WorkBuddy/2026-07-29-16-18-49/ocr_output/江苏省新质生产力科技馆申报表.md`\n+- 识别质量：整体良好；少数 OCR 瑕疵需人工核对——\n+  1. 末页\"申报单位意见\"盖章/日期区被误识别为\"同意中报 能 金 单位公章 旦 1362\"（\"中报\"应为\"申报\"，日期戳乱码）；\n+  2. 表格表头\"场馆（含科研 中心、实验 室、生产车间 等场所）开放 情况\"出现多余空格。\n+- 备注：mineru-open-api 已存在于 managed node 运行时，无需安装；flash-extract 限 10MB/20 页，本文件未超限。\n+\n+## 扫描件 → 可检索 PDF（在原扫描页叠加 OCR 文字层，非 md 重排）\n+- 需求：用户要求\"不要通过 md 转 pdf，而是通过原扫描件 PDF 转为 OCR 之后的 PDF\"（即可检索/双层 PDF）。\n+- 方案：PyMuPDF 打开原扫描件，**保留原页图像**，每页用 RapidOCR（onnxruntime 离线，中文）识别，以 `render_mode=3`（不可见文字层）叠加文字 → 文字可被选中/Ctrl+F 搜索，但视觉不变。\n+- 环境：`C:/Users/hrstc/.workbuddy/binaries/python/envs/default`（Windows venv 路径为 Scripts\\python.exe，非 bin/）；依赖 pymupdf / numpy / pillow / rapidocr-onnxruntime。CJK 字体用 `C:/Windows/Fonts/simhei.ttf`。\n+- 脚本：`ocr_output/make_searchable_pdf.py`；输出：`ocr_output/江苏省新质生产力科技馆申报表_ocr.pdf`（4 页，~5.9MB，每页 1 图 + 文字层，抽取文本 1878 字，关键词命中）。\n+- 经验：RapidOCR 首次运行会下载模型；Windows venv 用 Scripts 而非 bin；render_mode=3 是做可检索 PDF 的关键（文字不绘制但保留供搜索）。\n"
+      },
+      "createdAt": 1785313692856,
+      "updatedAt": 1785313692856
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-29-16-18-49%5Cocr_output%5Cmake_searchable_pdf.py",
+      "name": "make_searchable_pdf.py",
+      "title": "make_searchable_pdf.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\ocr_output\\make_searchable_pdf.py",
+        "changeType": "created",
+        "additions": 94,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\ocr_output\\make_searchable_pdf.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\ocr_output\\make_searchable_pdf.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\ocr_output\\make_searchable_pdf.py\n@@ -0,0 +1,94 @@\n+#!/usr/bin/env python\n+# -*- coding: utf-8 -*-\n+\"\"\"\n+将扫描件 PDF 转换为「可检索 PDF」：\n+- 保留原扫描页图像（不去重新排版）\n+- 在每一页上叠加一層不可见（render_mode=3）的 OCR 文字层\n+- 文字可被选中、可被 Ctrl+F 搜索\n+OCR 引擎：RapidOCR（onnxruntime，离线，支持中文）\n+\"\"\"\n+import sys, os\n+import numpy as np\n+import fitz  # PyMuPDF\n+from rapidocr_onnxruntime import RapidOCR\n+\n+SRC = r\"C:\\Users\\hrstc\\Documents\\WXWork\\1688858068852784\\Cache\\File\\2026-07\\江苏省新质生产力科技馆申报表.pdf\"\n+OUT = r\"C:\\Users\\hrstc\\WorkBuddy\\2026-07-29-16-18-49\\ocr_output\\江苏省新质生产力科技馆申报表_ocr.pdf\"\n+FONT = r\"C:\\Windows\\Fonts\\simhei.ttf\"   # 黑体，单文件 TTF，便于嵌入\n+DPI = 300\n+\n+def normalize(result):\n+    \"\"\"兼容 RapidOCR 两种返回格式，统一为 [(box, text, score), ...]\"\"\"\n+    lines = []\n+    if result is None:\n+        return lines\n+    if isinstance(result, tuple) and len(result) == 3:\n+        boxes, txts, scores = result\n+        for b, t, s in zip(boxes, txts, scores):\n+            lines.append((b, t, s))\n+        return lines\n+    for item in result:\n+        if isinstance(item, (list, tuple)) and len(item) >= 2:\n+            box = item[0]; text = item[1]\n+            score = item[2] if len(item) > 2 else 1.0\n+            lines.append((box, text, score))\n+    return lines\n+\n+def main():\n+    if not os.path.exists(FONT):\n+        print(\"ERROR: CJK font not found:\", FONT); sys.exit(1)\n+    ocr = RapidOCR()\n+    doc = fitz.open(SRC)\n+    print(\"pages:\", doc.page_count)\n+\n+    for pno in range(doc.page_count):\n+        page = doc[pno]\n+        rect = page.rect\n+        pix = page.get_pixmap(dpi=DPI)\n+        # pixmap 为 RGB；RapidOCR 内部用 OpenCV，接收 BGR\n+        arr = np.frombuffer(pix.samples, dtype=np.uint8)\n+        arr = arr.reshape(pix.height, pix.width, pix.n)\n+        img_bgr = arr[:, :, :3][:, :, ::-1].copy()\n+\n+        result, _ = ocr(img_bgr)\n+        lines = normalize(result)\n+        sx = rect.width / pix.width\n+        sy = rect.height / pix.height\n+        print(f\"page {pno+1}: {len(lines)} text lines recognized\")\n+\n+        for box, text, score in lines:\n+            try:\n+                pts = [(float(p[0]), float(p[1])) for p in box]\n+            except Exception:\n+                continue\n+            xs = [p[0] for p in pts]; ys = [p[1] for p in pts]\n+            x0, y0, x1, y1 = min(xs) * sx, min(ys) * sy, max(xs) * sx, max(ys) * sy\n+            h = y1 - y0\n+            if h <= 0 or (x1 - x0) <= 0:\n+                continue\n+            fontsize = h\n+            # 基线从顶部下移约 0.85*字号\n+            point = fitz.Point(x0, y0 + fontsize * 0.85)\n+            try:\n+                page.insert_text(point, text,\n+                                 fontname=\"cjk\", fontfile=FONT,\n+                                 fontsize=fontsize,\n+                                 color=(0, 0, 0),\n+                                 render_mode=3)  # 3 = 不可见（仍可搜索/选中）\n+            except Exception as e:\n+                print(\"  insert_text warn:\", e)\n+\n+    doc.save(OUT, garbage=4, deflate=True)\n+    doc.close()\n+    print(\"saved:\", OUT)\n+\n+    # 验证：重新打开并抽取文字，确认可检索\n+    d2 = fitz.open(OUT)\n+    full = \"\".join(d2[p].get_text() for p in range(d2.page_count))\n+    d2.close()\n+    print(\"extracted chars:\", len(full))\n+    for kw in [\"龙电华鑫\", \"新质生产力\", \"申报表\", \"溧水\"]:\n+        print(f\"  contains {kw!r}:\", kw in full)\n+\n+if __name__ == \"__main__\":\n+    main()\n"
+      },
+      "createdAt": 1785313692856,
+      "updatedAt": 1785313692856
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/2026-07-29-16-18-49/ocr_output/%E6%B1%9F%E8%8B%8F%E7%9C%81%E6%96%B0%E8%B4%A8%E7%94%9F%E4%BA%A7%E5%8A%9B%E7%A7%91%E6%8A%80%E9%A6%86%E7%94%B3%E6%8A%A5%E8%A1%A8_ocr.pdf",
+      "name": "江苏省新质生产力科技馆申报表_ocr.pdf",
+      "title": "江苏省新质生产力科技馆申报表_ocr.pdf",
+      "mimeType": "application/pdf",
+      "contentType": "document",
+      "size": 5995813,
+      "createdAt": 1785313674273,
+      "updatedAt": 1785313674934,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "d9835da7b90443b39037dcff8b50d90c"
+      }
+    }
+  ]
+}

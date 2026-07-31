@@ -24,8 +24,12 @@
     "docx": {
       "id": "docx",
       "type": "skill",
-      "lastUsedDate": "2026-07-17",
+      "lastUsedDate": "2026-07-30",
       "recentDates": [
+        "2026-07-30",
+        "2026-07-29",
+        "2026-07-28",
+        "2026-07-24",
         "2026-07-17",
         "2026-07-13",
         "2026-06-29",
@@ -86,8 +90,11 @@
     "pdf": {
       "id": "pdf",
       "type": "skill",
-      "lastUsedDate": "2026-07-20",
+      "lastUsedDate": "2026-07-30",
       "recentDates": [
+        "2026-07-30",
+        "2026-07-29",
+        "2026-07-24",
         "2026-07-20",
         "2026-06-26"
       ],
@@ -123,8 +130,10 @@
     "skills-security-check": {
       "id": "skills-security-check",
       "type": "skill",
-      "lastUsedDate": "2026-07-08",
+      "lastUsedDate": "2026-07-28",
       "recentDates": [
+        "2026-07-28",
+        "2026-07-27",
         "2026-07-08"
       ],
       "firstSeenDate": "2026-07-08"
@@ -132,8 +141,9 @@
     "browser automation": {
       "id": "browser automation",
       "type": "skill",
-      "lastUsedDate": "2026-07-10",
+      "lastUsedDate": "2026-07-20",
       "recentDates": [
+        "2026-07-20",
         "2026-07-10"
       ],
       "firstSeenDate": "2026-07-10"
@@ -150,8 +160,9 @@
     "docker-deploy-cn": {
       "id": "docker-deploy-cn",
       "type": "skill",
-      "lastUsedDate": "2026-07-13",
+      "lastUsedDate": "2026-07-27",
       "recentDates": [
+        "2026-07-27",
         "2026-07-13"
       ],
       "firstSeenDate": "2026-07-13"
@@ -174,6 +185,101 @@
         "2026-07-20"
       ],
       "firstSeenDate": "2026-07-20"
+    },
+    "dota-stratz-fetch": {
+      "id": "dota-stratz-fetch",
+      "type": "skill",
+      "lastUsedDate": "2026-07-28",
+      "recentDates": [
+        "2026-07-28",
+        "2026-07-27",
+        "2026-07-24",
+        "2026-07-23",
+        "2026-07-22",
+        "2026-07-21"
+      ],
+      "firstSeenDate": "2026-07-21"
+    },
+    "nvidia-glm5": {
+      "id": "nvidia-glm5",
+      "type": "skill",
+      "lastUsedDate": "2026-07-22",
+      "recentDates": [
+        "2026-07-22"
+      ],
+      "firstSeenDate": "2026-07-22"
+    },
+    "playwright-cli": {
+      "id": "playwright-cli",
+      "type": "skill",
+      "lastUsedDate": "2026-07-22",
+      "recentDates": [
+        "2026-07-22"
+      ],
+      "firstSeenDate": "2026-07-22"
+    },
+    "gb9704 公文生成": {
+      "id": "gb9704 公文生成",
+      "type": "skill",
+      "lastUsedDate": "2026-07-27",
+      "recentDates": [
+        "2026-07-27"
+      ],
+      "firstSeenDate": "2026-07-27"
+    },
+    "ardot-design-core": {
+      "id": "ardot-design-core",
+      "type": "skill",
+      "lastUsedDate": "2026-07-28",
+      "recentDates": [
+        "2026-07-28"
+      ],
+      "firstSeenDate": "2026-07-28"
+    },
+    "ardot-ui-design": {
+      "id": "ardot-ui-design",
+      "type": "skill",
+      "lastUsedDate": "2026-07-28",
+      "recentDates": [
+        "2026-07-28"
+      ],
+      "firstSeenDate": "2026-07-28"
+    },
+    "tencent-local-office-edit": {
+      "id": "tencent-local-office-edit",
+      "type": "skill",
+      "lastUsedDate": "2026-07-28",
+      "recentDates": [
+        "2026-07-28"
+      ],
+      "firstSeenDate": "2026-07-28"
+    },
+    "ardot-design-router": {
+      "id": "ardot-design-router",
+      "type": "skill",
+      "lastUsedDate": "2026-07-28",
+      "recentDates": [
+        "2026-07-28"
+      ],
+      "firstSeenDate": "2026-07-28"
+    },
+    "ardot-poster": {
+      "id": "ardot-poster",
+      "type": "skill",
+      "lastUsedDate": "2026-07-28",
+      "recentDates": [
+        "2026-07-28"
+      ],
+      "firstSeenDate": "2026-07-28"
+    },
+    "前端开发": {
+      "id": "前端开发",
+      "type": "skill",
+      "lastUsedDate": "2026-07-29",
+      "recentDates": [
+        "2026-07-29"
+      ],
+      "firstSeenDate": "2026-07-29"
     }
   },
   "mcps": {
@@ -200,15 +306,34 @@
     "mcdonalds": {
       "id": "mcdonalds",
       "type": "mcp",
-      "lastUsedDate": "2026-07-13",
+      "lastUsedDate": "2026-07-21",
       "recentDates": [
+        "2026-07-21",
+        "2026-07-20",
         "2026-07-13",
         "2026-07-10"
       ],
       "firstSeenDate": "2026-07-10"
+    },
+    "ardot": {
+      "id": "ardot",
+      "type": "mcp",
+      "lastUsedDate": "2026-07-28",
+      "recentDates": [
+        "2026-07-28"
+      ],
+      "firstSeenDate": "2026-07-28"
     }
   },
   "activeDays": [
+    "2026-07-30",
+    "2026-07-29",
+    "2026-07-28",
+    "2026-07-27",
+    "2026-07-24",
+    "2026-07-23",
+    "2026-07-22",
+    "2026-07-21",
     "2026-07-20",
     "2026-07-17",
     "2026-07-16",
@@ -228,5 +353,5 @@
     "2026-06-15"
   ],
   "dismissedIdle": {},
-  "lastShownDate": "2026-07-20"
+  "lastShownDate": "2026-07-31"
 }

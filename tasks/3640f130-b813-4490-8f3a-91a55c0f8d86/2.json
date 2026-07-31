@@ -1,0 +1,9 @@
+{
+  "subject": "执行 skill 安装安全审计",
+  "description": "加载 skills-security-check 技能，对目标 skill 的 SKILL.md 及全部捆绑文件做安全审计，输出 P0/P1/P2 风险报告。",
+  "activeForm": "执行 skill 安装安全审计",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1785115090648,
+  "updatedAt": 1785115369638
+}

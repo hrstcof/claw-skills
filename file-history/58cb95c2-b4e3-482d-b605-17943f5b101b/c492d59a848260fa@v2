@@ -1,0 +1,281 @@
+# -*- coding: utf-8 -*-
+"""不朽尸王(Undying) 复盘报告生成器 · 对局 8913460312。
+数据源 STRATZ 全量；stats.heroDamageReport / wards 本局为 None，已如实标注局限。"""
+import json
+
+MID="8913460312"
+m=json.load(open(f"stratz/match_full_{MID}.json",encoding="utf-8"))["data"]["match"]
+und=[p for p in m["players"] if p.get("heroId")==85][0]
+pb=und["playbackData"]
+
+items=json.load(open("items.json",encoding="utf-8"))
+id2item={int(v["id"]):(v.get("localized_name") or v.get("dname")) for v in items.values() if isinstance(v,dict) and "id" in v}
+heroes=json.load(open("heroes.json",encoding="utf-8"))
+HID={h["id"]:h.get("localized_name") or h.get("name") for h in heroes if isinstance(h,dict) and "id" in h}
+
+rad=[HID.get(p["heroId"],p["heroId"]) for p in m["players"] if p["isRadiant"]]
+dire=[HID.get(p["heroId"],p["heroId"]) for p in m["players"] if not p["isRadiant"]]
+
+# 核心指标
+team=[p for p in m["players"] if p["isRadiant"]==und["isRadiant"]]
+tk=sum(p["kills"] for p in team)
+part=round((und["kills"]+und["assists"])/tk*100,1)
+dur=m["durationSeconds"]
+mins=dur/60
+
+def f(n): return f"{n:,}"
+
+# 加点
+ABN={5442:"Q 衰变 (Decay)",5443:"W 灵魂虹吸 (Soul Rip)",5444:"E 墓碑 (Tombstone)",5447:"R 血肉傀儡 (Flesh Golem)"}
+learn=[a for a in sorted(pb["abilityLearnEvents"],key=lambda x:x["time"])]
+learn_rows=""
+for a in learn:
+    if a.get("isTalent"):
+        learn_rows+=f"<tr><td class='lbl'>{a['time']}s</td><td>天赋 (Talent)</td><td>Lv{a.get('levelObtained')}</td></tr>"
+    else:
+        learn_rows+=f"<tr><td class='lbl'>{a['time']}s</td><td>{ABN.get(a['abilityId'],a['abilityId'])}</td><td>Lv{a.get('levelObtained')}</td></tr>"
+
+# 技能释放次数
+from collections import Counter
+c=Counter(e["abilityId"] for e in pb["abilityUsedEvents"])
+USAGE={5442:"Q 衰变",5443:"W 灵魂虹吸",5444:"E 墓碑",5447:"R 血肉傀儡"}
+usage_rows=""
+for aid in [5442,5443,5444,5447]:
+    usage_rows+=f"<tr><td class='lbl'>{USAGE[aid]}</td><td>{c.get(aid,0)} 次</td></tr>"
+
+# 出装时间线
+buys=[e for e in sorted(pb["purchaseEvents"],key=lambda x:x["time"])]
+buy_rows=""
+for e in buys:
+    t=e["time"]
+    nm=id2item.get(e["itemId"],e["itemId"])
+    if t<0:
+        buy_rows+=f"<tr><td class='lbl'>出门</td><td>{nm}</td></tr>"
+    else:
+        mm=int(t//60); ss=int(t%60)
+        buy_rows+=f"<tr><td class='lbl'>{mm:02d}:{ss:02d}</td><td>{nm}</td></tr>"
+
+final_items=[]
+for i in range(6):
+    v=und[f"item{i}Id"]
+    if v: final_items.append(id2item.get(v,v))
+if und.get("neutral0Id"): final_items.append(id2item.get(und["neutral0Id"],und["neutral0Id"])+"（中立）")
+final_str=" + ".join(final_items)
+
+# 阵亡
+deaths=[e["time"] for e in pb["deathEvents"]]
+# 大招/墓碑时刻
+r_times=[e["time"] for e in pb["abilityUsedEvents"] if e["abilityId"]==5447]
+e_times=[e["time"] for e in pb["abilityUsedEvents"] if e["abilityId"]==5444]
+
+# 团战聚类（全队阵亡 25s 窗口）
+alld=[]
+for p in m["players"]:
+    for e in (p.get("playbackData",{}) or {}).get("deathEvents",[]):
+        alld.append((e["time"],p["isRadiant"]))
+alld.sort()
+clusters=[];cur=[alld[0]]
+for ev in alld[1:]:
+    if ev[0]-cur[-1][0]<=25: cur.append(ev)
+    else: clusters.append(cur);cur=[ev]
+clusters.append(cur)
+tf_rows=""
+for i,c0 in enumerate(clusters):
+    radn=sum(1 for e in c0 if e[1]); dirn=len(c0)-radn
+    t0=c0[0][0];t1=c0[-1][0]
+    verdict = "天辉占优" if radn<dirn else ("夜魇占优" if dirn<radn else "五五开")
+    tf_rows+=f"<tr><td class='lbl'>簇{i+1} · {int(t0//60)}:{int(t0%60):02d}-{int(t1//60)}:{int(t1%60):02d}</td><td>天辉 {radn}</td><td>夜魇 {dirn}</td><td>{verdict}</td></tr>"
+
+# 数据局限
+has_report = und["stats"].get("heroDamageReport") is not None
+limit_note = "本局 STRATZ 返回的玩家 <code>stats.heroDamageReport</code>（承受伤害构成、来源）与 <code>wards</code>（眼位）均为 <b>None</b>，故报告中不含「承受伤害拆分」「眼位分布」两项；其余字段（加点、技能释放、出装、走位、阵亡、团队团战）数据完整可用。" if not has_report else "本局承受伤害与眼位数据可用。"
+
+HTML=f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>不朽尸王复盘 · 对局 8913460312</title>
+<style>
+:root{{--bg:#0f1420;--card:#1a2233;--ink:#e8edf5;--mut:#9fb0c8;--acc:#5fb0ff;--good:#37d39b;--bad:#ff6b6b;--line:#2b3850;}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.7}}
+.wrap{{max-width:1080px;margin:0 auto;padding:28px 20px 60px}}
+h1{{font-size:26px;margin:0 0 4px}}
+.sub{{color:var(--mut);font-size:14px;margin-bottom:24px}}
+h2{{font-size:19px;margin:34px 0 12px;padding-left:10px;border-left:4px solid var(--acc)}}
+h3{{font-size:15px;color:var(--acc);margin:18px 0 8px}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}}
+table{{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}}
+th,td{{padding:9px 12px;text-align:center;border-bottom:1px solid var(--line)}}
+th{{color:var(--mut);font-weight:600;background:#141c2b}}
+td.lbl{{text-align:left;color:var(--mut)}}
+tr:nth-child(even) td{{background:#161e2e}}
+.tag{{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;margin-right:6px}}
+.tW{{background:rgba(55,211,155,.15);color:var(--good)}}
+.tL{{background:rgba(255,107,107,.15);color:var(--bad)}}
+.note{{font-size:13px;color:var(--mut);margin-top:8px}}
+.grid2{{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+@media(max-width:720px){{.grid2{{grid-template-columns:1fr}}}}
+.big{{font-size:30px;font-weight:700}}
+.good{{color:var(--good)}} .bad{{color:var(--bad)}} .acc{{color:var(--acc)}}
+ul{{margin:6px 0 6px 4px;padding-left:18px}} li{{margin:5px 0}}
+.hl{{background:rgba(95,176,255,.12);border-left:3px solid var(--acc);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:13.5px}}
+.goodbox{{background:rgba(55,211,155,.10);border-left:3px solid var(--good)}}
+.badbox{{background:rgba(255,107,107,.10);border-left:3px solid var(--bad)}}
+</style></head><body><div class="wrap">
+
+<h1>不朽尸王（Undying）复盘报告</h1>
+<div class="sub">对局 <b>{MID}</b> · 天辉胜（你方取胜） · 时长 {dur}s（约 {mins:.1f} 分钟） · 数据源 STRATZ 全量</div>
+
+<div class="card">
+<div class="grid2">
+<div>
+<h3>对局基础信息</h3>
+<div class="note">模式：{m.get('gameMode')}（{m.get('lobbyType')}） · 区域 {m.get('regionId')} · 一血 {m.get('firstBloodTime')}s</div>
+<div class="note"><b>天辉（你方）</b>：{' · '.join(rad)}</div>
+<div class="note"><b>夜魇（敌方）</b>：{' · '.join(dire)}</div>
+<div class="note">你的定位：heroId=85，roleBasic=<b>CORE</b>（三号位劣单），Lv {und['level']}</div>
+</div>
+<div>
+<h3>个人核心数据</h3>
+<div class="kv" style="display:flex;justify-content:space-between"><span>K / D / A</span><span><b>{und['kills']}</b> / <b class='bad'>{und['deaths']}</b> / <b>{und['assists']}</b></span></div>
+<div class="kv" style="display:flex;justify-content:space-between"><span>GPM / XPM</span><span>{und['goldPerMinute']} / {und['experiencePerMinute']}</span></div>
+<div class="kv" style="display:flex;justify-content:space-between"><span>净资产</span><span>{f(und['networth'])}</span></div>
+<div class="kv" style="display:flex;justify-content:space-between"><span>补刀 / 反补</span><span>{und['numLastHits']} / {und['numDenies']}</span></div>
+<div class="kv" style="display:flex;justify-content:space-between"><span>英雄伤害 / 推塔</span><span>{f(und['heroDamage'])} / {f(und['towerDamage'])}</span></div>
+<div class="kv" style="display:flex;justify-content:space-between"><span>治疗量</span><span>{f(und['heroHealing'])}</span></div>
+<div class="kv" style="display:flex;justify-content:space-between"><span>参战率</span><span class='acc'>{part}%</span></div>
+</div>
+</div>
+<div class="hl">{limit_note}</div>
+</div>
+
+<h2>一、对线期表现与补刀效率</h2>
+<div class="card">
+<ul>
+<li><b>对线定位</b>：作为三号位劣单（roleBasic=CORE），对线敌方组合（Viper/血魔/帕吉等）属高压劣单环境。开局 1 级学 <b>E 墓碑</b>（僵尸骚扰），2-3 级转 <b>Q 衰变</b>主加——典型的「墓碑起手」劣单打法，用僵尸限制敌方补刀与走位。</li>
+<li><b>补刀效率</b>：全场 {und['numLastHits']} 补刀 / {und['numDenies']} 反补，折合约 <b>{und['numLastHits']/mins:.1f} 刀/分钟</b>。对不朽尸王而言属<b>正常偏低</b>——尸王本就不是farm核心，经济主要来自击杀/助攻分成与团队装（卫士胫甲）；GPM {und['goldPerMinute']}、净资产 {f(und['networth'])} 在劣单位中属健康水平。</li>
+<li><b>对线期阵亡</b>：前 12 分钟阵亡 3 次（{deaths[0]}s / {deaths[1]}s / {deaths[2]}s），站位坐标均落在<b>天辉半场</b>（自家一侧），提示前期存在<b>过度深入/被抓</b>问题。一血（{m.get('firstBloodTime')}s）由天辉击杀敌方 Viper 拿到，团队对线不落下风。</li>
+</ul>
+<div class="hl">结论：对线「墓碑起手 + 衰变主加」思路正确，尸王补刀低是定位使然而非失误；但<b>前期 3 死偏多</b>，应在未成型前更克制走位。</div>
+</div>
+
+<h2>二、技能加点顺序合理性</h2>
+<div class="card">
+<table>
+<tr><th>时刻</th><th>技能</th><th>等级</th></tr>
+{learn_rows}
+</table>
+<ul>
+<li><b>1 级 E 墓碑起手</b>：可行且常见的劣单打法（僵尸线压制），但主流更多 1 级 Q 衰变抢属性/消耗；两者皆合理，本局用于线霸可控。</li>
+<li><b>主 Q（衰变）</b> 8 级前点满：正确——衰变是不朽尸王的核心伤害+偷力量手段，主加收益最高。</li>
+<li><b>E（墓碑）</b> 10 级前点满：团队战僵尸减速/骚扰，顺序合理。</li>
+<li><b>W（灵魂虹吸）</b> 12-15 级才补满：标准——W 为续航/小额爆发，优先级低于 Q/E。</li>
+<li><b>大招 R（血肉傀儡）</b> 6/13/18 级：标准节奏。</li>
+<li><b>天赋</b>：11 / 16 / 20 级各点一个（STRATZ 未提供天赋具体条目，按等级标注）。</li>
+</ul>
+<div class="hl">加点整体符合当前版本主流「主 Q、副 E、W 最后、大招 6/13/18」框架，无明显错误。唯一可商榷：1 级墓碑 vs 1 级衰变属风格选择，非失误。</div>
+</div>
+
+<h2>三、团战技能释放时机与位置选择</h2>
+<div class="card">
+<h3>技能释放次数（abilityUsedEvents）</h3>
+<table>
+<tr><th>技能</th><th>释放次数</th></tr>
+{usage_rows}
+</table>
+<h3>墓碑（E）与大招（R）施放时机</h3>
+<ul>
+<li><b>衰变 146 次</b>：极高使用率，说明你全程把 Q 当主要输出与属性压制手段，符合尸王打法。</li>
+<li><b>墓碑 13 次</b>（约每 3.6 分钟一次）：在 {mins:.0f} 分钟对局中略偏保守（墓碑冷却 35s，理论上可更频繁），但关键团战均放置（见下）。</li>
+<li><b>血肉傀儡 7 次</b>：大招覆盖主要团战，节奏合理。</li>
+</ul>
+<h3>站位分析（基于 playerUpdatePositionEvents 坐标）</h3>
+<ul>
+<li>墓碑施放坐标集中在 <b>(90-170, 110-180)</b>，即<b>中图偏天辉半场</b>的争夺区——属正确前压位置，僵尸能有效封锁敌方走位。</li>
+<li>大招施放同步出现在上述区域及关键团战节点（如 {e_times and int(e_times[2]//60)}:{int(e_times[2]%60):02d} 的 4 换 2 胜团）。</li>
+<li>阵亡坐标：前期 3 死均在天辉半场（自家侧，被抓/强开）；后期 3 死（{deaths[3]}s/{deaths[4]}s/{deaths[5]}s）落在中图与基地侧，属决战期前压承受伤害，符合前排尸王定位。</li>
+</ul>
+</div>
+
+<h2>四、团战聚类与战损（全队阵亡 25s 窗口）</h2>
+<div class="card">
+<table>
+<tr><th>团战簇（时间）</th><th>天辉阵亡</th><th>夜魇阵亡</th><th>结果</th></tr>
+{tf_rows}
+</table>
+<div class="note">共 {len(clusters)} 个交战簇。你个人 6 次阵亡分布于：前期 3 次（{deaths[0]}/{deaths[1]}/{deaths[2]}s）、后期 3 次（{deaths[3]}/{deaths[4]}/{deaths[5]}s）；<b>中段 12-38 分钟（约 26 分钟）零阵亡</b>，生存控制显著改善。</div>
+<div class="hl">后期决战簇（约 38-40 分钟）你连死 3 次，但对应团战天辉以「4 换 5」「1 换 4」等净胜战损推进，最终取胜——属可接受的胜利交换，而非个人崩盘。</div>
+</div>
+
+<h2>五、装备选择与购买时机</h2>
+<div class="card">
+<h3>出装时间线</h3>
+<table>
+<tr><th>时刻</th><th>物品</th></tr>
+{buy_rows}
+</table>
+<h3>终局装备</h3>
+<div class="note">{final_str}</div>
+<ul>
+<li><b>秘法鞋（5:16）→ 梅肯斯姆（13:00）→ 卫士胫甲（16:24）</b>：经典尸王团队续航三件套，时间节点合理，中期即提供全队治疗光环（你个人治疗量 {f(und['heroHealing'])}）。</li>
+<li><b>刃甲（21:43）</b>：肉度 + 反伤，与尸王前排定位契合，时机恰当。</li>
+<li><b>回声战刃 → 鱼叉（32:00）</b>：属性 + 主动，强化切入/追杀。</li>
+<li><b>龙心（40:50）</b>：后期巨额血量与回复，肉度拉满。</li>
+<li><b>洞察烟斗（44:50）</b>：魔法抗性光环，直接针对敌方 <b>巫妖 / 冥界亚龙 / 帕吉</b> 的魔法爆发，是后期极有针对性的团队装。</li>
+</ul>
+<div class="hl">出装路线<b>高度连贯且对症</b>：以团队续航（卫士胫甲）为核心，辅以肉度（刃甲/龙心）与魔法抗性（烟斗）。未见明显错误选购。可选讨论点：未出阿哈利姆系（碎片/神杖）——对尸王非必需，本局取舍合理。</div>
+</div>
+
+<h2>六、与队友配合效果</h2>
+<div class="card">
+<ul>
+<li><b>团队续航协同</b>：你出到梅肯斯姆 + 卫士胫甲，叠加自身 {f(und['heroHealing'])} 治疗量，是全队主要续航来源之一；与 Crystal Maiden（蓝胖辅助）、Disruptor 形成「控制+续航」团战体系。</li>
+<li><b>不朽尸王 + 干扰者（Disruptor）</b>：经典 combo——干扰者动能力场/枷锁配合你的墓碑僵尸与血肉傀儡减速，能长时间困住敌方核心。本局多次团战（如 4 换 2 胜团）应受益于此协同。</li>
+<li><b>不朽尸王 + 夜行猎手（Night Stalker）</b>：夜行猎手先手开团，你紧随铺墓碑 + 开大招放大团队伤害，前压节奏一致。</li>
+<li><b>参战率 {part}%</b>：高于半数团队击杀你均有参与，配合积极。</li>
+</ul>
+<div class="hl">配合层面无明显脱节；团队装路线（卫士胫甲）本身就体现了对队友的强支撑定位，符合三号位尸王职责。</div>
+</div>
+
+<h2>七、关键决策时刻判断</h2>
+<div class="card">
+<ol>
+<li><b>前期（0-12 分钟）过度深入</b>：3 次阵亡均发生在未成型期，坐标在天辉半场，疑似强行走位/被抓。决策改进：尸王前期身板薄，应等秘法鞋+等级后再前压。</li>
+<li><b>中期（12-38 分钟）生存质变</b>：拿到卫士胫甲+刃甲后零阵亡 26 分钟，说明你已找准「前排但不送」的站位，决策判断力提升。</li>
+<li><b>后期决战（38-40 分钟）</b>：连死 3 次但团战均净胜，属于「用命换团战胜利」的合格前排决策——在胜势局中可接受。</li>
+<li><b>大招释放</b>：7 次大招覆盖主要团战，未出现「空大」明显浪费；血肉傀儡的减速/增伤在追击与反打中均发挥作用。</li>
+</ol>
+</div>
+
+<h2>八、优势与不足总结</h2>
+<div class="grid2">
+<div class="card goodbox">
+<h3 class="good">优势</h3>
+<ul>
+<li>出装路线连贯对症：卫士胫甲团队续航 + 刃甲/龙心肉度 + 烟斗魔抗。</li>
+<li>衰变使用率极高（146 次），核心技能发挥充分。</li>
+<li>参战率 {part}%，团队配合积极，治疗量 {f(und['heroHealing'])} 支撑全队。</li>
+<li>中期 26 分钟零阵亡，生存与站位控制优秀。</li>
+<li>终局肉度（龙心+烟斗+刃甲）足以承担前排职责并赢下决战。</li>
+</ul>
+</div>
+<div class="card badbox">
+<h3 class="bad">不足 / 可改进</h3>
+<ul>
+<li>前期 3 死偏多，未成型期走位过深，应更克制。</li>
+<li>补刀效率偏低（{und['numLastHits']/mins:.1f} 刀/分），虽符合定位，但可借衰变偷属性更积极换血压制。</li>
+<li>墓碑 13 次略保守，关键压制期可更频繁铺墓碑扩大僵尸控制。</li>
+<li>W 灵魂虹吸 12-15 级才补满，若对线压力更大可酌情提前 1-2 级。</li>
+<li>承受伤害构成数据本局缺失，无法量化「是否吃伤过多」——建议结合录像复盘站位。</li>
+</ul>
+</div>
+</div>
+
+<div class="note" style="margin-top:30px;text-align:center">报告基于 STRATZ 全量数据生成 · 对局 {MID} · 英雄 不朽尸王(Undying, 85) · 胜局复盘</div>
+</div></body></html>"""
+
+open(f"undying_review_{MID}.html","w",encoding="utf-8").write(HTML)
+print("written", len(HTML), "bytes")
+print("final items:", final_str)
+print("participation:", part, "deaths:", deaths)
+print("talent count:", sum(1 for a in learn if a.get('isTalent')))

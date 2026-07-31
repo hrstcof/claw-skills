@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lastUpdated": 1784793456549,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90/2026-07-23-movie.md",
+      "name": "2026-07-23-movie.md",
+      "title": "2026-07-23-movie.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 1187,
+      "createdAt": 1784793444933,
+      "updatedAt": 1784793444934,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "f2220797e5654ca3804d667f9f423695"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C2026-07-23-movie.md",
+      "name": "2026-07-23-movie.md",
+      "title": "2026-07-23-movie.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-07-23-movie.md",
+        "changeType": "created",
+        "additions": 16,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-07-23-movie.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-07-23-movie.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\经典电影推荐\\2026-07-23-movie.md\n@@ -0,0 +1,16 @@\n+# 经典电影推荐 · 2026-07-23\n+\n+## 上帝之城 (City of God / Cidade de Deus, 2002)\n+\n+**评分信息**：豆瓣 9.0，IMDb 8.6\n+\n+**剧情梗概（不剧透）**\n+影片以里约热内卢的贫民窟\"上帝之城\"为舞台，借两个少年的命运分野展开叙事：一个渴望成为摄影师，试图用镜头记录并逃离这片被暴力裹挟的土地；另一个则在帮派倾轧中崛起为冷酷的少年毒枭。两条线索交织出贫民窟跨越数十年的暴力循环与生存图景。\n+\n+**亮点 3 条**\n+1. **非线性群像叙事**：以多人物视角拼贴出贫民窟的代际更迭，结构精密却不凌乱，每个人物都是时代切片。\n+2. **视觉与调度**：手持摄影、高饱和色调与凌厉剪辑营造出近乎纪录片式的真实张力，动作场面兼具爆发力与秩序感。\n+3. **社会寓言厚度**：在犯罪类型片外壳下完成对贫困、教育与暴力代际传递的严肃拷问，提名 4 项奥斯卡（导演、改编剧本、摄影、剪辑）。\n+\n+**一句话推荐理由**\n+一部用惊人的影像能量把贫民窟生存史诗拍成\"暴力芭蕾\"的杰作，看完会重新理解镜头所能承载的社会重量。\n"
+      },
+      "createdAt": 1784793453061,
+      "updatedAt": 1784793453061
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E7%BB%8F%E5%85%B8%E7%94%B5%E5%BD%B1%E6%8E%A8%E8%8D%90%5C.workbuddy%5Cautomations%5Cautomation-2%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md",
+        "changeType": "modified",
+        "additions": 7,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\经典电影推荐\\.workbuddy\\automations\\automation-2\\memory.md\n@@ -300,4 +300,11 @@\n - 豆瓣 9.2，IMDb 7.8，刘镇伟执导，周星驰/朱茵/吴孟达/莫文蔚主演，华语后现代爱情喜剧经典，被誉为\"青春圣经\"\n - 轮选分区：华语经典（1990s 后现代爱情喜剧）；无厘头外壳的宿命悲歌+周星驰表演跨度+台词与配乐生命力为三大亮点\n - 轮选区判定：华语分区距上次（07-14 大闹天宫）已8天，为六区中最久未轮到者；本片从未推荐过，且填充华语 1995 年份带（此前华语已荐年份含 1965/1971/1986/1987/1993/1994/2002/2010）\n - 去重排除：全历史去重校验通过——本片未出现于历史推荐黑名单（共约47部已荐），不在已推荐集合中\n+\n+## 2026-07-23\n+- 推荐电影：《上帝之城》(City of God / Cidade de Deus, 2002)\n+- 豆瓣 9.0，IMDb 8.6，费尔南多·梅里尔斯（与卡蒂亚·伦德联合）执导，提名4项奥斯卡（导演/改编剧本/摄影/剪辑），里约热内卢贫民窟生存史诗\n+- 轮选分区：经典好莱坞/英语（2000s 犯罪史诗）；非线性群像叙事+手持摄影与凌厉剪辑的影像能量+贫困与暴力代际传递的社会寓言为三大亮点\n+- 轮选区判定：印度分区距上次（07-15 大地之歌）已8天，为六区中最久未轮到者，但印度库3部已全部推荐完毕（耗尽），故跳过；下一位最久未轮到者为好莱坞分区（07-16 星际穿越，已7天）；好莱坞库内 2000s 年代带此前从未推荐，本次选 2000s 犯罪史诗分区\n+- 去重排除：全历史去重校验通过——本片未出现于历史推荐黑名单（共约47部已荐），不在已推荐集合中\n"
+      },
+      "createdAt": 1784793453061,
+      "updatedAt": 1784793453061
+    }
+  ]
+}

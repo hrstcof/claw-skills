@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "lastUpdated": 1785313674214,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 2,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -376,8 +376,9 @@\n \n - **场景**：荣誉证书/牌匾类 PDF 常为「图片页（无文字层）+ 文字层名单页」混合（当日实例 `企业荣誉.pdf` 5 页：1–3 页为证书图片、4–5 页为\"入库登记\"文字名单）。\n - **可复用两步法**：① 先用 **pypdf / pdfplumber** 抽文字层页（venv 内装）；② 对**无文字层的图片页**，用 **PyMuPDF 渲染成 PNG** 再交 **多模态 Read 工具**读图识别牌匾/证书内容。切勿只跑文字抽取就下\"内容缺失\"结论——须先判断哪些页是纯图片页。\n - **2026-07-20 扩展**：该两步法同样适用于**整本扫描型 PDF（全文无文字层）**。当日「营业执照.pdf」为纯扫描件，`pdftotext` 仅抽出 1 个字符、本环境无 `tesseract`/`pdftoppm`；改用在托管 venv（`~/.workbuddy/binaries/python/envs/default`）安装 **PyMuPDF**，将页面渲染为 PNG 后用 Read 工具视觉读取，成功提取全部工商字段。结论：遇到无 OCR 环境的扫描 PDF（执照/证书/合同），不必等 OCR 工具，**PyMuPDF 渲染 + 视觉读图**即可，与混合图文页手法一致。\n+- **矢量绘制型表格/甘特图 PDF（2026-07-29 实测，补充诊断）**：由设计工具导出的时间表/甘特图类 PDF，文字以**矢量路径/图形渲染**而非嵌入文字层——PyMuPDF 文本抽取**不会返回空白，而是乱码噪声**（如混入「郝然2026-07-2911:40:10」、连续「0」、少量正常字符），极易误判为「提取成功但内容怪」。诊断要点：若抽取文本跨多页雷同、几乎全为符号/数字噪声，即判定**无真实文字层**，直接转「渲染 PNG + 多模态 Read 读图」。该法已在 `Desktop/项目申报/科技项目申报统计时间表.pdf`（13页：第1页40条项目甘特总览 + 2–13页1–12月逐项详述）验证，最终用视觉读图整理成按月分类表（42条目）。与「扫描型 PDF」并列为「PyMuPDF 抽不到真文字 → 渲染读图」的两类典型情形。\n \n ---\n \n ### OpenDota 比赛数据分析局限（2026-07-17）\n@@ -415,8 +416,9 @@\n   3. **缺失信息主动指出、绝不臆测**（如邮编、负责人电话、展厅面积等无出处者，明示\"不可填\"而非编值）；\n   4. **输出纯文本段落、禁用表格**，且**不急着填表**——先给\"分析完毕，可开始逐条提问\"，等用户一个一个问，每问只答一段；\n   5. **硬门槛风险主动预警**：如该申报要求\"常设展厅≥200㎡ + 常态化对外开放\"，而申报单位若为研发机构（无独立科普展厅/开放记录），须第一时间点明此为达标风险，促用户决策。\n - **适用扩展**：凡\"通知+介绍+申报表\"类任务，默认套用此纪律；截止日期紧迫者（如本次 07-30 截止、距发起仅约 7 天）须显式提示时间风险并转入每日待办跟进。\n+- **科技项目申报年度日历（2026-07-29 整理）**：用户桌面存有 `Desktop/项目申报/科技项目申报统计时间表.pdf`（矢量绘制、需渲染读图，PDF 诊断见上节），含南京市溧水区科技局口径下 **40+ 科技项目申报事项、覆盖 1–12 月**的全年度时间表（含国家级/省级/市级/区级及责任科室电话）。已整理为按月分类表（42条目）。后续做任何月度/季度申报规划时，可优先参考该日历定位「本月有哪些申报窗口」，再套用上方三件套工作纪律。\n \n ### Bash 沙箱网络限制与 PowerShell 网络可用性（2026-07-20）\n \n - **关键环境差异（当日安装 BrowserSkill 时实测）**：\n"
+      },
+      "createdAt": 1785313674202,
+      "updatedAt": 1785313674202
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-29.md",
+      "name": "2026-07-29.md",
+      "title": "2026-07-29.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-29.md",
+        "changeType": "created",
+        "additions": 19,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-29.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-29.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-29.md\n@@ -0,0 +1,19 @@\n+# 2026-07-29 工作日志\n+\n+## 今日实质工作会话（基于本地 jsonl 正文，非标题猜测）\n+\n+- **8423ad3d（29 msgs，cwd 2026-07-29-11-48-12）**：拆解 `Desktop/项目申报/科技项目申报统计时间表.pdf`（矢量绘制甘特图，13页）。PyMuPDF 文本抽取返回乱码噪声（\"郝然2026-07-2911:40:10\"+\"0\"），判定无文字层 → 渲染 PNG + 多模态读图，整理成按月分类表（42条目，40条总览+11月2条补充）。已沉淀诊断经验至 MEMORY.md。\n+- **b60e8398（7 msgs）**：单文件 HTML 看板（frontend-dev skill，vanilla JS + localStorage，5列/18卡片/拖拽/筛选）。一次性交付，无新增复用经验。\n+- **c679a525（10 msgs，cwd 2026-07-29-15-38-47）**：再次\"创建任务看板\"——Trello 风格可交互看板（多列可增删/卡片可编辑/拖拽/localStorage/暗色主题）。与上一会话同属看板类需求，一次性交付。\n+- **f53e842d（19 msgs，cwd 2026-07-29-16-18-49）**：对 `江苏省新质生产力科技馆申报表.pdf`（扫描件）做 OCR，用 MinerU flash-extract（免token、中文）输出 Markdown；识别质量良好，2处需人工核对（末页盖章日期乱码、表头多余空格）。属 item 15（科技馆申报，07-30截止）的推进步骤。\n+- 自动化例行（每日领券 05:55 / 经典电影推荐 07:55 / 每日待办 00:10 / self-improving 自身）今日正常。\n+\n+## 经验沉淀（写入 ~/.workbuddy/MEMORY.md）\n+\n+1. PDF 提取诊断细化：矢量绘制型表格/甘特图 PDF 返回**乱码而非空白**，跨页雷同噪声即判无文字层 → 渲染+读图（与扫描型并列）。\n+2. 科技项目申报年度日历：用户桌面存有 40+ 项目、覆盖 1–12 月的总时间表 PDF，已按月整理；后续月度/季度申报规划可优先参考。\n+\n+## 待办联动\n+\n+- 无新增每日待办项。\n+- 提醒：item 15（新质生产力科技馆申报）截止 **2026-07-30（明日）**，今日 OCR 已完成，进入逐字段填报阶段，须尽快推进。\n"
+      },
+      "createdAt": 1785313674202,
+      "updatedAt": 1785313674202
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 26,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -563,4 +563,30 @@\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结\n - 跟进核对项：item 15（科技馆 07-30 截止、剩约 2 天）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）、item 18（Ardot 续建，可选）\n - 后续 Ardot 画布任务一律走 DeferExecuteTool；DOCX 交付走受管 venv python-docx\n - 后续安装类任务优先 PowerShell 下载 + 手动安全审计外部 skill\n+\n+---\n+\n+## 2026-07-29 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 conv_local.py 列出今日 8 会话（禁用 conversation_search），读取 4 个实质会话正文（8423ad3d PDF甘特拆解 / b60e8398 单文件看板 / c679a525 Trello看板 / f53e842d 科技馆申报表OCR）\n+3. MEMORY.md 新增 2 处精准增补（PDF矢量表格乱码诊断 + 科技项目申报年度日历参照）\n+4. 创建今日日志 2026-07-29.md；无每日待办新增\n+\n+**今日观察（基于 jsonl 正文）**：\n+- 8423ad3d：科技项目申报统计时间表.pdf 为矢量绘制甘特图（非扫描），PyMuPDF 抽文本返回乱码噪声，渲染+读图后整理出 42 条目按月表。\n+- f53e842d：科技馆申报表扫描件 OCR（MinerU flash-extract）→ 输出 Markdown，质量良好；属 item 15 推进。\n+- b60e8398 / c679a525：两次\"任务看板\"类需求（单文件 HTML / Trello 风格），一次性交付，无跨项目复用经验。\n+- 自动化例行（领券/电影/待办）今日正常；conversation_search 仍冻结（>30 天）。\n+\n+**经验沉淀**：2 条写入 MEMORY.md（PDF矢量表格诊断细化 + 年度申报日历参照）。\n+\n+**每日待办联动**：无新增；提醒 item 15（科技馆申报 07-30 截止，明日）今日已完成 OCR，须尽快逐字段填报。\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结\n+- 跟进核对项：item 15（科技馆 07-30 截止，明日紧迫）、item 8（重大科技专项）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）、item 18（Ardot 续建，可选）\n"
+      },
+      "createdAt": 1785313674202,
+      "updatedAt": 1785313674202
+    }
+  ]
+}

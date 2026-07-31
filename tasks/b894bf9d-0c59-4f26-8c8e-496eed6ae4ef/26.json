@@ -1,0 +1,9 @@
+{
+  "subject": "更新 index.md / log.md 并记录 OCR 待办",
+  "description": "更新 index.md 反映新增/变更页与冲突状态；在 log.md 记录本次受控重对齐的日期、范围、OCR 阻塞项；将\"审计报告/纳税申报/研发报告等图片型PDF需OCR后才能最终定稿\"列入待办。",
+  "activeForm": "更新 index/log 并记录 OCR 待办",
+  "status": "completed",
+  "id": "26",
+  "createdAt": 1785317222243,
+  "updatedAt": 1785372773959
+}

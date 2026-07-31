@@ -1,0 +1,9 @@
+{
+  "subject": "Generate Chinese HTML review report",
+  "description": "Build detailed HTML report covering: basic info, personal stats, itemization, ability build, key moments/ult usage, version-meta comparison, improvement advice. With inline SVG charts and concrete numbers.",
+  "activeForm": "Generating HTML review report",
+  "status": "completed",
+  "id": "16",
+  "createdAt": 1784765615779,
+  "updatedAt": 1784765994968
+}

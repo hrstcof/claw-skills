@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "lastUpdated": 1784681982436,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-22-08-53-36%5Cgety_client.py",
+      "name": "gety_client.py",
+      "title": "gety_client.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\gety_client.py",
+        "changeType": "created",
+        "additions": 75,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\gety_client.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\gety_client.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\gety_client.py\n@@ -0,0 +1,75 @@\n+#!/usr/bin/env python3\n+# -*- coding: utf-8 -*-\n+\"\"\"Gety API 客户端：搜索 / 取文档详情 / 取文件。UTF-8 安全。\"\"\"\n+import json\n+import sys\n+import urllib.request\n+import urllib.error\n+\n+BASE = \"http://127.0.0.1:31226/api/v1\"\n+API_KEY = \"sk-gety-api-14e0420d-678e-4380-8183-cc4b683908b1\"\n+\n+\n+def _req(method, path, body=None):\n+    url = BASE + path\n+    data = None\n+    headers = {\n+        \"Authorization\": f\"Bearer {API_KEY}\",\n+        \"Accept\": \"application/json\",\n+    }\n+    if body is not None:\n+        data = json.dumps(body, ensure_ascii=False).encode(\"utf-8\")\n+        headers[\"Content-Type\"] = \"application/json\"\n+    req = urllib.request.Request(url, data=data, headers=headers, method=method)\n+    try:\n+        with urllib.request.urlopen(req, timeout=30) as r:\n+            raw = r.read()\n+            return r.status, raw\n+    except urllib.error.HTTPError as e:\n+        return e.code, e.read()\n+\n+\n+def search(query, limit=20, semantic=True, connector_filter=None,\n+           update_time_filter=None, sort_by=\"default\", sort_order=\"descending\"):\n+    body = {\n+        \"query\": query,\n+        \"limit\": limit,\n+        \"semantic_search\": semantic,\n+        \"sort_by\": sort_by,\n+        \"sort_order\": sort_order,\n+    }\n+    if connector_filter:\n+        body[\"connector_names_filter\"] = connector_filter\n+    if update_time_filter:\n+        body[\"update_time_filter\"] = update_time_filter\n+    status, raw = _req(\"POST\", \"/search\", body)\n+    return status, raw.decode(\"utf-8\")\n+\n+\n+def get_doc(connector_id, doc_id):\n+    status, raw = _req(\"GET\", f\"/connectors/{connector_id}/docs/{doc_id}\")\n+    return status, raw.decode(\"utf-8\", errors=\"replace\")\n+\n+\n+def main():\n+    args = sys.argv[1:]\n+    if not args:\n+        print(\"usage: gety.py search <query> [limit] | raw <json_file>\")\n+        return\n+    if args[0] == \"search\":\n+        query = args[1]\n+        limit = int(args[2]) if len(args) > 2 else 20\n+        status, out = search(query, limit=limit)\n+        print(f\"HTTP {status}\")\n+        print(out)\n+    elif args[0] == \"raw\":\n+        # 直接用 JSON 文件作为 /search 请求体，便于传时间过滤等高级参数\n+        with open(args[1], \"r\", encoding=\"utf-8\") as f:\n+            body = json.load(f)\n+        status, raw = _req(\"POST\", \"/search\", body)\n+        print(f\"HTTP {status}\")\n+        print(raw.decode(\"utf-8\", errors=\"replace\"))\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n"
+      },
+      "createdAt": 1784681982433,
+      "updatedAt": 1784681982433
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-22-08-53-36%5Creq_lastweek.json",
+      "name": "req_lastweek.json",
+      "title": "req_lastweek.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\req_lastweek.json",
+        "changeType": "created",
+        "additions": 11,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\req_lastweek.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\req_lastweek.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\req_lastweek.json\n@@ -0,0 +1,11 @@\n+{\n+  \"query\": \"高企申报\",\n+  \"limit\": 50,\n+  \"semantic_search\": true,\n+  \"update_time_filter\": {\n+    \"from\": \"2026-07-13T00:00:00+08:00\",\n+    \"to\": \"2026-07-19T23:59:59+08:00\"\n+  },\n+  \"sort_by\": \"update_time\",\n+  \"sort_order\": \"descending\"\n+}\n"
+      },
+      "createdAt": 1784681982433,
+      "updatedAt": 1784681982433
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-22-08-53-36%5Cprobe_filter.py",
+      "name": "probe_filter.py",
+      "title": "probe_filter.py",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\probe_filter.py",
+        "changeType": "created",
+        "additions": 49,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\probe_filter.py\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\probe_filter.py\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\probe_filter.py\n@@ -0,0 +1,49 @@\n+#!/usr/bin/env python3\n+# -*- coding: utf-8 -*-\n+\"\"\"探测 Gety update_time_filter 的正确字段结构。\"\"\"\n+import json\n+import urllib.request\n+import urllib.error\n+\n+BASE = \"http://127.0.0.1:31226/api/v1\"\n+API_KEY = \"sk-gety-api-14e0420d-678e-4380-8183-cc4b683908b1\"\n+\n+START = \"2026-07-13T00:00:00+08:00\"\n+END = \"2026-07-19T23:59:59+08:00\"\n+\n+\n+def _req(body):\n+    data = json.dumps(body, ensure_ascii=False).encode(\"utf-8\")\n+    req = urllib.request.Request(\n+        BASE + \"/search\", data=data,\n+        headers={\"Authorization\": f\"Bearer {API_KEY}\",\n+                 \"Content-Type\": \"application/json\"},\n+        method=\"POST\")\n+    try:\n+        with urllib.request.urlopen(req, timeout=30) as r:\n+            return r.status, json.loads(r.read().decode(\"utf-8\"))\n+    except urllib.error.HTTPError as e:\n+        return e.code, json.loads(e.read().decode(\"utf-8\", errors=\"replace\"))\n+\n+\n+# 候选 schema\n+variants = {\n+    \"start/end\": {\"start\": START, \"end\": END},\n+    \"from/to\": {\"from\": START, \"to\": END},\n+    \"gte/lte\": {\"gte\": START, \"lte\": END},\n+    \"start_time/end_time\": {\"start_time\": START, \"end_time\": END},\n+    \"startDate/endDate\": {\"startDate\": START, \"endDate\": END},\n+    \"after/before\": {\"after\": START, \"before\": END},\n+    \"min/max\": {\"min\": START, \"max\": END},\n+}\n+\n+base = {\"query\": \"高企申报\", \"limit\": 1, \"semantic_search\": True}\n+for name, filt in variants.items():\n+    body = dict(base)\n+    body[\"update_time_filter\"] = filt\n+    status, resp = _req(body)\n+    if status == 200 and resp.get(\"ok\"):\n+        total = resp[\"data\"][\"total\"]\n+        print(f\"[200] {name:24s} total={total}\")\n+    else:\n+        print(f\"[{status}] {name:24s} err={resp.get('error')} msg={resp.get('message')}\")\n"
+      },
+      "createdAt": 1784681982433,
+      "updatedAt": 1784681982433
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C2026-07-22-08-53-36%5C.workbuddy%5Cmemory%5C2026-07-22.md",
+      "name": "2026-07-22.md",
+      "title": "2026-07-22.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\.workbuddy\\memory\\2026-07-22.md",
+        "changeType": "created",
+        "additions": 15,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\.workbuddy\\memory\\2026-07-22.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\.workbuddy\\memory\\2026-07-22.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\2026-07-22-08-53-36\\.workbuddy\\memory\\2026-07-22.md\n@@ -0,0 +1,15 @@\n+# 2026-07-22 工作日志\n+\n+## Gety 本地文件搜索 API 实测（2026-07-22）\n+\n+- 服务地址 `http://127.0.0.1:31226/api/v1`，连通正常（HTTP 200，~15ms）。\n+- 连接器：`ntfs_1` = Windows-SSD (C:)，`ntfs_2` = Data (D:)，均启用 OCR。\n+- **关键坑 1**：`update_time_filter` 真实字段名为 `{from, to}`（ISO 8601 含 +08:00）。\n+  文档写的是模糊的 object，实测 `start/end`、`gte/lte`、`startDate/endDate` 等全部被静默忽略（total 不降）；只有 `from/to` 真正收窄（高企申报+上周窗口 total 61→6）。\n+- **关键坑 2**：中文请求体必须经 UTF-8 编码，curl 直传会因编码问题被服务端报 \"invalid unicode code point\"；改用 Python `json.dumps(ensure_ascii=False).encode('utf-8')` 正常。\n+- 已落地可复用客户端：`gety_client.py`（`search` / `raw <json文件>` 两种模式）。\n+- 顺带发现 Gety 把 WorkBuddy 每日待办 md、项目报告都索引进去了，可搜到个人工作记录。\n+\n+## 检索任务：上周高企申报资料\n+- query=高企申报 + 时间窗 2026-07-13~07-19 + 语义搜索 → 命中 6 份。\n+- 其中 4 份直接关于高企申报（研发费归集表、材料准备、认定规划、周报），2 份为语义关联的\"南京市重大科技专项申报要点汇报\"（非高企，属关联项目申报）。\n"
+      },
+      "createdAt": 1784681982433,
+      "updatedAt": 1784681982433
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "lastUpdated": 1784766820315,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/2026-07-23-daily-todo.md",
+      "name": "2026-07-23-daily-todo.md",
+      "title": "2026-07-23-daily-todo.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 3816,
+      "createdAt": 1784765594073,
+      "updatedAt": 1784765594073,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "150d56c4cb68481faebfad085ff54c28"
+      }
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/WorkBuddy/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/memory/2026-07-23.md",
+      "name": "2026-07-23.md",
+      "title": "2026-07-23.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 869,
+      "createdAt": 1784765605628,
+      "updatedAt": 1784765605629,
+      "_meta": {
+        "sourceTool": "Checkpoint"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C2026-07-23-daily-todo.md",
+      "name": "2026-07-23-daily-todo.md",
+      "title": "2026-07-23-daily-todo.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-23-daily-todo.md",
+        "changeType": "created"
+      },
+      "createdAt": 1784766820268,
+      "updatedAt": 1784766820268
+    }
+  ]
+}

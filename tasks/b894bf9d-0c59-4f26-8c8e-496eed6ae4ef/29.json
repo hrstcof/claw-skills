@@ -1,0 +1,9 @@
+{
+  "subject": "OCR 闭合待验证项并更新 wiki",
+  "description": "用 OCR 读取权威源（审计报告/纳税申报/研发报告图片型PDF）闭合净资产、研发费归集、高新收入三项；将企业荣誉页、营业执照页由\"待视觉确认\"转为已验证。更新 index/log。",
+  "activeForm": "OCR 闭合待验证项并更新 wiki",
+  "status": "completed",
+  "id": "29",
+  "createdAt": 1785373874407,
+  "updatedAt": 1785375868276
+}

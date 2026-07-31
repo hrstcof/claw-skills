@@ -1,0 +1,9 @@
+{
+  "subject": "Decode data and analyze Ogre Magi performance",
+  "description": "Parse JSON: rosters, duration, KDA, gold/xp curves, purchase timeline, ability build, teamfights, hero damage distribution, multicast triggers, ward contributions. Cross-check hero names via ability sources.",
+  "activeForm": "Decoding and analyzing Ogre Magi data",
+  "status": "completed",
+  "id": "6",
+  "createdAt": 1784616635106,
+  "updatedAt": 1784616914528
+}

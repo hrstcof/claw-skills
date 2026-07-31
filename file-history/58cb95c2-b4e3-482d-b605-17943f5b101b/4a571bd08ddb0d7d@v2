@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+"""Build per-minute death-location map for Ogre Magi in match 8905363881."""
+import json, bisect, os
+
+BASE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis"
+d = json.load(open(f"{BASE}/stratz/match_full_8905363881.json", encoding="utf-8"))
+m = d["data"]["match"]
+
+# ---- decoders ----
+items = json.load(open(f"{BASE}/items.json", encoding="utf-8"))
+id2name = {int(v["id"]): (v.get("localized_name") or v.get("dname")) for v in items.values()
+           if isinstance(v, dict) and "id" in v}
+
+ogre = [p for p in m["players"] if p.get("heroId") == 84][0]
+pb = ogre["playbackData"]
+pu = pb["playerUpdatePositionEvents"]
+pos_times = [e["time"] for e in pu]
+
+def pos_at(t):
+    idx = bisect.bisect_right(pos_times, t) - 1
+    if idx < 0:
+        idx = 0
+    return pu[idx]["x"], pu[idx]["y"]
+
+def mmss(sec):
+    sec = max(0, int(sec))
+    return f"{sec//60}:{sec%60:02d}"
+
+# ---- deaths ----
+deaths_raw = sorted(pb["deathEvents"], key=lambda e: e["time"])
+deaths = []
+for i, e in enumerate(deaths_raw, 1):
+    x, y = pos_at(e["time"])
+    t = e["time"]
+    deaths.append({"n": i, "t": t, "mmss": mmss(t), "x": x, "y": y})
+
+# ---- phases ----
+def phase(t):
+    if t < 600:
+        return "对线期", "lane"
+    if t < 1200:
+        return "前期", "early"
+    if t < 2100:
+        return "中期", "mid"
+    return "后期", "late"
+
+# ---- side classification (Radiant bottom-left, Dire top-right; river NW->SE) ----
+xs = [e["x"] for e in pu]; ys = [e["y"] for e in pu]
+xmin, xmax = min(xs), max(xs)
+ymin, ymax = min(ys), max(ys)
+def side_of(x, y):
+    u = (x - xmin) / (xmax - xmin)
+    v = (y - ymin) / (ymax - ymin)
+    # Dire side when v > 1-u (toward top-right)
+    if v > 1 - u:
+        return "Dire半场"
+    # near center = mid
+    if abs(v - (1 - u)) < 0.12:
+        return "中路/河道"
+    return "Radiant半场"
+
+# ---- cumulative items at each death ----
+purch = sorted(pb["purchaseEvents"], key=lambda e: e["time"])
+def items_at(t):
+    out = []
+    for e in purch:
+        if e["time"] <= t:
+            nm = id2name.get(e.get("itemId"), "?")
+            if nm not in ("Observer Ward", "Sentry Ward", "Smoke of Deceit",
+                          "Dust of Appearance", "Tango", "Enchanted Mango",
+                          "Magic Stick", "Blood Grenade") or nm in ("Arcane Boots",):
+                out.append(nm)
+        else:
+            break
+    # keep meaningful combat/utility items only
+    keep = [x for x in out if x not in
+            ("Observer Ward", "Sentry Ward", "Smoke of Deceit", "Dust of Appearance",
+             "Tango", "Enchanted Mango", "Magic Stick", "Blood Grenade", "Blink Dagger")]
+    return keep
+
+for dd in deaths:
+    ph, key = phase(dd["t"])
+    dd["phase"] = ph
+    dd["phase_key"] = key
+    dd["side"] = side_of(dd["x"], dd["y"])
+    dd["items"] = items_at(dd["t"])
+
+# ---- wards for overlay ----
+wards = []
+for p in m["players"]:
+    for w in p["stats"].get("wards", []):
+        wards.append({"x": w["positionX"], "y": w["positionY"],
+                      "type": ("obs" if w.get("type") == 0 else "sent"),
+                      "radiant": p["isRadiant"]})
+
+# ---- match meta ----
+meta = {
+    "match_id": 8905363881,
+    "duration": m["durationSeconds"],
+    "duration_mmss": mmss(m["durationSeconds"]),
+    "radiant_win": m["didRadiantWin"],
+    "game_mode": m["gameMode"],
+    "first_blood": m["firstBloodTime"],
+    "ogre_deaths": ogre["deaths"],
+    "ogre_kills": ogre["kills"],
+    "ogre_assists": ogre["assists"],
+    "ogre_networth": ogre["networth"],
+    "ogre_imp": ogre["imp"],
+    "xmin": xmin, "xmax": xmax, "ymin": ymin, "ymax": ymax,
+}
+
+data = {"meta": meta, "deaths": deaths, "wards": wards}
+json.dump(data, open(f"{BASE}/stratz/deathmap_8905363881.json", "w", encoding="utf-8"),
+          ensure_ascii=False, indent=1)
+print("deaths:", len(deaths), "wards:", len(wards))
+print("phase counts:", {p["phase_key"]: sum(1 for x in deaths if x["phase_key"] == p["phase_key"]) for p in deaths})
+print("saved deathmap_8905363881.json")

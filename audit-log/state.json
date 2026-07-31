@@ -1,7 +1,7 @@
 {
-  "sequence": 399,
-  "lastHash": "d8e4c147052de4a51866714276ae677764ad7189373beb845be194d58152b0a6",
-  "currentSegment": "2026-07-20.jsonl",
+  "sequence": 432,
+  "lastHash": "ca79a1a57d5478f800d4f5f82da34abc0ffd4c65bd321acad51aaf0b5a99f663",
+  "currentSegment": "2026-07-30.jsonl",
   "closedSegments": [
     "2026-06-15.jsonl",
     "2026-06-16.jsonl",
@@ -20,6 +20,12 @@
     "2026-07-13.jsonl",
     "2026-07-14.jsonl",
     "2026-07-16.jsonl",
-    "2026-07-17.jsonl"
+    "2026-07-17.jsonl",
+    "2026-07-20.jsonl",
+    "2026-07-21.jsonl",
+    "2026-07-22.jsonl",
+    "2026-07-24.jsonl",
+    "2026-07-27.jsonl",
+    "2026-07-28.jsonl"
   ]
 }

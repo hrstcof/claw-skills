@@ -4,8 +4,8 @@
   "prompt": "【自动化任务启动协议】\n执行任务前，先读取当前目录下的 task-config.json 获取输出路径。\n\n【任务内容】\n运行 self-improving 流程：\n1. 读取 ~/.workbuddy/MEMORY.md\n2. 检索今日真实对话内容（关键步骤，不可省略）：\n   - 使用 conv-search skill（或运行 C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\conv_local.py）\n   - 先列今日会话：python conv_local.py --mode sessions --date <今天YYYY-MM-DD>\n   - 对重点会话读全文：python conv_local.py --mode session --session <sessionId>\n   - ⚠️ 严禁使用 conversation_search 工具：其云端索引自 2026-06-29 起冻结、返回 0 命中；对话正文完整镜像在本地 ~/.workbuddy/projects/**/*.jsonl，必须以本地检索为准。\n3. 从真实正文中识别今天的重要决策、教训、可复用工作流、需纠正的错误（不靠标题猜测，须读正文）\n4. 将值得沉淀的内容更新到 ~/.workbuddy/MEMORY.md（跨项目）或项目 .workbuddy/memory/MEMORY.md\n5. 完成后输出一句话总结：今天学到了什么\n\n【展示规则（强制，不可省略）】\n6. **结论必须显示在回复正文内**：第 3–4 步识别并沉淀的经验、以及第 5 步的一句话总结，**必须完整显示在用户可见的回复正文中**，不得仅出现在内部思考或工具调用区域。\n   回复正文结构（固定）：\n   - 第一行：时间戳（YYYY-MM-DD HH:MM:SS，GMT+8）\n   - 第二节：列出「今日基于正文新提取并沉淀的经验」（分条，含来源会话/要点/已写入何处）\n   - 第三节：一句话总结：今天学到了什么\n\n【每日待办联动规则】\n7. 若第 3 步结论中存在**适合作为后续行动项**的内容（如：待跟进任务、待补做的复盘、待安装的 skill、待修复的问题、待向官方反馈的故障等），须同时：\n   (a) **追加写入** `C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json`（「每日待办」自动化任务的数据源），严格遵循既有 schema：\n       - id：取现有最大 id + 1\n       - content / category / priority（P0 最高 ~ P3 最低）\n       - completed：false，completedDate：null\n       - 保留文件原有 lastUpdated、schema、completedHistory 字段，仅向 items 数组追加，勿改动其它条目\n       - 写入后更新 lastUpdated 为当天日期\n   (b) 在回复正文中**单独列出「建议纳入每日待办」清单**，注明将写入的 id / 类别 / 优先级，供「每日待办」自动化任务次日读取使用。\n   - 注意：仅当确实存在可执行、有跟进意义的行动项时才写入；纯知识性经验不写入待办。",
   "status": "ACTIVE",
   "scheduleType": "recurring",
-  "nextRunAt": 1784622300000,
-  "lastRunAt": 1784536236631,
+  "nextRunAt": 1785486300000,
+  "lastRunAt": 1785400199850,
   "cwds": [
     "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving"
   ],
@@ -16,11 +16,12 @@
     "proactive-agent"
   ],
   "pushToWeChat": false,
+  "pushToWecomBot": false,
   "ownerUserId": "b802db34-2963-4954-b721-f65b1b85f62b",
   "ownerStatus": "inferred",
   "ownerSource": "history_unique",
   "connectorIds": [],
   "permissionMode": "fullAccess",
   "createdAt": 1777343309582,
-  "updatedAt": 1784536236649
+  "updatedAt": 1785400199856
 }

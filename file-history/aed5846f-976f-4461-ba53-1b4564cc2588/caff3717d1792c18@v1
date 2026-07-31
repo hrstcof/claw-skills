@@ -1,0 +1,107 @@
+# 每日待办 · 自动化执行记录
+
+## 2026-07-10 09:27 执行（第二次，09:23 已有一次试跑）
+- 数据源：真实项目目录 `C:\Users\hrstc\WorkBuddy\每日待办\`（自动化 cwd 为空，按 task-config 指向输出）。
+- 前日摘要（2026-07-09）：completedHistory 与 worklog 均无记录 → 输出「暂无可追溯系统记录」。
+- 今日待办：5 项（P0×2：高企申报、JITRI 概念验证基金；P1×3：国自然联合基金、研发费用归集、南钢质量奖）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-10-daily-todo.md`（覆盖写入）。
+- 运行记录已追加至 `每日待办/memory/2026-07-10.md`。
+- 微信推送：成功（Server酱 pushid 44990293，code 0）。注意 curl 按 GBK 发送中文报 30001，改用 Python urllib UTF-8 提交解决。
+
+## 2026-07-13 08:10 执行
+- 周一触发，前一日取上周五 2026-07-10。
+- 前日摘要（2026-07-10）：completedHistory 命中 5 项（高企申报、国自然联合基金、研发费用归集、南钢质量奖、JITRI 概念验证基金）；worklog 无自由文本记录。未编造事项。
+- 今日待办：2 项（P1×1：重大科技专项申报；P2×1：MBA毕业论文）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-13-daily-todo.md`（新建）。
+- 运行记录已追加至 `每日待办/memory/2026-07-13.md`。
+- 微信推送：成功（Server酱 pushid 45396071，code 0，Python urllib UTF-8）。
+
+## 2026-07-14 08:33 执行
+- 周二触发，前一日取 2026-07-13。
+- 前日摘要（2026-07-13）：completedHistory 无该日条目，worklog/2026-07-13.md 不存在 → 输出「暂无可追溯系统记录」，未编造。
+- 今日待办：3 项（P1×1：重大科技专项申报；P2×2：MBA毕业论文、paperless-ngx Docker 部署）。同步关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-14-daily-todo.md`（新建）。
+- 运行记录已追加至 `每日待办/memory/2026-07-14.md`。
+- 微信推送：成功（Server酱 pushid 45571957，code 0，Python urllib UTF-8）。
+
+## 2026-07-15 08:10 执行
+- 周三触发，前一日取 2026-07-14。
+- 前日摘要（2026-07-14）：completedHistory 命中 item 10（paperless-ngx Docker 部署）；无人工 worklog/2026-07-14.md → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-14.auto.json（7 会话，含 3 个实质工作会话：paperless OCR SIGSEGV 修复并重消费龙电高企.pdf、WorkBuddy使用手册编纂、Khoj RAG 知识库部署含 DeepSeek/hf-mirror 嵌入配置）。摘要已标注"待确认"。
+- 今日待办：3 项（P1×1：重大科技专项申报；P2×2：MBA毕业论文、配置 Khoj 嵌入模型）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-15-daily-todo.md`（新建）。
+- 运行记录已追加至 `每日待办/memory/2026-07-15.md`。
+- 微信推送：成功（Server酱 pushid 45738764，code 0，Python urllib UTF-8）。
+
+## 2026-07-16 08:24 执行
+- 周四触发，前一日取 2026-07-15。
+- 前日摘要（2026-07-15）：completedHistory 无该日条目，worklog/2026-07-15.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-15.auto.json（4 会话，全部 is_automation=true：每日待办/每日领券/经典电影推荐/self-improving），无实质用户工作会话。摘要已标注"待确认"，未编造事项。
+- 今日待办：3 项（P1×1：重大科技专项申报；P2×2：MBA毕业论文、配置 Khoj 嵌入模型）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-16-daily-todo.md`（新建）。
+- 运行记录已写入 `每日待办/memory/2026-07-16.md`（新建）。
+- 微信推送：成功（Server酱 pushid 45910148，code 0，Python urllib UTF-8）。
+
+## 2026-07-17 08:10 执行
+- 周五触发，前一日取 2026-07-16（周四，非周一，无需回退周五）。
+- 前日摘要（2026-07-16）：completedHistory 无该日条目，worklog/2026-07-16.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-16.auto.json（7 会话：1 个实质用户会话 Khoj 手册生成进行中 3/10 中断未落盘 + 1 个实质用户会话 明末东林党/阉党深度研究已交付 26KB + 1 个轻量社群澄清；其余为自动化例行）。摘要已标注"待确认"，未编造事项。
+- 今日待办：4 项（P1×1：重大科技专项申报；P2×3：MBA 毕业论文、配置 Khoj 嵌入模型、续跑 Khoj 手册）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-17-daily-todo.md`（新建）。
+- 运行记录已写入 `每日待办/memory/2026-07-17.md`（新建）。
+- 微信推送：成功（Server酱 pushid 46075475，code 0，Python urllib UTF-8）。
+
+## 2026-07-14 10:20 方案C（混合模式）试行改造
+- 用户反馈：前一日 07-13 有真实会话工作但晨报 Part 1 显示"无记录"，质疑 Part 1 是否有意义。诊断为数据源错配（仅读手动 worklog+completedHistory，看不到会话语料）。
+- 新增 `sources/extract_worklog.py`：解析 `~/.workbuddy/projects/**/*.jsonl`，剥离 XML 包装还原用户提问，抽取用户意图+助手完成动作，按 session 分组并标记 is_automation。对 2026-07-13 实跑成功。
+- Part 1 逻辑改为优先级：人工 worklog.md > 自动提取 .auto.json > completedHistory > 占位。自动提取摘要必须标注"待确认"。
+- 已更新自动化 prompt（step 2 改为方案C 混合模式）并重生成 2026-07-14 晨报作为示范。
+- 详见项目 MEMORY.md「方案C 混合模式」。
+
+## 2026-07-20 08:10 执行
+- 周一触发，前一日取上周五 2026-07-17。
+- 前日摘要（2026-07-17）：completedHistory 命中 items [11,12]（配置 Khoj 嵌入模型、续跑 Khoj 手册）；人工 worklog/2026-07-17.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-17.auto.json（8 会话，4 实质用户会话：明末东林/阉党研究已交付、Dota2 对局复盘经 STRATZ 全量数据重制、LLM Wiki 部署+龙电高企摄入+G1–G6清单、企业荣誉资质梳理）。摘要已标注"待确认"，未编造事项。
+- 今日待办：3 项（P1×2：重大科技专项申报、回原文核对G1–G6[item13已升级为P1]；P2×1：MBA毕业论文）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-20-daily-todo.md`（新建）。
+- 运行记录已写入 `每日待办/memory/2026-07-20.md`（新建）。
+- 微信推送：成功（Server酱 pushid 46486811，code 0，Python urllib UTF-8）。
+
+## 2026-07-21 08:10 执行
+- 周二触发，前一日取 2026-07-20（周一，非本周一故不回退周五）。
+- 前日摘要（2026-07-20）：completedHistory 无该日条目，人工 worklog/2026-07-20.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-20.auto.json（8 会话，4 实质用户会话：LLM Wiki 摄入 4 份素材并闭合 G2/G6、新增 G7/G8；BrowserSkill 安装+离线扩展+Edge 验证；Gitee 同步 2791 文件；手动领券）。摘要已标注"待确认"，未编造事项。
+- 今日待办：4 项（P1×2：回原文核对 G1–G6、重大科技专项申报；P2×1：MBA 毕业论文；P3×1：查询共同权利人 G8）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-21-daily-todo.md`（新建）。
+- 运行记录已写入 `每日待办/memory/2026-07-21.md`（新建）。
+- 微信推送：成功（Server酱 pushid 46651802，code 0，Python urllib UTF-8）。
+
+## 2026-07-22 08:10 执行
+- 周三触发，前一日取 2026-07-21（周二，非周一不回退周五）。
+- 前日摘要（2026-07-21）：completedHistory 无该日条目，人工 worklog/2026-07-21.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-21.auto.json（8 会话，实质用户会话：4 局 Dota2 复盘 8905460453/8905308482/8905363881/8905740316 + 手动领券无新券；其余为自动化例行与问候）。摘要已标注"待确认"，未编造事项。
+- 今日待办：4 项（P1×2：重大科技专项申报、回原文核对 G1–G6；P2×1：MBA 毕业论文；P3×1：查询共同权利人 G8）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-22-daily-todo.md`（新建）。
+- 运行记录已写入 `每日待办/memory/2026-07-22.md`（新建）。
+- 微信推送：成功（Server酱 pushid 46822319，code 0，Python urllib UTF-8）。
+
+## 2026-07-23 08:10 执行
+- 周四触发，前一日取 2026-07-22（周三，非周一不回退周五）。
+- 前日摘要（2026-07-22）：completedHistory 无该日条目，人工 worklog/2026-07-22.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-22.auto.json（10 会话，6 实质用户会话：Dota2 两局复盘+延续版事实修正、Gety 检索高企资料、蜂鸟尾籽骨取证、ZSClip WebDAV 源码调研、Matrix 代码雨 React）。摘要已标注"待确认"，未编造事项。
+- 今日待办：4 项（P1×2：重大科技专项申报、回原文核对 G1–G6；P2×1：MBA 毕业论文；P3×1：查询共同权利人 G8）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-23-daily-todo.md`（新建）。
+- 运行记录已写入 `每日待办/memory/2026-07-23.md`（新建）。
+- 微信推送：成功（Server酱 pushid 46993611，code 0，Python urllib UTF-8）。
+
+## 2026-07-24 08:20 执行
+- 周五触发，前一日取 2026-07-23（周四，非周一不回退周五）。
+- 前日摘要（2026-07-23）：completedHistory 无该日条目，人工 worklog/2026-07-23.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-23.auto.json（7 会话，3 实质用户会话：Dota2 两局复盘 8908155039/8908843805 + STRATZ Cloudflare 根因排查并纠偏"不可用"定论、江苏省新质生产力科技馆申报成稿）。摘要已标注"待确认"，未编造事项。
+- 今日待办：6 项（P1×3：重大科技专项申报、回原文核对 G1–G6、新质生产力科技馆申报[id15]；P2×1：MBA 毕业论文；P3×2：查询共同权利人 G8、提供 STRATZ Key 续跑 Necro 复盘[id16]）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-24-daily-todo.md`（新建）。
+- 运行记录已写入 `每日待办/memory/2026-07-24.md`（新建）。
+- 微信推送：成功（Server酱 pushid 47167873，code 0，Python urllib UTF-8）。
+
+## 2026-07-24 08:26 重跑（同数据）
+- 与 08:20 同一次数据重跑：前日摘要（2026-07-23）方案 C 自动提取（worklog/2026-07-23.auto.json，7 会话，3 实质用户会话），已标注「待确认」。今日待办 6 项（P1×3、P2×1、P3×2）。同步关闭。产物覆盖写入，微信推送成功（Server酱 pushid 47168474，code 0，UTF-8）。
+
+## 2026-07-27 08:10 执行
+- 周一触发，前一日取上周五 2026-07-24。
+- 前日摘要（2026-07-24）：人工 worklog/2026-07-24.md 不存在 → completedHistory 命中 item 16（提供 STRATZ Key 续跑 Necro 复盘，已闭环）+ 运行 extract_worklog.py 自动提取生成 worklog/2026-07-24.auto.json（11 会话，6 实质用户会话：Dota2 Necro 8908512070 复盘+横向对比、LLM Wiki raw/ 摄入可行性扫描 252 文件并标营业执照页待视觉确认、科技馆申报文案科普化改写、GB/T9704 公文排版工具审计修复、个人使用画像整理+记忆修订、GB/T9704-2012 调研与技能封装）。摘要已标注「待确认」，未编造事项。
+- 今日待办：6 项（P1×4：重大科技专项申报、回原文核对 G1–G6、新质生产力科技馆申报、LLM Wiki 摄入推进；P2×1：MBA 毕业论文；P3×1：查询共同权利人 G8）。同步开关关闭，未运行 sync_github.py。
+- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-27-daily-todo.md`（新建）。
+- 运行记录已写入 `每日待办/memory/2026-07-27.md`（新建）。
+- 微信推送：成功（Server酱 pushid 47600813，code 0，Python urllib UTF-8）。

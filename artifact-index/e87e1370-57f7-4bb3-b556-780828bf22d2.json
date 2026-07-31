@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "lastUpdated": 1785227487367,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 24,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -499,8 +499,32 @@\n - 原「每月小黑盒收藏整理」自动化依赖 CDP 端口 9222（需 Edge 以远程调试模式启动）；实际常因端口未开而跳过（2026-07-27 即因此跳过一次）。\n - **改用 browser-skill（bsk）方案（已验证成功）**：`bsk` 在隔离 Agent Window 复用用户**真实已登录的 Edge**，无需重登、不受 9222 端口影响。工作流（已固化进自动化 prompt + 沉淀为 `~/.workbuddy/skills/xiaoheihe-favorites/SKILL.md`）：`bsk doctor` 确认扩展连接 → `bsk session start` → 导航 `https://xiaoheihe.cn/community/user/favorite_list`（重定向至 SPA）→ 无限滚动加载（循环滚底 4 次、每次 wait 2s 至 `a.user-favour__item` 数量稳定）→ `bsk evaluate` 抽 JSON（id 从 `link/(\\d+)` 取、分类与日期粘连无空格须先定位日期再切分）→ Node 脚本按 11 类分类 → 以链接 id 为增量 diff 主键 → `bsk session stop` 收尾。\n - **结论**：涉及\"需登录态的抓取类\"任务，browser-skill 复用真实浏览器登录态优于 CDP（免调试端口前置条件）。与「浏览器自动化规范」互补（CDP/LightPanda 仍适用于无头批量场景）。\n \n+### Ardot 设计画布 MCP 调用规范（2026-07-28）\n+\n+- 连接器 `ardot`（mcp__ardot__* 系列工具，如 create_design / open_design / fetch_file_info / search_style_guide / build_style_guide / locate_available_space / batch_edit / capture_layout / capture_screenshot / apply_variables / save_tokens 等）当前作为 deferred tool 可用。\n+- **关键调用约束（高频踩坑）**：ardot MCP 工具**必须通过 `DeferExecuteTool` 调用**（`toolName: \"mcp__ardot__create_design\"`, `params: {...}`）。直接以 `mcp__ardot__create_design({...})` 形式调用会报 **`Expected object, received string at path []`** —— 根因为本环境 harness 对 MCP 参数做了二次字符串化，直传对象在到达服务端时被解析为字符串。用 DeferExecuteTool 转发参数即可正常。\n+- **标准画布工作流（已实测于铜箔展示概念板）**：\n+  1. `create_design`（可选 `fileName`）→ 用 DeferExecuteTool 调；\n+  2. `fetch_file_info` 确认就绪——首次常返回 `NO_ADAPTER`（适配器仍在加载），按工具规范 **sleep ~3s 后重试，最多 3 次**；\n+  3. `search_style_guide` → `build_style_guide`（确定配色/字体基调）；\n+  4. **插入根页面节点前必须 `locate_available_space`**（空页通常返回近 0,0）；\n+  5. `batch_edit` 搭建画板，**单次 ≤ 25 个操作**，超出须分批；\n+  6. `validate` 收尾校验。\n+- **画布搭建坑（实测）**：\n+  - 文本节点**不设 `width:'fill_container'` 会不换行、横向溢出父容器**；长文本务必设 `width:'fill_container'`（或在垂直 frame 内自动撑满换行）。\n+  - 颜色简写 `fill: \"#HEX\"` / `stroke: \"#HEX\"` / `strokeWeight` 均可用；文本节点**必须**显式设 `fill` 与 `fontName: {family, style}` 与 `fontSize`，中文用 `Noto Sans SC`（全字重可用）。\n+  - SVG 插画用 `{type:\"frame\", svg:\"<svg…>\"}`（图标类设 `layout:\"none\"`）。\n+  - 批量操作的绑定名（binding）可在同一次 batch_edit 内复用，跨批需用返回的 nodeId。\n+- **适用场景**：物理/产品展示概念板、海报、信息图等需矢量可视化、且用户意图在画布上呈现的design任务。注意与「浏览器自动化规范」区分——ardot 是设计画布 MCP，非浏览器操控。\n+\n+### 「可编辑文档」交付格式澄清（2026-07-28）\n+\n+- 用户说\"生成一份可编辑的方案展示文档/报告\"时，**先确认目标格式**再产出，避免返工。实测可选三向：① Ardot 画布（设计稿，适合需视觉排版对接广告公司）；② PPTX（演示稿）；③ DOCX（Word，最通用、最易编辑）。\n+- 用户选 DOCX 时的已验证路径：在**受管 Python venv**（`C:\\Users\\hrstc\\.workbuddy\\binaries\\python\\envs\\default`，先 `pip install python-docx`）用脚本生成 `.docx`；生成后用 `present_files` 交付，并可用 `tencent-local-office-edit` 技能（open_file）在编辑器内直接预览/修改（file_id 从 `get_pool_status` 取，勿重复 open）。\n+- 对比表/参数表类结构化内容优先用表格呈现（python-docx `add_table`），便于横向比较与提取。本环境 docx 类任务已有专用 `docx` skill + `tencent-docs-routing`/`tencent-local-office-edit` 技能链，优先复用。\n+\n ### GB/T 9704-2012「仅套版式」变体（企业介绍等非公文，2026-07-27）\n \n - 场景：用户将「公司介绍/企业介绍」docx 套用 GB/T 9704-2012 合规格式，但**不要求完整公文要素**（无红头/发文字号/主送/版记）。当日实例：南京龙电华鑫《公司介绍》（9 章节）→ 用 `gb9704-docx-gen` skill 的生成逻辑做了**版式-only 改造**。\n - 落实的版式要素：A4、页边距（上3.7/下3.5/左2.8/右2.6cm）、文档网格 22行×28字、正文 3 号仿宋、标题 2 号小标宋居中、一级标题（章节）黑体、段首空二字、`-N-` 式奇偶页页码。\n"
+      },
+      "createdAt": 1785227487366,
+      "updatedAt": 1785227487366
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "modified",
+        "additions": 9,
+        "deletions": 1,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n@@ -1,6 +1,6 @@\n {\n-  \"lastUpdated\": \"2026-07-24\",\n+  \"lastUpdated\": \"2026-07-28\",\n   \"schema\": \"priority 取值 P0(最高)/P1/P2/P3(最低)；completed=true 时填 completedDate\",\n   \"items\": [\n     {\n       \"id\": 1,\n@@ -136,8 +136,16 @@\n       \"category\": \"科研行政\",\n       \"priority\": \"P1\",\n       \"completed\": false,\n       \"completedDate\": null\n+    },\n+    {\n+      \"id\": 18,\n+      \"content\": \"铜箔展示 Ardot 概念板（会话 184ce7db）于 07-03 被用户中断，Sec5『性能参数可视化层』未建、未校验交付；已有 DOCX 版《铜箔样品展示方案_V1.0.docx》作为可编辑交付物替代。如仍需画布版概念板，续建 Sec5 并校验（注意 ardot MCP 工具须走 DeferExecuteTool 调用，直传会报 Expected object, received string）。\",\n+      \"category\": \"科研行政\",\n+      \"priority\": \"P3\",\n+      \"completed\": false,\n+      \"completedDate\": null\n     }\n   ],\n   \"completedHistory\": [\n     { \"completedDate\": \"2026-05-14\", \"items\": [6, 7] },\n"
+      },
+      "createdAt": 1785227487366,
+      "updatedAt": 1785227487366
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 27,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -535,5 +535,32 @@\n \n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结\n - 跟进核对项：item 15（科技馆 07-30 截止，剩约 3 天）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）\n+\n+---\n+\n+## 2026-07-28 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 conv_local.py 列出今日 8 会话（禁用 conversation_search），读取 3 个实质会话正文（184ce7db Ardot 概念板 / 6f571646 铜箔方案 DOCX / 58cb95c2 Dota 续跑）\n+3. MEMORY.md 新增 2 专节（Ardot 设计画布 MCP 调用规范 / 「可编辑文档」交付格式澄清）\n+4. 追加每日待办 item 18（Ardot 概念板中断待续建，P3）\n+\n+**今日观察（基于 jsonl 正文）**：\n+- **184ce7db（234msgs，cwd 2026-07-28-10-13-31）**：用 Ardot 画布搭建铜箔展示概念板。核心教训——**ardot MCP 工具直传报 `Expected object, received string`，必须走 DeferExecuteTool**；fetch_file_info 首次返回 NO_ADAPTER 须 sleep 重试；batch_edit 单次 ≤25 ops；文本节点须设 width:fill_container 防溢出。07:03 被用户中断，Sec5 未建。\n+- **6f571646（130msgs，cwd 2026-07-28-15-14-44）**：铜箔展示方案完整调研（WebSearch 4 案例 + show_widget SVG 图）+ 用户要求转可编辑文档→选 DOCX→受管 venv python-docx 生成《铜箔样品展示方案_V1.0.docx》→ present_files + tencent-local-office-edit 打开。覆盖封装/展示形式/展架/布局/案例/预算/对接参数八章。\n+- **58cb95c2（20msgs）**：Dota2 孽主 8916590599 复盘，STRATZ 优先一次成功取 708KB 全量、stats None 用 OpenDota 兜底补齐承受伤害/眼位；沿用 07-23 纠正后工作流。无新增经验（Zeus 内部 id 为 npc_dota_hero_zuus 已注意）。\n+- 自动化例行（领券/电影/待办/self-improving）今日正常；conversation_search 仍冻结（>31 天）。\n+\n+**经验沉淀**：2 条跨项目复用经验写入 MEMORY.md（Ardot MCP 调用规范 + 可编辑文档交付模式）。\n+\n+**每日待办联动**：新增 item 18（科研行政/P3，Ardot 概念板中断、已被 DOCX 版取代，若需可续建）。\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结\n+- 跟进核对项：item 15（科技馆 07-30 截止、剩约 2 天）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）、item 18（Ardot 续建，可选）\n+- 后续 Ardot 画布任务一律走 DeferExecuteTool；DOCX 交付走受管 venv python-docx\n - 后续安装类任务优先 PowerShell 下载 + 手动安全审计外部 skill\n"
+      },
+      "createdAt": 1785227487366,
+      "updatedAt": 1785227487366
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-28.md",
+      "name": "2026-07-28.md",
+      "title": "2026-07-28.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-28.md",
+        "changeType": "created",
+        "additions": 20,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-28.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-28.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-28.md\n@@ -0,0 +1,20 @@\n+# 2026-07-28 工作日志\n+\n+## 今日实质工作（基于本地 jsonl 正文复盘）\n+\n+### 铜箔样品展示方案（双轨产出）\n+- **Ardot 画布概念板（184ce7db）**：用 ardot 设计画布搭建铜箔展示概念板，覆盖封装方式四方案、展示形式、展架设计、三大品类样品铭牌。07:03 被用户中断，Sec5（性能参数可视化层）未建完。\n+- **可编辑 Word 方案（6f571646）**：完整调研（海亮\"无限之环\"、江铜华东展厅、远东铜箔长廊、CIBF 江铜展位）+ SVG 示意图；按用户要求转 DOCX，受管 venv python-docx 生成《铜箔样品展示方案_V1.0.docx》（八章：封装/展示形式/展架/布局/案例/预算/对接参数/建议），已用 tencent-local-office-edit 打开编辑。\n+\n+### Dota2 复盘（58cb95c2）\n+- 孽主（Abyssal Underlord）对局 8916590599 复盘：STRATZ 优先一次成功（708KB 全量），stats 为 None 用 OpenDota 兜底补齐承受伤害/眼位。夜魇胜、K/D/A 8/10/15、参战率 59%、无 BKB、0 眼。\n+\n+## 今日沉淀（已写入跨项目 MEMORY.md）\n+1. **Ardot 设计画布 MCP 调用规范**：ardot MCP 工具必须走 DeferExecuteTool（直传报 Expected object, received string）；标准工作流 + 画布搭建坑（文本 width:fill_container、batch_edit ≤25 ops、Noto Sans SC 中文）。\n+2. **「可编辑文档」交付格式澄清**：先确认 DOCX/PPTX/Ardot 格式；DOCX 走受管 venv python-docx + tencent-local-office-edit。\n+\n+## 每日待办联动\n+- 新增 item 18（科研行政/P3）：Ardot 概念板中断、已被 DOCX 版取代，若需可续建。\n+\n+## 待跟进\n+- item 15（新质生产力科技馆 07-30 截止，剩约 2 天）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）\n"
+      },
+      "createdAt": 1785227487366,
+      "updatedAt": 1785227487366
+    }
+  ]
+}

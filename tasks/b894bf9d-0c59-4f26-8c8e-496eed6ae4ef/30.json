@@ -1,0 +1,9 @@
+{
+  "subject": "验证 OCR 对图片型 PDF 的识别",
+  "description": "对企业荣誉.pdf、营业执照.pdf 等图片型 PDF 做 OCR 抽取，验证中文识别准确率可达标；必要时用 pdftoppm/PyMuPDF 先渲染再 OCR。",
+  "activeForm": "验证 OCR 识别效果",
+  "status": "completed",
+  "id": "30",
+  "createdAt": 1785373874418,
+  "updatedAt": 1785375466753
+}

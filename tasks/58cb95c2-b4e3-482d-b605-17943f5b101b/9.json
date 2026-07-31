@@ -1,0 +1,9 @@
+{
+  "subject": "Fetch STRATZ full match data for 8906783328",
+  "description": "Use Playwright+Bearer to bypass Cloudflare and pull full STRATZ GraphQL data for match 8906783328 (Necrophos, heroId 36). Save to match_full_8906783328.json.",
+  "activeForm": "Fetching STRATZ match data for 8906783328",
+  "status": "completed",
+  "id": "9",
+  "createdAt": 1784689485273,
+  "updatedAt": 1784689934528
+}

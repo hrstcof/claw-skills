@@ -1,5 +1,5 @@
 {
-  "display_name": "腾讯地图助手",
+  "display_name": "腾讯地图·地图助手",
   "display_name_en": "Tencent Map Assistant",
   "description_zh": "一句自然语言调用腾讯地图全套能力——AI旅游攻略、地点搜索（含评分/人均/营业时间）、路线规划（驾车/步行/公交/骑行）、地址解析与逆解析、行政区划、IP定位、距离计算、天气查询，并可将行程或多POI渲染成网页地图或生成腾讯地图小程序指南。",
   "description_en": "Access all Tencent Map capabilities with natural language: AI travel guides, POI search, route planning (driving/walking/transit/cycling), geocoding, IP location, distance matrix, weather, and map visualization with QR codes."

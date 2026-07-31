@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "lastUpdated": 1785284104807,
+  "artifacts": [
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/2026-07-29-daily-todo.md",
+      "name": "2026-07-29-daily-todo.md",
+      "title": "2026-07-29-daily-todo.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 4648,
+      "createdAt": 1785284034790,
+      "updatedAt": 1785284034792,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "0b0ab39decd940adbae236702f410158"
+      }
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CDesktop%5CWorkBuddy%E4%BA%A7%E7%89%A9%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C2026-07-29-daily-todo.md",
+      "name": "2026-07-29-daily-todo.md",
+      "title": "2026-07-29-daily-todo.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-29-daily-todo.md",
+        "changeType": "created",
+        "additions": 50,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-29-daily-todo.md\n===================================================================\n--- C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-29-daily-todo.md\n+++ C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-29-daily-todo.md\n@@ -0,0 +1,50 @@\n+# 每日待办晨报 · 2026-07-29（周三）\n+\n+**概览**：今日待办共 7 项（P1 4 项、P2 1 项、P3 2 项）。前一日（2026-07-28，周二）无手动工作记录，下方摘要由系统自动提取会话语料生成，待您确认。\n+\n+---\n+\n+## 一、前一日工作摘要（2026-07-28）\n+\n+> 以下由系统自动提取，待您确认。仅摘录已发生动作，未做任何推断或编造。若与您的实际工作有出入，可在 `worklog/2026-07-28.md` 手写覆盖。\n+\n+2026-07-28 的工作高度集中于「铜箔样品展示方案」，并含一局 Dota2 复盘，共 5 个实质工作会话：\n+\n+**1. 铜箔样品展示概念板（Ardot 画布，会话 184ce7db）**\n+搭建《铜箔样品展示方案_概念板》纵向长画板，含封装方式、展示形式、展架设计、场地布局四章。期间 Ardot 适配器一度中断后恢复并整板重建；完成第 01 章封装方式视觉升级（铜金强调卡 + 材质色带 + 三维评分条）、新增第 05 章「参考案例与选型依据」、第 06 章「参考案例手法示意（脱敏·非实景）」；按小规模约束（约 10 份样品 / 展示面积 ≤ 30㎡）修订全板文案与 30㎡ 紧凑平面布局；并将推荐卡「Opt1 亚克力悬浮」底色由铜金改为透明、再改为白底。末次用户要求「删除全部要素重生成一版，A2 补充性能参数可视化层、A3 补充应用场景示意层」时被中断，Sec5 未建成。\n+\n+**2. 铜箔展示方案文档（会话 6f571646）**\n+系统调研铜箔行业展示案例后，用 python-docx 生成可编辑 Word《铜箔样品展示方案_V1.0.docx》（9 章 + 封面 + 目录），并在 Ardot 画布生成「铜箔样品展示方案-效果展板」（1920×1400px，含 30㎡ 平面布局、6m 展示墙示意、封装对比、配色材质方案）。\n+\n+**3. 铜箔展示方案 Python 渲染版（会话 16:43）**\n+Ardot 编辑器未就绪，改用 Python 生成平面布局与展墙立面示意图，输出结构化 Word《铜箔产品展示初步构想方案.docx》及三张配套示意图，可直接转发广告公司对接。\n+\n+**4. Dota2 孽主（Abyssal Underlord）8916590599 复盘（会话 11:44）**\n+STRATZ 原始取数方法优先一次成功取到 708KB 全量数据（其 stats 承受伤害/眼位为 None），以 OpenDota 兜底补齐承受伤害总计 45,732 及视野数据，生成 11.7KB 复盘报告（夜魇获胜、时长 45:27、K/D/A 8/10/15、参战率 59%）。\n+\n+**5. 项目申报知识库检索（会话 09:17）**\n+检索「项目申报」知识库，列出根目录共 16 项（11 个文件夹 + 5 个文件）。\n+\n+**自动化例行（一句话带过）**：self-improving 沉淀「ardot MCP 工具须走 DeferExecuteTool」经验并将概念板中断项写入 todo item 18；每日待办晨报生成本身；每日领券发放 5 张美团券；经典电影推荐《春光乍泄》。\n+\n+---\n+\n+## 二、今日待办清单（按优先级）\n+\n+### 科研行政（P1）\n+1. [P1] 回原文核对《龙电高企-回原文核对清单》G1–G6：G1 联系人邮箱断字、G2 IP1 授权号截断、G3 己用 II 类表体空、G4 发明申请跨 RD 重复归集、G5 RD06 技术领域不一致、G6 IP1 授权时效与权属；核验后回填清单进度表并同步摘要页缺口。\n+\n+2. [P1] 江苏省新质生产力科技馆申报（2026 年度，江苏省科协）：自主申报期 2026-07-09 至 2026-07-30 截止（距发起仅约 1 天，时间紧迫）；需逐条确认常设展厅≥200㎡、常态化对外开放机制等硬门槛后据字段填报。\n+\n+3. [P1] LLM Wiki 摄入推进：依据 raw/ 可摄入性扫描结果（252 文件，约 156 可直接摄入、96 受限）三选一推进——A 装 tesseract 中文 OCR 批量抽取图片型 PDF；B 切多模态模型渲染 PNG 视觉读取；C 仅先摄入文本类（约 152 份）。注意勿重复摄入已摄入的 20 组副本。\n+\n+### 项目申报（P1）\n+4. [P1] 重大科技专项申报。\n+\n+### 个人发展（P2）\n+5. [P2] MBA 毕业论文。\n+\n+### 科研行政（P3）\n+6. [P3] 查询实用新型专利共同权利人 `91411282MA9KQ84195` 主体名称（高企 wiki 核对清单 G8 缺口）：企查查/天眼查连接器未连接，改用国家企业信用信息公示系统公开网页检索，结果回填 wiki 缺口页。\n+\n+7. [P3] 铜箔展示 Ardot 概念板续建：会话 184ce7db 于 07-28 被用户中断，Sec5「性能参数可视化层」未建、未校验交付；已有 DOCX 版《铜箔样品展示方案_V1.0.docx》作为可编辑交付物替代。如仍需画布版，续建 Sec5 并校验（注意 ardot MCP 工具须走 DeferExecuteTool 调用）。\n"
+      },
+      "createdAt": 1785284093987,
+      "updatedAt": 1785284093987
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C.workbuddy%5Cmemory%5C2026-07-29.md",
+      "name": "2026-07-29.md",
+      "title": "2026-07-29.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\memory\\2026-07-29.md",
+        "changeType": "created",
+        "additions": 7,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\memory\\2026-07-29.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\memory\\2026-07-29.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\memory\\2026-07-29.md\n@@ -0,0 +1,7 @@\n+# 2026-07-29 工作记录\n+\n+## 每日待办晨报 08:10 执行（周三）\n+- 数据源：真实项目目录。今日待办 7 项（P1×4：回原文核对 G1–G6[id13]、新质生产力科技馆申报[id15]、LLM Wiki 摄入推进[id17]、重大科技专项申报[id8]；P2×1：MBA 毕业论文[id9]；P3×2：查询共同权利人 G8[id14]、铜箔 Ardot 概念板续建[id18]）。\n+- 前日摘要（2026-07-28）：completedHistory 无该日条目、无人工 worklog → 方案 C 自动提取（worklog/2026-07-28.auto.json，9 会话，5 实质用户会话：铜箔概念板 Ardot 搭建迭代、铜箔方案 V1.0 docx+效果展板、铜箔方案 Python 渲染版、Dota2 孽主 8916590599 复盘、项目申报知识库检索）。已标注「待确认」，未编造事项。\n+- 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-29-daily-todo.md`（新建）。\n+- 微信推送：成功（Server酱 pushid 47949266，code 0，Python urllib UTF-8）。\n"
+      },
+      "createdAt": 1785284093987,
+      "updatedAt": 1785284093987
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C.workbuddy%5Cautomations%5Cautomation-1783646386673%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md",
+        "changeType": "modified",
+        "additions": 8,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n@@ -112,4 +112,12 @@\n - 今日待办：6 项（P1×4：回原文核对 G1–G6、新质生产力科技馆申报、LLM Wiki 摄入推进、重大科技专项申报；P2×1：MBA 毕业论文；P3×1：查询共同权利人 G8）。同步开关关闭，未运行 sync_github.py。\n - 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-28-daily-todo.md`（新建）。\n - 运行记录已写入 `每日待办/memory/2026-07-28.md`（新建）。\n - 微信推送：成功（Server酱 pushid 47777208，code 0，Python urllib UTF-8）。\n+\n+## 2026-07-29 08:10 执行\n+- 周三触发，前一日取 2026-07-28（周二，非周一不回退周五）。\n+- 前日摘要（2026-07-28）：completedHistory 无该日条目，人工 worklog/2026-07-28.md 不存在 → 运行 extract_worklog.py 自动提取，生成 worklog/2026-07-28.auto.json（9 会话，5 实质用户会话：铜箔概念板 Ardot 搭建迭代、铜箔方案 V1.0 docx+效果展板、铜箔方案 Python 渲染版、Dota2 孽主 8916590599 复盘、项目申报知识库检索）。摘要已标注「待确认」，未编造事项。\n+- 今日待办：7 项（P1×4：回原文核对 G1–G6、新质生产力科技馆申报、LLM Wiki 摄入推进、重大科技专项申报；P2×1：MBA 毕业论文；P3×2：查询共同权利人 G8、铜箔 Ardot 概念板续建）。同步开关关闭，未运行 sync_github.py。\n+- 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-29-daily-todo.md`（新建）。\n+- 运行记录已写入 `每日待办/memory/2026-07-29.md`（新建）。\n+- 微信推送：成功（Server酱 pushid 47949266，code 0，Python urllib UTF-8）。\n"
+      },
+      "createdAt": 1785284093987,
+      "updatedAt": 1785284093987
+    }
+  ]
+}

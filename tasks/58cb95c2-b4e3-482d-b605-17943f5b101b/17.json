@@ -1,0 +1,9 @@
+{
+  "subject": "STRATZ 取数：对局 8908843805",
+  "description": "用 Playwright 绕过 Cloudflare 从 STRATZ GraphQL 拉取 8908843805 全量数据，存为 match_full_8908843805.json，并打印 10 人 roster 核对巫妖(heroId 31) 所在阵营。",
+  "activeForm": "正在从 STRATZ 拉取对局 8908843805 数据",
+  "status": "completed",
+  "id": "17",
+  "createdAt": 1784773010587,
+  "updatedAt": 1784774515306
+}

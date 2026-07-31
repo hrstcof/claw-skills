@@ -1,0 +1,9 @@
+{
+  "subject": "安装 tesseract + 中文语言包",
+  "description": "用选定的包管理器安装 tesseract-ocr，并安装 chi_sim 中文语言包（含 chi_sim、eng），确保能识别中文图片型 PDF 文本层。",
+  "activeForm": "安装 tesseract 与中文包",
+  "status": "completed",
+  "id": "28",
+  "createdAt": 1785373874393,
+  "updatedAt": 1785374529976
+}

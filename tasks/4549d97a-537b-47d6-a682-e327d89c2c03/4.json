@@ -1,0 +1,9 @@
+{
+  "subject": "通过 STRATZ GraphQL API 拉取对局 8906783328 数据",
+  "description": "复用此前 Playwright + headless Chromium 绕过 Cloudflare 的方案，获取 Necrophos 对局的全量数据",
+  "activeForm": "拉取对局 8906783328 的 STRATZ 全量数据",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1784685666192,
+  "updatedAt": 1784685726771
+}

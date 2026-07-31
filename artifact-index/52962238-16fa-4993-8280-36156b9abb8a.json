@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lastUpdated": 1784852861231,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Cmemory%5C2026-07-24.md",
+      "name": "2026-07-24.md",
+      "title": "2026-07-24.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-24.md",
+        "changeType": "modified",
+        "additions": 2,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-24.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-24.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\memory\\2026-07-24.md\n@@ -4,4 +4,6 @@\n - 前日摘要（2026-07-23）走方案 C 自动提取（worklog/2026-07-23.auto.json，7 会话，3 实质用户会话：Dota2 两局复盘+STRATZ CF 根因排查纠偏、江苏省新质生产力科技馆申报成稿）。已标注「待确认」，未编造事项。\n - 同步开关关闭，未运行 sync_github.py。\n - 产物：C:/Users/hrstc/Desktop/WorkBuddy产物/每日待办/2026-07-24-daily-todo.md\n - 微信推送：成功（Server酱，Python urllib UTF-8）。\n+\n+- 08:26 重跑（同数据）：今日待办共 6 项（P1×3、P2×1、P3×2），前日摘要（2026-07-23）方案 C 自动提取同 08:20；产物覆盖写入、微信推送成功（Server酱 UTF-8）。\n"
+      },
+      "createdAt": 1784852858502,
+      "updatedAt": 1784852858502
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5C.workbuddy%5Cautomations%5Cautomation-1783646386673%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md",
+        "changeType": "modified",
+        "additions": 3,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\.workbuddy\\automations\\automation-1783646386673\\memory.md\n@@ -93,4 +93,7 @@\n - 今日待办：6 项（P1×3：重大科技专项申报、回原文核对 G1–G6、新质生产力科技馆申报[id15]；P2×1：MBA 毕业论文；P3×2：查询共同权利人 G8、提供 STRATZ Key 续跑 Necro 复盘[id16]）。同步开关关闭，未运行 sync_github.py。\n - 产物：`C:\\Users\\hrstc\\Desktop\\WorkBuddy产物\\每日待办\\2026-07-24-daily-todo.md`（新建）。\n - 运行记录已写入 `每日待办/memory/2026-07-24.md`（新建）。\n - 微信推送：成功（Server酱 pushid 47167873，code 0，Python urllib UTF-8）。\n+\n+## 2026-07-24 08:26 重跑（同数据）\n+- 与 08:20 同一次数据重跑：前日摘要（2026-07-23）方案 C 自动提取（worklog/2026-07-23.auto.json，7 会话，3 实质用户会话），已标注「待确认」。今日待办 6 项（P1×3、P2×1、P3×2）。同步关闭。产物覆盖写入，微信推送成功（Server酱 pushid 47168474，code 0，UTF-8）。\n"
+      },
+      "createdAt": 1784852858502,
+      "updatedAt": 1784852858502
+    },
+    {
+      "type": "media",
+      "uri": "file:///C:/Users/hrstc/Desktop/WorkBuddy%E4%BA%A7%E7%89%A9/%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E/2026-07-24-daily-todo.md",
+      "name": "2026-07-24-daily-todo.md",
+      "title": "2026-07-24-daily-todo.md",
+      "mimeType": "text/markdown",
+      "contentType": "document",
+      "size": 3366,
+      "createdAt": 1784852518913,
+      "updatedAt": 1784852844364,
+      "_meta": {
+        "sourceTool": "PresentFiles",
+        "requestId": "4e0731a8f0ea4b9b805bc1c0b2f1dda7"
+      }
+    }
+  ]
+}

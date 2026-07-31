@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+import json
+BASE = "C:/Users/hrstc/WorkBuddy/2026-07-17-11-44-12/dota_analysis"
+M = json.load(open(f"{BASE}/stratz/match_full_8905363881.json", encoding="utf-8"))
+m = M["data"]["match"]
+heroes = json.load(open(f"{BASE}/heroes.json", encoding="utf-8"))
+hb = {int(h["id"]): h["localized_name"] for h in heroes}
+
+print("=== FULL PLAYER TABLE ===")
+print(f"{'hero':<16}{'slot':>5}{'K':>4}{'D':>4}{'A':>4}{'LH':>4}{'GPM':>5}{'XPM':>5}{'NW':>7}{'HD':>7}{'TD':>6}{'lvl':>4}")
+for p in m["players"]:
+    tag = "RAD" if p["isRadiant"] else "DIR"
+    print(f"{tag} {hb[p['heroId']]:<14}{p['playerSlot']:>5}{p['kills']:>4}{p['deaths']:>4}{p['assists']:>4}{p['numLastHits']:>4}{p['goldPerMinute']:>5}{p['experiencePerMinute']:>5}{p['networth']:>7}{p['heroDamage']:>7}{p['towerDamage']:>6}{p['level']:>4}")
+
+og = [p for p in m["players"] if p["heroId"]==84][0]
+print("\n=== OGRE gold/xp per-minute arrays (for chart) ===")
+gpm = og["stats"]["goldPerMinute"]
+xpm = og["stats"]["experiencePerMinute"]
+# cumulative
+def cum(arr):
+    c=0; out=[]
+    for v in arr:
+        c+= (v or 0); out.append(c)
+    return out
+cg = cum(gpm); cx = cum(xpm)
+print("cgold:", cg)
+print("cxp:", cx)
+# enemy magic burst heroes
+print("\n=== OGRE received damage by source (top) ===")
+rt = og["stats"]["heroDamageReport"]["receivedSourceAbility"]
+abil_raw = json.load(open(f"{BASE}/stratz/ability_const.json", encoding="utf-8"))
+amap = {int(a["id"]): a["name"] for a in abil_raw["data"]["constants"]["abilities"]}
+for r in sorted(rt, key=lambda x:-x["amount"])[:8]:
+    print(f"  {amap.get(r['abilityId'], r['abilityId']):<35} count={r['count']:>4} dmg={r['amount']}")
+print("  receivedTotal magic:", og["stats"]["heroDamageReport"]["receivedTotal"]["magicalDamage"],
+      "physical:", og["stats"]["heroDamageReport"]["receivedTotal"]["physicalDamage"])
+# save ogre curves to json for report
+json.dump({"cgold":cg,"cxp":cx,"gpm":gpm,"xpm":xpm,
+           "duration":m["durationSeconds"]},
+          open(f"{BASE}/stratz/ogre_curves_8905363881.json","w"))
+print("\nsaved ogre_curves_8905363881.json")

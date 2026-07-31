@@ -1,0 +1,9 @@
+{
+  "subject": "确认对局 890508482 基础信息与双方阵容",
+  "description": "通过 OpenDota 拉取基础数据，确认 JohnDoe=雷泽(Valve ID 15)、队友A=瘟疫法师(Valve ID 36)的 slot/side，并反查真实阵容。",
+  "activeForm": "确认对局基础信息与阵容",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1784606096032,
+  "updatedAt": 1784607197499
+}

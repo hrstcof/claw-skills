@@ -1,0 +1,9 @@
+{
+  "subject": "Generate Chinese HTML review report",
+  "description": "Build detailed Chinese HTML report covering: itemization route & timing, skill build & usage, lane phase (LH,压制), teamfight positioning & ability effectiveness, gold/XP curves, key decisions & mistakes, teammate coordination, improvement advice. With inline SVG charts and concrete numbers.",
+  "activeForm": "Generating HTML review report",
+  "status": "completed",
+  "id": "13",
+  "createdAt": 1784708511487,
+  "updatedAt": 1784709052715
+}

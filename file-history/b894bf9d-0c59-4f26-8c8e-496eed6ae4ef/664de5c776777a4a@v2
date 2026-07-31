@@ -1,0 +1,52 @@
+import zipfile, os
+from xml.etree import ElementTree as ET
+
+OUT = r"C:\Users\hrstc\WorkBuddy\2026-07-17-15-58-14\ingest_docx.txt"
+raw = r"C:\Users\hrstc\.workbuddy\wiki-knowledge\raw"
+WNS = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+
+targets = [
+    ("可项目申报分析/科技项目申报时间表-按月份分类.md", "md"),
+    ("省概念验证中心/验证中心/最终版/南京市科技局关于申报2026年江苏省科技厅概念验证中心建设项目的通知.docx", "docx"),
+    ("省概念验证中心/验证中心/最终版/管理办法.docx", "docx"),
+    ("省概念验证中心/验证中心/最终版/2026 年度概念验证中心建设申报书模板.docx", "docx"),
+    ("省市联动概念验证基金项目/关于组织申报省市联动概念验证基金项目的通知.docx", "docx"),
+    ("省市联动概念验证基金项目/附件1：江苏省产业技术研究院南京概念验证项目申请表.docx", "docx"),
+    ("高企/2026年高企材料清单（共2页，勿漏看）.docx", "docx"),
+    ("高企/制度文件/高新技术企业认定管理办法.docx", "docx"),
+    ("高企/高新技术企业申报启动会会议总结.docx", "docx"),
+    ("江苏省民营科技企业备案/公司申报江苏省民营科技企业备案可行性报告.docx", "docx"),
+]
+
+
+def docx_text(path):
+    with zipfile.ZipFile(path) as z:
+        xml = z.read('word/document.xml')
+    root = ET.fromstring(xml)
+    out = []
+    for p in root.iter(WNS + 'p'):
+        texts = [t.text for t in p.iter(WNS + 't') if t.text]
+        out.append(''.join(texts))
+    return '\n'.join(out)
+
+
+lines = []
+for rel, kind in targets:
+    f = os.path.join(raw, rel)
+    if not os.path.exists(f):
+        lines.append(f"\n===== MISSING: {rel} =====")
+        continue
+    lines.append(f"\n===== {rel} =====")
+    try:
+        if kind == "md":
+            txt = open(f, encoding="utf-8", errors="ignore").read()
+        else:
+            txt = docx_text(f)
+        lines.append(txt)
+    except Exception as e:
+        import traceback
+        lines.append("ERR: " + traceback.format_exc())
+
+with open(OUT, "w", encoding="utf-8") as fp:
+    fp.write("\n".join(lines))
+print("DONE chars=", len("\n".join(lines)))

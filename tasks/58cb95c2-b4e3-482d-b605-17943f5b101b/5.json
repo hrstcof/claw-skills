@@ -1,0 +1,9 @@
+{
+  "subject": "Fetch STRATZ full match data for 8905363881",
+  "description": "Use Playwright+Bearer to bypass Cloudflare and pull full STRATZ GraphQL data for match 8905363881 (focus Ogre Magi, heroId 113). Save to match_full_8905363881.json.",
+  "activeForm": "Fetching STRATZ match data for 8905363881",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1784616635051,
+  "updatedAt": 1784616914517
+}

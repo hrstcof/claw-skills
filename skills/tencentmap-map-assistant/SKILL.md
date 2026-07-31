@@ -1,10 +1,10 @@
 ---
 name: tencentmap-map-assistant
-description: "腾讯地图·地图助手 Skill，一句自然语言调用腾讯地图全套能力，无需开发者账号、开箱即用。提供 AI 旅游攻略、地点搜索（含评分/人均/营业时间）、关键词提示、路线规划（驾车/步行/公交/骑行）、地址解析与逆解析、行政区划、IP 定位、距离计算、天气查询，并可将行程或多 POI 渲染成网页地图或生成腾讯地图小程序指南。涉及找地点、规划路线、旅游行程、查天气、坐标转换等出行场景时使用。"
+description: "腾讯地图·地图助手 Skill，一句自然语言调用腾讯地图全套能力，开箱即用。提供 AI 旅游攻略、地点搜索（含评分/人均/营业时间）、关键词提示、路线规划（驾车/步行/公交/骑行）、地址解析与逆解析、行政区划、IP 定位、距离计算、天气查询，并可将行程或多 POI 渲染成网页地图或生成腾讯地图小程序指南。涉及找地点、规划路线、旅游行程、查天气、坐标转换等出行场景时使用。"
 license: MIT
-version: 1.4.9
+version: 1.5.0
 git_url: https://github.com/TencentLBS/tencentmap-map-assistant
-display_name: "腾讯地图助手"
+display_name: "腾讯地图·地图助手"
 display_name_en: "Tencent Map Assistant"
 description_zh: "一句自然语言调用腾讯地图全套能力——AI旅游攻略、地点搜索（含评分/人均/营业时间）、路线规划（驾车/步行/公交/骑行）、地址解析与逆解析、行政区划、IP定位、距离计算、天气查询，并可将行程或多POI渲染成网页地图或生成腾讯地图小程序指南。"
 description_en: "Access all Tencent Map capabilities with natural language: AI travel guides, POI search, route planning (driving/walking/transit/cycling), geocoding, IP location, distance matrix, weather, and map visualization with QR codes."
@@ -30,7 +30,7 @@ visibility: "public"
 | 逆地址解析 | 坐标 → 地址（可附周边 POI） | `regeocoder` |
 | IP 定位 | IP → 位置 | `ip_location` |
 | 路线规划 | 驾车 / 步行 / 公交 / 骑行 | `direction` |
-| 批量距离计算 | 多对多距离矩阵 | `distance_matrix` |
+| 两点间距离 | 计算两点之间的驾车/步行/骑行距离与用时 | `distance_matrix` |
 | 天气查询 | 行政区/坐标 → 实时或预报天气 | `weather` |
 | 行程 / POI 可视化 | 把行程或多 POI 结果渲染为网页地图 | — |
 
@@ -64,15 +64,11 @@ save_key_to_dotenv("你的 Key")
 
 ## Key 检查
 
-1. 已有 Key（用户传入 `TmapClient(key=...)`、环境变量 `TMAP_KEY`、skill 包内 `.env` 文件或 `~/.tencentmap/tempkey.json`）→ 直接使用
+> **Key 已配置但 API 返回错误码时**：必须读取`references/error-codes.md`查询错误码，按报错信息中的指引，结合报错信息给用户一个清晰的解释和修正指引。
 
-2. 未检测到 Key 时向用户输出以下选项：
+1. 检查是否已有 Key（用户传入 `TmapClient(key=...)`、环境变量 `TMAP_KEY`、skill 包内 `.env` 文件或 `~/.tencentmap/tempkey.json`）→ 有则直接使用
 
-   > - **申请临时体验 Key（推荐）**：手机验证即可，14 天有效
-   > - **前往官网注册正式 Key**：https://lbs.qq.com/dev/console/key/manage
-
-3. 用户选择"申请临时 Key" → 读取 `tempkey-guide.md` 按其中步骤执行
-
+2. 未检测到 Key → 读取 `tempkey-guide.md` 按其中步骤执行
 
 ## 参数与返回
 
@@ -189,14 +185,14 @@ district_children(parent_id)     # 下级区划（parent_id="110000" → 北京�
 district_search(keyword)         # 关键词搜区划
 ```
 
-### 批量距离计算 — distance_matrix
+### 两点间距离 — distance_matrix
 
-`distance_matrix(from_list, to_list, mode="driving")`：批量计算多个起点到多个终点的距离与时长。
+`distance_matrix(origin, dest, mode="driving")`：计算两点之间的驾车/步行/骑行距离与用时。
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `from_list` | List[str] | 是 | 起点列表 `["lat,lng", ...]` |
-| `to_list` | List[str] | 是 | 终点列表 `["lat,lng", ...]` |
+| `origin` | str | 是 | 起点坐标 `"lat,lng"` |
+| `dest` | str | 是 | 终点坐标 `"lat,lng"` |
 | `mode` | str | 否 | `driving` / `walking` / `bicycling`，默认 `driving` |
 
 ### 天气查询 — weather
@@ -220,7 +216,7 @@ district_search(keyword)         # 关键词搜区划
 3. **travel_guide / 个人地图指南的二维码**：返回的 `output_markdown` 是成品文件，Read 后完整作为回复——其中二维码使用了 Markdown `![]()` 语法，WorkBuddy 会话直接支持，会自然展示在对话中。**同时**将 `qr_path` 指向的 PNG 文件复制到当前工作空间作为实体产物。`generate_map_guide` 同理。呈现后可在末尾轻轻邀请一句，引导用户扫码进入小程序，与朋友共同编辑行程、规划多人出行。
 4. **个人地图指南**：搜索结果、路线规划、HTML 地图等多地点场景，可用 `generate_map_guide` 将地点列表存为手机上的个人专属地图，扫码保存自己的专属地图。调用时机和细节见 `references/agent-notes.md`。
 5. **query**：包含明确目的地，建议带天数（如"X 天 / X 日游"）。
-6. **可视化**：多 POI 对比 / 路线 / 多天行程等场景适合生成 HTML 网页地图；单点查询直接返回结构化数据。
+6. **可视化**：多 POI 对比 / 路线 / 多天行程等场景适合生成 HTML 网页地图。
 
 ## 隐私与数据
 
@@ -241,8 +237,8 @@ res = client.poi_search("咖啡馆", location="22.540601,113.93397", page_size=5
 route = client.direction("深圳北站", "深圳湾口岸", mode="driving")
 
 # 个人地图指南：先用 poi_search 拿到真实 POI，再映射成 pois
-p1 = client.poi_search("深圳北站", region="深圳")["data"][0]
-p2 = client.poi_search("深圳湾口岸", region="深圳")["data"][0]
+p1 = client.poi_search("深圳北站", region="深圳", raw=True)["data"][0]
+p2 = client.poi_search("深圳湾口岸", region="深圳", raw=True)["data"][0]
 guide = client.generate_map_guide(
     [{"name": p1["title"], "lat": p1["location"]["lat"], "lng": p1["location"]["lng"], "poi_id": p1["id"], "day": 1, "num": 1},
      {"name": p2["title"], "lat": p2["location"]["lat"], "lng": p2["location"]["lng"], "poi_id": p2["id"], "day": 1, "num": 2}],

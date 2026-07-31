@@ -1,0 +1,53 @@
+import openpyxl, glob
+
+OUT = r"C:\Users\hrstc\WorkBuddy\2026-07-17-15-58-14\extract_more.txt"
+raw = r"C:\Users\hrstc\.workbuddy\wiki-knowledge\raw"
+bs = raw + "/企业资料/高企材料/1.资产负债表及利润表/2025年.xlsx"
+lines = []
+
+# 1) 利润表表头与营业收入行
+wb = openpyxl.load_workbook(bs, data_only=True, read_only=True)
+ws = wb["利润表"]
+rows = list(ws.iter_rows(values_only=True))
+lines.append("=== 利润表前3行(含表头) ===")
+for r in rows[:3]:
+    lines.append("  " + str([v for v in r if v is not None]))
+for r in rows:
+    if r[1] and any(k in str(r[1]) for k in ["营业收入", "主营业务收入", "一、"]):
+        lines.append("  ROW: " + str(r))
+# 资产负债表前3行
+ws2 = wb["资产负债表"]
+rows2 = list(ws2.iter_rows(values_only=True))
+lines.append("\n=== 资产负债表前3行(含表头) ===")
+for r in rows2[:3]:
+    lines.append("  " + str([v for v in r if v is not None]))
+wb.close()
+
+# 2) 开票清单 价税合计合计
+invoices = sorted(glob.glob(raw + "/企业资料/高企材料/3.开票清单/全量发票查询导出结果*.xlsx"))
+for f in invoices:
+    wb = openpyxl.load_workbook(f, data_only=True, read_only=True)
+    for ws in wb.worksheets:
+        rows = list(ws.iter_rows(values_only=True))
+        # 找表头
+        hdr = rows[0] if rows else []
+        # 价税合计列
+        try:
+            idx = hdr.index("价税合计")
+        except ValueError:
+            idx = None
+        if idx is not None:
+            total = 0.0
+            cnt = 0
+            for r in rows[1:]:
+                v = r[idx]
+                if isinstance(v, (int, float)):
+                    total += v
+                    cnt += 1
+            lines.append(f"\n=== 发票 {ws.title} ({f.split('/')[-1]}) ===")
+            lines.append(f"  价税合计合计: {total:.2f} 元 ({cnt} 张)")
+    wb.close()
+
+with open(OUT, "w", encoding="utf-8") as fp:
+    fp.write("\n".join(lines))
+print("DONE")

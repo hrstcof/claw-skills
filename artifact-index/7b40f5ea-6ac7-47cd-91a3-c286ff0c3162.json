@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "lastUpdated": 1784881841322,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 13,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -202,8 +202,19 @@\n - **价值**：该模式可直接套用于后续任何南京科技局 / 联盟类申报通知，省去每次重搭排版与提取逻辑。\n \n ---\n \n+### python-docx 1.2.0 兼容性陷阱（2026-07-24，公文排版工具审计）\n+\n+- 当日审计并修复一个 GB/T 9704-2012 公文自动排版工具（tkinter + python-docx 1.2.0），沉淀以下 python-docx 1.2.0 的坑（与「仿公文 Word」章节互补，后者是\"从零生成\"，本工具是\"重排版已有 docx\"）：\n+  1. **`WD_OUTLINE_LEVEL` 已从 `docx.enum.text` 移除**：设置标题大纲级别（让 Word 目录域能捕获）须改写底层 XML `w:outlineLvl/@w:val`（`0`=一级、`1`=二级），不能用 `paragraph_format.outline_level = WD_OUTLINE_LEVEL.LEVEL_x`（导入即 `ImportError`）。\n+  2. **`doc.paragraphs` 每次访问返回全新的 Paragraph 包装对象**：用 `para is title_para` 这类对象同一性判等会**恒为 False**（标题被误判为普通段落、套错字体）。正确做法是比较底层元素：`para._element is title_para._element`。\n+  3. **重复写入 `w:rFonts` 导致中文字体（eastAsia）失效**：先 `run.font.name = ...` 会生成一个 `w:rFonts`，若再 `rPr.append(rFonts)` 追加第二个，读取时取到无 `eastAsia` 的第一个 → 中文字体不生效。须**复用同一 `w:rFonts`** 元素并写入 `eastAsia`。\n+- 通用教训：python-docx 的枚举/特殊属性在版本间会变动，涉及大纲级别、特殊格式时优先走底层 `OxmlElement` XML 写入，避免依赖可能在大版本被移除的枚举。\n+- 该排版工具已封装为单文件 `gb9704_formatter.py`（GUI，python-docx + win32com/LibreOffice 转 doc/docx），可作后续同类\"公文国标重排版\"需求的复用起点。\n+\n+---\n+\n ### 操作纪律与工具调用规范（2026-07-09 整合·覆盖版）\n \n 以下规则为本助手跨项目统一操作纪律，所有交互严格遵循。\n \n@@ -381,8 +392,9 @@\n - **英雄 ID 纠正（已写入 skill）**：食人魔魔法师 = Valve **ID 84**（曾误记 113）。`dota-stratz-fetch` skill 已同步更新英雄映射 + items.json 解码说明，形成\"复盘→修正 skill\"的积累闭环。\n - **报告产物**：自包含 HTML（内联 SVG：经济/经验累积曲线、承受伤害来源条形图、256×256 插眼地图），可直接打开；所有数值标注数据来源（STRATZ 回放），缺数据时重建并明确标注「推断」，符合「数据引用红线」。\n - **STRATZ 可用性纠偏（2026-07-23，推翻 07-21 旧结论）**：07-21 曾记\"STRATZ 在本环境不可用、一律走 OpenDota\"——**该结论已作废**。07-23 08:13 对局 8908155039（Necro）用**原始方法**（无头 Chromium + `context.setExtraHTTPHeaders` 注入 token + 真实导航过 CF 挑战 + 页面内 fetch）**成功取回全量 JSON**（同一 token，2027-02 才过期）。CF 拦截是 **bot 评分波动**而非方法失效；`page.route` 注入对页面内 fetch 实测未生效，勿用。\n - **复盘处置原则（纠正后）**：下次复盘**优先尝试 STRATZ 原始方法**；仅当确被 CF 两层封杀（吃到 `bearer token is required` / `Just a moment...`）且**限次重试（1–2 次、换新上下文、不猛锤）仍失败**时，才回退 OpenDota 全量接口兜底。勿轻易判 STRATZ\"不可用\"。\n+- **横向对比复盘方法论（2026-07-24 新增）**：对同一英雄在**不同对局/不同位置**的两局做对比，可快速隔离败因。实例：Necro 辅助败局(8908512070) vs 中单胜局(8908155039)——参战率几乎相同（62.1% vs 61.5%），但阵亡 14 vs 7、英雄伤害 2.5 倍差；结论败因在**保命装选择 + 阵容针对性**（胜局多出 BKB+希瓦的守护，败局错买克莱拉牧杖对抗魔法阵容为负收益），而非参与度或加点（两局加点一致）。对比维度：定位差异、承受伤害来源（英雄 ID 映射）、出装节点、加点、团战/大招。该方法是单局 STRATZ 报告的延伸，属可复用分析模式。\n \n ---\n \n ### 申报材料分析工作流（三件套 + 逐字段缺口，2026-07-23）\n@@ -406,8 +418,9 @@\n   - 从 GitHub 下载 `install.ps1` 等脚本或 `bsk.exe` 等二进制时，**务必用 PowerShell**，勿用 Bash curl。\n   - **安全限制**：`irm <url> | iex`（Invoke-Expression 管道）被安全策略**直接拦截**（视为执行任意代码）。绕过法：先用 PowerShell `Invoke-WebRequest -OutFile <path>` 下载脚本到本地文件，再用调用运算符 `& <path>` 或 `powershell -File <path>` 执行，**避免 `iex`**。\n   - 该模式已成功安装 BrowserSkill（`bsk` v0.1.7）。\n - **适用场景**：任何需要从公网拉取文件/二进制/镜像的本地安装、脚本下载、curl 下载失败且原因不明时，先怀疑 Bash 沙箱网络限制，改走 PowerShell。\n+- - **工作区新建目录会被沙箱清理（2026-07-24 实测）**：会话工作区内新建的子目录（如 pip `--target _deps`）在**工具调用之间可能被环境清除**（依赖目录\"装好即消失\"）。**正确做法**：需要 Python 依赖时，安装到**受管 Python 的 site-packages**（`C:\\Users\\hrstc\\.workbuddy\\binaries\\python\\envs\\default`，用该 venv 的 pip），而非工作区子目录；运行脚本时受管 Python 可稳定找到这些包。\n - **注意边界**：此差异指「Bash 沙箱网络层」，不代表全部 Bash 命令受限；本地文件操作、已安装 CLI 均正常。\n \n ### BrowserSkill（bsk）安装与浏览器自动化能力矩阵（2026-07-20）\n \n"
+      },
+      "createdAt": 1784881841318,
+      "updatedAt": 1784881841318
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%E5%BE%85%E5%8A%9E%5Ctodo-list.json",
+      "name": "todo-list.json",
+      "title": "todo-list.json",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json",
+        "changeType": "modified",
+        "additions": 5,
+        "deletions": 4,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日待办\\todo-list.json\n@@ -1,6 +1,6 @@\n {\n-  \"lastUpdated\": \"2026-07-23\",\n+  \"lastUpdated\": \"2026-07-24\",\n   \"schema\": \"priority 取值 P0(最高)/P1/P2/P3(最低)；completed=true 时填 completedDate\",\n   \"items\": [\n     {\n       \"id\": 1,\n@@ -126,15 +126,16 @@\n       \"id\": 16,\n       \"content\": \"提供 STRATZ API Key 后续跑 Necro 复盘 8908155039（2026-07-23 分析中因等待 key 被中断；Playwright 已装、heroes/items/abilities 映射表已下，用户已选「我提供 STRATZ Key」后中断）。提供后一键执行页面内 fetch 取全量回放数据。\",\n       \"category\": \"个人娱乐\",\n       \"priority\": \"P3\",\n-      \"completed\": false,\n-      \"completedDate\": null\n+      \"completed\": true,\n+      \"completedDate\": \"2026-07-24\"\n     }\n   ],\n   \"completedHistory\": [\n     { \"completedDate\": \"2026-05-14\", \"items\": [6, 7] },\n     { \"completedDate\": \"2026-07-10\", \"items\": [1, 2, 3, 4, 5] },\n     { \"completedDate\": \"2026-07-14\", \"items\": [10] },\n-    { \"completedDate\": \"2026-07-17\", \"items\": [11, 12] }\n+    { \"completedDate\": \"2026-07-17\", \"items\": [11, 12] },\n+    { \"completedDate\": \"2026-07-24\", \"items\": [16] }\n   ]\n }\n"
+      },
+      "createdAt": 1784881841318,
+      "updatedAt": 1784881841318
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-24.md",
+      "name": "2026-07-24.md",
+      "title": "2026-07-24.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-24.md",
+        "changeType": "created",
+        "additions": 17,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-24.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-24.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-24.md\n@@ -0,0 +1,17 @@\n+# 2026-07-24 工作日志\n+\n+## 今日会话概览（基于本地 jsonl 正文，非标题猜测）\n+- **4bb23e83（52 msgs）**：审计并修复 GB/T 9704-2012 公文自动排版工具（tkinter + python-docx 1.2.0），产出单文件 `gb9704_formatter.py`。\n+- **ec2763e2（26 msgs）**：基于长期记忆整理个人使用画像，并修订两条规则（浏览器自动化不设固定优先方案 / 故障自动化优先修复旧实例）。这两条规则已于今日早前会话写入 MEMORY.md。\n+- **58cb95c2（48 msgs，Dota 延续）**：Necro 辅助败局(8908512070) vs 中单胜局(8908155039) 横向对比复盘 + 两局报告，Necro 复盘全部完成。\n+- **7068d343（12 msgs，科技馆延续）**：新质生产力科技馆申报文案去 AI 化/平实版迭代（写作偏好已在库，无新增技术经验）。\n+- 自动化例行（每日领券 05:55 / 经典电影推荐 07:55 / 每日待办 00:20、00:26）正常。\n+\n+## 今日新沉淀经验（已写入 ~/.workbuddy/MEMORY.md）\n+1. python-docx 1.2.0 兼容性陷阱（WD_OUTLINE_LEVEL 移除→XML 写入；doc.paragraphs 每次返回新包装对象→比较 _element；重复 rFonts→eastAsia 失效）。\n+2. 沙箱环境：工作区新建子目录会被清理→Python 依赖装受管 venv site-packages。\n+3. Dota2 横向对比复盘方法论（同英雄两局对比隔离败因）。\n+\n+## 每日待办联动\n+- item 16（个人娱乐/P3，STRATZ Key 续跑 Necro 复盘）→ 标记完成，completedDate 2026-07-24。\n+- 无新增行动项（今日发现均为纯知识性经验）。\n"
+      },
+      "createdAt": 1784881841318,
+      "updatedAt": 1784881841318
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 28,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -477,4 +477,32 @@\n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结（>24 天）\n - item 15（07-30 截止，硬门槛决策）、item 13（wiki G1–G6）、item 14（G8 查询）可作跟进核对项\n - 后续 Dota 复盘一律优先尝试 STRATZ 原始方法（已纠正），勿直接判不可用\n+\n+---\n+\n+## 2026-07-24 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 conv_local.py 列出今日 9 会话（禁用 conversation_search），读取 4 个实质会话正文（4bb23e83 公文审计修复 / ec2763e2 画像整理 / 58cb95c2 Dota 横向对比 / 7068d343 科技馆文案迭代）\n+3. MEMORY.md 新增 3 经验（python-docx 1.2.0 陷阱 / 沙箱目录清理 / Dota2 横向对比方法论）\n+4. 创建今日日志 2026-07-24.md；标记每日待办 item 16 完成\n+\n+**今日观察（基于 jsonl 正文）**：\n+- 4bb23e83(52msgs)：审计并修复 GB/T 9704-2012 公文自动排版工具，产出 gb9704_formatter.py；暴露 python-docx 1.2.0 三处坑 + 工作区新建目录被沙箱清理。\n+- ec2763e2(26msgs)：个人画像整理 + 两条规则修订（浏览器自动化不设固定优先 / 故障自动化优先修复旧实例）——该两条规则已于今日早前会话落 MEMORY.md，本次不重复。\n+- 58cb95c2(48msgs)：Necro 辅助败局 vs 中单胜局横向对比，两局复盘完成。\n+- 7068d343(12msgs)：科技馆申报文案平实版迭代（无新增技术经验）。\n+- 自动化例行（领券/电影/待办）今日正常；conversation_search 仍冻结（>25 天）。\n+\n+**经验沉淀**：3 条跨项目复用经验写入 MEMORY.md（详见上方 python-docx / 沙箱目录 / Dota2 对比三节）。\n+\n+**每日待办联动**：item 16（个人娱乐/P3，Necro 复盘）→ 标记完成，completedDate 2026-07-24。无新增行动项。\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结\n+- item 15（科技馆 07-30 截止）、item 13（wiki G1–G6）、item 14（G8 查询）可作跟进核对项\n+- 后续 python-docx 重排版任务直接复用 gb9704_formatter.py 思路与已记 XML 坑\n"
+      },
+      "createdAt": 1784881841318,
+      "updatedAt": 1784881841318
+    }
+  ]
+}

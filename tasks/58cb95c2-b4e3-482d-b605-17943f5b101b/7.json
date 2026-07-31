@@ -1,0 +1,9 @@
+{
+  "subject": "Generate Chinese HTML review report",
+  "description": "Build a detailed HTML report covering: lane phase/LH efficiency, teamfight ability timing & target selection, multicast triggers & key plays, itemization, vision contribution, overall win-impact, with concrete numbers and improvement advice.",
+  "activeForm": "Generating HTML review report",
+  "status": "completed",
+  "id": "7",
+  "createdAt": 1784616635117,
+  "updatedAt": 1784617081206
+}

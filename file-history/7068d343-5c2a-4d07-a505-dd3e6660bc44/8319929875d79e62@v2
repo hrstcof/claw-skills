@@ -1,0 +1,35 @@
+import fitz
+import openpyxl
+
+# PDF
+pdf_path = r"C:\Users\hrstc\Desktop\文件\2026年“科创未来之星”-南京龙电华鑫新能源材料产业技术研究院有限公司-申报信息预览.pdf"
+try:
+    doc = fitz.open(pdf_path)
+    out = []
+    for i, page in enumerate(doc):
+        out.append(f"\n===== PDF PAGE {i+1} =====\n")
+        out.append(page.get_text())
+    doc.close()
+    with open("extracted_kechuang.pdf.txt", "w", encoding="utf-8") as f:
+        f.write("".join(out))
+    print(f"PDF OK ({sum(len(p) for p in out)} chars)")
+except Exception as e:
+    print(f"PDF ERR: {e}")
+
+# XLSX
+xlsx_path = r"C:\Users\hrstc\Desktop\文件\南京龙电华鑫新能源材料产业技术研究院有限公司.xlsx"
+try:
+    wb = openpyxl.load_workbook(xlsx_path, data_only=True)
+    lines = []
+    for ws in wb.worksheets:
+        lines.append(f"\n===== SHEET: {ws.title} ({ws.max_row}x{ws.max_column}) =====")
+        for row in ws.iter_rows(values_only=True):
+            cells = ["" if c is None else str(c) for c in row]
+            # skip fully empty rows
+            if any(cells):
+                lines.append(" | ".join(cells))
+    with open("extracted_company.xlsx.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    print(f"XLSX OK ({len(lines)} lines, sheets={wb.sheetnames})")
+except Exception as e:
+    print(f"XLSX ERR: {e}")
