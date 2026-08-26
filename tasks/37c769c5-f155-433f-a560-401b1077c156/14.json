@@ -1,0 +1,9 @@
+{
+  "subject": "续跑后续批次直至完成",
+  "description": "根据首批结果与百度配额情况，继续 --limit 30 分批处理，直至 59 个待办 PDF 全部完成（遇配额耗尽则次日续跑）。",
+  "activeForm": "续跑后续批次直至完成",
+  "status": "pending",
+  "id": "14",
+  "createdAt": 1787616875247,
+  "updatedAt": 1787616875247
+}

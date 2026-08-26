@@ -1,11 +1,9 @@
 ---
 name: cnb-api
-description: CNB 平台交互命令，支持代码仓库、Issue、PR、CI、制品库读写等操作。
+description: CNB 平台交互命令，支持代码仓库、Issue、PR、CI、制品库读写等操作
 ---
 
 # cnb-api
-
-操作 CNB 平台资源的 CLI 工具。
 
 ## 快捷命令
 
@@ -19,8 +17,6 @@ issues:
 - `cnb issues add-labels --labels bug --labels feature` — 添加标签
 - `cnb issues list-assignees` — 查看处理人
 - `cnb issues add-assignees --assignees username` — 添加处理人
-- `cnb issues create-upload-file --file 文件路径` — 创建 issue 时上传文件
-- `cnb issues create-upload-image --file 图片路径` — 创建 issue 时上传图片
 - `cnb issues get-imgs --img-path 图片路径` — 获取 issue 图片
 - `cnb issues get-files --file-path 附件路径` — 获取 issue 附件
 
@@ -42,15 +38,30 @@ pulls:
 
 注意事项：
 
-- **参数自动识别**：快捷命令中的 Issue/PR 编号会自动从环境变量识别，无需额外传递。
-- **默认仅需摘要**：默认会精简响应输出结果，添加 `--verbose` 输出完整数据。
-- **单引号传参**：当 bash 的参数为多行文本时，使用单引号可减少防止命令注入攻击。
-- **快捷命令适用范围**: 快捷命令只能操作当前仓库的当前 Issue/PR，跨仓库或跨编号操作请参考 `更多 API`。
-- **关于提及和召唤**: 评论中直接 @npc 会召唤 npc 干活，如果只提及不召唤，应使用反引号包裹 `@npc`。
+- **参数自动识别**：Issue/PR 编号自动从环境变量识别，无需额外传递。
+- **默认仅需摘要**：默认精简输出，加 `--verbose` 输出完整数据。
+- **单引号传参**：bash 参数为多行文本时用单引号，降低命令注入风险。
+- **适用范围**：快捷命令仅限当前仓库的当前 Issue/PR，跨仓库或跨编号请参考 `更多 API`。
+- **提及与召唤**：评论中直接 @npc 会召唤 npc；仅提及不召唤时，用反引号包裹 `@npc`。
+
+## PR 相关规范
+
+### 标题
+
+- **一行表达**：格式固定为 `{类型}: {简短描述}`（如 `fix: 优化标题生成规则`）。
+- **只保留核心问题**：标题要简洁、可读、语义清晰。
+- **禁止附加信息**：不携带括号补充说明、Issue/PR 编号、`Ref #xxx`、`cherry-pick #xxx`、版本号、日期、作者等。
+- **附加信息写入 body**：被剔除的信息统一放入 PR body。
+
+### 提交流程
+
+- **提交后立即结束**：创建/推送 PR 后马上结束，不做其他操作。
+- **禁止轮询 CI 与评审**：不等待 CI 与评审状态；失败会自动唤起 NPC。
+- **禁止合并/关闭**：AI 不执行合并/关闭操作，合并交由人工完成。
 
 ## 常用链接
 
-在生成链接时请遵循下面的结构：
+生成链接时遵循以下结构：
 
 - Issue: `<host>/<slug>/-/issues/<number>`
 - PR: `<host>/<slug>/-/pulls/<number>`

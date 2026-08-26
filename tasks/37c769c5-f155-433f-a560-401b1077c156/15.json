@@ -1,0 +1,9 @@
+{
+  "subject": "核对批量质量与进度记录",
+  "description": "抽样核对续跑 OCR 文档文本质量，更新 state.json 统计，记录今日进度到 memory 日志。",
+  "activeForm": "核对批量质量与进度记录",
+  "status": "pending",
+  "id": "15",
+  "createdAt": 1787616875257,
+  "updatedAt": 1787616875257
+}

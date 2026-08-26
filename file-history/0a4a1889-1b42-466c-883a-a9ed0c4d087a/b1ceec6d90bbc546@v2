@@ -1,9 +1,0 @@
-{
-  "task_name": "每日 AI 新闻推送",
-  "output_dir": "C:/Users/hrstc/Desktop/WorkBuddy产物/每日AI新闻",
-  "output_file": "YYYY-MM-DD-ai-news.md",
-  "notify": true,
-  "notify_title": "每日AI新闻",
-  "sendkey": "SCT349624TbwTf3UoTrfvedAirsA2SFBJX",
-  "notes": "使用 tavily 搜索 AI 新闻，整理为 Markdown，可选微信推送"
-}

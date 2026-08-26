@@ -7,12 +7,7 @@ description: |
   Use when: building landing pages, marketing sites, product pages, dashboards,
   generating media assets (image/video/audio/music), writing conversion copy,
   creating generative art, or implementing cinematic scroll animations.
-description_zh: "前端开发与 AI 媒体生成"
-description_en: "Frontend dev with AI media, animations & persuasive copy"
-version: 0.1.1
-license: MIT
 metadata:
-  version: "1.0.0"
   category: frontend
   sources:
     - Framer Motion documentation

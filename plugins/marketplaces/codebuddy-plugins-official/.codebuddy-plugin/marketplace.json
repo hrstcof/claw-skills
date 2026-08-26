@@ -1647,7 +1647,7 @@
     {
       "name": "security-scan",
       "description": "腾讯云鼎实验室出品，专业的代码安全审计插件。支持 Fast（极速扫描）、Light（快速扫描）和 Deep（深度扫描）三种模式。基于 SQLite 语义索引 + 5 Agent 专业化架构，5维深度验证保障结果可信。全链路 --auto 无人值守模式 + POC 多维差异验证 + 安全门禁与 Git Hook 自动化。",
-      "version": "3.5.13",
+      "version": "3.5.14",
       "source": "./plugins/security-scan",
       "author": {
         "name": "CSIGCodeSec",
@@ -1878,17 +1878,6 @@
       "description": "一个演示如何创建新 Claude 技能的结构和格式的模板技能",
       "source": "./external_plugins/template-skill",
       "license": "未声明"
-    },
-    {
-      "name": "tencent-docs",
-      "description": "腾讯文档插件，提供完整的腾讯文档操作能力，包括创建各类在线文档、查询搜索文档、管理空间节点、读取编辑智能表和智能文档。",
-      "version": "1.0.6",
-      "source": "./plugins/tencent-docs",
-      "author": {
-        "name": "Tencent Docs"
-      },
-      "homepage": "https://docs.qq.com/home",
-      "category": "效率"
     },
     {
       "name": "theme-factory",

@@ -1,0 +1,9 @@
+{
+  "subject": "准备部署文件夹与 SDK",
+  "description": "在 workspace 下创建 life-workbench-cloud 目录，拷贝原 HTML 为 index.html，并放入打好的 cloudbase-sdk.js（IIFE，全局 cloudbase）",
+  "activeForm": "准备部署文件夹与 SDK",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1787302319397,
+  "updatedAt": 1787303115394
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "生成根目录 README/索引",
+  "description": "按第三章规范，分类列出全部用户级技能（目录名|技能名|一句话用途），标注 marketplace 安装/自建/deprecated 及取代关系。",
+  "activeForm": "生成 skills/README.md 索引",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1787270688536,
+  "updatedAt": 1787271178313
+}

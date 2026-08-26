@@ -1,0 +1,9 @@
+{
+  "subject": "验证 token 自获取机制",
+  "description": "确认 _common.acquire_token() 在自动化 spawned session 中是否正确获取资料库 token，避免自动化运行时缺 token 失败。",
+  "activeForm": "验证 token 自获取机制",
+  "status": "completed",
+  "id": "7",
+  "createdAt": 1787302069525,
+  "updatedAt": 1787302721302
+}

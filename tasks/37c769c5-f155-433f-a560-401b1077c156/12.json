@@ -1,0 +1,9 @@
+{
+  "subject": "为脚本增加分批上限 --limit",
+  "description": "在 ocr_backfill.py 主流程增加 --limit N 参数，控制每轮最多处理的待办节点数，便于分批手动跑、避免自动化超时与单日配额爆量。",
+  "activeForm": "为脚本增加分批上限 --limit",
+  "status": "completed",
+  "id": "12",
+  "createdAt": 1787532855633,
+  "updatedAt": 1787532919792
+}

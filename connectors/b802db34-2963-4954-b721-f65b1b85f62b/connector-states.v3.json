@@ -5,8 +5,7 @@
     "tencent-weiyun",
     "github",
     "wecom",
-    "lexiang",
-    "ima-mcp"
+    "lexiang"
   ],
   "headerOverridesBearerStripped": true,
   "staleManagedAuthHeadersPurged": true,
@@ -21,14 +20,12 @@
     "lexiang",
     "netease-mail",
     "github",
-    "wecom",
-    "ima-mcp"
+    "wecom"
   ],
   "userDisabled": {
     "lexiang": false,
     "tencent-docs": true,
-    "wecom": false,
-    "ima-mcp": false
+    "wecom": false
   },
   "disabledToolsOverrides": {},
   "mcpSecurityMigrated": true,
@@ -37,59 +34,52 @@
   "encryption": {
     "scheme": "aes-256-gcm",
     "kdf": "hkdf-sha256",
-    "salt": "DwItNVZ4V2BaEzGP+pI/dw==",
-    "userIdCheck": "mNe5WzIEMLRfA7R6sN8/pQ==",
-    "keyCheck": "zY8fbKD9YqnvxHgAhMUwxA==",
-    "createdAt": 1784592396910
+    "salt": "j4ZEFGzOzL5zrVqjviwV7w==",
+    "userIdCheck": "pO1fGyuRj/lO7XWvM50sdg==",
+    "keyCheck": "0si6TXX0LTz2b4lfmc6QGQ==",
+    "createdAt": 1786435086610
   },
   "headerOverrides": {
     "kdocs": {
       "Authorization": {
-        "iv": "bO0kfDnr9PWFiONB",
-        "tag": "AoXj66i+bT4GVJdXl/PaDQ==",
-        "ct": "cvAu/tMqn9SujbGkqDOFYSUydW9NVLt8dopGcpjtsqQwvzmd7Hfdri0niXp5KMMGCPdf/v8ZozVPQBtoRF5nHKvo7t9bB3RaAqcAIgc9hfmc3uLaGNi/qUn7DwxaXQ16X9pMgbOwQo7owzp4RlCF2ERU5Vwdw/D0ALAgCwsQaUix7P+ATmcSejhh24Lg+SmxOzkVl83h2ejEje9gaGf4YWsZwb8zZxWtmhvoQGyjtA/6bG17ygd0Uy6dlfd9+Qhr4kxYt4AgL3Crp9IZvZ7u7c5b/wpmkRRtpEsR"
+        "iv": "9GrHKTyRJU8s+GAg",
+        "tag": "NMhLKv2tMZWNWgwRa7cZdA==",
+        "ct": "Mhr8XgVotQ2QL6eiEWxweK0Df6BQYs24YIwjyslyC2SXS1Zo4r2779/cZ/IzbrtKOHxWFSuz3KnVCYIVqJpvQoPf4NGaIiVs+NgSTG7pEY26J574L5qXxIWC24mJNM6Bvp3IDRVVKxZXXb4QlrC0Cy+NwXQSJ5BYH1627T28a/b4B0uyrSiMInLPsrLODyjnAHrdyhwZlgBiUDKUigEpOKj15vHmeGgLSEKVxz1cPaZhnQgdfte9Gp59Pi4Zpg3bOKbKWSnh3brtHfYTyeICEeBYkz1/fu3rAC7V"
       }
     },
     "github": {
       "Authorization": {
-        "iv": "yNtu6OZlSzVj5nYH",
-        "tag": "rJktCGDr3pxM6ysjrVPIvA==",
-        "ct": "mBuEJVSv26KEetMqk3dYKi4B6jHA7hD8rLBSQS1MZrXO8cGLRYl4WS6VeBE3tN8="
+        "iv": "Pt3A6+AhuTiv40D2",
+        "tag": "/o5fTr/AE+29mt9zJ3FqZw==",
+        "ct": "hhhoktm/r7n5U1DJeRxZRr94ebkIjefthgzytyEQYIeUPBmM7Rtuj0/vB85NlWo="
       }
     },
     "lexiang": {
       "Authorization": {
-        "iv": "FV9z0ELBnSQMxmWP",
-        "tag": "iKPWzwnzfrMDu5a8t+ir1A==",
-        "ct": "6EKlSICmIeMKqmJu/hphh1NeH6hLjyTm9xfNjUb85kRBWubUAbV4WB8ks2yI0+MSKw=="
+        "iv": "i0mshI6FpcqErwXs",
+        "tag": "tOO5WExeTi2ZTw5KwI+gOA==",
+        "ct": "AgzR4oXkXUfty8QUBNJuYIj4+n4SE1AXu+ySnMBBkTuSTWizajI2QMU6exfGkCvWYg=="
       }
     },
     "tencent-docs": {
       "Authorization": {
-        "iv": "MfCXbd1X4pb2qpN3",
-        "tag": "L9+/iGdeqfqzLssYuvGS/g==",
-        "ct": "9fH3TdHbjjyM8nJSxuPkKrssLpf06FGtLmGX0GRmafc="
-      }
-    },
-    "ima-mcp": {
-      "Authorization": {
-        "iv": "ubMXfVUqnSJS7c3k",
-        "tag": "40+p6Md54mz8O5s0jrhVbw==",
-        "ct": "t4+RhUz0Rk7BnpnMiQ9tOdG9NMDuHSdQy4RosqViq1Xu6INhy7klZDa39JpagdZdLpW+jO35PxGhfExfhnKmMTAyXhdpmFU6Ew9SQfV8M63oGw4c9USZh00ldTj2x38e0Z3V2Nf7cQt1KaHgCm1sudZ+T8eAQ/ITP/ussJpaM5E2mC9msQsKyohrA5PIssACAuH2Yg=="
+        "iv": "ZLlZDNWOOmmrjYd5",
+        "tag": "fafwQeBieNDImLOLe5QdHw==",
+        "ct": "BL1rLOb+F+SVBxHHj20Ds3AB6OXOmho9ifl8spn0vo4="
       }
     }
   },
   "envOverrides": {
     "netease-mail": {
       "NETEASE_EMAIL_USER": {
-        "iv": "m0tMm8pqNrNS1+iZ",
-        "tag": "d4Ny1nE3+mOzDt4Tv2sE7A==",
-        "ct": "6Sz89Llm5nGS9w3cJMpJ"
+        "iv": "PH0KDAAHxDcgD8+j",
+        "tag": "zfdEc0cKkEoT8otLkndcrQ==",
+        "ct": "1GmYEIHk8HHaB/NKmmEL"
       },
       "NETEASE_EMAIL_PASS": {
-        "iv": "k0+QFwe7AsL0fjfX",
-        "tag": "ADXF+WuMI7/ZoiwBHwlVlA==",
-        "ct": "pEapa4cHgaVz4MaIMcVOsA=="
+        "iv": "RJP8V4jrd6UvXrSX",
+        "tag": "0Z1kbrZIfp5fdxgZbvIIbg==",
+        "ct": "EO2I8/PgCgiDfzO9XFEpSw=="
       }
     }
   }

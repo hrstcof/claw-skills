@@ -1,0 +1,9 @@
+{
+  "subject": "更新 Desktop 本地副本",
+  "description": "将 Desktop/life-workbench.html 同步改为 Supabase 版，并替换 cloudbase-sdk.js 为 supabase-sdk.js（更新 script 标签与 SDK 引用）。",
+  "activeForm": "更新 Desktop 本地副本",
+  "status": "completed",
+  "id": "7",
+  "createdAt": 1787537183150,
+  "updatedAt": 1787538757210
+}

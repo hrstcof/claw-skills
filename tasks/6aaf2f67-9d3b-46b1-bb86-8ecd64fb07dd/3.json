@@ -1,0 +1,9 @@
+{
+  "subject": "汇总整本蓝皮书技能推荐并更新长期记忆",
+  "description": "将三路子代理的提取结果合并为完整的「场景→技能」知识库文件 bluebook_full.md，并更新 MEMORY.md 的常驻推荐路由段，覆盖整本书而非仅附录B。",
+  "activeForm": "汇总并更新技能推荐记忆",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1785482464337,
+  "updatedAt": 1785483131424
+}

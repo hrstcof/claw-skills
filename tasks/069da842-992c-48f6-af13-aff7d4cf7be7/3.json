@@ -1,0 +1,9 @@
+{
+  "subject": "输出去AI化文档与对照清单",
+  "description": "编写对照清单 markdown，逐条列明删除/替换/调整的词语及句式并说明原因；与生成的新 docx 一并通过 present_files 呈现。",
+  "activeForm": "生成对照清单并呈现",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1786351891492,
+  "updatedAt": 1786352174499
+}

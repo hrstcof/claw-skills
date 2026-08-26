@@ -1,0 +1,9 @@
+{
+  "subject": "创建资料库增量同步自动化",
+  "description": "创建每日定时自动化：扫描 C:\\Users\\hrstc\\Desktop\\项目申报\\项目申报终稿 中尚未上传的新文件，按既有分类路由增量上传到资料库，并维护已上传清单防止重复。",
+  "activeForm": "创建资料库增量同步自动化",
+  "status": "completed",
+  "id": "12",
+  "createdAt": 1787291862601,
+  "updatedAt": 1787291946347
+}

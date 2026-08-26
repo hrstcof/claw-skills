@@ -1,7 +1,0 @@
-# 2026-06-01 工作日志
-
-## 夸克网盘上传自动化重试任务
-- drive-pc.quark.cn 和 pan.quark.cn 从当前网络环境 TLS 连接被断开（所有工具均失败：httpx/requests/Node.js/curl/openssl）
-- uop.quark.cn 正常可访问，QR扫码登录 token 已获取（sta2e6333b1...）
-- Cookie 未成功刷新（pan.quark.cn 不可达）
-- 创建自动化任务 `automation-1780281078706`：每2小时检测夸克连通性，恢复后自动执行产物上传流程，完成后自动暂停

@@ -1,0 +1,365 @@
+{
+  "version": 2,
+  "plugins": {
+    "agent-browser@codebuddy-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\codebuddy-plugins-official\\agent-browser\\1.3.0",
+        "version": "1.3.0",
+        "gitCommitSha": "d775a585ebd80beef02f27d48b26a36cb8d1e50a",
+        "installedAt": "2026-08-10T02:20:41.236Z",
+        "lastUpdated": "2026-08-26T00:06:16.461Z"
+      }
+    ],
+    "find-skills@codebuddy-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\codebuddy-plugins-official\\find-skills\\1.0.0",
+        "version": "1.0.0",
+        "gitCommitSha": "d775a585ebd80beef02f27d48b26a36cb8d1e50a",
+        "installedAt": "2026-08-10T02:20:42.029Z",
+        "lastUpdated": "2026-08-26T00:06:17.850Z"
+      }
+    ],
+    "playwright-cli@codebuddy-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\codebuddy-plugins-official\\playwright-cli\\0.1.0",
+        "version": "0.1.0",
+        "gitCommitSha": "d775a585ebd80beef02f27d48b26a36cb8d1e50a",
+        "installedAt": "2026-08-10T02:20:42.072Z",
+        "lastUpdated": "2026-08-26T00:06:17.078Z"
+      }
+    ],
+    "document-skills@cb_teams_marketplace": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\cb_teams_marketplace\\document-skills\\1.0.0",
+        "version": "1.0.0",
+        "gitCommitSha": "d775a585ebd80beef02f27d48b26a36cb8d1e50a",
+        "installedAt": "2026-08-10T02:20:44.789Z",
+        "lastUpdated": "2026-08-26T00:36:26.240Z"
+      }
+    ],
+    "welcomemode-code@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\welcomemode-code\\0.1.7",
+        "version": "0.1.7",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "welcomemode-work@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\welcomemode-work\\0.1.5",
+        "version": "0.1.5",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "welcomemode-design@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\welcomemode-design\\0.1.5",
+        "version": "0.1.5",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "interactionmode-craft@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\interactionmode-craft\\0.1.4",
+        "version": "0.1.4",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "interactionmode-ask@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\interactionmode-ask\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "interactionmode-plan@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\interactionmode-plan\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "interactionmode-expert@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\interactionmode-expert\\0.1.1",
+        "version": "0.1.1",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "prompt-common@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\prompt-common\\0.1.2",
+        "version": "0.1.2",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-ardot-design-core@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-ardot-design-core\\0.1.2",
+        "version": "0.1.2",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-expert-manager@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-expert-manager\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-wb-finance-skill@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-wb-finance-skill\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-ardot-poster@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-ardot-poster\\0.1.1",
+        "version": "0.1.1",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-marketplace-skill-installer@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-marketplace-skill-installer\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-recommend-connectors@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-recommend-connectors\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-recommend-experts@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-recommend-experts\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-ardot-design-router@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-ardot-design-router\\0.1.1",
+        "version": "0.1.1",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-ardot-design-to-code@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-ardot-design-to-code\\0.1.1",
+        "version": "0.1.1",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-buddy-multimodal-generation@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-buddy-multimodal-generation\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-ardot-ui-design@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-ardot-ui-design\\0.1.1",
+        "version": "0.1.1",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-skill-creator@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-skill-creator\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-cloudstudio-deploy@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-cloudstudio-deploy\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-ardot-slides@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-ardot-slides\\0.1.1",
+        "version": "0.1.1",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-geo-map-compliance-guard@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-geo-map-compliance-guard\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-library@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-library\\0.5.9",
+        "version": "0.5.9",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-tencent-docs-routing@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-tencent-docs-routing\\0.1.1",
+        "version": "0.1.1",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "skill-tencent-local-office-edit@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\skill-tencent-local-office-edit\\0.0.1",
+        "version": "0.0.1",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "mcp-ardot-mcp-app@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\mcp-ardot-mcp-app\\0.1.0",
+        "version": "0.1.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "weixinpay@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\weixinpay\\1.6.107",
+        "version": "1.6.107",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "tencent-docs-plugin@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\tencent-docs-plugin\\1.0.0",
+        "version": "1.0.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "sheetagent@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\sheetagent\\0.1.1784877812",
+        "version": "0.1.1784877812",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "tencent-pptx@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\tencent-pptx\\v20260727",
+        "version": "v20260727",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ],
+    "tencent-docx@workbuddy-builtin": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\hrstc\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\tencent-docx\\0.3.0",
+        "version": "0.3.0",
+        "workbuddySeedManaged": true,
+        "installedAt": "2026-08-13T00:24:54.600Z",
+        "lastUpdated": "2026-08-13T00:24:54.600Z"
+      }
+    ]
+  }
+}

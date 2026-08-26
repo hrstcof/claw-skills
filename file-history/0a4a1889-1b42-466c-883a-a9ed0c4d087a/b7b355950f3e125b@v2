@@ -1,7 +1,0 @@
-{
-  "task_name": "每日一个为什么",
-  "output_dir": "C:/Users/hrstc/Desktop/WorkBuddy产物/每日一个为什么",
-  "output_file": "YYYY-MM-DD-why.md",
-  "notify": false,
-  "notes": "产物为 Markdown 冷知识问答"
-}

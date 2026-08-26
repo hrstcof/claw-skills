@@ -1,0 +1,9 @@
+{
+  "subject": "frontmatter 修复 4 例",
+  "description": "find-the-book 补 name/description 键；app 空壳处理（补 SKILL.md 或移除）；ima-skills 补非空 description；frontend-dev 清除 schema 漂移（多余 description_zh/en、双 version、license 键）。",
+  "activeForm": "执行 frontmatter 修复 4 例",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1787270688478,
+  "updatedAt": 1787270918239
+}

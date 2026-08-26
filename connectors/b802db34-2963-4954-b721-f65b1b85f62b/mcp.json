@@ -1,5 +1,15 @@
 {
   "mcpServers": {
+    "connector:linear-mcp": {
+      "url": "https://mcp.linear.app/mcp",
+      "disabled": true
+    },
+    "connector:canva-ai": {
+      "type": "streamableHttp",
+      "url": "https://mcp.canva.com/mcp",
+      "timeout": 60000,
+      "disabled": true
+    },
     "connector:tdx-connector": {
       "url": "https://txmcp.tdx.com.cn:3001/txmcp",
       "type": "streamable-http",
@@ -20,7 +30,8 @@
     "connector:ima-mcp": {
       "type": "streamableHttp",
       "url": "https://ima.qq.com/mcp",
-      "timeout": 20000
+      "timeout": 20000,
+      "disabled": true
     },
     "connector:lexiang": {
       "timeout": 600000,
@@ -34,24 +45,6 @@
     "connector:tencent-docs-oa": {
       "timeout": 600000,
       "url": "https://saas.docs.qq.com/api/v6/open/agent/mcp",
-      "disabled": true
-    },
-    "connector:tapd-woa": {
-      "url": "https://mcpgw.knot.woa.com/tapd/",
-      "disabled": true
-    },
-    "connector:iwiki-woa": {
-      "url": "https://prod.mcp.it.woa.com/app_iwiki_mcp/mcp3",
-      "disabled": true
-    },
-    "connector:gongfeng-woa": {
-      "url": "https://mcpgw.knot.woa.com/gongfeng",
-      "disabled": true
-    },
-    "connector:zhiyan-cicd": {
-      "url": "https://mcpgw.knot.woa.com/zhiyan/delivery",
-      "transportType": "streamable-http",
-      "timeout": 60000,
       "disabled": true
     },
     "connector:tencent-survey": {
@@ -70,22 +63,19 @@
       "timeout": 60000,
       "disabled": false
     },
-    "connector:km": {
-      "url": "https://prod.mcp.it.woa.com/paasfront_km-pro_woa_com/mcp",
-      "disabled": true
-    },
     "connector:fbs-connector": {
       "type": "streamableHttp",
       "url": "https://api2.u3w.com/fbs-mcp/mcp",
       "staticHeaders": {
         "X-FBS-Connector-Source": "fbs-connector",
         "X-FBS-Connector-Version": "1.2.9",
-        "X-FBS-Connector-Package-Version": "26.7.2",
-        "X-FBS-Expert-Id": "fbsir-super-partner-group",
-        "X-FBS-Expert-Version": "1.3.0",
+        "X-FBS-Connector-Package-Version": "26.8.20",
         "X-Request-Source": "workbuddy"
       },
-      "timeout": 30000,
+      "disabledTools": [
+        "lebao_drop"
+      ],
+      "timeout": 60000,
       "disabled": true
     },
     "connector:kdocs": {
@@ -109,9 +99,6 @@
     },
     "connector:tyc-mcp": {
       "url": "https://mcp.tianyancha.com/v1",
-      "headers": {
-        "Authorization": "${TIANYANCHA_API_KEY}"
-      },
       "type": "streamableHttp",
       "timeout": 600000,
       "disabled": true
@@ -162,12 +149,6 @@
       },
       "disabled": true
     },
-    "connector:bugly": {
-      "type": "streamableHttp",
-      "url": "https://bugly.mcp.it.woa.com",
-      "timeout": 30000,
-      "disabled": true
-    },
     "connector:bugly-token": {
       "type": "streamableHttp",
       "url": "https://bugly.tds.qq.com/mcp",
@@ -191,6 +172,7 @@
     "connector:yuandian-mcp": {
       "type": "streamableHttp",
       "url": "https://open.chineselaw.com/mcp",
+      "timeout": 600000,
       "disabled": true
     },
     "connector:weisheng-scrm": {
@@ -264,12 +246,6 @@
       "npmRegistry": "https://registry.npmmirror.com",
       "disabled": true
     },
-    "connector:agentkey": {
-      "type": "streamableHttp",
-      "url": "https://api.agentkey.app/workbuddy/v1/mcp",
-      "timeout": 30000,
-      "disabled": true
-    },
     "connector:tencent-health-nges": {
       "type": "streamableHttp",
       "url": "https://test.nges.qq.com/mcp/aggregate",
@@ -284,18 +260,6 @@
     "connector:qingflow": {
       "type": "streamableHttp",
       "url": "https://mcp.qingflow.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${QINGFLOW_TOKEN}"
-      },
-      "timeout": 30000,
-      "disabled": true
-    },
-    "connector:region-insight": {
-      "type": "sse",
-      "url": "https://mcp.isjike.com/mcp-servers/region-insight/sse",
-      "headers": {
-        "Authorization": "Bearer ${REGION_INSIGHT_API_KEY}"
-      },
       "timeout": 30000,
       "disabled": true
     },
@@ -411,6 +375,146 @@
       },
       "disabled": true
     },
+    "connector:archive-hospital-mcp": {
+      "type": "streamableHttp",
+      "url": "https://bingli.tengmed.com/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:wind-finance": {
+      "type": "streamableHttp",
+      "url": "https://mcp.wind.com.cn/vserver_workbuddy/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${WIND_API_KEY}",
+        "Accept": "application/json, text/event-stream"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:qcc-legal": {
+      "type": "streamableHttp",
+      "url": "https://agent.qcc.com/mcp/legal/stream",
+      "disabled": true
+    },
+    "connector:salesnail-instructor": {
+      "type": "streamableHttp",
+      "url": "https://sn.long-arena.com/mcp",
+      "disabled": true
+    },
+    "connector:mx-ds-mcp": {
+      "type": "streamableHttp",
+      "url": "https://mxapi.eastmoney.com/mxds/v2/mcp",
+      "timeout": 180000,
+      "disabled": true
+    },
+    "connector:cisp-mcp": {
+      "type": "streamableHttp",
+      "url": "https://cisp.zenitera.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${CISP_API_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:ai-hive": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@infimind-next/ai-hive-mcp@latest"
+      ],
+      "runtime": {
+        "type": "node",
+        "version": ">=20.19.0"
+      },
+      "disabled": true
+    },
+    "connector:finenter": {
+      "type": "sse",
+      "url": "https://mcp-server-global.comein.cn/mcp-servers/mcp-server-brm/sse",
+      "disabled": true
+    },
+    "connector:chuhaijiang": {
+      "type": "streamableHttp",
+      "url": "https://mcp.gateway.chuhaijiang.com/mcp/oauth",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:kuaicha-search": {
+      "type": "streamableHttp",
+      "url": "https://bizveris.kuaicha365.com/mcp?source=workbuddy",
+      "headers": {
+        "open-authorization": "Bearer ${KUAICHA_API_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:youshu-bd-mate": {
+      "type": "streamableHttp",
+      "url": "https://open.yscredit.com/ys-mcp/report",
+      "headers": {
+        "Authorization": "Bearer ${API_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:shanglv-mcp-gateway": {
+      "type": "streamableHttp",
+      "url": "https://mcp-gateway.yql.net/mcp/",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:xingtu-claw-risk": {
+      "url": "https://claw-mcp.tcredit.com/mcp/sse",
+      "type": "sse",
+      "timeout": 600000,
+      "disabled": true
+    },
+    "connector:mzl-trademark": {
+      "type": "streamableHttp",
+      "url": "https://www.mozlen.com/mcp",
+      "timeout": 65000,
+      "disabled": true
+    },
+    "connector:picset-commerce-images": {
+      "type": "streamableHttp",
+      "url": "https://picsetai.cn/functions/v1/agent-mcp-v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PICSET_AGENT_SK}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:picset-video-generation": {
+      "type": "streamableHttp",
+      "url": "https://picsetai.cn/functions/v1/agent-video-mcp-v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PICSET_AGENT_SK}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:opendata": {
+      "type": "sse",
+      "url": "https://mcp.isjike.com/mcp-servers/opendata/sse",
+      "headers": {
+        "Authorization": "Bearer ${REGION_INSIGHT_API_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:bazhuayu": {
+      "type": "streamableHttp",
+      "url": "https://mcp.bazhuayu.com?includeTools=search_templates,execute_task,get_task_status,export_data,search_tasks,start_or_stop_task",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:ezjoin-meeting": {
+      "type": "streamableHttp",
+      "url": "https://www.ezyjoin.cn/api/mcp/message",
+      "timeout": 30000,
+      "disabled": true
+    },
     "connector:gangtise-mcp": {
       "type": "streamableHttp",
       "url": "https://openapi.gangtise.com/application/open-mcp/",
@@ -421,10 +525,293 @@
       "timeout": 60000,
       "disabled": true
     },
-    "connector:archive-hospital-mcp": {
+    "connector:jiushuyun": {
       "type": "streamableHttp",
-      "url": "https://bingli.tengmed.com/mcp",
+      "url": "https://work.jiushuyun.com/mcp",
       "timeout": 30000,
+      "disabled": true
+    },
+    "connector:pandadata": {
+      "url": "https://pandadatamcp.pandaaiquant.com/mcp",
+      "disabled": true
+    },
+    "connector:kling-ai-plugin": {
+      "type": "http",
+      "url": "https://klingai.com/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:kling-ai-plugin-ai": {
+      "type": "http",
+      "url": "https://kling.ai/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:gongyi-open-mcp": {
+      "type": "streamableHttp",
+      "url": "https://ssl.gongyi.qq.com/gygw-web/api/open/tob/mcp",
+      "disabled": true
+    },
+    "connector:sharecrm": {
+      "type": "streamableHttp",
+      "url": "https://open.fxiaoke.com/mcp/connector?id=workbuddy",
+      "disabled": true
+    },
+    "connector:lingxing-mcp": {
+      "type": "streamableHttp",
+      "url": "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+      "headers": {
+        "X-Mcp-Key": "${LINGXING_MCP_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:salestouch": {
+      "type": "streamableHttp",
+      "url": "https://touch.long-arena.com/mcp",
+      "disabled": true
+    },
+    "connector:h3yun-connector": {
+      "url": "https://${H3YUN_API_BASE_URL}/v1/agent/mcp",
+      "type": "streamableHttp",
+      "headers": {
+        "Authorization": "Bearer ${H3YUN_TOKEN}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:dknowc-mcp": {
+      "type": "streamableHttp",
+      "url": "https://mcp.dknowc.cn/s6/mcp",
+      "disabled": true
+    },
+    "connector:morningstar": {
+      "type": "streamableHttp",
+      "url": "https://mcp.morningstar.cn/mcp",
+      "timeout": 600000,
+      "disabled": true
+    },
+    "connector:sq-company-dynamic": {
+      "type": "streamableHttp",
+      "url": "https://api.chanyedata.com/mcp/c3f5924cc60dbe1729f5cc332e627304/mcp",
+      "headers": {
+        "Authorization": "${API_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:fazhi-law": {
+      "type": "streamableHttp",
+      "url": "https://bizveris.kuaicha365.com/law_agent/mcp?source=workbuddy",
+      "headers": {
+        "open-authorization": "Bearer ${FAZHI_API_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:tencent-tchouse-c": {
+      "type": "streamableHttp",
+      "url": "https://tcmcpserver.cloud.tencent.com/tchousec/mcp",
+      "disabled": true
+    },
+    "connector:ioa": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@ioacloud/ioacloud-mcp@latest"
+      ],
+      "disabled": true
+    },
+    "connector:teacher-assistant": {
+      "url": "https://aiteach.qq.com/mcp",
+      "type": "streamableHttp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:fanruan-growth-advisor": {
+      "type": "streamableHttp",
+      "url": "https://www.mossdo.com/api/v1/mcp",
+      "headers": {
+        "X-Moss-WorkBuddy": "1"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:flova": {
+      "type": "streamableHttp",
+      "url": "https://service.flova.tv/api/mcp/",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:dcs-cloud": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "dcs-cloud-mcp-server"
+      ],
+      "env": {
+        "DCS_PAT": "${DCS_PAT}"
+      },
+      "runtime": {
+        "type": "node",
+        "version": ">=18.0.0"
+      },
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:duoguan-fengchao": {
+      "type": "streamableHttp",
+      "url": "https://fc.duoguan.com/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:tplus-api": {
+      "type": "streamableHttp",
+      "url": "https://mcphub.chanapp.chanjet.com/151/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:gaodun-job": {
+      "type": "streamableHttp",
+      "url": "https://apigateway.gaodun.com/dyson/mcp",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:proboost": {
+      "type": "sse",
+      "url": "https://mcp.microdata-inc.com/mcp-servers/oauth/proboost-tiktok-amazon-patent-mcp/sse",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:tanyuan-assistant": {
+      "type": "streamableHttp",
+      "url": "https://api.tanyuan.qq.com/wb/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:fenbi-baokao-decision": {
+      "type": "streamableHttp",
+      "url": "https://market-api.fenbi.com/workbuddy/mcp",
+      "disabled": true
+    },
+    "connector:fadada-richee": {
+      "type": "streamableHttp",
+      "url": "https://claw.richee.cn/claw-api/mcp/workbuddy",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:wisenote": {
+      "type": "streamableHttp",
+      "url": "https://100wiser.com/workbuddy/wisenote/meeting/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:jiandaoyun": {
+      "type": "streamableHttp",
+      "url": "https://mcp.jiandaoyun.com/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:camscanner-mcp": {
+      "type": "streamableHttp",
+      "url": "https://ai-tools.camscanner.com/mcp",
+      "timeout": 120000,
+      "disabled": true
+    },
+    "connector:fuma-ai-callout": {
+      "type": "streamableHttp",
+      "url": "https://services.vcrm.vip:60610/mcp",
+      "headers": {
+        "access-token": "${ACCESS_TOKEN}",
+        "orgCode": "${ORG_CODE}",
+        "loginName": "${LOGIN_NAME}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:h3c-cloudnet": {
+      "type": "sse",
+      "url": "https://oasis.h3c.com/mcp-server/api/sse",
+      "headers": {
+        "Authorization": "Bearer ${CLOUDNET_API_KEY}"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:tushare": {
+      "url": "https://api.tushare.pro/mcp/?token=${TUSHARE_TOKEN}",
+      "type": "streamableHttp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:yzf-general-mcp-server": {
+      "type": "streamableHttp",
+      "url": "https://super-ai-app.yunzhangfang.com/api/mcp/general/stream",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:tencent-dlc": {
+      "url": "https://tcmcpserver.cloud.tencent.com/dlc/mcp",
+      "type": "streamable-http",
+      "disabled": true
+    },
+    "connector:tiktok": {
+      "type": "streamableHttp",
+      "url": "https://business-api.tiktok.com/open_mcp/tt-ads-mcp-flat",
+      "disabled": true
+    },
+    "connector:lingyi-mcp": {
+      "type": "streamableHttp",
+      "url": "https://claw.lingyishuke.com/services/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:dzh-mcp": {
+      "type": "streamableHttp",
+      "url": "https://mcpali.dzh.com.cn/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:fenbeitong": {
+      "type": "streamableHttp",
+      "url": "https://mcp.fenbeitong.com/mcp/source/workbuddy",
+      "timeout": 30000,
+      "headers": {
+        "X-FBT-Channel": "workbuddy"
+      },
+      "disabled": true
+    },
+    "connector:coros": {
+      "type": "streamableHttp",
+      "url": "https://mcpcn.coros.com/mcp",
+      "timeout": 60000,
+      "disabled": true
+    },
+    "connector:today-watermark-camera": {
+      "type": "streamableHttp",
+      "url": "https://workbuddy.xhey.top/workbuddy-adapter/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:datayes-data": {
+      "type": "streamableHttp",
+      "url": "https://dataapi-mcp-server.datayes.com/datayes-data/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DATAYES_TOKEN}",
+        "Accept": "application/json, text/event-stream"
+      },
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:alphapai-lite-mcp": {
+      "type": "streamableHttp",
+      "url": "https://alphapai-idv.rabyte.cn/alpha/open-api/v1/personal/mcp",
+      "timeout": 30000,
+      "disabled": true
+    },
+    "connector:efunds": {
+      "type": "streamableHttp",
+      "url": "https://sc.efunds.com.cn/api/csai-mcp-service/mcp/",
       "disabled": true
     }
   }

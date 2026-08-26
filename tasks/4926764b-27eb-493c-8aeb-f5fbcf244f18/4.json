@@ -1,0 +1,9 @@
+{
+  "subject": "同步本地文件并输出配置步骤",
+  "description": "将改造后的 index.html 与 cloudbase-sdk.js 同步回 Desktop（覆盖原文件并放置同级 SDK），并整理用户侧 CloudBase 配置步骤（开匿名登录、建 workbench 集合、安全规则、安全来源域名）",
+  "activeForm": "同步本地文件并输出配置步骤",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1787302338074,
+  "updatedAt": 1787303396054
+}

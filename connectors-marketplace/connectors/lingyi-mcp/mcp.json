@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "lingyi-mcp": {
+      "type": "streamableHttp",
+      "url": "https://claw.lingyishuke.com/services/mcp",
+      "timeout": 30000
+    }
+  }
+}

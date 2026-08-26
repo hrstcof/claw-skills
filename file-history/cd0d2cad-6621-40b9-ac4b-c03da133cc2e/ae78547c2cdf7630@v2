@@ -1,7 +1,0 @@
-# 2026-05-26 工作日志
-
-## 小黑盒收藏整理
-- 通过 CDP（Chrome DevTools Protocol）连接用户已登录的 Edge 浏览器，成功读取小黑盒收藏列表
-- 关键技术路径：taskkill 关闭 Edge → 以 `--remote-debugging-port=9222` 重启 Edge → Node.js playwright-core connectOverCDP → 逐标签页检查登录状态 → Tab 2 有完整登录态和19条收藏数据
-- 整理为7个分类：AI图像生成(3)、效率工具(3)、D4攻略(2)、杀戮尖塔(3)、明末渊虚之羽(6)、OW资讯(1)、影音资源(1)
-- 输出为结构化 Markdown 文件 xiaoheihe-favorites.md

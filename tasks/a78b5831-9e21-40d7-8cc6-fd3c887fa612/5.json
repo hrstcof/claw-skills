@@ -1,0 +1,9 @@
+{
+  "subject": "重新嵌入签名并验证输出",
+  "description": "用改进后的签名重新嵌入申报书PDF，渲染验证每位签名位置准确、无残留线条",
+  "activeForm": "重新嵌入签名并验证",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1787034360084,
+  "updatedAt": 1787035438181
+}

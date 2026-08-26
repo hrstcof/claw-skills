@@ -1,0 +1,9 @@
+{
+  "subject": "下载 33 部新片的海报与剧照",
+  "description": "对 33 部新片：subject_suggest 取 subject id，下载豆瓣海报（带 Referer）；Rexxar API 取 type=S 剧照，筛选横向并排除海报 pid，用 qnmob3 CDN w/1280 下载。处理限流（冷却重试）。产出 images/<slug>_poster.jpg 与 _still.jpg。",
+  "activeForm": "下载 33 部新片海报与剧照",
+  "status": "in_progress",
+  "id": "7",
+  "createdAt": 1787559436113,
+  "updatedAt": 1787560151861
+}

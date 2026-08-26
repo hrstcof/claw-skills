@@ -1,0 +1,9 @@
+{
+  "subject": "创建每日自动化",
+  "description": "创建 recurring 每日一次的 automation，运行 OCR 回填脚本（cwds 指向工作区，status=active）。密钥从脚本环境变量读取，不写进 prompt。",
+  "activeForm": "创建每日自动化",
+  "status": "completed",
+  "id": "8",
+  "createdAt": 1787302069533,
+  "updatedAt": 1787302721312
+}

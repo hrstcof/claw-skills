@@ -1,0 +1,9 @@
+{
+  "subject": "写入选型说明文档到资料库",
+  "description": "把本次知识库技能统一选型（资料库主用 / wps备援 / llm-wiki退役）写成可检索的说明文档，存入资料库作为未来新会话的路由依据。",
+  "activeForm": "写入选型说明文档到资料库",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1787270752337,
+  "updatedAt": 1787271311659
+}

@@ -1,7 +1,0 @@
-{
-  "task_name": "每日 self-improving",
-  "output_dir": "C:/Users/hrstc/.workbuddy/memory",
-  "output_file": "MEMORY.md",
-  "notify": false,
-  "notes": "更新 ~/.workbuddy/MEMORY.md，记录今日经验教训"
-}

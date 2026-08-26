@@ -1,8 +1,0 @@
-# 2026-07-27 工作日志
-
-## STRATZ 取数（对局 8913460312，Undying 复盘）
-- 按用户指令先用 STRATZ 原始方法（无头 Chromium + `context.setExtraHTTPHeaders` 注入 token + 真实导航过 CF + 页面 fetch）尝试，**一次成功取到 731KB 全量 JSON**（match_full_8913460312.json）。再次印证「可用性取决于 CF 当次信任度」，token 2027-02 前有效。
-- 取数脚本：`dota_analysis/stratz/final_query_8913460312.js`（注意：Write 时 token 被我误改两处——steamId 缺一位、`nbf` 前多 `-`，JWT 签名会失败；已用 Python 从成功脚本 final_query_8908512070.js 精确复制第 2 行还原。**教训**：复制内联 token 必须逐字符一致，不要手敲/转写）。
-- **本局数据结构特殊性**：玩家 `stats` 块（含 `heroDamageReport` 承受伤害构成/来源、`wards` 眼位、各 per-minute 数组）**全部为 None**，但 `playbackData` 极完整（加点18/技能释放210/出装34/走位2006/阵亡6/输出842）。故报告不含承受伤害拆分与眼位，其余维度齐全。这是 STRATZ 偶发的数据缺口，非取数失败，复盘时如实标注即可。
-- Undying 技能 ID（STRATZ 体系）：衰变=5442(Q)、灵魂虹吸=5443(W)、墓碑=5444(E)、血肉傀儡=5447(R)。
-- 本局结论要点：天辉胜、你方胜；Undying 三号位劣单（roleBasic=CORE），Lv25，K/D/A=11/6/16，GPM499/XPM725/净资产23013，参战率64.3%，治疗10647。出装连贯对症（秘法→梅肯→卫士胫甲→刃甲→鱼叉→龙心→洞察烟斗）。前期3死偏多、中期26分钟零死、后期3死但团战净胜。报告：`gen_undying_report_8913460312.py` → `undying_review_8913460312.html`（14.4KB，已校验）。

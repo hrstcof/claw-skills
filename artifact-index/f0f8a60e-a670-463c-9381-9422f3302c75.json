@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "lastUpdated": 1785486512927,
+  "artifacts": [
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5C.workbuddy%5CMEMORY.md",
+      "name": "MEMORY.md",
+      "title": "MEMORY.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\.workbuddy\\MEMORY.md",
+        "changeType": "modified",
+        "additions": 4,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n===================================================================\n--- C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n+++ C:\\Users\\hrstc\\.workbuddy\\MEMORY.md\n@@ -575,4 +575,8 @@\n - 多 Agent 专家团 → 内容/软件开发/深度研究/投资分析/SEO销售营销/财税合规/HR法律合规/中文法律 等预置专家团\n - 自动化定时推送 → 自动化能力 + 飞书/邮件/企微通知；数据源 @wechat-article-search/@GitHub热门项目/@多引擎搜索/@AIHOT\n - 岗位落地（产品/运营/销售/HR/财务法务/研发）→ 见 bluebook_full.md 第26章；行业落地（制造/跨境/金融/医疗/传媒/教育/建筑）→ 见第27章\n - 公文 GB/T 9704 → `gb9704-docx-gen`/`gb9704-docx-review`\n+\n+- **蓝皮书章节 URL 编码坑（2026-07-31）**：`workbuddy.homes/bluebook` 各章节 URL 中「WorkBuddy」与后续中文字符之间含一个空格（如 `/%E7%AC%AC%203%20%E7%AB%A0%20WorkBuddy%20%E7%9A%84...`），拼接 URL 时**必须保留该 `%20`**，否则返回 404。当日用子代理按给定后缀抓取时，第 3/7/8 章因后缀漏掉空格而 404，改用从导航页取到的真实 URL（带 `%20`）重试成功。重抓蓝皮书任意章节时先核对该空格。\n+\n+- **marketplace Skill 目录名 vs 显示名（2026-07-31，诊断提示）**：从技能市场安装的 Skill，其**目录名**常为 marketplace 分配的 ID（如 `skill_2053082894098632704`），而人类可读的**技能名**写在 `SKILL.md` 前置 `name` 字段中（该例实际名为 `summarize`/内容总结）。排查「某 skill 只有 ID 没有名字」时，直接读该目录 `SKILL.md` 的 `name` 字段即可，目录名≠技能名属正常现象。\n"
+      },
+      "createdAt": 1785486512923,
+      "updatedAt": 1785486512923
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cmemory%5C2026-07-31.md",
+      "name": "2026-07-31.md",
+      "title": "2026-07-31.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-31.md",
+        "changeType": "created",
+        "additions": 19,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-31.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-31.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\memory\\2026-07-31.md\n@@ -0,0 +1,19 @@\n+# 2026-07-31 工作日志\n+\n+## Self-Improving 复盘（16:25 定时触发）\n+\n+**本地检索（conv_local.py --mode sessions --date 2026-07-31）**：今日 12 会话，含 3 个自动化例行（每日待办/每日领券/经典电影推荐/self-improving 自身）+ 4 个蓝皮书抓取相关（主会话 6aaf2f67 + 3 子代理 0027cd8e/78b40151/dcd5bf68）+ 概念验证中心续跑（0464823d）+ Gitee skills 同步（60ab3fac）+ skill ID 问答（1df69367）。\n+\n+**今日实质性工作**：\n+- 蓝皮书「附录 B 场景速查表」路由任务（6aaf2f67 主会话 + 3 子代理逐章抽技能名）→ 产出 `bluebook_full.md`（17KB，27章+附录）+ `bluebook_cheatsheet.md`（5.8KB，附录B），并在今日会话内已写入 MEMORY.md「蓝皮书技能推荐路由」常驻段。\n+- 0464823d 为 07-30 南京市概念验证中心申报续跑（antiword + 中文路径坑，经验已在库）。\n+- 60ab3fac Gitee skills 同步（已知工作流）。\n+- 1df69367：用户问「为何某 skill 只有 id 无名称」→ 解释 marketplace 目录名=ID、显示名在 SKILL.md name 字段。\n+\n+**新增沉淀（MEMORY.md）**：\n+- 蓝皮书章节 URL 编码坑（WorkBuddy 后须保留 %20，否则 404）。\n+- marketplace Skill 目录名 vs 显示名诊断提示。\n+\n+**每日待办联动**：无新增（蓝皮书路由已完成；item 19 南京市概念验证中心 8/17 仍开放，无新行动项）。\n+\n+**下次执行建议**：conversation_search 仍冻结（>33 天），继续 conv_local.py 本地检索；跟进核对项 item 19（8/17 截止）、item 13（wiki G1–G6）、item 14（G8 查询）。\n"
+      },
+      "createdAt": 1785486512923,
+      "updatedAt": 1785486512923
+    },
+    {
+      "type": "file-changes",
+      "uri": "file-changes://C%3A%5CUsers%5Chrstc%5CWorkBuddy%5C%E6%AF%8F%E6%97%A5%20self-improving%5C.workbuddy%5Cautomations%5Cself-improving%5Cmemory.md",
+      "name": "memory.md",
+      "title": "memory.md",
+      "mimeType": "text/x-diff",
+      "contentType": "diff",
+      "fileChangeInfo": {
+        "uri": "C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md",
+        "changeType": "modified",
+        "additions": 30,
+        "deletions": 0,
+        "diff": "Index: C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n===================================================================\n--- C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n+++ C:\\Users\\hrstc\\WorkBuddy\\每日 self-improving\\.workbuddy\\automations\\self-improving\\memory.md\n@@ -616,4 +616,34 @@\n \n **下次执行建议**：\n - 继续 conv_local.py 本地检索；conversation_search 仍冻结\n - 跟进核对项：item 19（南京市概念验证中心 8/17 紧迫）、item 8（重大科技专项）、item 13（wiki G1–G6）、item 14（G8 查询）、item 17（LLM Wiki 摄入）\n+\n+---\n+\n+## 2026-07-31 16:25 执行摘要\n+\n+**执行状态**：✅ 成功\n+\n+**完成内容**：\n+1. 读取 ~/.workbuddy/MEMORY.md + 本自动化历史 + task-config.json\n+2. 本地 `conv_local.py --mode sessions --date 2026-07-31` 列出 12 会话（禁用 conversation_search），读取 4 个重点会话正文（6aaf2f67 蓝皮书主会话 / 0027cd8e 蓝皮书子代理 / 0464823d 概念验证中心续跑 / 1df69367 skill ID 问答）\n+3. 核验产物落盘：`bluebook_full.md`(17KB, 15:31)、`bluebook_cheatsheet.md`(5.8KB, 15:15) 均已生成\n+4. MEMORY.md 新增 2 处（蓝皮书章节 URL 编码坑 / marketplace Skill 目录名 vs 显示名诊断）\n+5. 创建今日日志 2026-07-31.md；无每日待办新增\n+\n+**今日观察（基于 jsonl 正文）**：\n+- 今日主工作为「蓝皮书场景速查表路由」任务（6aaf2f67 主会话 + 3 子代理 0027cd8e/78b40151/dcd5bf68 逐章抽取技能/连接器/专家名），该成果**已在今日会话内**写入 MEMORY.md「蓝皮书技能推荐路由」常驻段，本次 self-improving 不再重复。\n+- 子代理抓取蓝皮书时第 3/7/8 章因 URL 后缀漏掉「WorkBuddy 后空格」而 404，改用导航页真实 URL（带 %20）重试成功 → 沉淀为可复用 URL 编码坑。\n+- 0464823d 为 07-30 南京市概念验证中心申报续跑（antiword + 中文路径坑，经验已在库）。\n+- 60ab3fac Gitee skills 同步（已知工作流）；1df69367 用户问 skill 仅显示 ID → 解释 marketplace 目录名=ID、显示名在 SKILL.md name 字段。\n+- 自动化例行（每日领券 05:55 / 经典电影推荐 07:55 / 每日待办 00:20）今日正常；AI 新闻推送(ENAMETOOLONG)、每日待办推送(orchestrator) 仍为已知 PAUSED。conversation_search 仍冻结（>33 天）。\n+\n+**经验沉淀（写入 MEMORY.md）**：\n+- 蓝皮书章节 URL 编码坑（WorkBuddy 后须保留 %20，否则 404，重抓先核查）。\n+- marketplace Skill 目录名(ID) vs 显示名(SKILL.md name) 诊断提示。\n+\n+**每日待办联动**：无新增（蓝皮书路由已完成；item 19 南京市概念验证中心 8/17 仍开放，无新行动项）。\n+\n+**下次执行建议**：\n+- 继续 conv_local.py 本地检索；conversation_search 仍冻结\n+- 跟进核对项：item 19（南京市概念验证中心 8/17 紧迫）、item 13（wiki G1–G6）、item 14（G8 查询）\n"
+      },
+      "createdAt": 1785486512923,
+      "updatedAt": 1785486512923
+    }
+  ]
+}

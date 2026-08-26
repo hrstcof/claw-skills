@@ -1,0 +1,9 @@
+{
+  "subject": "bsk 会话启动与导航至收藏页",
+  "description": "运行 bsk session start 获取 4 字母 session id，导航至 favorite_list URL，确认已进入已登录态的收藏 SPA。",
+  "activeForm": "启动 bsk 会话并导航",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1787723834715,
+  "updatedAt": 1787724360262
+}

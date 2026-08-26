@@ -1,0 +1,9 @@
+{
+  "subject": "同步更新 HTML 总览",
+  "description": "将 MD 的全部新增内容镜像到 经典电影推荐总览.html：模块卡片、主题索引表、Mermaid 谱系、金句墙、元数据表、目录导航；img src 指向本地 images/；Mermaid CDN 保持 fastly.jsdelivr.net。",
+  "activeForm": "同步更新 HTML 总览",
+  "status": "pending",
+  "id": "9",
+  "createdAt": 1787559445129,
+  "updatedAt": 1787559445129
+}

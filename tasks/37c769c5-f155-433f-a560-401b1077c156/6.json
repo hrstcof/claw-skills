@@ -1,0 +1,9 @@
+{
+  "subject": "接入百度 OCR（环境变量占位）",
+  "description": "百度智能云 OCR 调用逻辑，从环境变量 BDUOCR_API_KEY / BDUOCR_SECRET_KEY 读取凭据；缺失时跳过识别并提示。",
+  "activeForm": "接入百度 OCR 环境变量",
+  "status": "completed",
+  "id": "6",
+  "createdAt": 1787302069516,
+  "updatedAt": 1787302632882
+}

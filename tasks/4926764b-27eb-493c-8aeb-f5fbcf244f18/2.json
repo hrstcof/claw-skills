@@ -1,0 +1,9 @@
+{
+  "subject": "改造 HTML 加入 CloudBase 同步",
+  "description": "在 HTML 中加入 CloudBase 同步模块：加载 SDK 脚本、配置 UI（环境ID/同步标识/连接测试/立即同步/断开）、pull/push（last-write-wins 冲突处理）、顶部云端状态指示，并接入 save() 与 init()",
+  "activeForm": "改造 HTML 加入 CloudBase 同步",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1787302327154,
+  "updatedAt": 1787303115420
+}

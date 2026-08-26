@@ -1,0 +1,9 @@
+{
+  "subject": "校验完整性与交付",
+  "description": "校验：MD/HTML 各 40+33=73 个 img 引用，images/ 中 73 张图齐全（36+... 实际 40+66=106 张），0 缺失，0 upload.wikimedia.org 残留，剧照均为横向 JPEG，Mermaid CDN 正确。呈现最终交付物。",
+  "activeForm": "校验完整性与交付",
+  "status": "pending",
+  "id": "10",
+  "createdAt": 1787559450570,
+  "updatedAt": 1787559450570
+}

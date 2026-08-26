@@ -1,0 +1,9 @@
+{
+  "subject": "在资料库建立初始目录结构",
+  "description": "调用资料库技能，在 WorkBuddy 资料库个人空间建立「申报材料 / 工作台账 / 汇报页 / 杂项」等初始目录结构，并获取空间链接。",
+  "activeForm": "在资料库建立初始目录结构",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1787270752426,
+  "updatedAt": 1787271311617
+}

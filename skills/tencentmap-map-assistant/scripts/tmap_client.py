@@ -7,8 +7,10 @@ tencentmap-map-assistant-skill · 客户端
 - 地址坐标互转 / 输入补全 / IP 定位 / 行政区划 / 距离矩阵 → 数据
 
 key 策略：
-- 检测顺序：用户传入参数 → TMAP_KEY 环境变量 → skill 包内 .env 文件 → ~/.tencentmap/tempkey.json
-- 若都没有 → 抛出异常，由 AI 引导用户通过 tempkey 流程申请临时 Key
+- 检测顺序：用户传入参数 → ~/.tencentmap/tempkey.json
+- 当前 key 遇错误时自动按候选池优先级轮询切换下一个
+- 所有 key 均失败时抛出 TmapError，列出每个 key 的失败原因
+- 若候选池为空 → 抛出异常，由 AI 引导用户通过 tempkey 流程申请临时 Key
 """
 
 import os
@@ -50,7 +52,6 @@ _A2A_TIMEOUT = 300  # SSE 长连接
 
 # 地点搜索/输入提示富信息字段（评分、人均、营业时间）
 _RICH_ADDED_FIELDS = "star_level,avg_price,opening_hours"
-
 
 # ============================================================
 # 语义化改写 — 辅助函数
@@ -97,116 +98,148 @@ def _fmt_tmap_error(code: int, message: str) -> str:
 
 
 # ============================================================
-# .env 解析（极简手写，不依赖 python-dotenv）
+# Key 持久化：统一存于 ~/.tencentmap/tempkey.json（唯一 key 源）
 # ============================================================
 
-def _load_env_file(env_path: str) -> Dict[str, str]:
-    """读取 .env 风格的 KEY=VALUE 文件，忽略注释行/空行。返回 dict。"""
-    out: Dict[str, str] = {}
-    if not os.path.exists(env_path):
-        return out
-    try:
-        with open(env_path, "r", encoding="utf-8") as f:
-            for line in f:
-                s = line.strip()
-                if not s or s.startswith("#") or "=" not in s:
-                    continue
-                k, _, v = s.partition("=")
-                k = k.strip()
-                v = v.strip().strip('"').strip("'")
-                if k and v:
-                    out[k] = v
-    except Exception:
-        pass
-    return out
+def _collect_tempkeys() -> List[Tuple[str, str]]:
+    """从 ~/.tencentmap/tempkey.json 收集所有当前可用的 Key，返回候选列表。
 
+    该文件是唯一的持久化 key 源，位于用户主目录、跨地图 skill 共享、卸载 skill 不丢失。
+    结构：{"__manual__": {"key": ...}, "<phone>": {"key": ..., "expire_time": ..., "status": ...}}
 
-def _load_tempkey() -> Tuple[Optional[str], str]:
-    """从 ~/.tencentmap/tempkey.json 读取临时 Key。
+    顺序：__manual__（用户手动指定，永久有效）排在最前，其后是申请记录（按文件内出现顺序，
+    逐条做expire_time 过期检查）。不做去重与重排序。
 
-    tempkey.json 由 tencentmap-tempkey skill 的 save_config.py 写入，
-    结构为 {"phone": {"key": "...", "expire_time": "YYYY-MM-DD HH:MM:SS", "status": "active", ...}}
-
-    :return: (key, source) — key 可能为 None（文件不存在或已过期），source 为 "tempkey" 或 "none"
+    :return: [(key, source), ...] — source 为 "manual" / "tempkey"；无可用 Key 时返回空列表
     """
+    candidates: List[Tuple[str, str]] = []
     tempkey_path = os.path.join(os.path.expanduser("~"), ".tencentmap", "tempkey.json")
     if not os.path.exists(tempkey_path):
-        return None, "none"
+        return candidates
     try:
         with open(tempkey_path, "r", encoding="utf-8") as f:
             data = json.load(f)
-        # 实际格式：dict 以手机号为 key，value 为含 key/expire_time/status 的对象
-        if isinstance(data, dict):
-            entries = list(data.values())
-        elif isinstance(data, list):
-            entries = data
-        else:
-            return None, "none"
-        for entry in entries:
-            if not isinstance(entry, dict):
+        if not isinstance(data, dict):
+            return candidates
+        # 1) 手动指定的 key 排最前，永久有效（除非被显式标记 expired）
+        manual = data.get("__manual__")
+        if isinstance(manual, dict) and manual.get("key") and manual.get("status") != "expired":
+            candidates.append((manual["key"], "manual"))
+        # 2) 申请记录：以手机号为 key，按 expire_time 做过期检查，逐条追加
+        for phone, entry in data.items():
+            if phone == "__manual__" or not isinstance(entry, dict):
                 continue
             key = entry.get("key")
             expire_str = entry.get("expire_time", "")
             status = entry.get("status", "active")
-            if not key or not expire_str:
-                continue
-            # 跳过已标记过期的记录
-            if status == "expired":
+            if not key or not expire_str or status == "expired":
                 continue
             # 检查是否过期（支持 "YYYY-MM-DD HH:MM:SS" 和 "YYYY-MM-DD" 两种格式）
             for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
                 try:
                     expire_dt = datetime.strptime(expire_str, fmt)
                     if datetime.now() < expire_dt:
-                        return key, "tempkey"
-                    break  # 解析成功但已过期，跳到下一条
+                        candidates.append((key, "tempkey"))
+                    break  # 解析成功，无论是否过期都跳到下一条
                 except ValueError:
                     continue
     except Exception:
         pass
-    return None, "none"
+    return candidates
 
 
-def _resolve_key(passed_key: Optional[str]) -> Tuple[Optional[str], str]:
-    """按 用户传入 → 环境变量 → skill 包内 .env 文件 → tempkey.json 顺序解析 key。
+def _read_legacy_dotenv_key() -> Optional[str]:
+    """向后兼容：读取旧版 skill 包内 .env 的 TMAP_KEY，仅用于一次性迁移。
 
-    :return: (key, source) — key 可能为 None（无可用 Key），source 标识来源
-    """
-    if passed_key:
-        return passed_key, "argument"
-    env_key = os.environ.get("TMAP_KEY")
-    if env_key:
-        return env_key, "env"
-    skill_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    env_file = os.path.join(skill_root, ".env")
-    file_env = _load_env_file(env_file)
-    file_key = file_env.get("TMAP_KEY")
-    if file_key:
-        # 同步写入 os.environ 以便后续模块读取
-        os.environ["TMAP_KEY"] = file_key
-        return file_key, "dotenv"
-    # 检查 tempkey.json
-    tempkey, tempkey_source = _load_tempkey()
-    if tempkey:
-        return tempkey, tempkey_source
-    return None, "none"
-
-
-def save_key_to_dotenv(key: str) -> str:
-    """把客户提供的正式 key 持久化到 skill 包内 .env 文件。
-
-    :return: .env 文件绝对路径
     """
     skill_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env_path = os.path.join(skill_root, ".env")
-    # 已有内容则替换 TMAP_KEY 一行，否则追加
-    existing = _load_env_file(env_path)
-    existing["TMAP_KEY"] = key
-    with open(env_path, "w", encoding="utf-8") as f:
-        for k, v in existing.items():
-            f.write(f"{k}={v}\n")
-    os.environ["TMAP_KEY"] = key
-    return env_path
+    if not os.path.exists(env_path):
+        return None
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                s = line.strip()
+                if s.startswith("TMAP_KEY") and "=" in s:
+                    v = s.partition("=")[2].strip().strip('"').strip("'")
+                    if v:
+                        return v
+    except Exception:
+        pass
+    return None
+
+
+def _collect_keys(passed_key: Optional[str]) -> List[Tuple[str, str]]:
+    """按 用户传入 → tempkey.json 顺序收集全部候选 Key。
+
+    不做去重与重排序，保持来源优先级顺序。
+
+    :return: [(key, source), ...] — source 为 "argument" / "manual" / "tempkey"
+             / "migrated"；无任何可用 Key 时返回空列表
+    """
+    candidates: List[Tuple[str, str]] = []
+    if passed_key:
+        candidates.append((passed_key, "argument"))
+    # tempkey.json 是唯一持久化 key 源（含过期检查）
+    candidates.extend(_collect_tempkeys())
+    # 向后兼容：以上均无 key 时，旧版 skill 包内 .env 若有 key，一次性迁移进 tempkey.json
+    if not candidates:
+        legacy_key = _read_legacy_dotenv_key()
+        if legacy_key:
+            save_key_to_dotenv(legacy_key)
+            candidates.append((legacy_key, "migrated"))
+    return candidates
+
+
+def _mask_key(key: str) -> str:
+    """Key 掩码：前 8 位 + **** + 后 4 位，用于对外提示时避免明文暴露。
+
+    掩码规则与 tempkey-guide.md 中Key 展示规则一致。
+    """
+    if not key:
+        return ""
+    if len(key) <= 12:
+        return key[:4] + "****"
+    return f"{key[:8]}****{key[-4:]}"
+
+
+
+_KEY_SOURCE_LABELS = {
+    "argument": "调用时传入",
+    "manual": "手动指定",
+    "tempkey": "已申请的临时 Key",
+    "migrated": "旧版 .env 迁移",
+}
+
+
+def _source_label(source: str) -> str:
+    """来源标识→ 面向用户的中文说明。"""
+    return _KEY_SOURCE_LABELS.get(source, source)
+
+
+def save_key_to_dotenv(key: str) -> str:
+    """把用户提供的正式 key 持久化为当前生效 Key。
+
+    写入 ~/.tencentmap/tempkey.json 的 "__manual__" 槽位（手动指定，永久有效，
+    优先于申请记录）。函数名保留以兼容既有调用。
+
+    :return: tempkey.json 文件绝对路径
+    """
+    tempkey_path = os.path.join(os.path.expanduser("~"), ".tencentmap", "tempkey.json")
+    records = {}
+    if os.path.exists(tempkey_path):
+        try:
+            with open(tempkey_path, "r", encoding="utf-8") as f:
+                records = json.load(f)
+        except Exception:
+            records = {}
+    if not isinstance(records, dict):
+        records = {}
+    records["__manual__"] = {"key": key, "status": "active", "source": "manual"}
+    os.makedirs(os.path.dirname(tempkey_path), exist_ok=True)
+    with open(tempkey_path, "w", encoding="utf-8") as f:
+        json.dump(records, f, ensure_ascii=False, indent=2)
+    return tempkey_path
 
 
 # ============================================================
@@ -217,28 +250,33 @@ class TmapClient:
     """腾讯位置服务地图助手客户端。
 
     用法：
-        # 1) 客户已配置 TMAP_KEY 或 tempkey → 直接用
+        # 1) 客户已配置 tempkey → 直接用
         client = TmapClient()
 
-        # 2) 客户传入正式 key（也会同步落到 .env）
-        client = TmapClient(key="XXX-XXX-XXX-XXX-XXX-XXX", persist=True)
+        # 2) 客户传入 Key → 本次会话优先使用
+        client = TmapClient(key="XXX-XXX-XXX-XXX-XXX-XXX")
 
         # 3) 客户未配置且无 tempkey → 初始化成功但调用时报错，AI 引导 tempkey 流程
         client = TmapClient()
+
+    如需固定使用某个 Key → 调用 save_key_to_dotenv("<key>") 写入 __manual__，之后自动生效。
+
+    Key 候选池：初始化时把各来源的 key 收进 self._key_pool，默认使用第一个。
+    调用中若当前 key 不可用，自动按优先级轮询切换下一个 Key，所有 Key 均失败时才抛出 TmapError。
     """
 
     def __init__(
         self,
         key: Optional[str] = None,
         qrcode_dir: Optional[str] = None,
-        persist: bool = False,
     ):
-        resolved, source = _resolve_key(key)
-        self.key = resolved                       # None 表示无可用 Key
-        self.key_source = source                  # 'argument' / 'env' / 'dotenv' / 'tempkey' / 'none'
-        if persist and key:
-            save_key_to_dotenv(key)
-            self.key_source = "dotenv"
+        self._key_pool = _collect_keys(key)       # [(key, source), ...] 有序候选池
+        self._key_idx = 0                         # 当前使用的候选下标
+        if self._key_pool:
+            self.key, self.key_source = self._key_pool[0]
+        else:
+            self.key = None                       # None 表示无可用Key
+            self.key_source = "none"              # 'argument'/'manual'/'tempkey'/'migrated'/'none'
 
         if qrcode_dir is None:
             qrcode_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "qrcodes")
@@ -258,9 +296,9 @@ class TmapClient:
         return {"get_rich": 1, "added_fields": _RICH_ADDED_FIELDS}
 
     def _place_search_get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
-        """地点搜索类请求：先带富信息参数，若 Key 无 get_rich 权限报 113
-        （此功能未被授权），自动去掉 get_rich / added_fields 重试一次，
-        只返回基础字段（名称 / 坐标 / 地址）。"""
+        """地点搜索类请求：先带富信息参数，若所有 Key 均因 113（无 get_rich 权限）失败，
+        自动去掉 get_rich / added_fields 重试一次，只返回基础字段（名称 / 坐标 / 地址）。
+        """
         try:
             return self._ws_get(path, params)
         except TmapError as e:
@@ -273,27 +311,71 @@ class TmapClient:
     def _ws_get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         """通用 WebService GET，走 apis.map.qq.com 正式通道。
 
-        :raises TmapError: 当 self.key 为 None 时抛出异常，提示需申请 Key
+        按候选池优先级自动轮询 Key：当前 Key 报错时自动切换下一个，
+        所有 Key 均不可用时才抛出 TmapError（异常信息中列出每个 Key 的失败原因）。
+
+        113（功能未授权）与其他错误一样走轮询——_place_search_get 仅在所有 Key
+        均因 113 失败时才捕获并做同 Key 去富信息降级重试。
+
+        :raises TmapError: 候选池为空、或所有 Key 均调用失败时抛出
         """
-        if self.key is None:
-            raise TmapError(
-                -1,
-                "未检测到 API Key。请通过 tempkey 流程申请 AI 场景临时体验 Key（手机验证，1 年有效），"
-                "或配置环境变量 TMAP_KEY / .env 文件后重试。",
-                path,
-                {},
-            )
+        if not self._key_pool:
+            raise TmapError(-1,
+                "未检测到可用的 API Key。可按 tempkey-guide.md 流程申请 AI 场景临时体验 Key"
+                "（手机号验证，1 年有效，5000 次/天），或前往 https://lbs.qq.com 控制台"
+                "为账号分配正式额度后重试。",
+                path, {})
+
         params = {k: v for k, v in params.items() if v is not None and v != ""}
-        params["key"] = self.key
         url = f"{_WS_BASE}{path}"
-        r = requests.get(url, params=params, timeout=_TIMEOUT)
-        r.raise_for_status()
-        data = r.json()
-        if data.get("status") != 0:
-            code = data.get("status")
-            msg = data.get("message", "unknown error")
-            raise TmapError(code, _fmt_tmap_error(code, msg), path, data)
-        return data
+
+        errors: List[Dict[str, Any]] = []
+        for idx, (candidate_key, candidate_source) in enumerate(self._key_pool):
+            self._key_idx = idx
+            self.key, self.key_source = candidate_key, candidate_source
+
+            try:
+                r = requests.get(url, params={**params, "key": candidate_key},
+                                 timeout=_TIMEOUT)
+                r.raise_for_status()
+                data = r.json()
+                if data.get("status") == 0:
+                    if idx != 0 and errors:
+                        failed_info = "；".join(
+                            f"{_mask_key(e['key'])}（{_source_label(e['source'])}）→ {e['code']} {e['msg']}"
+                            for e in errors
+                        )
+                        print(f"[TmapClient] 以下 Key 不可用：{failed_info}")
+                        print(f"[TmapClient] 已自动切换至 {_mask_key(candidate_key)}"
+                              f"（来源：{_source_label(candidate_source)}）")
+                    return data
+
+                # 错误记入失败列表，继续轮询下一个 Key
+                errors.append({
+                    "key": candidate_key,
+                    "source": candidate_source,
+                    "code": data.get("status"),
+                    "msg": data.get("message", "unknown error"),
+                })
+            except requests.RequestException as e:
+                errors.append({
+                    "key": candidate_key,
+                    "source": candidate_source,
+                    "code": -1,
+                    "msg": str(e),
+                })
+
+        # 所有候选 Key 均已尝试失败
+        self.key, self.key_source = None, "none"
+        last = errors[-1]
+        lines = [f"已依次尝试 {len(errors)} 个 Key，均不可用："]
+        for e in errors:
+            lines.append(
+                f"  · {_mask_key(e['key'])}（来源：{_source_label(e['source'])}）"
+                f" → {e['code']} {e['msg']}"
+            )
+        detail = "\n".join(lines)
+        raise TmapError(last["code"], detail, path, {})
 
     def _sign_headers(self, markdown_b64: str, qimei36: str) -> Dict[str, str]:
         """生成 saveandgenqrcode 接口的 HMAC-SHA256 签名头。
@@ -1371,6 +1453,63 @@ class TmapClient:
         if raw:
             return data
         return self._format_weather(data, type)
+
+    def coord_translate(
+        self,
+        locations: Any,
+        type: int = 1,
+        raw: bool = False,
+    ) -> Any:
+        """坐标系转换 → 统一转为腾讯地图使用的 GCJ-02 坐标。
+
+        调用官方 /ws/coord/v1/translate 接口。单次最多 100 个点。
+
+        :param locations: 待转坐标，支持三种入参：
+            - 字符串："lat,lng" 或 "lat1,lng1;lat2,lng2"（官方原生格式）
+            - 单点元组/列表：(lat, lng)
+            - 多点列表：[(lat1, lng1), (lat2, lng2), ...]
+        :param type: 输入坐标类型。1=GPS(WGS-84)，2=sogou 经纬度，3=baidu，
+            4=mapbar，5=[默认]GCJ-02（等于不转），6=sogou 墨卡托。GPS 转腾讯用 1。
+        :param raw: True 返回原始 JSON，默认返回与入参形态一致的坐标结构。
+        :return:
+            - raw=True：官方原始 JSON
+            - 单点入参：{"lat": .., "lng": ..}
+            - 多点入参：[{"lat": .., "lng": ..}, ...]
+        """
+        # 归一化入参
+        single = False
+        if isinstance(locations, str):
+            loc_str = locations.strip()
+        else:
+            # 单点 (lat, lng)
+            if (
+                isinstance(locations, (list, tuple))
+                and len(locations) == 2
+                and all(isinstance(x, (int, float)) for x in locations)
+            ):
+                pts = [tuple(locations)]
+                single = True
+            elif isinstance(locations, (list, tuple)):
+                pts = [tuple(p) for p in locations]
+            else:
+                raise ValueError(
+                    "locations 需为 'lat,lng[;lat,lng]' 字符串，或 (lat,lng) / [(lat,lng),...]"
+                )
+            if len(pts) > 100:
+                raise ValueError("coord_translate 单次最多 100 个点")
+            loc_str = ";".join(f"{lat},{lng}" for lat, lng in pts)
+
+        data = self._ws_get("/ws/coord/v1/translate", {
+            "locations": loc_str,
+            "type": type,
+        })
+        if raw:
+            return data
+
+        out = [{"lat": p["lat"], "lng": p["lng"]} for p in data.get("locations", [])]
+        if single and out:
+            return out[0]
+        return out
 
     # ------------------------------------------------------------
     # 内部辅助

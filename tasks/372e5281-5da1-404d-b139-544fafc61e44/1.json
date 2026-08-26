@@ -1,0 +1,9 @@
+{
+  "subject": "命名修复 5 例（目录名对齐 name 字段）",
+  "description": "将 meeting-minutes-pro→meeting-minutes；美团生活助手→meituan-coupon-workbuddy；skill_2053082894098632704→summarize；unclecheng-reduce-ai-perception-v2→humanizer；nvidia-glm5-skill→nvidia-glm5。改名前后核对无冲突、无内部引用断裂。",
+  "activeForm": "执行命名修复 5 例",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1787270688453,
+  "updatedAt": 1787270831522
+}

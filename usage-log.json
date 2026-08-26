@@ -24,8 +24,12 @@
     "docx": {
       "id": "docx",
       "type": "skill",
-      "lastUsedDate": "2026-07-30",
+      "lastUsedDate": "2026-08-21",
       "recentDates": [
+        "2026-08-21",
+        "2026-08-19",
+        "2026-08-18",
+        "2026-08-14",
         "2026-07-30",
         "2026-07-29",
         "2026-07-28",
@@ -90,8 +94,11 @@
     "pdf": {
       "id": "pdf",
       "type": "skill",
-      "lastUsedDate": "2026-07-30",
+      "lastUsedDate": "2026-08-21",
       "recentDates": [
+        "2026-08-21",
+        "2026-08-19",
+        "2026-08-14",
         "2026-07-30",
         "2026-07-29",
         "2026-07-24",
@@ -130,8 +137,10 @@
     "skills-security-check": {
       "id": "skills-security-check",
       "type": "skill",
-      "lastUsedDate": "2026-07-28",
+      "lastUsedDate": "2026-08-19",
       "recentDates": [
+        "2026-08-19",
+        "2026-08-14",
         "2026-07-28",
         "2026-07-27",
         "2026-07-08"
@@ -141,8 +150,12 @@
     "browser automation": {
       "id": "browser automation",
       "type": "skill",
-      "lastUsedDate": "2026-07-20",
+      "lastUsedDate": "2026-08-20",
       "recentDates": [
+        "2026-08-20",
+        "2026-08-19",
+        "2026-08-13",
+        "2026-08-10",
         "2026-07-20",
         "2026-07-10"
       ],
@@ -151,8 +164,10 @@
     "find-skills": {
       "id": "find-skills",
       "type": "skill",
-      "lastUsedDate": "2026-07-10",
+      "lastUsedDate": "2026-08-24",
       "recentDates": [
+        "2026-08-24",
+        "2026-08-21",
         "2026-07-10"
       ],
       "firstSeenDate": "2026-07-10"
@@ -170,8 +185,10 @@
     "summarize": {
       "id": "summarize",
       "type": "skill",
-      "lastUsedDate": "2026-07-20",
+      "lastUsedDate": "2026-08-19",
       "recentDates": [
+        "2026-08-19",
+        "2026-08-12",
         "2026-07-20",
         "2026-07-14"
       ],
@@ -248,8 +265,15 @@
     "tencent-local-office-edit": {
       "id": "tencent-local-office-edit",
       "type": "skill",
-      "lastUsedDate": "2026-07-28",
+      "lastUsedDate": "2026-08-25",
       "recentDates": [
+        "2026-08-25",
+        "2026-08-21",
+        "2026-08-19",
+        "2026-08-18",
+        "2026-08-13",
+        "2026-08-12",
+        "2026-08-11",
         "2026-07-28"
       ],
       "firstSeenDate": "2026-07-28"
@@ -280,6 +304,79 @@
         "2026-07-29"
       ],
       "firstSeenDate": "2026-07-29"
+    },
+    "skill-creator": {
+      "id": "skill-creator",
+      "type": "skill",
+      "lastUsedDate": "2026-07-31",
+      "recentDates": [
+        "2026-07-31"
+      ],
+      "firstSeenDate": "2026-07-31"
+    },
+    "tencent-docs-routing": {
+      "id": "tencent-docs-routing",
+      "type": "skill",
+      "lastUsedDate": "2026-08-25",
+      "recentDates": [
+        "2026-08-25",
+        "2026-08-21",
+        "2026-08-19",
+        "2026-08-18",
+        "2026-08-13",
+        "2026-08-12",
+        "2026-08-11"
+      ],
+      "firstSeenDate": "2026-08-11"
+    },
+    "writing-skills": {
+      "id": "writing-skills",
+      "type": "skill",
+      "lastUsedDate": "2026-08-21",
+      "recentDates": [
+        "2026-08-21",
+        "2026-08-19",
+        "2026-08-18"
+      ],
+      "firstSeenDate": "2026-08-18"
+    },
+    "skillmanage": {
+      "id": "skillmanage",
+      "type": "skill",
+      "lastUsedDate": "2026-08-24",
+      "recentDates": [
+        "2026-08-24",
+        "2026-08-21"
+      ],
+      "firstSeenDate": "2026-08-21"
+    },
+    "cloudstudio-deploy": {
+      "id": "cloudstudio-deploy",
+      "type": "skill",
+      "lastUsedDate": "2026-08-24",
+      "recentDates": [
+        "2026-08-24",
+        "2026-08-21"
+      ],
+      "firstSeenDate": "2026-08-21"
+    },
+    "资料库": {
+      "id": "资料库",
+      "type": "skill",
+      "lastUsedDate": "2026-08-25",
+      "recentDates": [
+        "2026-08-25"
+      ],
+      "firstSeenDate": "2026-08-25"
+    },
+    "wps-knowledgebase": {
+      "id": "wps-knowledgebase",
+      "type": "skill",
+      "lastUsedDate": "2026-08-25",
+      "recentDates": [
+        "2026-08-25"
+      ],
+      "firstSeenDate": "2026-08-25"
     }
   },
   "mcps": {
@@ -306,8 +403,12 @@
     "mcdonalds": {
       "id": "mcdonalds",
       "type": "mcp",
-      "lastUsedDate": "2026-07-21",
+      "lastUsedDate": "2026-08-20",
       "recentDates": [
+        "2026-08-20",
+        "2026-08-19",
+        "2026-08-13",
+        "2026-08-10",
         "2026-07-21",
         "2026-07-20",
         "2026-07-13",
@@ -326,6 +427,18 @@
     }
   },
   "activeDays": [
+    "2026-08-25",
+    "2026-08-24",
+    "2026-08-21",
+    "2026-08-20",
+    "2026-08-19",
+    "2026-08-18",
+    "2026-08-14",
+    "2026-08-13",
+    "2026-08-12",
+    "2026-08-11",
+    "2026-08-10",
+    "2026-07-31",
     "2026-07-30",
     "2026-07-29",
     "2026-07-28",
@@ -343,14 +456,7 @@
     "2026-07-09",
     "2026-07-08",
     "2026-06-29",
-    "2026-06-26",
-    "2026-06-25",
-    "2026-06-24",
-    "2026-06-23",
-    "2026-06-18",
-    "2026-06-17",
-    "2026-06-16",
-    "2026-06-15"
+    "2026-06-26"
   ],
   "dismissedIdle": {},
   "lastShownDate": "2026-07-31"

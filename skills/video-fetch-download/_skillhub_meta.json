@@ -3,5 +3,6 @@
   "name": "Video Fetch Download",
   "version": "1.1.9",
   "installedAt": 1777337622298,
-  "source": "skillhub"
+  "source": "skillhub",
+  "iconDownloadFailedAt": 1787184192796
 }

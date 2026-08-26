@@ -1,0 +1,9 @@
+{
+  "subject": "生成含唯一串的测试图",
+  "description": "用本地图像库生成一张含唯一字符串（如 ZZOCRPROBE_9f3a2b）的 PNG 测试图，供 OCR 探针使用。",
+  "activeForm": "生成含唯一串的测试图",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1787298746304,
+  "updatedAt": 1787299274289
+}

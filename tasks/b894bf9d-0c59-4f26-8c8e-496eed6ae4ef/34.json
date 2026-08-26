@@ -1,0 +1,9 @@
+{
+  "subject": "更新 index/log 并登记新页",
+  "description": "更新 index.md（新增页条目 + 统计）、log.md（记录本次全量摄入范围与去重结果），并刷新 workspace memory 日志。",
+  "activeForm": "更新 index/log 与统计",
+  "status": "completed",
+  "id": "34",
+  "createdAt": 1787130306851,
+  "updatedAt": 1787131503171
+}

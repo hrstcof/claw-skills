@@ -1,0 +1,9 @@
+{
+  "subject": "枚举可读文件并跨树去重",
+  "description": "遍历 raw/ 收集 docx/xlsx/xls/txt/md/pptx，按(文件名+大小)跨 企业资料/ 与 项目申报终稿/ 两树去重，输出唯一文件清单（优先取终稿版路径），落 UTF-8 文件。",
+  "activeForm": "枚举可读文件并去重",
+  "status": "completed",
+  "id": "31",
+  "createdAt": 1787130255239,
+  "updatedAt": 1787130663437
+}

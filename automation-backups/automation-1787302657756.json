@@ -1,0 +1,26 @@
+{
+  "id": "automation-1787302657756",
+  "name": "资料库图片 OCR 自动回填",
+  "prompt": "扫描资料库个人空间（spaceId=PoJhDYQswyN9YEcq3l25k9）中尚未 OCR 的网盘图片节点，调用百度智能云 OCR 识别图片文字，并在原图所在目录新建「原名·OCR」Markdown 文档回填识别结果。运行前先确保资料库 token 可用（脚本从 LB_TOKEN 环境变量或标准获取流程读取），随后在工作区执行 ocr_backfill.py 完成扫描、识别与回填；缺少百度 OCR 凭据时仅完成扫描与状态记录并说明。完成后通过 Server酱（task-config.json 中的 sendkey）推送本次处理结果摘要到用户微信（新增/识别了多少张、是否失败）。",
+  "status": "PAUSED",
+  "scheduleType": "recurring",
+  "nextRunAt": 1788136750621,
+  "cwds": [
+    "C:/Users/hrstc/WorkBuddy/资料库同步"
+  ],
+  "rrule": "FREQ=WEEKLY;BYDAY=MO;BYHOUR=8;BYMINUTE=30",
+  "validFrom": "2026-08-23T16:00:00.000Z",
+  "validUntil": "",
+  "modelId": "hy3",
+  "modelIsThinking": false,
+  "skills": [],
+  "pushToWeChat": false,
+  "pushToWecomBot": false,
+  "ownerUserId": "b802db34-2963-4954-b721-f65b1b85f62b",
+  "ownerStatus": "confirmed",
+  "ownerSource": "created",
+  "connectorIds": [],
+  "permissionMode": "fullAccess",
+  "createdAt": 1787302657756,
+  "updatedAt": 1787558957778
+}

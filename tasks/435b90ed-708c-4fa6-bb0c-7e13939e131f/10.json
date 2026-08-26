@@ -1,0 +1,9 @@
+{
+  "subject": "编写md→在线文档迁移驱动并干跑校验",
+  "description": "编写 Python 驱动：枚举 wiki 59 个唯一页面，按前缀/关键词映射到资料库分类节点，跳过已迁移的 5 页（基准+4 可项目申报分析），去 frontmatter，干跑输出每页的归类与动作（CREATE/SKIP）。校验总数应为 54。",
+  "activeForm": "编写迁移驱动并干跑校验",
+  "status": "completed",
+  "id": "10",
+  "createdAt": 1787283513595,
+  "updatedAt": 1787283656590
+}

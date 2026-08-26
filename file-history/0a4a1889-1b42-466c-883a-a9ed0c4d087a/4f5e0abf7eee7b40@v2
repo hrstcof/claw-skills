@@ -1,9 +1,0 @@
-{
-  "task_name": "每日领券",
-  "output_dir": "C:/Users/hrstc/Desktop/WorkBuddy产物/每日领券",
-  "output_file": "YYYY-MM-DD-coupons.md",
-  "notify": true,
-  "notify_title": "每日领券提醒",
-  "sendkey": "SCT349624TbwTf3UoTrfvedAirsA2SFBJX",
-  "notes": "使用 meituan-coupon-workbuddy skill 领券，完成后微信推送通知"
-}

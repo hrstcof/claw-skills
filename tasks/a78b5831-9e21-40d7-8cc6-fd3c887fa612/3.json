@@ -1,0 +1,9 @@
+{
+  "subject": "将签名嵌入申报书 PDF 对应位置",
+  "description": "将提取的签名图像按精确坐标嵌入到\"提取自申报书.pdf\"的对应位置，保持原版式不变，输出为新文件",
+  "activeForm": "嵌入签名到申报书 PDF",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1787033634968,
+  "updatedAt": 1787034132816
+}

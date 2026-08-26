@@ -1,0 +1,9 @@
+{
+  "subject": "废弃标记 frontend-design",
+  "description": "在 frontend-design/SKILL.md 顶部注明\"已被 frontend-dev 取代\"，不删除，保留向后兼容指向。",
+  "activeForm": "标记 frontend-design 为 deprecated",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1787270688544,
+  "updatedAt": 1787270918250
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "重新部署 CloudStudio 并校验",
+  "description": "用 CloudStudio 重新部署 life-workbench-cloud/（index.html + supabase-sdk.js），curl 验证线上可访问、SDK 全局变量存在，并做 JS 语法校验。",
+  "activeForm": "重新部署并校验",
+  "status": "completed",
+  "id": "9",
+  "createdAt": 1787537183165,
+  "updatedAt": 1787539903722
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "续跑第一批剩余 PDF OCR",
+  "description": "用系统 Python 3.12.10 运行 ocr_backfill.py --limit 30 处理剩余待办 PDF，后台运行并等待结果，核对成功/失败与配额消耗。",
+  "activeForm": "续跑第一批剩余 PDF OCR",
+  "status": "completed",
+  "id": "13",
+  "createdAt": 1787616875231,
+  "updatedAt": 1787617163570
+}

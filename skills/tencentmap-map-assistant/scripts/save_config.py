@@ -74,7 +74,7 @@ def save_config(phone: str, key: str, expire_time: str, is_existing: bool = Fals
 
 
 def mark_expired(phone: str) -> dict:
-    """将指定手机号的记录标记为 expired，并返回本地存储的 expire_time（如有）。"""
+    """将指定手机号记录的 Key 标记为 expired，并返回本地存储的 expire_time（如有）。"""
     config_path = get_config_path()
     if not os.path.exists(config_path):
         return {"found": False}
@@ -101,8 +101,7 @@ def mark_expired(phone: str) -> dict:
 
 
 if __name__ == "__main__":
-    # 正常写入模式: phone key expire_time [is_existing]
-    if len(sys.argv) >= 4 and sys.argv[2] != "--mark-expired":
+    if len(sys.argv) >= 4:
         is_existing = False
         if len(sys.argv) >= 5:
             is_existing = sys.argv[4].lower() == "true"
@@ -110,7 +109,6 @@ if __name__ == "__main__":
         print(json.dumps(result, ensure_ascii=False))
         sys.exit(0 if result["write_success"] else 1)
 
-    # 标记过期模式
     elif len(sys.argv) == 3 and sys.argv[2] == "--mark-expired":
         result = mark_expired(sys.argv[1])
         print(json.dumps(result, ensure_ascii=False))
@@ -118,7 +116,7 @@ if __name__ == "__main__":
 
     else:
         print(json.dumps(
-            {"error": -1, "msg": "用法: save_config.py <phone> <key> <expire_time> [is_existing]  |  save_config.py <phone> --mark-expired"},
+            {"error": -1, "msg": "用法: save_config.py <phone> <key> <expire_time> [is_existing]"},
             ensure_ascii=False
         ))
         sys.exit(1)

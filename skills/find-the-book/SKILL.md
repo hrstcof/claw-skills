@@ -1,3 +1,8 @@
+---
+name: find-the-book
+description: Search Douban (book.douban.com) for books by title, recommendation, or category, fetch live ratings, author info, and links, and locate the book on WeChat Reading (微信读书). Use when the user wants to find books, get a recommended reading list, or look up Douban scores.
+---
+
 # Douban Book Search Skill
 
 ## Description
@@ -13,6 +18,7 @@
 安装命令:
 ```bash
 pip install duckduckgo-search requests beautifulsoup4
+```
 
 ## Usage Example (Prompt)
 当用户输入类似以下请求时调用此 Skill：

@@ -1,0 +1,9 @@
+{
+  "subject": "分批摄入 docx 可读文档",
+  "description": "对去重后的唯一 docx 文件，用 Python 标准库抽取正文，按项目/目录组织写入 wiki 页；已摄入过的（龙电高企、公司介绍等）跳过或更新。",
+  "activeForm": "摄入 docx 文档",
+  "status": "completed",
+  "id": "32",
+  "createdAt": 1787130296848,
+  "updatedAt": 1787131479098
+}

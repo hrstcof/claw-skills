@@ -1,7 +1,11 @@
 ---
 name: frontend-design
 description: Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when building web components, pages, or applications. Generates creative, polished code that avoids generic AI aesthetics.
+status: deprecated
+deprecated_by: frontend-dev
 ---
+
+> **[DEPRECATED]** This skill is superseded by `frontend-dev`, which covers frontend design as a subset and additionally provides cinematic motion, AI-generated media assets, persuasive copywriting, and generative art. New work should invoke `frontend-dev` instead. This skill is retained for backward compatibility only.
 
 # Frontend Design
 

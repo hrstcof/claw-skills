@@ -1,0 +1,9 @@
+{
+  "subject": "迁移 llm-wiki 鉴证基准页到资料库",
+  "description": "定位 llm-wiki 本地目录中仍具价值的财务/人员第三方鉴证基准页，迁移或建立索引到资料库，避免只读归档被遗忘。",
+  "activeForm": "迁移 llm-wiki 鉴证基准页到资料库",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1787270752370,
+  "updatedAt": 1787271311640
+}

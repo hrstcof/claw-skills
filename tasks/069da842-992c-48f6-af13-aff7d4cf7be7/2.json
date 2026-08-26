@@ -1,0 +1,9 @@
+{
+  "subject": "生成去AI化新 docx（不改原文件）",
+  "description": "用 python-docx 打开原文档，替换14个单格叙述表格的单元格文本，保留首尾全角空格缩进与首段格式，另存为新 docx，不修改原文件。",
+  "activeForm": "生成去AI化新文档",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1786351888972,
+  "updatedAt": 1786352038247
+}

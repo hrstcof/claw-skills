@@ -1,69 +1,71 @@
 {
     "enabledPlugins": {
-        "agent-browser@codebuddy-plugins-official": true,
-        "playwright-cli@codebuddy-plugins-official": true,
-        "skills-sec-audit@codebuddy-plugins-official": true,
-        "find-skills@codebuddy-plugins-official": true,
-        "document-skills@cb_teams_marketplace": true,
-        "finance-data@cb_teams_marketplace": true,
-        "openspec-doc-team@experts": true,
-        "kdocs-knowledge-collector@experts": true,
-        "tencent-docs-plugin@workbuddy-builtin": true,
-        "weixinpay@workbuddy-builtin": true,
-        "tencent-pptx@workbuddy-builtin": true
+      "agent-browser@codebuddy-plugins-official": true,
+      "playwright-cli@codebuddy-plugins-official": true,
+      "skills-sec-audit@codebuddy-plugins-official": true,
+      "find-skills@codebuddy-plugins-official": true,
+      "document-skills@cb_teams_marketplace": true,
+      "finance-data@cb_teams_marketplace": true,
+      "openspec-doc-team@experts": true,
+      "kdocs-knowledge-collector@experts": true,
+      "tencent-docs-plugin@workbuddy-builtin": true,
+      "weixinpay@workbuddy-builtin": true,
+      "tencent-pptx@workbuddy-builtin": true,
+      "sheetagent@workbuddy-builtin": true,
+      "tencent-docx@workbuddy-builtin": true
     },
     "skills": {
-        "entries": {
-            "tavily": {
-                "enabled": true,
-                "apiKey": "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"
-            }
+      "entries": {
+        "tavily": {
+          "enabled": true,
+          "apiKey": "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"
         }
+      }
     },
     "claw": {
-        "channels": {
-            "wechatmp": {
-                "enabled": true,
-                "connectionMode": "webhook"
-            },
-            "weixinClawBot": {
-                "enabled": true,
-                "channelId": "0557ca7cf0d5@im.bot",
-                "botToken": "0557ca7cf0d5@im.bot:0600001b086b2ac7f36cd70e085c65ada04c84",
-                "baseUrl": "https://ilinkai.weixin.qq.com",
-                "accountId": "0557ca7cf0d5@im.bot",
-                "userId": "o9cq800fInUds3L9GfSXYIPJvIsI@im.wechat",
-                "connectionMode": "polling"
-            },
-            "yuanbao": {
-                "enabled": true,
-                "channelId": "sXxnJ36QaCPwyVlwySEaFSa1Qb0YU6Fr",
-                "connectionMode": "websocket",
-                "appKey": "sXxnJ36QaCPwyVlwySEaFSa1Qb0YU6Fr",
-                "appSecret": "v5OqWhO6U8IaDPtx7HTTb2Z88k7ZAspN"
-            }
+      "channels": {
+        "wechatmp": {
+          "enabled": true,
+          "connectionMode": "webhook"
         },
-        "users": {},
-        "legacyOwnerUid": "b802db34-2963-4954-b721-f65b1b85f62b"
+        "weixinClawBot": {
+          "enabled": true,
+          "channelId": "0557ca7cf0d5@im.bot",
+          "botToken": "0557ca7cf0d5@im.bot:0600001b086b2ac7f36cd70e085c65ada04c84",
+          "baseUrl": "https://ilinkai.weixin.qq.com",
+          "accountId": "0557ca7cf0d5@im.bot",
+          "userId": "o9cq800fInUds3L9GfSXYIPJvIsI@im.wechat",
+          "connectionMode": "polling"
+        },
+        "yuanbao": {
+          "enabled": true,
+          "channelId": "sXxnJ36QaCPwyVlwySEaFSa1Qb0YU6Fr",
+          "connectionMode": "websocket",
+          "appKey": "sXxnJ36QaCPwyVlwySEaFSa1Qb0YU6Fr",
+          "appSecret": "v5OqWhO6U8IaDPtx7HTTb2Z88k7ZAspN"
+        }
+      },
+      "users": {},
+      "legacyOwnerUid": "b802db34-2963-4954-b721-f65b1b85f62b"
     },
     "sandbox": {
-        "extraAllowWrite": [
-            "~/.tencent-cloudq",
-            "~/.andonq",
-            "~/.xiaoe-cloud",
-            "~/.config/wecom/",
-            "~/.lark-cli",
-            "~/.lark-channel/",
-            "~/.dws",
-            "/tmp/dws-cache",
-            "~/.tmeet",
-            "~/Library/Application Support/tmeet"
-        ],
-        "versionControl": true,
-        "deleteProtection": false,
-        "systemToolPolicy": "always_confirm"
+      "extraAllowWrite": [
+        "~/.tencent-cloudq",
+        "~/.andonq",
+        "~/.xiaoe-cloud",
+        "~/.config/wecom/",
+        "~/.lark-cli",
+        "~/.lark-channel/",
+        "~/.dws",
+        "/tmp/dws-cache",
+        "~/.tmeet",
+        "~/Library/Application Support/tmeet"
+      ],
+      "versionControl": true,
+      "deleteProtection": false,
+      "systemToolPolicy": "always_confirm"
     },
     "enableModelOptimization": {
-        "enabled": false
+      "enabled": false
     }
 }

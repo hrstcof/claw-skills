@@ -3,7 +3,7 @@
 腾讯位置服务出品。一句自然语言调用腾讯地图全套能力——AI 旅游攻略、地点搜索、路线规划、地址解析、天气查询，无需开发者账号、开箱即用。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.5.0-green.svg)](https://github.com/TencentLBS/tencentmap-map-assistant)
+[![Version](https://img.shields.io/badge/version-1.5.2-green.svg)](https://github.com/TencentLBS/tencentmap-map-assistant)
 
 ---
 
@@ -70,14 +70,7 @@ weather = client.weather(adcode="110000", type="now")
 ```python
 from tmap_client import save_key_to_dotenv
 
-save_key_to_dotenv("你的 Key")  # 持久化到 .env，之后自动走正式通道
-```
-
-或手动编辑 `.env` 文件：
-
-```bash
-cp .env.example .env
-# 编辑 .env，去掉 TMAP_KEY 前的 # 并填入你的 Key
+save_key_to_dotenv("你的 Key")  # 持久化保存（~/.tencentmap/tempkey.json），之后自动走正式通道
 ```
 
 > 申请正式 Key：https://lbs.qq.com/dev/console/quick-register
@@ -245,4 +238,4 @@ with open("map.html", "w", encoding="utf-8") as f:
 |:-----|:-----|
 | 未配置 Key | 需通过 tempkey 流程申请临时体验 Key，或配置正式 Key |
 | 已配置 Key | 走正式通道（apis.map.qq.com），使用你自己的额度 |
-| Key 优先级 | 传入参数 → 环境变量 `TMAP_KEY` → `.env` 文件 → `~/.tencentmap/tempkey.json` |
+| Key 优先级 | 传入参数 → 环境变量 `TMAP_KEY` → `~/.tencentmap/tempkey.json` |

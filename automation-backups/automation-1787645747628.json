@@ -1,0 +1,23 @@
+{
+  "id": "automation-1787645747628",
+  "name": "百度文档解析配额月度重置-9月1日重试OCR",
+  "prompt": "百度文档解析配额按月度重置，今天是月度重置日，应重新探测并续跑资料库个人空间（spaceId=PoJhDYQswyN9YEcq3l25k9）剩余待 OCR 的扫描 PDF。执行步骤：1）经 connect_open_platform(skill_id=\"library\") 标准流程获取资料库 token；2）用系统 Python 3.12.10 运行工作区脚本 ocr_backfill.py --limit 30（token 经 stdin 首行传入），百度凭据从 .workbuddy/ocr_config.json 读取；3）观察结果：若成功创建解析文档，说明配额已恢复，继续按批次续跑直至全部完成；若仍返回 error_code 282005（quota exceed），说明本月额度仍未恢复，直接结束并报告，不要反复重试；4）将执行结论写入自动化记忆文件，并在回复中报告成功/失败数量与涉及文件。",
+  "status": "ACTIVE",
+  "scheduleType": "once",
+  "nextRunAt": 1788228000000,
+  "cwds": [
+    "C:/Users/hrstc/WorkBuddy/2026-08-21-15-01-38"
+  ],
+  "rrule": "",
+  "scheduledAt": "2026-09-01T10:00:00+08:00",
+  "validFrom": "",
+  "validUntil": "",
+  "modelId": "hy3",
+  "skills": [],
+  "ownerUserId": "b802db34-2963-4954-b721-f65b1b85f62b",
+  "ownerStatus": "confirmed",
+  "ownerSource": "created",
+  "permissionMode": "fullAccess",
+  "createdAt": 1787645747628,
+  "updatedAt": 1787645747628
+}

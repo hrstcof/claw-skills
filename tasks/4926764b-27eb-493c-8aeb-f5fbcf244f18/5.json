@@ -1,0 +1,9 @@
+{
+  "subject": "打包 Supabase JS SDK 为 IIFE",
+  "description": "用受管 Node + esbuild 将 @supabase/supabase-js 打包为浏览器 IIFE（全局 supabase.createClient），输出 life-workbench-cloud/supabase-sdk.js，随站点同源部署以规避国内 CDN 封锁。",
+  "activeForm": "打包 Supabase JS SDK",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1787537183128,
+  "updatedAt": 1787538749673
+}

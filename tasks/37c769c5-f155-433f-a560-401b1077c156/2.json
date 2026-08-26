@@ -1,0 +1,9 @@
+{
+  "subject": "上传测试图到个人空间（drive）",
+  "description": "调用 upload_drive_file.py 将测试图作为网盘文件上传到个人空间 PoJhDYQswyN9YEcq3l25k9，记录返回的节点 ID。",
+  "activeForm": "上传测试图到个人空间",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1787298746336,
+  "updatedAt": 1787299274303
+}

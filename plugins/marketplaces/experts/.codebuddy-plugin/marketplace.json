@@ -76,6 +76,11 @@
       "name": "citongshuopro",
       "source": "./plugins/citongshuopro",
       "description": "刺桐说社群嘉宾团 - 将投资问题智能路由到4位专业嘉宾，模拟真实投资社群运作模式"
+    },
+    {
+      "name": "workspace-builder",
+      "source": "./plugins/workspace-builder",
+      "description": "Build custom digital workspaces (HTML) for different user groups: students, professionals, content creators, parents, and lifestyle users, with responsive design and local data persistence."
     }
   ]
 }

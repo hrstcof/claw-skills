@@ -1,0 +1,9 @@
+{
+  "subject": "分析两个 PDF 的内容与结构",
+  "description": "使用 PyMuPDF 分析\"提取自申报书.pdf\"和\"电子签名页.pdf\"的页面数量、文本内容、嵌入图片信息（位置、尺寸、类型），确认两者内容是否相同",
+  "activeForm": "分析两个 PDF 的内容与结构",
+  "status": "completed",
+  "id": "1",
+  "createdAt": 1787033634952,
+  "updatedAt": 1787033736725
+}

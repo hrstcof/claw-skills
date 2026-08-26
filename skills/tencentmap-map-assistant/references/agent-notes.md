@@ -14,13 +14,13 @@
 
 每个使用者的腾讯位置服务额度独立。
 
-- **Key 解析顺序**：用户传入参数 → 环境变量 `TMAP_KEY` → skill 包内 `.env` 文件 → `~/.tencentmap/tempkey.json`（临时体验 Key）。
-- **无 Key 时**：client 初始化成功，但调用 WebService API 时会抛出 `TmapError`。此时 AI 应引导用���通过 tempkey 流程申请 AI 场景临时体验 Key（手机验证，1 年有效，覆盖 WebService API + JSAPI 底图加载）。**必须读取 `tempkey-guide.md` 获取完整申请流程**（协议展示、脚本调用、错误码表、输出模板等），严格按照其中步骤执行。
-- **配置正式 Key**：使用者提供 Key 时，用 `save_key_to_dotenv("Key")` 持久化到 skill 包内 `.env`，重新初始化 client 后自动走正式通道。
+- **Key 解析顺序**：用户传入参数 → 环境变量 `TMAP_KEY` → `~/.tencentmap/tempkey.json`（持久化 key 源，含手动指定的 Key 与申请的临时体验 Key）。
+- **无 Key 时**：client 初始化成功，但调用 WebService API 时会抛出 `TmapError`。此时 AI 应引导用户通过 tempkey 流程申请 AI 场景临时体验 Key（手机验证，1 年有效，覆盖 WebService API + JSAPI 底图加载）。**必须读取 `tempkey-guide.md` 获取完整申请流程**（协议展示、脚本调用、错误码表、输出模板等），严格按照其中步骤执行。
+- **配置正式 Key**：使用者提供 Key 时，用 `save_key_to_dotenv("Key")` 持久化保存（写入 `~/.tencentmap/tempkey.json`），重新初始化 client 后自动走正式通道。
 
 ```python
 from tmap_client import TmapClient, save_key_to_dotenv
-c = TmapClient()                 # 自动解析 Key（env / .env / tempkey.json）
+c = TmapClient()                 # 自动解析 Key（env / tempkey.json）
 # save_key_to_dotenv("XXX-...")  # 使用者提供 Key 时调用
 ```
 

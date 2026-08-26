@@ -1,0 +1,26 @@
+{
+  "id": "automation-1787291909387",
+  "name": "项目申报材料·资料库增量同步",
+  "prompt": "增量同步本地申报材料到 WorkBuddy 资料库。步骤：\n\n1. 用 Bash 扫描 C:/Users/hrstc/Desktop/项目申报/项目申报终稿 下所有文件（含子目录），记录 相对路径+字节大小+修改时间。\n\n2. 读取已上传清单文件 C:/Users/hrstc/WorkBuddy/资料库同步/.workbuddy/sync_manifest.json（若不存在则视为空），过滤掉清单中已记录的文件（按「相对路径+大小」判定）。\n\n3. 对剩余新文件，按以下分类规则映射目标父节点 ID（资料库「申报材料」分支，spaceId PoJhDYQswyN9YEcq3l25k9，父容器 HgSI1vy7SIufo008kMxx6S）。以下为「默认归集节点」，仅当文件语义确实属于对应申报类别时启用：\n\n   - 高企认定 cEEz8DLvtRu527Z8n7zNkj\n   - 市概念验证中心 IXNIgbnkWmIHgIfbqPdTZk\n   - 省概念验证中心 kyAd6tBXSuXXrCg1YZyAjx\n   - 省市联动概念验证基金 DrRnBZyGXwKlTKEK4HMA3j\n   - 新质生产力科技馆 U69etazzkPH6YCBlxnbjhn\n   - 江苏省民营科技企业备案 RLNPxLOnPxDZCjBTsRhqaG\n   - 企业基础资质 lXqttTF9WrwaFO0Ppfelq0\n   - 可申报项目分析 PPg2Z9Y37q0lS3sFKlRgnA\n   - 公司介绍与展示素材 5Awzol8s2ajh39cjRUjBiQ\n   - 龙鑫申报材料 tuCmRg3nnnq0PJdhlLB3Oe\n   - 长三角创新研发型企业 MdbBZzLKV5AucIw9xFgtLx （2026-08-24 新增）\n   - 长三角创新联盟概念验证项目 8qRLcLTPGrk3RrMoFrdoAK （2026-08-24 新增）\n\n   路由规则：\n   - 跨项目重复的通用资质（营业执照/知识产权/荣誉/审计报告/研发费用与高新收入专项鉴证/高企基础材料）归入「企业基础资质」避免重复；源目录下「高企/高企材料」「企业资料/高企材料」「省概念验证中心/高企材料完整」等重复副本不重复上传。\n   - 自动检测新类别：扫描源目录顶层出现、且未在任何已知节点清单中出现的独立申报目录或明显的新申报系列（如跨区域独立申报包、新设立的项目类别），即视为新类别，不要强行塞入语义不符的已有节点。\n   - 新建归集节点（重要）：确认属于新类别后，在「申报材料」分支下新建一个语义贴合的独立归集节点——用 create_doc.py 以该目录/类别名新建容器 doc，parent-id 用 HgSI1vy7SIufo008kMxx6S，space-id 用 PoJhDYQswyN9YEcq3l25k9——并将该批文件归集到新节点。新节点 ID 须同步：①追加登记到本提示词的节点清单；②写回 .workbuddy/parent_meta.json（空 children）；③记入本次运行报告，供后续运行识别与去重。\n   - 归类存在明显不确定且批量较大时，可就归类方案向用户确认一次；但若属于明确的新类别，默认采用「新建独立节点」方式处理，不阻断同步流程。\n\n4. 技术约束：单文件 >100 MiB 跳过；.zip 若无非 HTML 入口则跳过；.md 转在线文档，其余 pdf/docx/xlsx/png/jpg/webp/txt/rar 等按网盘文件上传。上传前先列目标节点已有子标题，避免 drive 同名误判导致重复。\n\n5. 上传方式：先用 Skill 工具加载「资料库」技能获取上传 API 与 token（connect_open_platform，skill_id=library），再按它的 create_doc.py / upload_drive_file.py 将文件挂到对应父节点。\n\n6. 每成功上传一个文件，追加写入 C:/Users/hrstc/WorkBuddy/资料库同步/.workbuddy/sync_manifest.json（路径+大小+上传时间+父节点+URL）。最后输出本次：新增上传数、跳过数、失败数及失败原因，以及（若有）新建的归集节点 ID 与名称。",
+  "status": "ACTIVE",
+  "scheduleType": "recurring",
+  "nextRunAt": 1787878839359,
+  "cwds": [
+    "C:/Users/hrstc/WorkBuddy/资料库同步"
+  ],
+  "rrule": "FREQ=WEEKLY;BYDAY=FR;BYHOUR=9;BYMINUTE=0",
+  "validFrom": "2026-08-20T16:00:00.000Z",
+  "validUntil": "",
+  "modelId": "hy3",
+  "modelIsThinking": false,
+  "skills": [],
+  "pushToWeChat": false,
+  "pushToWecomBot": false,
+  "ownerUserId": "b802db34-2963-4954-b721-f65b1b85f62b",
+  "ownerStatus": "confirmed",
+  "ownerSource": "created",
+  "connectorIds": [],
+  "permissionMode": "fullAccess",
+  "createdAt": 1787291909387,
+  "updatedAt": 1787557878806
+}

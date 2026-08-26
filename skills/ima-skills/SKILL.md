@@ -1,7 +1,7 @@
 ---
 name: ima-skills
-description: ima笔记与知识库管理（读取、写入、检索）；统一 IMA OpenAPI 技能，支持 notes 与 knowledge-base 两个模块。
-version: 1.1.8
+description: "腾讯 ima 笔记与知识库管理技能（读取、写入、检索笔记与知识库条目）。触发场景：搜索/创建/追加笔记，上传文件或链接到知识库，检索知识库内容。"
+version: 1.1.9
 homepage: "https://ima.qq.com"
 display_name: "腾讯ima"
 display_name_en: "Ima Skills"

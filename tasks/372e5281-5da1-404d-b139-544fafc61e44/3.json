@@ -1,0 +1,9 @@
+{
+  "subject": "杂物清理（my-coffee-skill.zip）",
+  "description": "将确证解压残留 my-coffee-skill.zip 移至工作区备份目录（可逆，不 rm），系统迁移 json 与 .gitignore 零触碰。",
+  "activeForm": "清理 my-coffee-skill.zip",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1787270688529,
+  "updatedAt": 1787270831540
+}

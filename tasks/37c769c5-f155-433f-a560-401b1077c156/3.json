@@ -1,0 +1,9 @@
+{
+  "subject": "轮询 search-chunks 验证 OCR 召回",
+  "description": "将 driveLimit 调高，按间隔重试检索唯一串，等待异步索引完成或超时，判定 OCR 开关是否生效。",
+  "activeForm": "轮询 search-chunks 验证 OCR 召回",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1787298746386,
+  "updatedAt": 1787299829747
+}

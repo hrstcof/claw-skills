@@ -1,0 +1,9 @@
+{
+  "subject": "将 OCR 回填自动化改为每周一运行",
+  "description": "把已有的每日自动化 automation-1787302657756 从 FREQ=DAILY 改为每周一（FREQ=WEEKLY;BYDAY=MO），并在运行时通过微信推送提示用户。",
+  "activeForm": "调整 OCR 自动化为每周一",
+  "status": "completed",
+  "id": "9",
+  "createdAt": 1787303049562,
+  "updatedAt": 1787303203105
+}

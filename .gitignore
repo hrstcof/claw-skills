@@ -79,3 +79,20 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+# ===================
+# 运行时执行产物（非环境配置，持续膨胀，须排除以保配额）
+# 2026-08-26 因 size-pack 达 553MB、Gitee 远端将超 1024MB 硬上限而加入
+# ===================
+traces/
+projects/
+blobs/
+file-history/
+shell-snapshots/
+logs/
+sessions/
+vendor/
+
+# 数据库临时文件（含 edge-sync 等衍生 db-wal/shm）
+*.db-wal
+*.db-shm

@@ -1,9 +1,0 @@
-# 每日待办 · 自动化执行记录
-
-## 2026-07-10 09:27 执行（第二次，09:23 已有一次试跑）
-- 数据源：真实项目目录 `C:\Users\hrstc\WorkBuddy\每日待办\`（自动化 cwd 为空，按 task-config 指向输出）。
-- 前日摘要（2026-07-09）：completedHistory 与 worklog 均无记录 → 输出「暂无可追溯系统记录」。
-- 今日待办：5 项（P0×2：高企申报、JITRI 概念验证基金；P1×3：国自然联合基金、研发费用归集、南钢质量奖）。同步开关关闭，未运行 sync_github.py。
-- 产物：`C:\Users\hrstc\Desktop\WorkBuddy产物\每日待办\2026-07-10-daily-todo.md`（覆盖写入）。
-- 运行记录已追加至 `每日待办/memory/2026-07-10.md`。
-- 微信推送：成功（Server酱 pushid 44990293，code 0）。注意 curl 按 GBK 发送中文报 30001，改用 Python urllib UTF-8 提交解决。

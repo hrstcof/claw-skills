@@ -10,17 +10,6 @@
     "supportsReasoning": true
   },
   {
-    "id": "Mimo",
-    "name": "Mimo",
-    "vendor": "Custom",
-    "url": "https://api.xiaomimimo.com/v1",
-    "apiKey": "sk-cfyqzjbiw1kz4ghz3al2ows71jk19ck2wepxkj301ok54kba",
-    "supportsToolCall": true,
-    "supportsImages": false,
-    "supportsReasoning": false,
-    "useCustomProtocol": false
-  },
-  {
     "id": "Nvidia Glm 5.2",
     "name": "Nvidia Glm 5.2",
     "vendor": "Custom",

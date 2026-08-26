@@ -1,0 +1,9 @@
+{
+  "subject": "清理测试节点并出结论",
+  "description": "删除临时测试节点，归档方法 B 结论到记忆与报告。",
+  "activeForm": "清理测试节点并出结论",
+  "status": "completed",
+  "id": "4",
+  "createdAt": 1787298746393,
+  "updatedAt": 1787299829737
+}

@@ -1,0 +1,9 @@
+{
+  "subject": "从电子签名页提取签名图像",
+  "description": "从\"电子签名页.pdf\"中提取所有电子签名图片，记录每张签名图在页面中的精确坐标位置和尺寸",
+  "activeForm": "提取电子签名图像",
+  "status": "completed",
+  "id": "2",
+  "createdAt": 1787033634962,
+  "updatedAt": 1787034132825
+}

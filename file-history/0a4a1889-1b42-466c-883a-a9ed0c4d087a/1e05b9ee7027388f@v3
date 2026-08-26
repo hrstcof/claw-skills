@@ -1,7 +1,0 @@
-{
-  "task_name": "WorkBuddy 产物周报",
-  "output_dir": "C:/Users/hrstc/Desktop/WorkBuddy产物/产物周报",
-  "output_file": "WorkBuddy产物总览_最新.html",
-  "notify": false,
-  "notes": "产物为 HTML 文件，脚本自动保存到 C:/Users/hrstc/WorkBuddy/WorkBuddy产物总览/"
-}

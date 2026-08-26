@@ -1,0 +1,9 @@
+{
+  "subject": "收尾：关闭会话与记录",
+  "description": "执行 bsk session stop 关闭 Agent Window，写入 automation memory.md 执行摘要。",
+  "activeForm": "收尾关闭会话与记录",
+  "status": "completed",
+  "id": "6",
+  "createdAt": 1787723834757,
+  "updatedAt": 1787724360274
+}

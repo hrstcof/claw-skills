@@ -1,0 +1,9 @@
+{
+  "subject": "部署到 CloudStudio 并获取 URL",
+  "description": "用 CloudStudio 部署 life-workbench-cloud 目录，获取可访问的 https URL，供 Android 与 Windows 浏览器打开",
+  "activeForm": "部署到 CloudStudio 并获取 URL",
+  "status": "completed",
+  "id": "3",
+  "createdAt": 1787302332374,
+  "updatedAt": 1787303396030
+}

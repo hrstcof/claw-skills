@@ -1,7 +1,5 @@
 # 临时体验 Key 申请流程（tempkey V2 完整指南）
 
-> **跨平台提示**：macOS/Linux 直接使用以下 `python3` 命令；Windows 用户请将 `python3` 替换为 `python` 或 `py`。
-
 当用户未配置 Key 时，按本文件完整流程引导用户申请 AI 场景临时体验 Key（有效期 1 年，PV=5000/天，QPS=5/秒）。
 
 通过四个封装脚本（`scripts/` 目录）完成「发送验证码 → 创建/获取 Key →（可选）补额选择 → 持久化」全流程。
@@ -157,7 +155,7 @@ python3 scripts/create_key.py <phone> <verify_code> <session_token>
 
 #### 分支 B：`type=reused`（幂等返回已补额的老 Key）
 
-直接进入第六步持久化。使用「复用老 Key」模��。
+直接进入第六步持久化。使用「复用老 Key」模板。
 > `is_existing` 固定为 true。
 
 #### 分支 C：`type=select`（老用户有名下满足条件的 Key，需选择）
@@ -215,7 +213,7 @@ python3 scripts/supplement_key.py <supplement_token> create
 | 500071 | "请求已过期，请重试。" | 等待用户操作 |
 | 2000 / 2999 | "系统请求参数异常，请重试；若反复出现请联系腾讯位置服务支持：lbs.qq.com" | 结束 |
 | 3001 | "系统繁忙，请稍后重试。" | 结束 |
-| -1 | "网络��接异常，请检查网络后重试。" | 结束 |
+| -1 | "网络连接异常，请检查网络后重试。" | 结束 |
 
 **supplement 成功后**进入第六步持久化：
 - `type=reused` → 使用「复用老 Key」模板
@@ -240,6 +238,8 @@ python3 scripts/save_config.py <phone> <key> <expire_time> <is_existing>
 - `write_success=false` → 正常展示结果，在输出末尾附加：
   `⚠️ 本地记录保存失败，请检查文件权限：~/.tencentmap/tempkey.json`
 
+> 写入 `tempkey.json` 后即为当前生效 Key，下次调用自动读取，无需额外操作。
+
 ---
 
 ## 输出模板
@@ -255,7 +255,7 @@ python3 scripts/save_config.py <phone> <key> <expire_time> <is_existing>
 <key>
 
 📅 AI 场景临时额度有效期至
-<expire_time 日��部分，格式 YYYY-MM-DD>
+<expire_time 日期部分，格式 YYYY-MM-DD>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -272,7 +272,7 @@ key=<您的 Key>
 
 📌 官方文档：https://lbs.qq.com/service/webService/webServiceGuide/webServiceOverview
 🚀 控制台：https://lbs.qq.com/dev/console/application/mine
-📊 具体额���可登录控制台查看 Key 列表
+📊 具体额度可登录控制台查看 Key 列表
 
 ⚠️ 重要提示
    AI 场景临时额度有效期为 1 年，请在 <expire_time 日期部分> 前完成测试。
@@ -341,3 +341,4 @@ python3 scripts/save_config.py <phone> --mark-expired
 7. **持久化失败不阻断主流程**：`write_success=false` 时静默追加提示，Key 正常展示。
 8. **is_existing 透传**：`create_key.py` / `supplement_key.py` 返回的 `is_existing` 需透传给 `save_config.py`，用于本地记录标记。
 9. **supplement_token 有效期**：默认 300 秒，超时后需重新走完整流程（从发码开始）。
+10. **脚本调用串行**：每次调用脚本后，必须在脚本返回 JSON 结果之后，才能进入下一步。

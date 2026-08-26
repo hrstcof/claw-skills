@@ -1,0 +1,9 @@
+{
+  "subject": "读取并解析申请书模板结构",
+  "description": "读取 C:/Users/hrstc/Desktop/2026年专精特新中小企业申请书.docx，解析所有需填报字段、格式要求与既有内容，明确各栏目的填报规范。",
+  "activeForm": "读取并解析申请书模板结构",
+  "status": "pending",
+  "id": "1",
+  "createdAt": 1787623802780,
+  "updatedAt": 1787623802780
+}

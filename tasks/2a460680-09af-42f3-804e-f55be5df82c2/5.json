@@ -1,0 +1,9 @@
+{
+  "subject": "提取 33 份新增每日文档的结构化数据",
+  "description": "从 Desktop/WorkBuddy产物/经典电影推荐 中解析 2026-07-09 至 2026-08-24 的 33 份每日电影文档，抽取标题/导演/国别/类型/评分/梗概/亮点/推荐，生成紧凑 JSON。",
+  "activeForm": "提取新增文档结构化数据",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1787559423983,
+  "updatedAt": 1787560142912
+}

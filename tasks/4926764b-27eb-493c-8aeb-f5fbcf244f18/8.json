@@ -1,0 +1,9 @@
+{
+  "subject": "改写同步模块为 Supabase API",
+  "description": "将 life-workbench-cloud/index.html 中 CloudBase 同步模块（cbEnsure/cbUpsert/syncPush/syncPull/renderSync/syncConnect 等）改写为 Supabase：createClient(url, anonKey) → from('workbench_sync').upsert/select，last-write-wins 不变；配置项由 env 改为 url+anonKey+syncKey。",
+  "activeForm": "改写同步模块为 Supabase API",
+  "status": "completed",
+  "id": "8",
+  "createdAt": 1787537183158,
+  "updatedAt": 1787538753677
+}

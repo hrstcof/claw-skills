@@ -1,0 +1,9 @@
+{
+  "subject": "研发 OCR 回填工具脚本",
+  "description": "编写 Python 工具：扫描个人空间 drive 图片节点→判定未处理→下载→百度OCR（环境变量占位）→create-doc 新建「原名·OCR」文档回填。复用资料库 skill 的 _common/_scan 逻辑。",
+  "activeForm": "研发 OCR 回填工具脚本",
+  "status": "completed",
+  "id": "5",
+  "createdAt": 1787302069494,
+  "updatedAt": 1787302632894
+}

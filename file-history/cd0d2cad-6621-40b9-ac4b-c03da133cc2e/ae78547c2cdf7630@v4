@@ -1,9 +1,0 @@
-# 2026-05-26 工作日志
-
-## 小黑盒收藏整理
-- 通过 CDP（Chrome DevTools Protocol）连接用户已登录的 Edge 浏览器，成功读取小黑盒收藏列表（**完整两页**）
-- 关键技术路径：taskkill 关闭 Edge → 以 `--remote-debugging-port=9222` 重启 Edge → Node.js playwright-core connectOverCDP → 逐标签页检查登录状态
-- **共 28 条收藏**（第1页19条 + 第2页9条），整理为 **8 个分类**
-- **链接提取**：小黑盒是 Vue SPA，标题非标准 a 标签，需通过 click → waitForEvent('page') 拦截新标签页 URL 的方式获取实际链接。第1页19条全部提取到链接；第2页因 CDP goto() 无法触发 Vue Router 分页切换，6条待补充
-- **自动化任务已创建**：「小黑盒收藏整理（每月）」ID: automation-1779776531337，每月26日14:00执行
-- 输出文件：xiaoheihe-favorites.md（Markdown 表格格式，含链接列）

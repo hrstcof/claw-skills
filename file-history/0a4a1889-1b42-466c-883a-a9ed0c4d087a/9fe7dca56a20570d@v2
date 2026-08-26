@@ -1,8 +1,0 @@
-{
-  "task_name": "经典电影推荐",
-  "output_dir": "C:/Users/hrstc/Desktop/WorkBuddy产物/经典电影推荐",
-  "output_file": "YYYY-MM-DD-movie.md",
-  "memory_file": "C:/Users/hrstc/WorkBuddy/经典电影推荐/.workbuddy/automations/automation-2/memory.md",
-  "notify": false,
-  "notes": "从约100部片库中轮选，去重记录到 memory.md"
-}

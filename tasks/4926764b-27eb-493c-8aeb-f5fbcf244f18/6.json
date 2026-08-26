@@ -1,0 +1,9 @@
+{
+  "subject": "输出 Supabase 建表 SQL 与配置步骤",
+  "description": "提供一次性 SQL（建 workbench_sync 表 + anon RLS 全权策略，sync_key 作共享密钥）、Supabase 建项目步骤、App 配置填写说明。",
+  "activeForm": "输出建表 SQL 与配置步骤",
+  "status": "completed",
+  "id": "6",
+  "createdAt": 1787537183140,
+  "updatedAt": 1787539903694
+}
