@@ -42,7 +42,9 @@ WorkBuddy 个人配置同步仓库 —— 用于跨设备恢复 WorkBuddy 的完
 └── .gitignore               # 排除规则（敏感/大文件/临时文件）
 ```
 
-> **已排除（不入库）**：`app/`（浏览器会话）、`wiki-knowledge/raw/`（1.3GB 公司原始材料）、`binaries/`（node/python 大二进制）、`connectors/*/.credentials.json`（凭证）、`workbuddy.db-wal/shm`（DB 临时文件）、`*.env`、`credentials.json`、`*.log` 等。
+> **已排除（不入库）**：`app/`（浏览器会话）、`wiki-knowledge/raw/`（1.3GB 公司原始材料）、`binaries/`（node/python 大二进制）、`vendor/`（第三方依赖，安装时自动重拉）、`connectors/*/.credentials.json`（凭证）、`workbuddy.db-wal/shm` 及 `*.db-wal/shm`（DB 临时文件）、`traces/` `projects/` `blobs/` `file-history/` `shell-snapshots/` `logs/` `sessions/`（运行时执行产物，非环境配置、持续膨胀）、`*.env`、`credentials.json`、`*.log` 等。
+>
+> 📌 **2026-08-26 精简同步**：因 `size-pack` 达 553MB、Gitee 远端将超 1024MB 硬上限，已将运行时产物与 `vendor/` 移出同步范围。仓库仅保留「恢复已配置环境」所需的身份/技能/连接器/插件/自动化/配置，远端体积由约 1106MB 预期降至 925MB。
 
 ---
 
