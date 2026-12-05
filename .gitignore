@@ -96,3 +96,24 @@ vendor/
 # 数据库临时文件（含 edge-sync 等衍生 db-wal/shm）
 *.db-wal
 *.db-shm
+
+# ===================
+# 本地凭证与个人数据库（勿入库）
+# token* 匹配不到前导点文件名，故单独忽略 .neodata_token
+# connectors/*/.credentials.json 匹配不到 .credentials.v3.json
+# ===================
+.neodata_token
+workbuddy.db
+edge-sync-mapping.db
+edge-sync-mapping-v2.db
+credentials/
+connectors/*/.credentials*.json
+connectors/*/connector-states.v3.json
+/mcp.json
+/models.json
+/settings.json
+
+# 含有会话令牌的本地索引与修复备份（已跟踪的其余备份文件仍保留）
+projects_repair_backup_*/
+artifact-index/4549d97a-537b-47d6-a682-e327d89c2c03.json
+artifact-index/58cb95c2-b4e3-482d-b605-17943f5b101b.json
